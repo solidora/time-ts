@@ -188,7 +188,11 @@ jobs:
 
       - name: Publish ${{ matrix.path }}
         working-directory: ${{ matrix.path }}
-        run: vp run release
+        # The root config caches package.json scripts, and a cached command only receives an
+        # allowlisted environment: GITHUB_ACTIONS and ACTIONS_ID_TOKEN_REQUEST_* are dropped, so
+        # deno can't publish tokenlessly. --no-cache passes the full environment, and also rules
+        # out replaying a cached publish that never reaches the registries.
+        run: vp run --no-cache release
 
   publish:
     needs: [release, post-release-updates, resolve-publish-targets, publish-dry-run, publish-core]
