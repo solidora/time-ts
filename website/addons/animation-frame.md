@@ -2,7 +2,7 @@
 
 [`@solidora/time-addon-animation-frame`](https://www.npmjs.com/package/@solidora/time-addon-animation-frame)
 adds a `scheduler.animation` facade exposing `scheduleFrame`, backed by the host's
-real display refresh on a system Time-Provider and by simulated frames on a
+real display refresh on a system time provider and by simulated frames on a
 deterministic one. Like every [addon](/addons/) it composes in with
 `.use(addon)` and ships two entry points:
 
@@ -26,7 +26,7 @@ other `@solidora/time` timer returns.
 
 ## Simulated frames
 
-On a deterministic Time-Provider, frames are simulated against the runtime's own
+On a deterministic time provider, frames are simulated against the runtime's own
 clock: a registered callback fires once "now" has moved forward by at least one
 frame duration, and receives `clock.monotonicNow()` at that point. So a whole animation plays out inside `moveBy()`, with no real
 waiting and no dependence on a display:
@@ -73,8 +73,8 @@ animation logic testable off a browser.
 ## Composing two independently configured instances
 
 `addon` is a factory function: every call returns a fresh builder, so two
-Time-Providers configured with different frame rates never share state —
-just call `.use(addon)` once per Time-Provider:
+time providers configured with different frame rates never share state —
+just call `.use(addon)` once per `@solidora/time`:
 
 ```ts
 import { createTimeProvider } from "@solidora/time/deterministic";
@@ -89,7 +89,7 @@ const slow = createTimeProvider.for(adapter).use(addon).withHostFramesRate(24).a
 
 Inference covers ordinary use. If you need to write a type down, the addon
 exports `IAnimationFrameApi` (the `scheduler.animation` facade) and
-`WithAnimationFrameApi` for naming a Time-Provider with this addon composed
+`WithAnimationFrameApi` for naming a time provider with this addon composed
 in. Frame handles are the same `IScheduledHandle` every `@solidora/time`
 timer returns — there's no addon-specific handle type:
 

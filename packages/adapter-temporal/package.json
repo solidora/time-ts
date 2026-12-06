@@ -2,7 +2,7 @@
   "name": "@solidora/time-adapter-temporal",
   "version": "0.1.0",
   "private": false,
-  "description": "Temporal adapter for Time-Provider. Solid clock. Own time. Better tests.",
+  "description": "Temporal adapter for @solidora/time. Solid clock. Own time. Better tests.",
   "keywords": [
     "clock",
     "date",

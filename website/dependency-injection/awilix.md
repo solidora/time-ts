@@ -1,9 +1,9 @@
 # With Awilix
 
-This example registers the Time-Provider as a singleton with Awilix, through
+This example registers the time provider as a singleton with Awilix, through
 `singleton()`. Awilix resolves by name, so no token is needed.
 
-You may want to dispose the Time-Provider when the container shuts down, so
+You may want to dispose the time provider when the container shuts down, so
 its pending timers do not run once shutdown has started. `disposer()` does it
 when `container.dispose()` runs.
 

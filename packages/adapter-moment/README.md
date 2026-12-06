@@ -11,23 +11,23 @@
 [![socket](https://badge.socket.dev/npm/package/@solidora/time-adapter-moment/latest)](https://socket.dev/npm/package/@solidora/time-adapter-moment)
 [![npm downloads](https://img.shields.io/npm/dm/@solidora/time-adapter-moment?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-adapter-moment)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-adapter-moment?activeTab=dependencies)
-[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-adapter-moment?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Fadapter-moment)
-[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-adapter-moment?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Fadapter-moment)
+[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-adapter-moment?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-adapter-moment)
+[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-adapter-moment?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-adapter-moment)
 [![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
 [![license](https://img.shields.io/npm/l/@solidora/time-adapter-moment?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
-# [Time-Provider ~ Moment.js adapter](https://github.com/solidora/time-ts)
+# [@solidora/time ~ Moment.js adapter](https://github.com/solidora/time-ts)
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://solidora.github.io/time-ts/logo-with-line-dark.svg">
-    <img alt="Time-Provider" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
+    <img alt="@solidora/time" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
   </picture>
 </p>
 
 ## Description
 
-This is the [Moment.js](https://momentjs.com/) adapter for [Time-Provider](https://www.npmjs.com/package/@solidora/time).
+This is the [Moment.js](https://momentjs.com/) adapter for [`@solidora/time`](https://www.npmjs.com/package/@solidora/time).
 
 ## Usage
 
@@ -55,10 +55,10 @@ manual.clock.utcNow(); // 2026-01-01T01:00:00.000Z
 
 When used **without** the [Moment-Timezone](https://momentjs.com/timezone/) extension, [Moment.js](https://momentjs.com/) does not provide support for IANA time zones or daylight saving time (DST)-aware time zone conversions.
 
-As a result, [Time-Provider](https://www.npmjs.com/package/@solidora/time) intentionally does not expose time zone or local-time APIs for `Moment`.  
+As a result, [`@solidora/time`](https://www.npmjs.com/package/@solidora/time) intentionally does not expose time zone or local-time APIs for `Moment`.  
 **This adapter provides a UTC-only facade.**
 
-If you need true local time or first-class time zone support, consider extending [Moment.js](https://momentjs.com/) with [Moment-Timezone](https://momentjs.com/timezone/) and using the [Time-Provider Moment-Timezone adapter](https://www.npmjs.com/package/@solidora/time-adapter-moment-timezone).
+If you need true local time or first-class time zone support, consider extending [Moment.js](https://momentjs.com/) with [Moment-Timezone](https://momentjs.com/timezone/) and using the [`@solidora/time` Moment-Timezone adapter](https://www.npmjs.com/package/@solidora/time-adapter-moment-timezone).
 
 ## Changelog
 

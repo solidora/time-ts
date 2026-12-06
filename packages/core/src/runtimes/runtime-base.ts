@@ -144,7 +144,7 @@ export abstract class BaseRuntime<TDate> implements IRuntime<TDate> {
       return;
     }
     if (this.#abortController !== undefined) {
-      this.#abortController.abort("Time-Provider runtime is being disposed");
+      this.#abortController.abort("@solidora/time runtime is being disposed");
     }
     this.disposeTimersHandles();
     this.disposeAddons();

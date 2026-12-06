@@ -4,15 +4,15 @@ aside: false
 
 # 1. Swap the Globals
 
-Moving a codebase onto Time-Provider takes three steps, and you can ship after
+Moving a codebase onto `@solidora/time` takes three steps, and you can ship after
 each one:
 
 1. **Swap the globals**: prefix `setTimeout`, `performance.now()` and friends
    with `timeProvider.compat.`, arguments unchanged.
-2. **[Use the Time-Provider API](/migration/time-provider-api)**: rewrite each
+2. **[Use the time provider API](/migration/time-provider-api)**: rewrite each
    compat call, and each `Date.now()`, to the library's own API.
-3. **[Inject the Time-Provider](/migration/injection)**: have your code receive
-   the Time-Provider, so a test can hand it a clock it controls.
+3. **[Inject the time provider](/migration/injection)**: have your code receive
+   the time provider, so a test can hand it a clock it controls.
 
 ## Find the call sites
 
@@ -20,7 +20,7 @@ each one:
 grep -rnE "\b(set|clear)(Timeout|Interval)\(|queueMicrotask\(|(request|cancel)(AnimationFrame|IdleCallback)\(|performance\.|Date\.now\(|new Date\(\)" src
 ```
 
-## Create one Time-Provider
+## Create one time provider
 
 ```bash
 npm install @solidora/time @solidora/time-adapter-native @solidora/time-addon-compat

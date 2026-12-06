@@ -5,14 +5,14 @@ aside: false
 # Compared to Sinon
 
 Each section below shows a test written with Sinon's fake timers on the left and
-the same test written with Time-Provider on the right.  
+the same test written with `@solidora/time` on the right.  
 Every sample was run against Sinon v<!-- version --> [(see below)](#how-the-timings-were-measured).
 
 ## Setup
 
 Both sides set up their clock inside each test. Sinon patches the globals and
 has to put them back with `clock.restore()`, which a failed assertion skips, so
-the fake timers stay on for the tests that follow. A Time-Provider is a plain
+the fake timers stay on for the tests that follow. A time provider is a plain
 object: `using` disposes of it when the test ends, failed or not, along with
 any timer still pending.
 
@@ -28,7 +28,7 @@ import sinon from "sinon";
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 import { createTimeProvider } from "@solidora/time/deterministic";
@@ -44,7 +44,7 @@ explicit resource management.
 
 ## A timeout fires after its delay
 
-Time-Provider only controls the time it is given, so the code under test takes
+`@solidora/time` only controls the time it is given, so the code under test takes
 it as a parameter.
 
 ::: details Code under test
@@ -63,7 +63,7 @@ function scheduleReminder(send: () => void) {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 <!-- prettier-ignore -->
 ```ts
@@ -103,7 +103,7 @@ it("sends the reminder after 5 minutes", () => {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 it("sends the reminder after 5 minutes", () => {
@@ -142,7 +142,7 @@ function startPolling(poll: () => void) {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 <!-- prettier-ignore -->
 ```ts
@@ -181,7 +181,7 @@ it("polls four times in two minutes", () => {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 it("polls four times in two minutes", () => {
@@ -220,7 +220,7 @@ function createOrder() {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 <!-- prettier-ignore -->
 ```ts
@@ -255,7 +255,7 @@ it("stamps the order", () => {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 <!-- prettier-ignore -->
 ```ts
@@ -299,7 +299,7 @@ function retry(attempt: () => void, delay = 1000) {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 <!-- prettier-ignore -->
 ```ts
@@ -344,7 +344,7 @@ it("retries three times", () => {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 it("retries three times", () => {
@@ -368,7 +368,7 @@ it("retries three times", () => {
 ## Async code
 
 `loadLater` waits one second, then loads. Sinon needs `tickAsync` so the
-promise callbacks get to run between timers. Time-Provider fires the timer
+promise callbacks get to run between timers. `@solidora/time` fires the timer
 inside `moveBy()`, and the test awaits the result as usual.
 
 ::: details Code under test
@@ -388,7 +388,7 @@ async function loadLater(load: () => string) {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 <!-- prettier-ignore -->
 ```ts
@@ -427,7 +427,7 @@ it("loads after a second", async () => {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 it("loads after a second", async () => {
@@ -468,7 +468,7 @@ function publish() {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 <!-- prettier-ignore -->
 ```ts
@@ -495,7 +495,7 @@ Not supported.
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 it("publishes after saving", () => {
@@ -538,7 +538,7 @@ function startChecking(check: () => void) {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 <!-- prettier-ignore -->
 ```ts
@@ -577,7 +577,7 @@ it("checks once after sleeping", () => {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 it("checks once after sleeping", () => {
@@ -604,7 +604,7 @@ is `moveTo(t, { as: "snap" })`, and a snap may go backward. See
 Sinon replaces the timer globals, so every piece of code in the test runs on
 the fake clock, not only the code under test. Here the in-memory database
 answers through `setTimeout`, so saving never settles until something ticks
-the clock, and the test times out. A Time-Provider leaves the globals alone.
+the clock, and the test times out. A time provider leaves the globals alone.
 
 ::: details The in-memory database, the same on both sides
 
@@ -640,7 +640,7 @@ it("saves the user", async () => {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 it("saves the user", async () => {
@@ -689,7 +689,7 @@ it("draws a second of frames", () => {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 import { addon } from "@solidora/time-addon-animation-frame/deterministic";
@@ -744,7 +744,7 @@ it("prefetches when idle", () => {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 import { addon } from "@solidora/time-addon-idle/deterministic";
@@ -811,7 +811,7 @@ it("runs microtasks between timers", () => {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 it("runs a queued microtask", () => {

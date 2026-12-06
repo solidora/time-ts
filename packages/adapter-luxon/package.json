@@ -2,7 +2,7 @@
   "name": "@solidora/time-adapter-luxon",
   "version": "0.1.0",
   "private": false,
-  "description": "Luxon adapter for Time-Provider. Solid clock. Own time. Better tests.",
+  "description": "Luxon adapter for @solidora/time. Solid clock. Own time. Better tests.",
   "keywords": [
     "clock",
     "date",

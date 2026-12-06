@@ -85,7 +85,7 @@ function leftByScenario(
 
 /**
  * Runs the suite `totalPasses` times, only the tests whose name matches `testNamePattern` if given
- * (skipping the files with none), estimating the time left with Time-Provider's ETA addon.
+ * (skipping the files with none), estimating the time left with @solidora/time's ETA addon.
  */
 export async function runAllPasses(totalPasses: number, testNamePattern?: string): Promise<void> {
   rmSync(resultsDirectory, { recursive: true, force: true });

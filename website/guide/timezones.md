@@ -1,6 +1,6 @@
 # Timezones & Local Time
 
-Not every date library can represent an arbitrary IANA timezone. `time-provider`
+Not every date library can represent an arbitrary IANA timezone. `@solidora/time`
 splits adapters into two kinds along that line:
 
 | Kind     | `localNow()` / `withTimezone()` / `hostTimezone()` | Adapters                                             |

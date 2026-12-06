@@ -20,7 +20,7 @@ Each adapter depends only on `@solidora/time` and its own date library
 (a peer dependency) — see [Adapters](/adapters/) for which one fits your
 codebase, and which support real IANA timezones vs. UTC-only.
 
-Want to extend a Time-Provider with extra functionality instead of a new
+Want to extend a time provider with extra functionality instead of a new
 date library? See [Addons](/addons/) — e.g.
 [`@solidora/time-addon-animation-frame`](https://www.npmjs.com/package/@solidora/time-addon-animation-frame).
 

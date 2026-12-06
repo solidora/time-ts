@@ -4,13 +4,13 @@
     "ignoredClones": [
       // ignore inlined signal getter similarity accros BaseRuntime and ScheduledHandle
       "dup:7128addb:2",
-      // ignore the similarity of dispose/isDisposed/[Symbol.dispose] accros time-provider/addons (compat,cron,eta)
+      // ignore the similarity of dispose/isDisposed/[Symbol.dispose] across addons (compat,cron,eta)
       "dup:30dffa00:3",
-      // ignore the similarity of dispose/isDisposed/[Symbol.dispose] accros time-provider/addons (animation-frame,eta,idle)
+      // ignore the similarity of dispose/isDisposed/[Symbol.dispose] across addons (animation-frame,eta,idle)
       "dup:a2aca506:3",
-      // ignore the similarity of dispose/isDisposed/[Symbol.dispose] accros time-provider/addons (animation-frame,idle deterministic)
+      // ignore the similarity of dispose/isDisposed/[Symbol.dispose] across addons (animation-frame,idle deterministic)
       "dup:04d78313:2",
-      // ignore the similarity of dispose/isDisposed/[Symbol.dispose] accros time-provider/addons (animation-frame,idle system)
+      // ignore the similarity of dispose/isDisposed/[Symbol.dispose] across addons (animation-frame,idle system)
       "dup:48e6c9bf:2",
       // BaseDeterministicRuntime contains code inlined for performance (every vs once)
       "dup:88f92297:2",
@@ -101,7 +101,7 @@
   "workspaces": {
     "settings": {
       "packages/test-e2e": {
-        // test-e2e imports time-provider dependencies by paths, directly from build output and also tests typescript 5.2/5.4 floor compatibility
+        // test-e2e imports @solidora/time dependencies by paths, directly from build output and also tests typescript 5.2/5.4 floor compatibility
         "ignoreDependencies": [
           "@solidora/time",
           "@solidora/time-*",
@@ -110,7 +110,7 @@
         ]
       },
       "packages/test-treeshake": {
-        // test-treeshake imports time-provider dependencies by paths
+        // test-treeshake imports @solidora/time dependencies by paths
         "ignoreDependencies": ["@solidora/time", "@solidora/time-*"]
       },
       "website": {

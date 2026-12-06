@@ -13,7 +13,7 @@ class SystemAnimationFrameAddonBuilder<TDate> extends AddonBuilderBase<
   }
 }
 
-/** System Time-Provider animation-frame addon builder.
+/** System @solidora/time animation-frame addon builder.
  * @param typeHint Infers `TDate`; unused.
  */
 export function addon<TDate>(typeHint?: TDate): IAddonBuilder<SystemAnimationFrameAddon<TDate>> {

@@ -2,7 +2,7 @@
 
 An **adapter** only ever bridges a date library into the `ITimeProvider`
 pipeline — it adds no new functionality. An **addon** extends the
-Time-Provider a builder produces with an extra property, composed in with
+time provider a builder produces with an extra property, composed in with
 `.use(addon)` before `.create()` (or before picking a deterministic
 strategy):
 
@@ -95,7 +95,7 @@ timeProvider.eta.estimate();
 
 Each addon's `addon` export is a factory function, not a shared instance:
 `.use(...)` calls it to get a fresh addon-builder, so composing the same
-import with two Time-Providers never shares state between them.
+import with two time providers never shares state between them.
 
 Want a facade of your own? See
 [Writing a Custom Addon](/addons/custom).

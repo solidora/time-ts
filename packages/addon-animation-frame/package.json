@@ -2,7 +2,7 @@
   "name": "@solidora/time-addon-animation-frame",
   "version": "0.1.0",
   "private": false,
-  "description": "Animation frame addon for Time-Provider. Solid clock. Own time. Better tests.",
+  "description": "Animation frame addon for @solidora/time. Solid clock. Own time. Better tests.",
   "keywords": [
     "animation",
     "animation-frame",

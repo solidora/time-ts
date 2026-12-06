@@ -11,23 +11,23 @@
 [![socket](https://badge.socket.dev/npm/package/@solidora/time-adapter-moment-timezone/latest)](https://socket.dev/npm/package/@solidora/time-adapter-moment-timezone)
 [![npm downloads](https://img.shields.io/npm/dm/@solidora/time-adapter-moment-timezone?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-adapter-moment-timezone)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-adapter-moment-timezone?activeTab=dependencies)
-[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-adapter-moment-timezone?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Fadapter-moment-timezone)
-[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-adapter-moment-timezone?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Fadapter-moment-timezone)
+[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-adapter-moment-timezone?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-adapter-moment-timezone)
+[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-adapter-moment-timezone?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-adapter-moment-timezone)
 [![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
 [![license](https://img.shields.io/npm/l/@solidora/time-adapter-moment-timezone?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
-# [Time-Provider ~ Moment.js (moment-timezone) adapter](https://github.com/solidora/time-ts)
+# [@solidora/time ~ Moment.js (moment-timezone) adapter](https://github.com/solidora/time-ts)
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://solidora.github.io/time-ts/logo-with-line-dark.svg">
-    <img alt="Time-Provider" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
+    <img alt="@solidora/time" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
   </picture>
 </p>
 
 ## Description
 
-This is the [Moment.js](https://momentjs.com/) + [Moment-Timezone](https://momentjs.com/timezone/) adapter for [Time-Provider](https://www.npmjs.com/package/@solidora/time).
+This is the [Moment.js](https://momentjs.com/) + [Moment-Timezone](https://momentjs.com/timezone/) adapter for [`@solidora/time`](https://www.npmjs.com/package/@solidora/time).
 
 ## Usage
 

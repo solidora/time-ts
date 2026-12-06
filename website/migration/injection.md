@@ -2,11 +2,11 @@
 aside: false
 ---
 
-# 3. Inject the Time-Provider
+# 3. Inject the time provider
 
-After steps 1 and 2 your code calls a Time-Provider, but it still imports the
+After steps 1 and 2 your code calls a time provider, but it still imports the
 one from `time-provider.ts`, so a test cannot swap it. Make it a parameter
-instead: the code receives a Time-Provider, the app passes the real one, and a
+instead: the code receives a time provider, the app passes the real one, and a
 test passes one whose clock it moves.
 
 ## Receive it
@@ -64,7 +64,7 @@ class ReminderService {
 
 ## Pass it from the entry point
 
-Create the Time-Provider once, where the app starts, and hand it down.
+Create the time provider once, where the app starts, and hand it down.
 `time-provider.ts` can go once nothing imports it.
 
 ```ts
@@ -98,8 +98,8 @@ it("sends the reminder after five minutes", () => {
 });
 ```
 
-[Testing With Time-Provider](/guide/testing) covers the other clock
+[Testing With `@solidora/time`](/guide/testing) covers the other clock
 strategies, and [Dependency Injection](/dependency-injection/) wires the
-Time-Provider into NestJS, Angular and other containers. Coming from
+time provider into NestJS, Angular and other containers. Coming from
 `jest.useFakeTimers()` or `sinon.useFakeTimers()`? See
 [Compared to Jest](/guide/vs-jest) and [Compared to Sinon](/guide/vs-sinon).

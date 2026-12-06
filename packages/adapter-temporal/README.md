@@ -11,23 +11,23 @@
 [![socket](https://badge.socket.dev/npm/package/@solidora/time-adapter-temporal/latest)](https://socket.dev/npm/package/@solidora/time-adapter-temporal)
 [![npm downloads](https://img.shields.io/npm/dm/@solidora/time-adapter-temporal?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-adapter-temporal)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-adapter-temporal?activeTab=dependencies)
-[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-adapter-temporal?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Fadapter-temporal)
-[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-adapter-temporal?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Fadapter-temporal)
+[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-adapter-temporal?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-adapter-temporal)
+[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-adapter-temporal?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-adapter-temporal)
 [![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
 [![license](https://img.shields.io/npm/l/@solidora/time-adapter-temporal?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
-# [Time-Provider ~ Temporal adapter](https://github.com/solidora/time-ts)
+# [@solidora/time ~ Temporal adapter](https://github.com/solidora/time-ts)
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://solidora.github.io/time-ts/logo-with-line-dark.svg">
-    <img alt="Time-Provider" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
+    <img alt="@solidora/time" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
   </picture>
 </p>
 
 ## Description
 
-This is the [Temporal](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal) adapter for [Time-Provider](https://www.npmjs.com/package/@solidora/time).
+This is the [Temporal](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal) adapter for [`@solidora/time`](https://www.npmjs.com/package/@solidora/time).
 
 ## Notes
 

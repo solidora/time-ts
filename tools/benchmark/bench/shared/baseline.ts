@@ -4,7 +4,7 @@ import type * as Kit from "./adapters/kit.ts";
 
 export type TimeProviderKit = typeof Kit;
 
-/** Appended to a Time-Provider adapter's name when it runs on the baseline build. */
+/** Appended to a time provider adapter's name when it runs on the baseline build. */
 export const BASELINE_SUFFIX = " [baseline]";
 
 const directory = process.env.TIMEPROVIDER_BENCH_BASELINE;

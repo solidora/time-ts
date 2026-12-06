@@ -11,23 +11,23 @@
 [![socket](https://badge.socket.dev/npm/package/@solidora/time-adapter-native/latest)](https://socket.dev/npm/package/@solidora/time-adapter-native)
 [![npm downloads](https://img.shields.io/npm/dm/@solidora/time-adapter-native?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-adapter-native)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-adapter-native?activeTab=dependencies)
-[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-adapter-native?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Fadapter-native)
-[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-adapter-native?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Fadapter-native)
+[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-adapter-native?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-adapter-native)
+[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-adapter-native?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-adapter-native)
 [![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
 [![license](https://img.shields.io/npm/l/@solidora/time-adapter-native?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
-# [Time-Provider ~ Native adapter](https://github.com/solidora/time-ts)
+# [@solidora/time ~ Native adapter](https://github.com/solidora/time-ts)
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://solidora.github.io/time-ts/logo-with-line-dark.svg">
-    <img alt="Time-Provider" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
+    <img alt="@solidora/time" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
   </picture>
 </p>
 
 ## Description
 
-This is the native [Date](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date) adapter for [Time-Provider](https://www.npmjs.com/package/@solidora/time).
+This is the native [Date](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date) adapter for [`@solidora/time`](https://www.npmjs.com/package/@solidora/time).
 
 ## Usage
 
@@ -55,12 +55,12 @@ manual.clock.utcNow(); // 2026-01-01T01:00:00.000Z
 
 JavaScript's native [Date](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date) object lacks a time zone-aware object type that stores and performs arithmetic in a specific time zone.
 
-As a result, [Time-Provider](https://www.npmjs.com/package/@solidora/time) intentionally does not expose time zone or local-time APIs for `Date`.  
+As a result, [`@solidora/time`](https://www.npmjs.com/package/@solidora/time) intentionally does not expose time zone or local-time APIs for `Date`.  
 **This adapter provides a UTC-only facade.**
 
-If you need first-class time zone support, consider using [Temporal](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal) together with the [Time-Provider Temporal adapter](https://www.npmjs.com/package/@solidora/time-adapter-temporal).
+If you need first-class time zone support, consider using [Temporal](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal) together with the [`@solidora/time` Temporal adapter](https://www.npmjs.com/package/@solidora/time-adapter-temporal).
 
-If you need to keep using the native `Date` object, you can extend it by adding time zone support with the [date-fns](https://www.npmjs.com/package/date-fns) and [date-fns-tz](https://www.npmjs.com/package/date-fns-tz), outside the scope of [Time-Provider](https://www.npmjs.com/package/@solidora/time).
+If you need to keep using the native `Date` object, you can extend it by adding time zone support with the [date-fns](https://www.npmjs.com/package/date-fns) and [date-fns-tz](https://www.npmjs.com/package/date-fns-tz), outside the scope of [`@solidora/time`](https://www.npmjs.com/package/@solidora/time).
 
 ## Changelog
 

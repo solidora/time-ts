@@ -1,11 +1,11 @@
 # With Angular
 
-This example registers the Time-Provider as a singleton with Angular, through an
+This example registers the time provider as a singleton with Angular, through an
 injection token provided in `"root"`. The service takes it through its
 constructor rather than an `inject()` field, so a unit test can build it with
 `new`.
 
-You may want to dispose the Time-Provider when the container shuts down, so
+You may want to dispose the time provider when the container shuts down, so
 its pending timers do not run once shutdown has started. The token's factory
 does it through `DestroyRef` when the root injector is destroyed.
 

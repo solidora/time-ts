@@ -2,7 +2,7 @@
   "name": "@solidora/time-addon-cron",
   "version": "0.1.0",
   "private": false,
-  "description": "Cron scheduling addon for Time-Provider. Solid clock. Own time. Better tests.",
+  "description": "Cron scheduling addon for @solidora/time. Solid clock. Own time. Better tests.",
   "keywords": [
     "clock",
     "cron",

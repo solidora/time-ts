@@ -23,7 +23,7 @@ type ClassMember = ClassDeclaration["body"]["body"][number];
 type VariableDeclaration = Extract<Statement, { type: "VariableDeclaration" }>;
 type AddCode = (name: string, node: Node) => void;
 
-/** The Time-Provider adapters each bench file runs a scenario list with. */
+/** The time provider adapters each bench file runs a scenario list with. */
 const SUITES: [Scenario[], (delaysMs: number[]) => ITimerAdapter[]][] = [
   [
     schedulingScenarios,
@@ -160,7 +160,7 @@ type Executed = Map<string, { functions: Set<string>; packages: Set<string> }>;
 
 // TODO: once the packs emit source maps, match executed code to changed functions through them
 // instead of by function name.
-/** The Time-Provider code each scenario runs, recorded while it runs, not during setup or teardown. */
+/** The time provider code each scenario runs, recorded while it runs, not during setup or teardown. */
 async function executedCode(): Promise<Executed> {
   const session = new Session();
   session.connect();

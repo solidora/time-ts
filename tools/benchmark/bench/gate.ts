@@ -1,5 +1,5 @@
 /**
- * Runs `passes:N` benchmark passes (default 4) with each Time-Provider adapter also running on the
+ * Runs `passes:N` benchmark passes (default 4) with each time provider adapter also running on the
  * build of the newest BENCHMARK.md entry's commit, and fails when one is more than
  * `percentThreshold:N` percent (default 5) slower than its baseline on the same machine. Head and
  * baseline run in alternating blocks, the first one swapped on each pass, and each row is the
@@ -109,7 +109,7 @@ async function measure(
 ): Promise<Change[]> {
   await runAllPasses(passCount, testNamePattern);
   const changes: Change[] = [];
-  console.log(`\nTime-Provider against its ${sha} build, same machine:`);
+  console.log(`\n@solidora/time against its ${sha} build, same machine:`);
   for (const [scenario, byAdapter] of groupSamples(readSamples())) {
     logMissingBaselines(scenario, byAdapter);
     changes.push(...scenarioChanges(scenario, byAdapter, judged));

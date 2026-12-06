@@ -6,7 +6,7 @@ interface IMicrotasks {
   queue(callback: () => void): void;
 }
 
-/** The `IMicrotasks` of a fixed/manual/sequential Time-Provider - see `timeProvider.scheduler.microtasks`. */
+/** The `IMicrotasks` of a fixed/manual/sequential time provider - see `timeProvider.scheduler.microtasks`. */
 interface IDeterministicMicrotasks extends IMicrotasks {
   /** Runs every callback queued through `queue`, in order, until the queue is empty. */
   drain(): void;
@@ -19,7 +19,7 @@ interface IDeterministicMicrotasks extends IMicrotasks {
 system runtime, and the runtime's own queue on a fixed/manual/sequential
 one, drained around due callbacks and scheduling calls.
 `timeProvider.scheduler.microtasks.drain` (only on `IDeterministicMicrotasks`, i.e.
-for a fixed, manual, or sequential Time-Provider) runs that checkpoint on
+for a fixed, manual, or sequential time provider) runs that checkpoint on
 demand. See [Microtasks](/guide/microtasks) for the full breakdown,
 including firing order and what disposal does to a still-queued microtask.
 

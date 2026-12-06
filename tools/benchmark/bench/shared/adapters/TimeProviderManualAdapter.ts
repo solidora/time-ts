@@ -188,7 +188,7 @@ export class TimeProviderManualAdapter implements ITimerAdapter {
   wait(delayMs: number): Promise<void> {
     return this.#runtime.scheduler.timers.wait({ milliseconds: delayMs });
   }
-  // Time-Provider has no async move, so this loops the way user code has to.
+  // @solidora/time has no async move, so this loops the way user code has to.
   runAllAsync(): Promise<void> {
     const { scheduler, clock } = this.#runtime;
     return runAllAsync(

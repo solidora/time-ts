@@ -5,7 +5,7 @@ adds a `scheduler.cron` facade that runs a callback on a
 schedule described by a standard 5-field cron expression, evaluated in the
 runtime's own local timezone. Like every [addon](/addons/), it composes in
 with `.use(addon)` and ships two entry points — one for a system
-Time-Provider, one for a deterministic one:
+time provider, one for a deterministic one:
 
 ```ts
 import { createTimeProvider } from "@solidora/time";
@@ -30,7 +30,7 @@ rather than `adapter-native`. On a UTC-only adapter the schedule still works,
 it just reads in `"Etc/UTC"` — see
 [Timezones & Local Time](/guide/timezones).
 
-On a deterministic Time-Provider the schedule runs against that runtime's own
+On a deterministic time provider the schedule runs against that runtime's own
 simulated clock, so a whole week of a job's behaviour is a single `moveBy()`
 away — no real waiting, no flaky timing:
 
@@ -193,7 +193,7 @@ if you need a cron facade outside the addon pipeline, passing it the timers,
 a `timestampNow` reader, a timezone reader, and an `ICalendarScheme`.
 
 The `scheduler.cron` property itself is typed `ICronApi`, and `WithCronApi` names a
-Time-Provider with this addon composed in:
+time provider with this addon composed in:
 
 ```ts
 import type { ICronApi, WithCronApi } from "@solidora/time-addon-cron";

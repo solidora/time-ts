@@ -2,7 +2,7 @@
   "name": "@solidora/time-addon-idle",
   "version": "0.1.0",
   "private": false,
-  "description": "Idle callback addon for Time-Provider. Solid clock. Own time. Better tests.",
+  "description": "Idle callback addon for @solidora/time. Solid clock. Own time. Better tests.",
   "keywords": [
     "clock",
     "date",

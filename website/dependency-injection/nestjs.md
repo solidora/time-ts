@@ -1,9 +1,9 @@
 # With NestJS
 
-This example registers the Time-Provider as a singleton with NestJS, through a
+This example registers the time provider as a singleton with NestJS, through a
 factory provider.
 
-You may want to dispose the Time-Provider when the container shuts down, so
+You may want to dispose the time provider when the container shuts down, so
 its pending timers do not run once shutdown has started. Nest does not call
 `dispose()` on a factory's value, so the module does it in `onModuleDestroy()`,
 which runs on `app.close()`.

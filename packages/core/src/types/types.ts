@@ -690,7 +690,7 @@ export interface IUtcOnlyManualRuntime<TDate>
 // Time provider facades
 // ---------------------------------------------------------------------------
 
-/** Public facade of a timezone-aware Time-Provider. */
+/** Public facade of a timezone-aware time provider. */
 export interface ITimeProvider<TDate>
   extends
     IDisposable,
@@ -700,7 +700,7 @@ export interface ITimeProvider<TDate>
     IWithConverter<IConverter<TDate>>,
     IWithTimings {}
 
-/** Public facade of a deterministic timezone-aware Time-Provider. */
+/** Public facade of a deterministic timezone-aware time provider. */
 export interface IDeterministicTimeProvider<TDate>
   extends
     IDisposable,
@@ -710,7 +710,7 @@ export interface IDeterministicTimeProvider<TDate>
     IWithConverter<IConverter<TDate>>,
     IWithTimings {}
 
-/** Public facade of a UTC-only Time-Provider. */
+/** Public facade of a UTC-only time provider. */
 export interface IUtcOnlyTimeProvider<TDate>
   extends
     IDisposable,
@@ -720,7 +720,7 @@ export interface IUtcOnlyTimeProvider<TDate>
     IWithConverter<IUtcOnlyConverter<TDate>>,
     IWithTimings {}
 
-/** Public facade of a deterministic UTC-only Time-Provider. */
+/** Public facade of a deterministic UTC-only time provider. */
 export interface IUtcOnlyDeterministicTimeProvider<TDate>
   extends
     IDisposable,
@@ -730,7 +730,7 @@ export interface IUtcOnlyDeterministicTimeProvider<TDate>
     IWithConverter<IUtcOnlyConverter<TDate>>,
     IWithTimings {}
 
-/** Public facade of a manual timezone-aware Time-Provider. */
+/** Public facade of a manual timezone-aware time provider. */
 export interface IManualTimeProvider<TDate>
   extends
     IDisposable,
@@ -740,7 +740,7 @@ export interface IManualTimeProvider<TDate>
     IWithConverter<IConverter<TDate>>,
     IWithTimings {}
 
-/** Public facade of a manual UTC-only Time-Provider. */
+/** Public facade of a manual UTC-only time provider. */
 export interface IUtcOnlyManualTimeProvider<TDate>
   extends
     IDisposable,

@@ -1,9 +1,9 @@
 # With tsyringe
 
-This example registers the Time-Provider as a singleton with tsyringe, through
+This example registers the time provider as a singleton with tsyringe, through
 `instanceCachingFactory()`.
 
-You may want to dispose the Time-Provider when the container shuts down, so
+You may want to dispose the time provider when the container shuts down, so
 its pending timers do not run once shutdown has started. `container.dispose()`
 only disposes instances that tsyringe constructed itself, not a factory's
 value, so call `dispose()` yourself:

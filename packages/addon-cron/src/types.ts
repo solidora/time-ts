@@ -1,7 +1,7 @@
 import type { IScheduledHandle } from "@solidora/time";
 import type { DayOfWeekName, ICronSpec, MonthName } from "./cron-parser.ts";
 
-/** Adds `scheduler.cron` to a composed Time-Provider. */
+/** Adds `scheduler.cron` to a composed time provider. */
 export type WithCronApi<
   TDate,
   TMonthName extends string = MonthName,

@@ -99,7 +99,7 @@ them, and `scheduler.microtasks.pendingCount` counts queued microtasks.
 
 ::: tip Coming from Vitest or sinon fake timers
 
-| Fake timers                                     | Time-Provider                                   |
+| Fake timers                                     | `@solidora/time`                                |
 | ----------------------------------------------- | ----------------------------------------------- |
 | `vi.advanceTimersByTime(ms)`, `clock.tick(ms)`  | `moveBy({ milliseconds: ms })`                  |
 | `clock.jump(ms)`                                | `moveBy({ milliseconds: ms }, { as: "sleep" })` |

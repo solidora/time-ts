@@ -9,7 +9,7 @@ interface IAddonBuilder<TAddon extends IAddon<unknown> = IAddon<unknown>> {
 }
 ```
 
-`.use(...)` calls `create()` once, at Time-Provider creation time — not when
+`.use(...)` calls `create()` once, at `@solidora/time` creation time — not when
 composed — so an addon-builder can accumulate configuration between `.use(...)`
 and `.create()` (see [Extending the builder chain](#extending-the-builder-chain)
 below).
@@ -42,7 +42,7 @@ export type WithGreetingApi = {
 
 Every built-in addon names that shape `With<Something>Api` —
 `WithAnimationFrameApi`, `WithCronApi`, `WithEtaApi` — because it is what
-consumers write when they need to name a Time-Provider with the addon
+consumers write when they need to name a time provider with the addon
 composed in.
 
 ```ts

@@ -2,7 +2,7 @@
   "name": "@solidora/time-addon-eta",
   "version": "0.1.0",
   "private": false,
-  "description": "Progress and ETA addon for Time-Provider. Solid clock. Own time. Better tests.",
+  "description": "Progress and ETA addon for @solidora/time. Solid clock. Own time. Better tests.",
   "keywords": [
     "clock",
     "date",

@@ -2,18 +2,18 @@
 
 ## Scope
 
-`time-provider` is a library for injecting time, timers, and timezone
+`@solidora/time` is a library for injecting time, timers, and timezone
 handling into applications; it has no network, filesystem, or process
 surface of its own. Reports about the packages under `packages/*`
 (`@solidora/time`, the `@solidora/time-adapter-*` adapters and the
 `@solidora/time-addon-*` packages) are in scope. Reports about a third-party date library an adapter adapts (`dayjs`,
 `luxon`, `moment`, `moment-timezone`, `@js-temporal/polyfill`) should go to
 that project instead, unless the issue is specifically in how
-`time-provider` uses it.
+`@solidora/time` uses it.
 
 ## Input validation and the trust boundary
 
-`time-provider` is not a validation layer. Validate untrusted date, duration
+`@solidora/time` is not a validation layer. Validate untrusted date, duration
 and timezone input in your application, before it reaches the library.
 
 What the library does check:

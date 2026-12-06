@@ -4,7 +4,7 @@
 adds an `.eta` facade that estimates when a job will
 finish and notifies you with a snapshot as it goes. Like every
 [addon](/addons/) it composes in with `.use(addon)` and ships two entry
-points — one for a system Time-Provider, one for a deterministic one:
+points — one for a system time provider, one for a deterministic one:
 
 ```ts
 import { createTimeProvider } from "@solidora/time";
@@ -24,7 +24,7 @@ response.on("data", (chunk) => download.progress(chunk.length));
 response.on("end", () => download.done());
 ```
 
-Because notifications run on the Time-Provider's own timers, a deterministic
+Because notifications run on the time provider's own timers, a deterministic
 runtime replays a whole job's reporting without waiting for anything:
 
 ```ts
@@ -197,7 +197,7 @@ write one down:
 Plus `IEtaApi` (the `.eta` facade itself), `IEtaTrackBuilder` (what
 `estimate()` returns, before you pick a branch), `IEtaStage`,
 `EtaRateAlgorithm`, `EtaStatus`, the `EtaScheduler` class backing the facade,
-and `WithEtaApi` for naming a Time-Provider with this addon composed in:
+and `WithEtaApi` for naming a time provider with this addon composed in:
 
 ```ts
 import type { IEtaProgressSnapshot, WithEtaApi } from "@solidora/time-addon-eta";

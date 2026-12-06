@@ -11,33 +11,33 @@
 [![socket](https://badge.socket.dev/npm/package/@solidora/time-addon-animation-frame/latest)](https://socket.dev/npm/package/@solidora/time-addon-animation-frame)
 [![npm downloads](https://img.shields.io/npm/dm/@solidora/time-addon-animation-frame?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-animation-frame)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-animation-frame?activeTab=dependencies)
-[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-addon-animation-frame?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-animation-frame)
-[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-addon-animation-frame?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-animation-frame)
+[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-addon-animation-frame?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-addon-animation-frame)
+[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-addon-animation-frame?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-addon-animation-frame)
 [![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
 [![license](https://img.shields.io/npm/l/@solidora/time-addon-animation-frame?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
-# [Time-Provider ~ Animation Frame API Addon](https://github.com/solidora/time-ts)
+# [@solidora/time ~ Animation Frame API Addon](https://github.com/solidora/time-ts)
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://solidora.github.io/time-ts/logo-with-line-dark.svg">
-    <img alt="Time-Provider" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
+    <img alt="@solidora/time" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
   </picture>
 </p>
 
 ## Description
 
-This is the [Animation Frame API](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame) addon for [Time-Provider](https://www.npmjs.com/package/@solidora/time).  
+This is the [Animation Frame API](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame) addon for [`@solidora/time`](https://www.npmjs.com/package/@solidora/time).  
 Extends the library by exposing the animation frame API (`scheduleFrame`) through a dedicated (`scheduler.animation`) facade.
 
 Just like the adapter packages, this addon is tree-shakable.  
 It is split into a default (system/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
 
-- `@solidora/time-addon-animation-frame` - for a **system** (real time) Time-Provider
+- `@solidora/time-addon-animation-frame` - for a **system** (real time) time provider
   created via `@solidora/time`. `scheduler.animation` passes through to the real
   `requestAnimationFrame`/`cancelAnimationFrame` or throws a clear error otherwise (e.g. plain Node.js, which has no native equivalent).
 - `@solidora/time-addon-animation-frame/deterministic` - for a **deterministic**
-  Time-Provider (fixed/manual/sequential) created via
+  time provider (fixed/manual/sequential) created via
   `@solidora/time/deterministic`. `scheduler.animation` is simulated against that
   runtime's own clock.  
   Registered callbacks fires once this runtime's own

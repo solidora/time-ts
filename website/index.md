@@ -1,15 +1,15 @@
 ---
 layout: home
-title: Time-Provider — Time is a dependency
+title: "@solidora/time — Time is a dependency"
 titleTemplate: false
 hero:
-  name: Time-Provider
+  name: "@solidora/time"
   text: Time is a dependency.
   tagline: Solid clock. Own time. Better tests.
   image:
     light: /logo-with-line-light.svg
     dark: /logo-with-line-dark.svg
-    alt: Time-Provider
+    alt: "@solidora/time"
   actions:
     - theme: brand
       text: NPM
@@ -53,7 +53,7 @@ features:
     details: System, Fixed, Manual, Sequential.
   - title: Extensible via addons
     link: addons/
-    details: Composes extra facades onto a Time-Provider.
+    details: Composes extra facades onto a time provider.
 ---
 
 <HomeShowcase />

@@ -1,4 +1,4 @@
-/** Deterministic Time-Provider runtimes: fixed, manual and sequential.
+/** Deterministic @solidora/time runtimes: fixed, manual and sequential.
  * @module */
 export { AddonHelper } from "./addons/addon-helper.ts";
 export { DefaultCalendarScheme } from "./calendar/default-calendar-scheme.ts";

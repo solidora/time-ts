@@ -1,7 +1,7 @@
 # Writing a Custom Adapter
 
 Every adapter needs the same three conversions between its date library's
-value and time-provider's internal timestamp representation. `core`
+value and `@solidora/time`'s internal timestamp representation. `core`
 declares that shape once, in `ITimeConverter<TDate>`:
 
 ```ts

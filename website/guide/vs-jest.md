@@ -5,14 +5,14 @@ aside: false
 # Compared to Jest
 
 Each section below shows a test written with Jest's fake timers on the left and
-the same test written with Time-Provider on the right.  
+the same test written with `@solidora/time` on the right.  
 Every sample was run against Jest v<!-- version --> [(see below)](#how-the-timings-were-measured).
 
 ## Setup
 
 Both sides set up their clock inside each test. Jest patches the globals and has
 to put them back with `jest.useRealTimers()`, which a failed assertion skips, so
-the fake timers stay on for the tests that follow. A Time-Provider is a plain
+the fake timers stay on for the tests that follow. A time provider is a plain
 object: `using` disposes of it when the test ends, failed or not, along with any
 timer still pending.
 
@@ -26,7 +26,7 @@ Nothing to import: `jest` is a global.
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 import { createTimeProvider } from "@solidora/time/deterministic";
@@ -42,7 +42,7 @@ explicit resource management.
 
 ## A timeout fires after its delay
 
-Time-Provider only controls the time it is given, so the code under test takes
+`@solidora/time` only controls the time it is given, so the code under test takes
 it as a parameter.
 
 ::: details Code under test
@@ -61,7 +61,7 @@ function scheduleReminder(send: () => void) {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 <!-- prettier-ignore -->
 ```ts
@@ -101,7 +101,7 @@ it("sends the reminder after 5 minutes", () => {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 it("sends the reminder after 5 minutes", () => {
@@ -140,7 +140,7 @@ function startPolling(poll: () => void) {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 <!-- prettier-ignore -->
 ```ts
@@ -179,7 +179,7 @@ it("polls four times in two minutes", () => {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 it("polls four times in two minutes", () => {
@@ -218,7 +218,7 @@ function createOrder() {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 <!-- prettier-ignore -->
 ```ts
@@ -253,7 +253,7 @@ it("stamps the order", () => {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 <!-- prettier-ignore -->
 ```ts
@@ -297,7 +297,7 @@ function retry(attempt: () => void, delay = 1000) {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 <!-- prettier-ignore -->
 ```ts
@@ -342,7 +342,7 @@ it("retries three times", () => {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 it("retries three times", () => {
@@ -367,7 +367,7 @@ equivalent.
 ## Async code
 
 `loadLater` waits one second, then loads. Jest needs `advanceTimersByTimeAsync`
-so the promise callbacks get to run between timers. Time-Provider fires the
+so the promise callbacks get to run between timers. `@solidora/time` fires the
 timer inside `moveBy()`, and the test awaits the result as usual.
 
 ::: details Code under test
@@ -387,7 +387,7 @@ async function loadLater(load: () => string) {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 <!-- prettier-ignore -->
 ```ts
@@ -426,7 +426,7 @@ it("loads after a second", async () => {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 it("loads after a second", async () => {
@@ -467,7 +467,7 @@ function publish() {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 <!-- prettier-ignore -->
 ```ts
@@ -494,7 +494,7 @@ Not supported.
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 it("publishes after saving", () => {
@@ -537,7 +537,7 @@ function startChecking(check: () => void) {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 <!-- prettier-ignore -->
 ```ts
@@ -564,7 +564,7 @@ Not supported.
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 it("checks once after sleeping", () => {
@@ -591,7 +591,7 @@ Clock](/guide/moving-the-clock).
 Jest replaces the timer globals, so every piece of code in the test runs on
 the fake clock, not only the code under test. Here the in-memory database
 answers through `setTimeout`, so saving never settles until something ticks
-the clock, and the test times out. A Time-Provider leaves the globals alone.
+the clock, and the test times out. A time provider leaves the globals alone.
 
 ::: details The in-memory database, the same on both sides
 
@@ -627,7 +627,7 @@ it("saves the user", async () => {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 it("saves the user", async () => {
@@ -675,7 +675,7 @@ it("draws a second of frames", () => {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 import { addon } from "@solidora/time-addon-animation-frame/deterministic";
@@ -716,7 +716,7 @@ Not supported.
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 import { addon } from "@solidora/time-addon-idle/deterministic";
@@ -783,7 +783,7 @@ it("runs microtasks between timers", () => {
 </div>
 <div>
 
-**Time-Provider**
+**`@solidora/time`**
 
 ```ts
 it("runs a queued microtask", () => {
@@ -826,7 +826,7 @@ See [Microtasks](/guide/microtasks).
 
 Every sample on this page ran as a real test under Jest, with TypeScript
 compiled by SWC. The Jest samples ran under `testEnvironment:
-"jsdom"`, the Time-Provider ones under `"node"`. A wrapper around `it` read the
+"jsdom"`, the time provider ones under `"node"`. A wrapper around `it` read the
 real `performance.now()`, saved before any fake timers were installed, just
 before and just after the test body, so hooks and runner overhead are left out.
 Each file ran seven times and the figure is the median. The first test of each

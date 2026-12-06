@@ -1,4 +1,4 @@
-/** System Time-Provider runtime.
+/** System @solidora/time runtime.
  * @module */
 export { AddonHelper } from "./addons/addon-helper.ts";
 export { AddonBase } from "./addons/addon-base.ts";

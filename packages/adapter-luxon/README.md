@@ -11,23 +11,23 @@
 [![socket](https://badge.socket.dev/npm/package/@solidora/time-adapter-luxon/latest)](https://socket.dev/npm/package/@solidora/time-adapter-luxon)
 [![npm downloads](https://img.shields.io/npm/dm/@solidora/time-adapter-luxon?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-adapter-luxon)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-adapter-luxon?activeTab=dependencies)
-[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-adapter-luxon?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Fadapter-luxon)
-[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-adapter-luxon?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Fadapter-luxon)
+[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-adapter-luxon?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-adapter-luxon)
+[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-adapter-luxon?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-adapter-luxon)
 [![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
 [![license](https://img.shields.io/npm/l/@solidora/time-adapter-luxon?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
-# [Time-Provider ~ Luxon adapter](https://github.com/solidora/time-ts)
+# [@solidora/time ~ Luxon adapter](https://github.com/solidora/time-ts)
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://solidora.github.io/time-ts/logo-with-line-dark.svg">
-    <img alt="Time-Provider" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
+    <img alt="@solidora/time" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
   </picture>
 </p>
 
 ## Description
 
-This is the [Luxon](https://moment.github.io/luxon/) adapter for [Time-Provider](https://www.npmjs.com/package/@solidora/time).
+This is the [Luxon](https://moment.github.io/luxon/) adapter for [`@solidora/time`](https://www.npmjs.com/package/@solidora/time).
 
 ## Usage
 

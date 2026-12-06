@@ -11,35 +11,35 @@
 [![socket](https://badge.socket.dev/npm/package/@solidora/time-addon-idle/latest)](https://socket.dev/npm/package/@solidora/time-addon-idle)
 [![npm downloads](https://img.shields.io/npm/dm/@solidora/time-addon-idle?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-idle)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-idle?activeTab=dependencies)
-[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-addon-idle?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-idle)
-[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-addon-idle?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-idle)
+[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-addon-idle?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-addon-idle)
+[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-addon-idle?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-addon-idle)
 [![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
 [![license](https://img.shields.io/npm/l/@solidora/time-addon-idle?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
-# [Time-Provider ~ Idle Addon](https://github.com/solidora/time-ts)
+# [@solidora/time ~ Idle Addon](https://github.com/solidora/time-ts)
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://solidora.github.io/time-ts/logo-with-line-dark.svg">
-    <img alt="Time-Provider" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
+    <img alt="@solidora/time" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
   </picture>
 </p>
 
 ## Description
 
-This is the [Idle](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestIdleCallback) addon for [Time-Provider](https://www.npmjs.com/package/@solidora/time).  
+This is the [Idle](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestIdleCallback) addon for [`@solidora/time`](https://www.npmjs.com/package/@solidora/time).  
 It adds a `scheduler.idle` facade exposing the idle callback API (`request`, cancelled via `dispose()` on the returned handle), beside the `scheduler.timers` and `scheduler.microtasks` that core already provides.
 
 Just like the adapter packages, this addon is tree-shakable.  
 It is split into a default (system/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
 
-- `@solidora/time-addon-idle` - for a **system** (real time) Time-Provider
+- `@solidora/time-addon-idle` - for a **system** (real time) time provider
   created via `@solidora/time`. `.scheduler.idle.request` passes through to the real
   `requestIdleCallback`, or throws a clear error when the host has no native equivalent (e.g.
   Safari) - `cancelIdleCallback` itself stays an internal detail; cancel by calling `dispose()` on
   the handle `.scheduler.idle.request` returns.
 - `@solidora/time-addon-idle/deterministic` - for a **deterministic**
-  Time-Provider (fixed/manual/sequential) created via
+  time provider (fixed/manual/sequential) created via
   `@solidora/time/deterministic`. Requests made through `.scheduler.idle.request` stay
   pending until a test declares the runtime idle via `.scheduler.idle.drain()`.
 

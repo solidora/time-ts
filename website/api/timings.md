@@ -49,7 +49,7 @@ interface ITimings {
 ```
 
 `timeProvider.timings` records marks (named instants) and measures (named
-timespans) on the Time-Provider's monotonic clock,
+timespans) on the time provider's monotonic clock,
 [`clock.monotonicNow()`](/api/clock):
 
 ```ts
@@ -88,11 +88,11 @@ signatures themselves (`performance.now()`, `getEntriesByName()`,
 ## Backed by the clock strategy
 
 Like `clock` and `scheduler`, `timings` is driven by whichever strategy built
-the Time-Provider:
+the time provider:
 
 - **System** — marks and measures go to the host's real `performance`
   timeline, which is process-wide: a mark recorded here is visible to
-  `performance.getEntries()` and to every other system Time-Provider in the
+  `performance.getEntries()` and to every other system time provider in the
   process, and `entries()` lists marks and measures other code recorded
   there too. Entries the host records itself (`resource`, `navigation`,
   `paint`...) are left out.
@@ -100,4 +100,4 @@ the Time-Provider:
   `monotonicNow()` moves (or stays frozen) exactly in step with the clock, so
   a measure between two marks reflects simulated time elapsed, not wall-clock
   time. Nothing here touches the global timeline, and two deterministic
-  Time-Providers never see each other's entries.
+  time providers never see each other's entries.

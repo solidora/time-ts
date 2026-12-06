@@ -1,4 +1,4 @@
-# Testing With Time-Provider
+# Testing With @solidora/time
 
 The pattern across all four strategies: production code depends on
 `ITimeProvider<TDate>` (or the narrower `IClock`/`IConverter`/`ITimers`

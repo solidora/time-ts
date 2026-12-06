@@ -41,9 +41,9 @@ are two separate interfaces rather than one with optional members.
   the composed addons. Calling it again does nothing. `[Symbol.dispose]()` does the same,
   so `using timeProvider = ...create()` disposes it at the end of the scope.
 - **`.isDisposed`** — `true` once `dispose()` has run. Scheduling on a disposed
-  Time-Provider throws.
+  `@solidora/time` throws.
 - **`.signal`** — an `AbortSignal` aborted on dispose, to tie your own work to
-  the Time-Provider's lifetime.
+  the time provider's lifetime.
 
 ## IDeterministicTimeProvider
 
@@ -98,7 +98,7 @@ them. [IConverter](/api/converter) notes the same about `ILocalOnlyConverter`.
 ## Composing with an addon
 
 `.use(addon)` on the builder, before `.create()`, widens the resulting
-Time-Provider with the addon's own extra property. An addon that schedules
+`@solidora/time` with the addon's own extra property. An addon that schedules
 callbacks widens the `scheduler` facet (e.g. `scheduler.animation` from
 `@solidora/time-addon-animation-frame`); one that doesn't adds a root
 property of its own (e.g. `eta` from `@solidora/time-addon-eta`). `clock`,

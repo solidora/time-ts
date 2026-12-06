@@ -2,7 +2,7 @@ import { defineConfig } from "vitepress";
 import { sampleTimings } from "./sample-timings.ts";
 
 export default defineConfig({
-  title: "Time-Provider",
+  title: "@solidora/time",
   description: "Solid clock. Own time. Better tests.",
   lang: "en-US",
   base: "/time-ts/",
@@ -36,8 +36,8 @@ export default defineConfig({
     ],
     ["meta", { name: "theme-color", content: "#0f766e" }],
     ["meta", { property: "og:type", content: "website" }],
-    ["meta", { property: "og:site_name", content: "Time-Provider" }],
-    ["meta", { property: "og:title", content: "Time-Provider — Time is a dependency" }],
+    ["meta", { property: "og:site_name", content: "@solidora/time" }],
+    ["meta", { property: "og:title", content: "@solidora/time — Time is a dependency" }],
     [
       "meta",
       {
@@ -91,7 +91,7 @@ export default defineConfig({
         text: "Introduction",
         collapsed: true,
         items: [
-          { text: "What is Time-Provider", link: "/guide/" },
+          { text: "What is @solidora/time", link: "/guide/" },
           { text: "Install", link: "/guide/install" },
           { text: "Quick Start", link: "/guide/quick-start" },
           { text: "Mental Model", link: "/guide/mental-model" },
@@ -117,7 +117,7 @@ export default defineConfig({
           { text: "Microtasks", link: "/guide/microtasks" },
           { text: "Timings", link: "/guide/timings" },
           { text: "Timezones & Local Time", link: "/guide/timezones" },
-          { text: "Testing With Time-Provider", link: "/guide/testing" },
+          { text: "Testing With @solidora/time", link: "/guide/testing" },
         ],
       },
       {
@@ -147,8 +147,8 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: "1. Swap the Globals", link: "/migration/" },
-          { text: "2. Use the Time-Provider API", link: "/migration/time-provider-api" },
-          { text: "3. Inject the Time-Provider", link: "/migration/injection" },
+          { text: "2. Use the time provider API", link: "/migration/time-provider-api" },
+          { text: "3. Inject the time provider", link: "/migration/injection" },
         ],
       },
       {

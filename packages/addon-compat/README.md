@@ -11,33 +11,33 @@
 [![socket](https://badge.socket.dev/npm/package/@solidora/time-addon-compat/latest)](https://socket.dev/npm/package/@solidora/time-addon-compat)
 [![npm downloads](https://img.shields.io/npm/dm/@solidora/time-addon-compat?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-compat)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200](https://www.npmjs.com/package/@solidora/time-addon-compat?activeTab=dependencies)
-[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-addon-compat?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-compat)
-[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-addon-compat?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-compat)
+[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-addon-compat?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-addon-compat)
+[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-addon-compat?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-addon-compat)
 [![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
 [![license](https://img.shields.io/npm/l/@solidora/time-addon-compat?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
-# [Time-Provider ~ Compatibility Addon](https://github.com/solidora/time-ts)
+# [@solidora/time ~ Compatibility Addon](https://github.com/solidora/time-ts)
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://solidora.github.io/time-ts/logo-with-line-dark.svg">
-    <img alt="Time-Provider" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
+    <img alt="@solidora/time" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
   </picture>
 </p>
 
 ## Description
 
-This is the compatibility addon for [Time-Provider](https://www.npmjs.com/package/@solidora/time).  
+This is the compatibility addon for [`@solidora/time`](https://www.npmjs.com/package/@solidora/time).  
 Extends the library with a `.compat` facade that exposes low-level-like methods signatures - the native-style timer calls, and the `performance` members under `.compat.performance`. Each global keeps its name, so migrating a call is a pure prefix.
 This is usefull if you want to migrate your codebase to TimeProvider while keeping your native low-level methods signatures.
 
 Just like the adapter packages, this addon is tree-shakable.  
 It is split into a default (system/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
 
-- `@solidora/time-addon-compat` - for a **system** (real time) Time-Provider
+- `@solidora/time-addon-compat` - for a **system** (real time) time provider
   created via `@solidora/time`. Timers run on real native timers.
 - `@solidora/time-addon-compat/deterministic` - for a **deterministic**
-  Time-Provider (fixed/manual/sequential) created via
+  time provider (fixed/manual/sequential) created via
   `@solidora/time/deterministic`. Timers run against that runtime's own simulated clock.
 
 ## Usage

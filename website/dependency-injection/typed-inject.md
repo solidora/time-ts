@@ -1,10 +1,10 @@
 # With typed-inject
 
-This example registers the Time-Provider as a singleton with typed-inject,
+This example registers the time provider as a singleton with typed-inject,
 through `provideFactory()`, which caches its value by default. typed-inject
 checks the injected names and types at compile time.
 
-You may want to dispose the Time-Provider when the container shuts down, so
+You may want to dispose the time provider when the container shuts down, so
 its pending timers do not run once shutdown has started. `injector.dispose()`
 does it, since it disposes every value the injector provided.
 

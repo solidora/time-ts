@@ -1,6 +1,6 @@
 # Architecture
 
-This document orients contributors to how `time-provider` turns an adapter (an
+This document orients contributors to how `@solidora/time` turns an adapter (an
 adapter for a date library) into an `ITimeProvider`. For the public API and
 the motivation behind it, see the [README](./README.md).
 
@@ -85,7 +85,7 @@ manual, how it moves.
 ## How we avoid duplication in adapters codebase
 
 Every adapter needs the same three conversions between its date library's
-value and time-provider's internal representation: to a timestamp, to a UTC
+value and `@solidora/time`'s internal representation: to a timestamp, to a UTC
 value, to a local value for a given timezone.
 
 In order to share this behavior, `core/src/types/types.ts` declares that shape once, as `ITimeConverter`:
@@ -121,7 +121,7 @@ export class FixedRuntime extends BaseFixedRuntime<Date> {
 
 Not every date library can represent an arbitrary IANA timezone. Native
 `Date` and plain `Moment.js` cannot; Day.js, Luxon, Moment.js +
-moment-timezone, and Temporal can. `time-provider` reflects this with two
+moment-timezone, and Temporal can. `@solidora/time` reflects this with two
 parallel hierarchies (`ISystemAdapter`/`IRuntime`/`IClock` vs.
 `IUtcOnlySystemAdapter`/`IUtcOnlyRuntime`/`IUtcOnlyClock`, and the same pair for
 the deterministic adapters) rather than one interface with an optional

@@ -1,4 +1,4 @@
-/** Day.js adapter for deterministic Time-Provider runtimes.
+/** Day.js adapter for deterministic time provider runtimes.
  * @module */
 import type { IDeterministicAdapter } from "@solidora/time/deterministic";
 import { DeterministicAdapter } from "./adapter/deterministic-runtimes.ts";
@@ -10,7 +10,7 @@ dayjs.extend(utc);
 dayjs.extend(timezone);
 
 /**
- * Day.js adapter for deterministic (manual/fixed/sequential) Time-Providers.
+ * Day.js adapter for deterministic (manual/fixed/sequential) time providers.
  * Supports timezones and local time. Use with `createTimeProvider.for(adapter)` from
  * `@solidora/time/deterministic`.
  */

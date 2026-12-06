@@ -1,5 +1,5 @@
 ---
-title: Playground — Time-Provider
+title: Playground — @solidora/time
 layout: page
 aside: false
 sidebar: false

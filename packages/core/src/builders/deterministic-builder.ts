@@ -226,7 +226,7 @@ class DeterministicRuntimeBuilder implements IDeterministicRuntimeBuilder {
 }
 
 /**
- * Entry point for building deterministic Time-Providers.
+ * Entry point for building deterministic time providers.
  *
  * @example
  * ```ts

@@ -49,7 +49,7 @@ available afterwards (`withTimezone`, `.create()` returning a
 `localNow()`-capable clock, etc.) depends on whether the adapter
 `supportsLocalTime`.
 
-## From the system entry point (`@solidora/time`)
+## From the system entry point (@solidora/time)
 
 Chainable off `.for(adapter)`:
 

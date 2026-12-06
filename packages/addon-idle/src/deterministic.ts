@@ -25,7 +25,7 @@ class DeterministicIdleAddonBuilder<TDate> extends AddonBuilderBase<
 }
 
 /**
- * Idle addon builder for deterministic Time-Providers. Adds `idle`, backed by the runtime's
+ * Idle addon builder for deterministic time providers. Adds `idle`, backed by the runtime's
  * tagged-timer index and drained on demand via `timeProvider.scheduler.idle.drain()`.
  * @param typeHint Unused; lets `.use()` infer `TDate`. See `AddonBuilderFactory`.
  */

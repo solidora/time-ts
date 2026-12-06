@@ -66,7 +66,7 @@ export class RuntimeBuilder implements IRuntimeBuilder {
 }
 
 /**
- * Entry point for building a system Time-Provider.
+ * Entry point for building a system time provider.
  *
  * @example
  * ```ts

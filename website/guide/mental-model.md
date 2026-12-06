@@ -56,7 +56,7 @@ for how this is verified in CI.
 Not every date library can represent an arbitrary IANA timezone: native
 `Date` and plain Moment.js cannot; Day.js, Luxon, Moment.js +
 moment-timezone, and Temporal can. Rather than one interface with an
-optional or runtime-checked `localNow()`, time-provider keeps two parallel
+optional or runtime-checked `localNow()`, `@solidora/time` keeps two parallel
 hierarchies per entry point — `ISystemAdapter`/`IRuntime`/`IClock` (or
 `IDeterministicAdapter` on the deterministic side) for "full"
 (timezone-aware) adapters, and `IUtcOnlySystemAdapter`/`IUtcOnlyRuntime`/
@@ -78,7 +78,7 @@ methods don't exist on the type, rather than throwing at runtime. See
 
 `.use(addon)`, available on either entry point's builder before `.create()`
 (or before picking a deterministic strategy), extends the resulting
-Time-Provider with an extra property beyond `clock`/`converter`/`scheduler`/
+`@solidora/time` with an extra property beyond `clock`/`converter`/`scheduler`/
 `timings` — e.g. `scheduler.animation` from
 [`@solidora/time-addon-animation-frame`](/addons/). An addon that schedules
 callbacks extends the `scheduler` facet rather than the root, so everything

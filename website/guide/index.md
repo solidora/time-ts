@@ -1,6 +1,6 @@
-# What is Time-Provider
+# What is @solidora/time
 
-Time-Provider is a DI-friendly plain object that can be used to improve time-related code testability.
+`@solidora/time` is a DI-friendly plain object that can be used to improve time-related code testability.
 
 It avoids coupling codebase to any Date library or environment's timers.
 
@@ -26,7 +26,7 @@ interface ITimeProvider<TDate> {
 Mocking `Date` (or `sinon`/`jest` fake timers) patches a global. Every piece
 of code that touches the clock during that test is affected, whether or not
 it's under test, and every test file has to remember to install and restore
-the patch. `time-provider` instead makes the clock a constructor argument —
+the patch. `@solidora/time` instead makes the clock a constructor argument —
 production code takes an `ITimeProvider`, and swaps a **system** clock for a
 **manual** or **sequential** one only in the tests that need deterministic
 time.
@@ -78,7 +78,7 @@ Six adapters plug in the date type your codebase already uses:
 ## Addons vs. adapters
 
 An **adapter** simply bridges one date library to the `ITimeProvider` pipeline.  
-An **addon** extends a built Time-Provider with an extra facade — e.g.
+An **addon** extends a built `@solidora/time` with an extra facade — e.g.
 [`@solidora/time-addon-animation-frame`](/addons/) adds a `scheduler.animation`
 property backed by the same clock strategy.  
 For more details on each, see the [Adapters](/adapters/) or [Addons](/addons/) documentation.

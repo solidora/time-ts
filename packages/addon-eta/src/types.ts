@@ -146,7 +146,7 @@ export interface IEtaTrackBuilder {
   withEstimatedDuration(expectedDurationMilliseconds: number): IDurationEtaTrackBuilder;
 }
 
-/** Adds `eta` to a composed Time-Provider. */
+/** Adds `eta` to a composed time provider. */
 export type WithEtaApi<TDate> = {
   /** ETA API facade. */
   eta: IEtaApi<TDate>;

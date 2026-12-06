@@ -1,4 +1,4 @@
-# Time-Provider
+# @solidora/time
 
 [![npm](https://img.shields.io/npm/v/@solidora%2Ftime.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time)
 [![jsr](https://img.shields.io/jsr/v/@solidora/time?cacheSeconds=43200)](https://jsr.io/@solidora/time)
@@ -16,15 +16,15 @@
 [![socket](https://badge.socket.dev/npm/package/@solidora/time/latest)](https://socket.dev/npm/package/@solidora/time)
 [![npm downloads](https://img.shields.io/npm/dm/@solidora/time?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time?activeTab=dependencies)
-[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Fcore)
-[![minified size](https://img.shields.io/bundlejs/size/@solidora/time?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Fcore)
+[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime)
+[![minified size](https://img.shields.io/bundlejs/size/@solidora/time?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime)
 [![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
 [![license](https://img.shields.io/npm/l/@solidora/time?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://solidora.github.io/time-ts/logo-with-line-dark.svg">
-    <img alt="Time-Provider" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
+    <img alt="@solidora/time" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
   </picture>
 </p>
 
@@ -42,7 +42,7 @@
 
 ## Solid clock. Own time. Better tests.
 
-Time-Provider is a plain and [DI-friendly](https://solidora.github.io/time-ts/dependency-injection/) object that can be used to improve time-related code testability.
+`@solidora/time` is a plain and [DI-friendly](https://solidora.github.io/time-ts/dependency-injection/) object that can be used to improve time-related code testability.
 
 Ready to use, fully deterministic in tests, date-library agnostic and [several times faster](https://github.com/solidora/time-ts/blob/main/BENCHMARK.md) than Jest or Sinon fake timers.
 Bring your own [date library](#available-adapters), and extend it with [addons](#available-addons)!
@@ -53,7 +53,7 @@ _Note: Non-baseline or additional features are available as [addons](#available-
 
 ## Philosophy
 
-Time-Provider makes time an explicit, injectable dependency: a single object exposing a clock, a converter, a scheduler, and timings, swappable per call site.
+`@solidora/time` makes time an explicit, injectable dependency: a single object exposing a clock, a converter, a scheduler, and timings, swappable per call site.
 
 Time is scoped per call site and never leaks into unrelated code, making tests deterministic by design. In a test, time only moves when your test moves it, and only inside the test that moves it. No global patch, no restore or cleanup step.
 
@@ -182,7 +182,7 @@ createTimeProvider
 
 Within the scope of this library, these two terms refer to different concepts.
 
-- An **adapter** allows you to connect your preferred date library to the Time-Provider core library without adding any new functionality. Its sole purpose is to bridge the two libraries.
+- An **adapter** allows you to connect your preferred date library to the `@solidora/time` core library without adding any new functionality. Its sole purpose is to bridge the two libraries.
 - An **addon**, as the name suggests, extends the library by introducing new functionality or enhancing existing facades.
 
 ### Available addons

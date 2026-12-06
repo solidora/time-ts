@@ -2,7 +2,7 @@
 
 [`@solidora/time-addon-idle`](https://www.npmjs.com/package/@solidora/time-addon-idle)
 adds a `scheduler.idle` facade exposing `request`, backed by the host's native
-`requestIdleCallback` on a system Time-Provider and by an explicit `drain()`
+`requestIdleCallback` on a system time provider and by an explicit `drain()`
 on a deterministic one. Like every [addon](/addons/) it composes in with
 `.use(addon)` and ships two entry points:
 
@@ -79,7 +79,7 @@ The system addon constructs eagerly and **throws** if the host has no
 `requestIdleCallback`/`cancelIdleCallback`. Safari has no native equivalent,
 and neither does Node.js, which exposes no such global. That surfaces at
 `.create()`, not at the first request, so a host without the API fails while
-you are building the Time-Provider rather than much later.
+you are building the time provider rather than much later.
 
 The deterministic addon never touches the host API, so it works everywhere.
 Logic written against `scheduler.idle` stays testable on a runtime that could not run
@@ -89,7 +89,7 @@ it for real.
 
 Inference covers ordinary use. If you need to write a type down, the root
 entry point exports `IIdleApi` (the `scheduler.idle` facade) and `WithIdleApi` for
-naming a Time-Provider with this addon composed in:
+naming a time provider with this addon composed in:
 
 ```ts
 import type { IIdleApi, WithIdleApi } from "@solidora/time-addon-idle";
@@ -101,7 +101,7 @@ function scheduleCleanup(tp: ITimeProvider<Date> & WithIdleApi) {
 
 `IIdleDeadline` and `IIdleRequestOptions` name the callback's argument and
 the request options. From the `/deterministic` entry point, `IIdleApi` and `WithIdleApi` add
-`drain` and `pendingCount`, so a test helper that takes a Time-Provider can drain it.
+`drain` and `pendingCount`, so a test helper that takes a time provider can drain it.
 
 The implementation classes are exported too, for the rare case of building a
 facade outside the addon pipeline: `SystemIdleScheduler` from the root entry

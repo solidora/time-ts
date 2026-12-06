@@ -240,7 +240,7 @@ describe("SystemPluggedRuntimeBuilder", () => {
       // Type-only regression check (enforced by `vp check`'s typecheck, not this test's runtime
       // assertions): PublicAddonSurface must strip .runtime/.applyToRuntime - added via
       // IWithRuntime, not IAddon itself - along with .dispose/.isDisposed, or they leak onto
-      // every composed Time-Provider's public type.
+      // every composed time provider's public type.
       const provider = createTimeProvider
         .for(fakeSystemAdapter())
         .use(fakeAddonBuilder().factory)

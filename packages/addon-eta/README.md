@@ -11,24 +11,24 @@
 [![socket](https://badge.socket.dev/npm/package/@solidora/time-addon-eta/latest)](https://socket.dev/npm/package/@solidora/time-addon-eta)
 [![npm downloads](https://img.shields.io/npm/dm/@solidora/time-addon-eta?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-eta)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-eta?activeTab=dependencies)
-[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-addon-eta?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-eta)
-[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-addon-eta?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-eta)
+[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-addon-eta?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-addon-eta)
+[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-addon-eta?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-addon-eta)
 [![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
 [![license](https://img.shields.io/npm/l/@solidora/time-addon-eta?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
-# [Time-Provider ~ ETA Addon](https://github.com/solidora/time-ts)
+# [@solidora/time ~ ETA Addon](https://github.com/solidora/time-ts)
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://solidora.github.io/time-ts/logo-with-line-dark.svg">
-    <img alt="Time-Provider" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
+    <img alt="@solidora/time" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
   </picture>
 </p>
 
 ## Description
 
 This is the ETA (estimated time of arrival) addon for
-[Time-Provider](https://www.npmjs.com/package/@solidora/time). Extends the library with an
+[`@solidora/time`](https://www.npmjs.com/package/@solidora/time). Extends the library with an
 `.eta` facade that periodically reports progress and a projected completion time for a long-running task.
 
 Three mutually exclusive ways to start a schedule:
@@ -51,9 +51,9 @@ Just like the adapter packages, this addon is tree-shakable.
 It is split into a default (system/real-time) entry point and a deterministic one, so each import
 pulls in only the code it needs:
 
-- `@solidora/time-addon-eta` - for a **system** (real time) Time-Provider created via
+- `@solidora/time-addon-eta` - for a **system** (real time) time provider created via
   `@solidora/time`. Notifications run on real native timers.
-- `@solidora/time-addon-eta/deterministic` - for a **deterministic** Time-Provider
+- `@solidora/time-addon-eta/deterministic` - for a **deterministic** `@solidora/time`
   (fixed/manual/sequential) created via `@solidora/time/deterministic`. Notifications run
   against that runtime's own simulated clock.
 

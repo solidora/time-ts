@@ -1,7 +1,7 @@
 import { createTimeProvider } from "@solidora/time";
 import { adapter } from "@solidora/time-adapter-native";
 
-/** Prints how long the process ran when it exits, measured with Time-Provider's own timings. */
+/** Prints how long the process ran when it exits, measured with @solidora/time's own timings. */
 export function logDurationOnExit(script: string): void {
   const timeProvider = createTimeProvider.for(adapter).create();
   process.on("exit", () => {

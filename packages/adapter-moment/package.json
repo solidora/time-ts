@@ -2,7 +2,7 @@
   "name": "@solidora/time-adapter-moment",
   "version": "0.1.0",
   "private": false,
-  "description": "Moment.js adapter for Time-Provider. Solid clock. Own time. Better tests.",
+  "description": "Moment.js adapter for @solidora/time. Solid clock. Own time. Better tests.",
   "keywords": [
     "clock",
     "date",

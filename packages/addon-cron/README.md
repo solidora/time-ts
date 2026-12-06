@@ -11,23 +11,23 @@
 [![socket](https://badge.socket.dev/npm/package/@solidora/time-addon-cron/latest)](https://socket.dev/npm/package/@solidora/time-addon-cron)
 [![npm downloads](https://img.shields.io/npm/dm/@solidora/time-addon-cron?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-cron)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-cron?activeTab=dependencies)
-[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-addon-cron?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-cron)
-[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-addon-cron?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-cron)
+[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-addon-cron?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-addon-cron)
+[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-addon-cron?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-addon-cron)
 [![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
 [![license](https://img.shields.io/npm/l/@solidora/time-addon-cron?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
-# [Time-Provider ~ Cron Addon](https://github.com/solidora/time-ts)
+# [@solidora/time ~ Cron Addon](https://github.com/solidora/time-ts)
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://solidora.github.io/time-ts/logo-with-line-dark.svg">
-    <img alt="Time-Provider" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
+    <img alt="@solidora/time" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
   </picture>
 </p>
 
 ## Description
 
-This is the cron scheduling addon for [Time-Provider](https://www.npmjs.com/package/@solidora/time).  
+This is the cron scheduling addon for [`@solidora/time`](https://www.npmjs.com/package/@solidora/time).  
 Extends the library with a `scheduler.cron` facade that runs a callback on a schedule described by a
 standard 5-field cron expression (`minute hour day-of-month month day-of-week`), evaluated in the
 runtime's own local timezone.
@@ -42,10 +42,10 @@ day-of-month or day-of-week counts when both are restricted. It does not support
 Just like the adapter packages, this addon is tree-shakable.  
 It is split into a default (system/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
 
-- `@solidora/time-addon-cron` - for a **system** (real time) Time-Provider
+- `@solidora/time-addon-cron` - for a **system** (real time) time provider
   created via `@solidora/time`. Schedules run on real native timers.
 - `@solidora/time-addon-cron/deterministic` - for a **deterministic**
-  Time-Provider (fixed/manual/sequential) created via
+  time provider (fixed/manual/sequential) created via
   `@solidora/time/deterministic`. Schedules run against that runtime's own
   simulated clock.
 
