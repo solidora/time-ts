@@ -19,7 +19,7 @@ interface ITimeProvider<TDate> {
 }
 ```
 
-[Compare it to Jest fake timers](https://jaenyf.github.io/time-provider/guide/vs-jest) or [Compare it to Sinon fake timers](https://jaenyf.github.io/time-provider/guide/vs-sinon).
+[Compare it to Jest fake timers](https://solidora.github.io/time-ts/guide/vs-jest) or [Compare it to Sinon fake timers](https://solidora.github.io/time-ts/guide/vs-sinon).
 
 ## Why not just mock `Date`?
 
@@ -49,7 +49,7 @@ See [Mental Model](/guide/mental-model) for how the type-level guarantees are st
 
 `@time-provider/core` ships no runtime dependencies of its own. Each plugin depends only on core and the
 one date library it adapts — see the
-[ARCHITECTURE.md](https://github.com/jaenyf/time-provider/blob/main/ARCHITECTURE.md#tree-shaking)
+[ARCHITECTURE.md](https://github.com/solidora/time-ts/blob/main/ARCHITECTURE.md#tree-shaking)
 documentation for more details.
 
 ## The four clock strategies

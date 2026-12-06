@@ -4,27 +4,27 @@
 [![jsr](https://img.shields.io/jsr/v/@time-provider/core?cacheSeconds=43200)](https://jsr.io/@time-provider/core)
 [![jsr score](https://jsr.io/badges/@time-provider/core/score)](https://jsr.io/@time-provider/core/score)
 [![types](https://img.shields.io/npm/types/@time-provider/core?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/core?activeTab=code)
-[![Node.js ^18.18 || >=20.4](https://img.shields.io/badge/node-%5E18.18%20%7C%7C%20%3E%3D20.4-blue?logo=node.js&logoColor=white&cacheSeconds=43200)](https://github.com/jaenyf/time-provider/blob/main/package.json)
+[![Node.js ^18.18 || >=20.4](https://img.shields.io/badge/node-%5E18.18%20%7C%7C%20%3E%3D20.4-blue?logo=node.js&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/package.json)
 [![Deno ~1.39.1 || >=1.43](https://img.shields.io/badge/deno-~1.39.1%20%7C%7C%20%3E%3D1.43-blue?logo=deno&logoColor=white&cacheSeconds=43200)](https://jsr.io/@time-provider/core)
-[![module ESM + CJS](https://img.shields.io/badge/module-ESM%20%2B%20CJS-blue?logo=javascript&logoColor=white&cacheSeconds=43200)](https://github.com/jaenyf/time-provider/blob/main/packages/core/package.json)
-[![CodeQL](https://img.shields.io/badge/CodeQL-enabled-blue?logo=github&cacheSeconds=43200)](https://github.com/jaenyf/time-provider)
-[![check](https://github.com/jaenyf/time-provider/actions/workflows/check.yml/badge.svg)](https://github.com/jaenyf/time-provider/actions/workflows/check.yml)
-[![codecov](https://codecov.io/gh/jaenyf/time-provider/graph/badge.svg)](https://codecov.io/gh/jaenyf/time-provider)
-[![tests](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/jaenyf/5c996e614c598efb1231d96c28444493/raw/time-provider-tests-count-badge.json&cacheSeconds=43200)](https://github.com/jaenyf/time-provider/actions/workflows/check.yml)
-[![mutation score](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/jaenyf/5c996e614c598efb1231d96c28444493/raw/time-provider-mutation-score-badge.json&cacheSeconds=43200)](https://github.com/jaenyf/time-provider/actions/workflows/check.yml)
-[![CRAP score](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/jaenyf/5c996e614c598efb1231d96c28444493/raw/time-provider-crap-score-badge.json&cacheSeconds=43200)](https://github.com/jaenyf/time-provider/actions/workflows/check.yml)
+[![module ESM + CJS](https://img.shields.io/badge/module-ESM%20%2B%20CJS-blue?logo=javascript&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/core/package.json)
+[![CodeQL](https://img.shields.io/badge/CodeQL-enabled-blue?logo=github&cacheSeconds=43200)](https://github.com/solidora/time-ts)
+[![check](https://github.com/solidora/time-ts/actions/workflows/check.yml/badge.svg)](https://github.com/solidora/time-ts/actions/workflows/check.yml)
+[![codecov](https://codecov.io/gh/solidora/time-ts/graph/badge.svg)](https://codecov.io/gh/solidora/time-ts)
+[![tests](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/jaenyf/5c996e614c598efb1231d96c28444493/raw/time-provider-tests-count-badge.json&cacheSeconds=43200)](https://github.com/solidora/time-ts/actions/workflows/check.yml)
+[![mutation score](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/jaenyf/5c996e614c598efb1231d96c28444493/raw/time-provider-mutation-score-badge.json&cacheSeconds=43200)](https://github.com/solidora/time-ts/actions/workflows/check.yml)
+[![CRAP score](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/jaenyf/5c996e614c598efb1231d96c28444493/raw/time-provider-crap-score-badge.json&cacheSeconds=43200)](https://github.com/solidora/time-ts/actions/workflows/check.yml)
 [![socket](https://badge.socket.dev/npm/package/@time-provider/core/latest)](https://socket.dev/npm/package/@time-provider/core)
 [![npm downloads](https://img.shields.io/npm/dm/@time-provider/core?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/core)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/core?activeTab=dependencies)
 [![unpacked-size](https://img.shields.io/npm/unpacked-size/@time-provider/core?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Fcore)
 [![minified size](https://img.shields.io/bundlejs/size/@time-provider/core?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Fcore)
 [![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
-[![license](https://img.shields.io/npm/l/@time-provider/core?cacheSeconds=43200)](https://github.com/jaenyf/time-provider/blob/main/LICENSE)
+[![license](https://img.shields.io/npm/l/@time-provider/core?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://jaenyf.github.io/time-provider/logo-with-line-dark.svg">
-    <img alt="Time-Provider" src="https://jaenyf.github.io/time-provider/logo-with-line-light.svg" width="172">
+    <source media="(prefers-color-scheme: dark)" srcset="https://solidora.github.io/time-ts/logo-with-line-dark.svg">
+    <img alt="Time-Provider" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
   </picture>
 </p>
 
@@ -42,12 +42,12 @@
 
 ## Solid clock. Own time. Better tests.
 
-Time-Provider is a plain and [DI-friendly](https://jaenyf.github.io/time-provider/dependency-injection/) object that can be used to improve time-related code testability.
+Time-Provider is a plain and [DI-friendly](https://solidora.github.io/time-ts/dependency-injection/) object that can be used to improve time-related code testability.
 
-Ready to use, fully deterministic in tests, date-library agnostic and [several times faster](https://github.com/jaenyf/time-provider/blob/main/BENCHMARK.md) than Jest or Sinon fake timers.
+Ready to use, fully deterministic in tests, date-library agnostic and [several times faster](https://github.com/solidora/time-ts/blob/main/BENCHMARK.md) than Jest or Sinon fake timers.
 Bring your own [date library](#available-plugins), and extend it with [addons](#available-addons)!
 
-[Compare it to Jest fake timers](https://jaenyf.github.io/time-provider/guide/vs-jest) or [compare it to Sinon fake timers](https://jaenyf.github.io/time-provider/guide/vs-sinon).
+[Compare it to Jest fake timers](https://solidora.github.io/time-ts/guide/vs-jest) or [compare it to Sinon fake timers](https://solidora.github.io/time-ts/guide/vs-sinon).
 
 _Note: Non-baseline or additional features are available as [addons](#available-addons)._
 
@@ -227,13 +227,13 @@ _Note: **idle callbacks** and **animation-frame requests** are available as [add
 
 ## Learn more
 
-- [Guide](https://jaenyf.github.io/time-provider/guide/) - Read the guide
-- [API](https://jaenyf.github.io/time-provider/api/) - Browse the library API
-- [ARCHITECTURE.md](https://github.com/jaenyf/time-provider/blob/main/ARCHITECTURE.md) - how the packages fit together, the plugin/adapter model, why native `Date` and plain Moment.js are UTC-only.
-- [CONTRIBUTING.md](https://github.com/jaenyf/time-provider/blob/main/CONTRIBUTING.md) - development setup, workflow, reporting bugs/features.
-- [BENCHMARK.md](https://github.com/jaenyf/time-provider/blob/main/BENCHMARK.md) - faster than Jest/Sinon fake timers.
+- [Guide](https://solidora.github.io/time-ts/guide/) - Read the guide
+- [API](https://solidora.github.io/time-ts/api/) - Browse the library API
+- [ARCHITECTURE.md](https://github.com/solidora/time-ts/blob/main/ARCHITECTURE.md) - how the packages fit together, the plugin/adapter model, why native `Date` and plain Moment.js are UTC-only.
+- [CONTRIBUTING.md](https://github.com/solidora/time-ts/blob/main/CONTRIBUTING.md) - development setup, workflow, reporting bugs/features.
+- [BENCHMARK.md](https://github.com/solidora/time-ts/blob/main/BENCHMARK.md) - faster than Jest/Sinon fake timers.
 - Per-package README (`packages/<name>/README.md`) for adapter-specific notes.
-- [CHANGELOG.md](https://github.com/jaenyf/time-provider/blob/main/CHANGELOG.md) - changes log from the core library and all plugins.
+- [CHANGELOG.md](https://github.com/solidora/time-ts/blob/main/CHANGELOG.md) - changes log from the core library and all plugins.
 
 ## Minimum requirements
 

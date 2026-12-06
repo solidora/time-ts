@@ -61,7 +61,7 @@ export function testFixedRuntime<TDate>(
     describe("timers", () => {
       testTimers(() => createSUT().scheduler.timers, true);
       describe("issue#57", () => {
-        //see: https://github.com/jaenyf/time-provider/issues/57
+        //see: https://github.com/solidora/time-ts/issues/57
         test.each([0, -1, -100])(
           "a zero-or-negative-delay timeout should not fire",
           (delay: number) => {

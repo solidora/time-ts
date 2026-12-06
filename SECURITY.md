@@ -83,7 +83,7 @@ fixes; there are no maintained long-term-support branches.
 Please responsibly report suspected security vulnerabilities privately, not through a public
 issue, using GitHub's private vulnerability reporting:
 
-1. Go to the [Security tab](https://github.com/jaenyf/time-provider/security)
+1. Go to the [Security tab](https://github.com/solidora/time-ts/security)
    of this repository.
 2. Click **Report a vulnerability**.
 3. Include the affected package(s) and version(s), a description of the

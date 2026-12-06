@@ -235,5 +235,5 @@ built-in adapter, so it drops straight into the corresponding
 For a complete worked example, read any of the built-in plugins' source —
 `plugin-native` is the shortest (UTC-only), `plugin-dayjs` the shortest
 full (timezone-aware) one — in the
-[`packages/`](https://github.com/jaenyf/time-provider/tree/main/packages)
+[`packages/`](https://github.com/solidora/time-ts/tree/main/packages)
 directory of the repository.

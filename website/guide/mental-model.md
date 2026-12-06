@@ -48,7 +48,7 @@ bundle that only ever imports `@time-provider/core` and
 `@time-provider/plugin-native` never pulls in the fixed/manual/sequential
 runtime code at all, since bundlers can tree-shake an entry point that's
 never imported. See the package's own
-[ARCHITECTURE.md](https://github.com/jaenyf/time-provider/blob/main/ARCHITECTURE.md#tree-shaking)
+[ARCHITECTURE.md](https://github.com/solidora/time-ts/blob/main/ARCHITECTURE.md#tree-shaking)
 for how this is verified in CI.
 
 ## Two plugin hierarchies, on purpose
@@ -87,5 +87,5 @@ bridges a date library in; an addon adds new surface area to what
 `.create()` returns.
 
 Further reading: the repository's
-[ARCHITECTURE.md](https://github.com/jaenyf/time-provider/blob/main/ARCHITECTURE.md)
+[ARCHITECTURE.md](https://github.com/solidora/time-ts/blob/main/ARCHITECTURE.md)
 goes deeper into the runtime/converter plumbing shared across plugins.

@@ -102,7 +102,7 @@ const times: Record<string, Record<string, number[]>> = JSON.parse(readFileSync(
 const commit = execFileSync("git", ["rev-parse", "--short=7", "HEAD"], { encoding: "utf8" }).trim();
 const commonVersions = [
   `node ${process.version}`,
-  `@time-provider/core v${version("@time-provider/core")} (from main, [${commit}](https://github.com/jaenyf/time-provider/commit/${commit}))`,
+  `@time-provider/core v${version("@time-provider/core")} (from main, [${commit}](https://github.com/solidora/time-ts/commit/${commit}))`,
 ];
 const measuredOn = new Date().toISOString().slice(0, 10);
 

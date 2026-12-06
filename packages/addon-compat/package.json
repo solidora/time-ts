@@ -33,15 +33,15 @@
     "timers",
     "typescript"
   ],
-  "homepage": "https://jaenyf.github.io/time-provider/",
+  "homepage": "https://solidora.github.io/time-ts/",
   "bugs": {
-    "url": "https://github.com/jaenyf/time-provider/issues"
+    "url": "https://github.com/solidora/time-ts/issues"
   },
   "license": "MIT",
   "author": "jaenyf",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jaenyf/time-provider.git"
+    "url": "git+https://github.com/solidora/time-ts.git"
   },
   "files": [
     "dist"

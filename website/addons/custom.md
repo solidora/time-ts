@@ -236,7 +236,7 @@ method that would shadow an existing builder member fails at composition
 instead of silently taking its place.
 
 For a complete worked example, read the built-in addons' source: the
-[`@time-provider/addon-animation-frame` source](https://github.com/jaenyf/time-provider/tree/main/packages/addon-animation-frame/src)
+[`@time-provider/addon-animation-frame` source](https://github.com/solidora/time-ts/tree/main/packages/addon-animation-frame/src)
 covers two different entry points and a configurable builder, and
-[`@time-provider/addon-cron`](https://github.com/jaenyf/time-provider/tree/main/packages/addon-cron/src)
+[`@time-provider/addon-cron`](https://github.com/solidora/time-ts/tree/main/packages/addon-cron/src)
 the shared-factory shape.

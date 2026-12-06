@@ -25,7 +25,7 @@ hero:
       link: /guide/
     - theme: alt
       text: GitHub
-      link: https://github.com/jaenyf/time-provider
+      link: https://github.com/solidora/time-ts
 features:
   - title: Tree-shakable
     link: guide/mental-model#two-entry-points-on-purpose

@@ -5,10 +5,10 @@ export default defineConfig({
   title: "Time-Provider",
   description: "Solid clock. Own time. Better tests.",
   lang: "en-US",
-  base: "/time-provider/",
+  base: "/time-ts/",
   cleanUrls: true,
   lastUpdated: true,
-  sitemap: { hostname: "https://jaenyf.github.io/time-provider/" },
+  sitemap: { hostname: "https://solidora.github.io/time-ts/" },
   vite: {
     plugins: [sampleTimings()],
     build: {
@@ -20,7 +20,7 @@ export default defineConfig({
       "link",
       {
         rel: "icon",
-        href: "/time-provider/favicon-light.svg",
+        href: "/time-ts/favicon-light.svg",
         type: "image/svg+xml",
         media: "(prefers-color-scheme: light)",
       },
@@ -29,7 +29,7 @@ export default defineConfig({
       "link",
       {
         rel: "icon",
-        href: "/time-provider/favicon-dark.svg",
+        href: "/time-ts/favicon-dark.svg",
         type: "image/svg+xml",
         media: "(prefers-color-scheme: dark)",
       },
@@ -50,9 +50,9 @@ export default defineConfig({
   themeConfig: {
     logo: { light: "/logo-light.svg", dark: "/logo-dark.svg" },
     search: { provider: "local" },
-    socialLinks: [{ icon: "github", link: "https://github.com/jaenyf/time-provider" }],
+    socialLinks: [{ icon: "github", link: "https://github.com/solidora/time-ts" }],
     editLink: {
-      pattern: "https://github.com/jaenyf/time-provider/edit/main/website/:path",
+      pattern: "https://github.com/solidora/time-ts/edit/main/website/:path",
       text: "Edit this page on GitHub",
     },
     nav: [
@@ -66,22 +66,22 @@ export default defineConfig({
         items: [
           { text: "NPM", link: "https://www.npmjs.com/package/@time-provider/core" },
           { text: "JSR", link: "https://jsr.io/@time-provider/core" },
-          { text: "GitHub", link: "https://github.com/jaenyf/time-provider" },
+          { text: "GitHub", link: "https://github.com/solidora/time-ts" },
           {
             text: "Changelog",
-            link: "https://github.com/jaenyf/time-provider/blob/main/CHANGELOG.md",
+            link: "https://github.com/solidora/time-ts/blob/main/CHANGELOG.md",
           },
           {
             text: "Architecture",
-            link: "https://github.com/jaenyf/time-provider/blob/main/ARCHITECTURE.md",
+            link: "https://github.com/solidora/time-ts/blob/main/ARCHITECTURE.md",
           },
           {
             text: "Contributing",
-            link: "https://github.com/jaenyf/time-provider/blob/main/CONTRIBUTING.md",
+            link: "https://github.com/solidora/time-ts/blob/main/CONTRIBUTING.md",
           },
           {
             text: "Benchmark",
-            link: "https://github.com/jaenyf/time-provider/blob/main/BENCHMARK.md",
+            link: "https://github.com/solidora/time-ts/blob/main/BENCHMARK.md",
           },
         ],
       },
