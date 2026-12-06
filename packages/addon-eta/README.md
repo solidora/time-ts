@@ -47,7 +47,7 @@ notification by itself. Notifications are delivered strictly on the configured i
 (`withNotificationInterval`, defaulting to 1000ms), decoupling how often progress is reported from
 how often a consumer is notified.
 
-Just like the plugin packages, this addon is tree-shakable.  
+Just like the adapter packages, this addon is tree-shakable.  
 It is split into a default (system/real-time) entry point and a deterministic one, so each import
 pulls in only the code it needs:
 
@@ -61,10 +61,10 @@ pulls in only the code it needs:
 
 ```ts
 import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { adapter } from "@time-provider/adapter-native";
 import { addon } from "@time-provider/addon-eta";
 
-const timeProvider = createTimeProvider.for(plugin).use(addon).create();
+const timeProvider = createTimeProvider.for(adapter).use(addon).create();
 
 const tracker = timeProvider.eta
   .estimate()

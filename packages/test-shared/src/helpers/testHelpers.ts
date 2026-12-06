@@ -3,27 +3,27 @@ import {
   createTimeProvider,
   type EpochMilliseconds,
   type IClock,
-  type ISystemPlugin,
+  type ISystemAdapter,
   type ISystemPluggedRuntimeBuilder,
-  type IUtcOnlySystemPlugin,
+  type IUtcOnlySystemAdapter,
   type TimezoneDefinition,
 } from "@time-provider/core";
 import {
   createTimeProvider as createDeterministicTimeProvider,
-  type IDeterministicPlugin,
+  type IDeterministicAdapter,
   type IDeterministicPluggedRuntimeBuilder,
-  type IUtcOnlyDeterministicPlugin,
+  type IUtcOnlyDeterministicAdapter,
 } from "@time-provider/core/deterministic";
 
 /**
  * Helps getting a wide builder by casting over a discriminant.
- * `createTimeProvider.for()`'s overloads collapse to the narrower IUtcOnlySystemPlugin one which is wrong.
+ * `createTimeProvider.for()`'s overloads collapse to the narrower IUtcOnlySystemAdapter one which is wrong.
  */
 export function getBuilderFor<TDate>(
-  plugin: ISystemPlugin<TDate> | IUtcOnlySystemPlugin<TDate>,
+  adapter: ISystemAdapter<TDate> | IUtcOnlySystemAdapter<TDate>,
 ): ISystemPluggedRuntimeBuilder<TDate> {
   return (
-    plugin.supportsLocalTime ? createTimeProvider.for(plugin) : createTimeProvider.for(plugin)
+    adapter.supportsLocalTime ? createTimeProvider.for(adapter) : createTimeProvider.for(adapter)
   ) as ISystemPluggedRuntimeBuilder<TDate>;
 }
 
@@ -31,12 +31,12 @@ export function getBuilderFor<TDate>(
  * Same widening as `getBuilderFor`, for the deterministic builder.
  */
 export function getDeterministicBuilderFor<TDate>(
-  plugin: IDeterministicPlugin<TDate> | IUtcOnlyDeterministicPlugin<TDate>,
+  adapter: IDeterministicAdapter<TDate> | IUtcOnlyDeterministicAdapter<TDate>,
 ): IDeterministicPluggedRuntimeBuilder<TDate> {
   return (
-    plugin.supportsLocalTime
-      ? createDeterministicTimeProvider.for(plugin)
-      : createDeterministicTimeProvider.for(plugin)
+    adapter.supportsLocalTime
+      ? createDeterministicTimeProvider.for(adapter)
+      : createDeterministicTimeProvider.for(adapter)
   ) as IDeterministicPluggedRuntimeBuilder<TDate>;
 }
 

@@ -30,7 +30,7 @@ with a deterministic clock, whichever container the app uses:
 
 ```ts
 import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin as nativeDateAdapter } from "@time-provider/plugin-native/deterministic";
+import { adapter as nativeDateAdapter } from "@time-provider/adapter-native/deterministic";
 
 it("sends the reminder after five minutes", () => {
   using timeProvider = createTimeProvider.for(nativeDateAdapter).asManual().create();

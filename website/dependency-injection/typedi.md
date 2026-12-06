@@ -10,7 +10,7 @@ its pending timers do not run once shutdown has started. TypeDI never calls
 ```ts
 import { Container, Inject, Service, Token } from "typedi";
 import { createTimeProvider, type IUtcOnlyTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { adapter } from "@time-provider/adapter-native";
 
 export const TIME_PROVIDER = new Token<IUtcOnlyTimeProvider<Date>>("TimeProvider");
 
@@ -20,7 +20,7 @@ export class ReminderService {
   // ...
 }
 
-Container.set({ id: TIME_PROVIDER, factory: () => createTimeProvider.for(plugin).create() });
+Container.set({ id: TIME_PROVIDER, factory: () => createTimeProvider.for(adapter).create() });
 
 // on shutdown
 Container.get(TIME_PROVIDER).dispose();

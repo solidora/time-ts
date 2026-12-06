@@ -21,7 +21,7 @@ first to avoid filing a duplicate, then:
   Describe the problem you're trying to solve rather than just the API you
   have in mind - it's easier to evaluate and may already be solvable another
   way. Requesting a new date-library adapter, or a new addon, fits here too;
-  see [ARCHITECTURE.md](./ARCHITECTURE.md) for what a plugin has to implement
+  see [ARCHITECTURE.md](./ARCHITECTURE.md) for what an adapter has to implement
   and how an addon attaches to a runtime, if you want to gauge the shape of
   the work yourself.
 - **Something else, or neither template fits:** open a blank issue.
@@ -89,7 +89,7 @@ from the repo root.
    vp run ready
    ```
 5. Commit using [Conventional Commits](https://www.conventionalcommits.org/)
-   (e.g. `feat(plugin-luxon): ...`, `fix(core): ...`). This is enforced by
+   (e.g. `feat(adapter-luxon): ...`, `fix(core): ...`). This is enforced by
    commitlint, both as a local commit-msg hook and in CI, and the commit
    history drives automated versioning and the changelog (see
    [Releasing](#releasing)).
@@ -117,7 +117,7 @@ from the repo root.
   `esModuleInterop`) with those compilers. Only addon-cron needs 5.4
   (`NoInfer`), so the 5.2 configs shim it. When a floor moves, change the
   `typescript-5.x` alias, its configs and scripts with the READMEs.
-- **`@time-provider/core` has zero runtime dependencies**, each plugin
+- **`@time-provider/core` has zero runtime dependencies**, each adapter
   depends only on `core` and the date library it adapts, and each addon
   depends only on `core`. Don't add a new runtime dependency without a strong
   reason.
@@ -127,22 +127,22 @@ from the repo root.
 We use [Vitest](https://vitest.dev/) via `vp test`.
 
 - Every bug fix needs a regression test.
-- A change to a plugin's runtime behavior should be added to the shared spec
-  in `packages/test-shared` (run against every plugin) rather than to a
-  single plugin's test file, unless the behavior is genuinely
-  plugin-specific.
-- A new plugin needs an entry in `packages/test` (unit-level, against
+- A change to an adapter's runtime behavior should be added to the shared spec
+  in `packages/test-shared` (run against every adapter) rather than to a
+  single adapter's test file, unless the behavior is genuinely
+  adapter-specific.
+- A new adapter needs an entry in `packages/test` (unit-level, against
   source) and `packages/test-e2e` (a smoke test against the built `dist`
   output).
 - A new addon needs its own suite under `packages/<addon>/test/` and a
   `packages/test-treeshake` fixture pair (`fixtures/with-<addon>-addon/`),
-  proving each entry point pulls in only its own code. Behavior every plugin
+  proving each entry point pulls in only its own code. Behavior every adapter
   has to keep working once the addon is composed belongs in the shared spec,
   next to the cron addon's.
 
 ## Adding a package
 
-A new plugin or addon publishes to npm and to [JSR](https://jsr.io/@time-provider),
+A new adapter or addon publishes to npm and to [JSR](https://jsr.io/@time-provider),
 so beyond its `src/`, its tests and its README it needs:
 
 - a `deno.json` carrying `name`, `version`, `exports` and `publish.include`, kept
@@ -205,6 +205,6 @@ independently of whatever is queued on `main`.
 ## Project Structure
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md) for how the packages fit together:
-the core abstractions, the plugin/adapter pattern, how an addon attaches its
-facade to a runtime, why "full" and "UTC-only" plugins are separate interface
+the core abstractions, the adapter pattern, how an addon attaches its
+facade to a runtime, why "full" and "UTC-only" adapters are separate interface
 hierarchies, and how the test suites are organized.

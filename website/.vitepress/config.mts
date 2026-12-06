@@ -58,7 +58,7 @@ export default defineConfig({
     nav: [
       { text: "Guide", link: "/guide/" },
       { text: "Playground", link: "/playground" },
-      { text: "Plugins", link: "/plugins/" },
+      { text: "Adapters", link: "/adapters/" },
       { text: "Addons", link: "/addons/" },
       { text: "API", link: "/api/" },
       {
@@ -152,17 +152,17 @@ export default defineConfig({
         ],
       },
       {
-        text: "Plugins (Adapters)",
+        text: "Adapters",
         collapsed: true,
         items: [
-          { text: "Overview", link: "/plugins/" },
-          { text: "Native Date", link: "/plugins/native" },
-          { text: "Day.js", link: "/plugins/dayjs" },
-          { text: "Luxon", link: "/plugins/luxon" },
-          { text: "Moment.js", link: "/plugins/moment" },
-          { text: "Moment.js + moment-timezone", link: "/plugins/moment-timezone" },
-          { text: "Temporal", link: "/plugins/temporal" },
-          { text: "Writing a Custom Plugin", link: "/plugins/custom" },
+          { text: "Overview", link: "/adapters/" },
+          { text: "Native Date", link: "/adapters/native" },
+          { text: "Day.js", link: "/adapters/dayjs" },
+          { text: "Luxon", link: "/adapters/luxon" },
+          { text: "Moment.js", link: "/adapters/moment" },
+          { text: "Moment.js + moment-timezone", link: "/adapters/moment-timezone" },
+          { text: "Temporal", link: "/adapters/temporal" },
+          { text: "Writing a Custom Adapter", link: "/adapters/custom" },
         ],
       },
       {

@@ -31,15 +31,15 @@ interface IClock<TDate> extends IUtcOnlyClock<TDate>, ILocalOnlyClock<TDate> {}
 `IMonotonicClock`, `IUtcOnlyClock` and `ILocalOnlyClock` are **not exported** — they are shown here
 because they are part of the public API surface, not because you can import
 them: they are the shape your `timeProvider.clock` actually has, and which of
-their members exists depends on the plugin. You will see these names in editor
+their members exists depends on the adapter. You will see these names in editor
 tooltips and type errors, which is why they are documented under them. To write
 one down, derive it — see [Naming these types](#naming-these-types).
 
-- **`utcNow()`** — the current instant, in UTC, as the plugin's `TDate`.
+- **`utcNow()`** — the current instant, in UTC, as the adapter's `TDate`.
   Always available. On a sequential clock this read is what consumes the next
   queued instant, and may run due timer callbacks as a side effect.
 - **`localNow()`** — the current instant, rendered in the clock's
-  configured local timezone. Only on timezone-aware plugins (`IClock`, not
+  configured local timezone. Only on timezone-aware adapters (`IClock`, not
   `IUtcOnlyClock`) — see [Timezones & Local Time](/guide/timezones). If no
   timezone was ever configured, assumes `"Etc/UTC"`. Consumes a sequential
   instant just like `utcNow()`.
@@ -105,7 +105,7 @@ interface IMovable<TSelf, TDate> {
 ```
 
 Only on a manual clock (see [Manual Clock](/guide/manual-clock)) —
-`IManualClock` from a timezone-aware plugin, `IUtcOnlyManualClock` from a
+`IManualClock` from a timezone-aware adapter, `IUtcOnlyManualClock` from a
 UTC-only one. `IMoveSpec`, `IMoveOptions` and `IAdvanceOptions` are exported
 from `@time-provider/core`; the other names are not. They describe what
 `.asManual()....create()` hands you, so they belong in the reference even
@@ -142,7 +142,7 @@ narrower type than any annotation you could write, and it carries the extras
 composed in by any [addons](/addons/), which an annotation drops:
 
 ```ts
-using timeProvider = createTimeProvider.for(plugin).use(addon).asManual().create();
+using timeProvider = createTimeProvider.for(adapter).use(addon).asManual().create();
 // clock.moveBy(), plus the addon's own facade, both inferred
 ```
 
@@ -162,7 +162,7 @@ function movePastRetry(clock: ManualClock, spec: MoveSpec) {
 }
 ```
 
-Use `IUtcOnlyManualTimeProvider` instead for a UTC-only plugin. To name a
+Use `IUtcOnlyManualTimeProvider` instead for a UTC-only adapter. To name a
 provider that has an addon composed in, intersect with the addon's own exported
 shape — e.g. `IManualTimeProvider<Date> & WithCronApi` from
 `@time-provider/addon-cron`.

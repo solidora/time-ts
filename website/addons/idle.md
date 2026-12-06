@@ -8,10 +8,10 @@ on a deterministic one. Like every [addon](/addons/) it composes in with
 
 ```ts
 import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { adapter } from "@time-provider/adapter-native";
 import { addon } from "@time-provider/addon-idle";
 
-const timeProvider = createTimeProvider.for(plugin).use(addon).create();
+const timeProvider = createTimeProvider.for(adapter).use(addon).create();
 
 const handle = timeProvider.scheduler.idle.request(() => reindexSearchCache());
 handle.dispose();
@@ -36,10 +36,10 @@ one on its own:
 
 ```ts
 import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+import { adapter } from "@time-provider/adapter-native/deterministic";
 import { addon } from "@time-provider/addon-idle/deterministic";
 
-const timeProvider = createTimeProvider.for(plugin).use(addon).asManual().create();
+const timeProvider = createTimeProvider.for(adapter).use(addon).asManual().create();
 
 const ran: string[] = [];
 timeProvider.scheduler.idle.request(() => ran.push("first"));
@@ -114,7 +114,7 @@ Compose [`addon-compat`](/addons/compat) before this one and it also gets
 `request` and to the handle's `dispose()`:
 
 ```ts
-const tp = createTimeProvider.for(plugin).use(compat).use(addon).create();
+const tp = createTimeProvider.for(adapter).use(compat).use(addon).create();
 tp.compat.cancelIdleCallback(tp.compat.requestIdleCallback(() => reconcile()));
 ```
 

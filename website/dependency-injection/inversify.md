@@ -10,7 +10,7 @@ does it when `container.unbindAll()` runs.
 ```ts
 import { Container, inject, injectable } from "inversify";
 import { createTimeProvider, type IUtcOnlyTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { adapter } from "@time-provider/adapter-native";
 
 export const TIME_PROVIDER = Symbol("TimeProvider");
 
@@ -23,7 +23,7 @@ export class ReminderService {
 export const container = new Container();
 container
   .bind<IUtcOnlyTimeProvider<Date>>(TIME_PROVIDER)
-  .toDynamicValue(() => createTimeProvider.for(plugin).create())
+  .toDynamicValue(() => createTimeProvider.for(adapter).create())
   .inSingletonScope()
   .onDeactivation((timeProvider) => timeProvider.dispose());
 container.bind(ReminderService).toSelf();

@@ -7,9 +7,9 @@ timers.
 
 ```ts
 import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { adapter } from "@time-provider/adapter-native";
 
-const timeProvider = createTimeProvider.for(plugin).create();
+const timeProvider = createTimeProvider.for(adapter).create();
 
 timeProvider.clock.utcNow(); // real "now", as a Date
 timeProvider.scheduler.timers.once({ seconds: 1 }, () => console.log("fired")); // fires ~1s later, for real

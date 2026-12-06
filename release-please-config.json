@@ -36,29 +36,29 @@
       "release-type": "node",
       "component": "core"
     },
-    "packages/plugin-dayjs": {
+    "packages/adapter-dayjs": {
       "release-type": "node",
-      "component": "plugin-dayjs"
+      "component": "adapter-dayjs"
     },
-    "packages/plugin-luxon": {
+    "packages/adapter-luxon": {
       "release-type": "node",
-      "component": "plugin-luxon"
+      "component": "adapter-luxon"
     },
-    "packages/plugin-moment": {
+    "packages/adapter-moment": {
       "release-type": "node",
-      "component": "plugin-moment"
+      "component": "adapter-moment"
     },
-    "packages/plugin-moment-timezone": {
+    "packages/adapter-moment-timezone": {
       "release-type": "node",
-      "component": "plugin-moment-timezone"
+      "component": "adapter-moment-timezone"
     },
-    "packages/plugin-native": {
+    "packages/adapter-native": {
       "release-type": "node",
-      "component": "plugin-native"
+      "component": "adapter-native"
     },
-    "packages/plugin-temporal": {
+    "packages/adapter-temporal": {
       "release-type": "node",
-      "component": "plugin-temporal"
+      "component": "adapter-temporal"
     }
   }
 }

@@ -16,7 +16,7 @@ type FakeRuntime = IRuntime<unknown> & {
 /*
  * applyToSystem only touches what it's documented to (define `.animation`),
  * so a minimal object satisfies it for a focused unit test without needing a
- * real plugin/runtime - the cast is safe because these tests never exercise
+ * real adapter/runtime - the cast is safe because these tests never exercise
  * anything else on the fake runtime.
  */
 function fakeSystemRuntime(): FakeRuntime {

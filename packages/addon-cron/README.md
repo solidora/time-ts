@@ -39,7 +39,7 @@ case-insensitive), the `7` Sunday alias, and the POSIX quirk where a match on ei
 day-of-month or day-of-week counts when both are restricted. It does not support seconds, or the
 `L`/`W`/`#` special characters some cron implementations add.
 
-Just like the plugin packages, this addon is tree-shakable.  
+Just like the adapter packages, this addon is tree-shakable.  
 It is split into a default (system/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
 
 - `@time-provider/addon-cron` - for a **system** (real time) Time-Provider
@@ -54,14 +54,14 @@ It is split into a default (system/real-time) entry point and a deterministic on
 ```ts
 import { createTimeProvider } from "@time-provider/core";
 import { createTimeProvider as createDeterministicTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native";
-import { plugin as deterministicPlugin } from "@time-provider/plugin-native/deterministic";
+import { adapter } from "@time-provider/adapter-native";
+import { adapter as deterministicAdapter } from "@time-provider/adapter-native/deterministic";
 import { addon } from "@time-provider/addon-cron";
 import { addon as deterministicAddon } from "@time-provider/addon-cron/deterministic";
 
 // System: runs on real native timers, in the runtime's local timezone.
 const timeProvider = createTimeProvider
-  .for(plugin)
+  .for(adapter)
   .use(addon)
   .withTimezone("Europe/Paris")
   .create();
@@ -73,7 +73,7 @@ handle.dispose();
 
 // Deterministic: runs against the runtime's own simulated clock.
 using manual = createDeterministicTimeProvider
-  .for(deterministicPlugin)
+  .for(deterministicAdapter)
   .use(deterministicAddon)
   .asManual()
   .withInitialTime("2024-01-01T00:00:00.000Z")

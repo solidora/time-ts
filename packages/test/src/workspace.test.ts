@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, test } from "vite-plus/test";
 
 /**
- * Guards the workspace metadata that nothing else checks: the peer ranges every plugin and
+ * Guards the workspace metadata that nothing else checks: the peer ranges every adapter and
  * addon declares on `@time-provider/core`, the Node floor every published package states, the
  * keyword and README badges each one needs to be findable and correct on npm, the release
  * registration a package needs to be publishable at all, and the branch types the docs promise
@@ -70,7 +70,7 @@ describe("workspace manifests", () => {
   });
 
   describe("keywords", () => {
-    const subjectOf = (packageName: string) => packageName.replace(/^(plugin|addon)-/, "");
+    const subjectOf = (packageName: string) => packageName.replace(/^(adapter|addon)-/, "");
 
     test.each(manifests.filter(([name]) => name !== subjectOf(name)))(
       "%s names its own subject",

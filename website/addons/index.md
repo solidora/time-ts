@@ -1,6 +1,6 @@
 # Addons (Extensions) — Overview
 
-A **plugin** only ever bridges a date library into the `ITimeProvider`
+An **adapter** only ever bridges a date library into the `ITimeProvider`
 pipeline — it adds no new functionality. An **addon** extends the
 Time-Provider a builder produces with an extra property, composed in with
 `.use(addon)` before `.create()` (or before picking a deterministic
@@ -8,10 +8,10 @@ strategy):
 
 ```ts
 import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { adapter } from "@time-provider/adapter-native";
 import { addon } from "@time-provider/addon-animation-frame";
 
-const timeProvider = createTimeProvider.for(plugin).use(addon).create();
+const timeProvider = createTimeProvider.for(adapter).use(addon).create();
 
 timeProvider.scheduler.animation.scheduleFrame(() => console.log("Frame!"));
 ```
@@ -53,16 +53,16 @@ the addon's property, so prefer inference there — see
 
 ## Addons are split by entry point too
 
-Just like plugins, an addon that needs to behave differently on a
+Just like adapters, an addon that needs to behave differently on a
 deterministic clock ships two entry points. Compose the matching addon with
-the matching `createTimeProvider`/plugin:
+the matching `createTimeProvider`/adapter:
 
 ```ts
 import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+import { adapter } from "@time-provider/adapter-native/deterministic";
 import { addon } from "@time-provider/addon-animation-frame/deterministic";
 
-const timeProvider = createTimeProvider.for(plugin).use(addon).asManual().create();
+const timeProvider = createTimeProvider.for(adapter).use(addon).asManual().create();
 
 timeProvider.scheduler.animation.scheduleFrame(() => console.log("Frame!"));
 timeProvider.clock.moveBy({ milliseconds: 20 }); // simulated frame duration elapses
@@ -87,7 +87,7 @@ test calls `idle.drain()`, since a simulated clock has no idle to detect.
 import { addon as cron } from "@time-provider/addon-cron";
 import { addon as eta } from "@time-provider/addon-eta";
 
-const timeProvider = createTimeProvider.for(plugin).use(cron).use(eta).create();
+const timeProvider = createTimeProvider.for(adapter).use(cron).use(eta).create();
 
 timeProvider.scheduler.cron.schedule("0 9 * * *", () => reindex());
 timeProvider.eta.estimate();

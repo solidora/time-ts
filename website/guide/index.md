@@ -33,21 +33,21 @@ time.
 
 ## Type-safe end-to-end
 
-Every public API is generic over the date type your plugin returns —
+Every public API is generic over the date type your adapter returns —
 `ITimeProvider<TDate>`, `IClock<TDate>`, and `IConverter<TDate>` carry it
 through, so `clock.utcNow()` and `converter.convertToLocal()` come back typed as
 a native `Date`, a Luxon `DateTime`, a `Temporal.ZonedDateTime`, or
 whichever adapter you picked — no casts required.
 
-Mixing incompatible pieces — a `/deterministic` plugin with the system `createTimeProvider`, or
-calling `withTimezone()` on a UTC-only plugin — is a compile error, not
+Mixing incompatible pieces — a `/deterministic` adapter with the system `createTimeProvider`, or
+calling `withTimezone()` on a UTC-only adapter — is a compile error, not
 something you find out at runtime.
 
 See [Mental Model](/guide/mental-model) for how the type-level guarantees are structured.
 
 ## Zero runtime dependencies
 
-`@time-provider/core` ships no runtime dependencies of its own. Each plugin depends only on core and the
+`@time-provider/core` ships no runtime dependencies of its own. Each adapter depends only on core and the
 one date library it adapts — see the
 [ARCHITECTURE.md](https://github.com/solidora/time-ts/blob/main/ARCHITECTURE.md#tree-shaking)
 documentation for more details.
@@ -70,15 +70,15 @@ For detail on each clock, see [Clock Strategies](/guide/clock-strategies).
 
 ## Bring your own date library
 
-Six adapters ("plugins") plug in the date type your codebase already uses:  
-[Native javascript Date](/plugins/native), [Day.js](/plugins/dayjs),
-[Luxon](/plugins/luxon), [Moment.js](/plugins/moment),
-[Moment.js + moment-timezone](/plugins/moment-timezone), and [Temporal](/plugins/temporal).
+Six adapters plug in the date type your codebase already uses:  
+[Native javascript Date](/adapters/native), [Day.js](/adapters/dayjs),
+[Luxon](/adapters/luxon), [Moment.js](/adapters/moment),
+[Moment.js + moment-timezone](/adapters/moment-timezone), and [Temporal](/adapters/temporal).
 
-## Addons vs. plugins
+## Addons vs. adapters
 
-A **plugin** simply bridges one date library to the `ITimeProvider` pipeline.  
+An **adapter** simply bridges one date library to the `ITimeProvider` pipeline.  
 An **addon** extends a built Time-Provider with an extra facade — e.g.
 [`@time-provider/addon-animation-frame`](/addons/) adds a `scheduler.animation`
 property backed by the same clock strategy.  
-For more details on each, see the [Plugins](/plugins/) or [Addons](/addons/) documentation.
+For more details on each, see the [Adapters](/adapters/) or [Addons](/addons/) documentation.

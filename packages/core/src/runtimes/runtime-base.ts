@@ -24,7 +24,7 @@ export class SystemHelper {
   }
 }
 
-/** Validates time and timezone inputs for plugin authors. */
+/** Validates time and timezone inputs for adapter authors. */
 export class TimeInputValidator {
   private static isMissingTime(time: unknown): boolean {
     return time === undefined || time === null;

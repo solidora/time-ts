@@ -30,7 +30,7 @@
 This is the [Animation Frame API](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame) addon for [Time-Provider](https://www.npmjs.com/package/@time-provider/core).  
 Extends the library by exposing the animation frame API (`scheduleFrame`) through a dedicated (`scheduler.animation`) facade.
 
-Just like the plugin packages, this addon is tree-shakable.  
+Just like the adapter packages, this addon is tree-shakable.  
 It is split into a default (system/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
 
 - `@time-provider/addon-animation-frame` - for a **system** (real time) Time-Provider
@@ -50,18 +50,18 @@ Like the native `requestAnimationFrame`, each callback receives the frame time, 
 ```ts
 import { createTimeProvider } from "@time-provider/core";
 import { createTimeProvider as createDeterministicTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native";
-import { plugin as deterministicPlugin } from "@time-provider/plugin-native/deterministic";
+import { adapter } from "@time-provider/adapter-native";
+import { adapter as deterministicAdapter } from "@time-provider/adapter-native/deterministic";
 import { addon } from "@time-provider/addon-animation-frame";
 import { addon as deterministicAddon } from "@time-provider/addon-animation-frame/deterministic";
 
 // System: real requestAnimationFrame (or a clear error outside a browser)
-const timeProvider = createTimeProvider.for(plugin).use(addon).create();
+const timeProvider = createTimeProvider.for(adapter).use(addon).create();
 timeProvider.scheduler.animation.scheduleFrame(() => console.log("Frame!"));
 
 // Deterministic: simulated against the runtime's own clock
 const manual = createDeterministicTimeProvider
-  .for(deterministicPlugin)
+  .for(deterministicAdapter)
   .use(deterministicAddon)
   .asManual()
   .create();
@@ -74,7 +74,7 @@ the builder right after `.use(...)`:
 
 ```ts
 const manual = createDeterministicTimeProvider
-  .for(deterministicPlugin)
+  .for(deterministicAdapter)
   .use(deterministicAddon)
   .withHostFramesRate(90) //now simulating an animation frame API with 90 FPS
   .asManual()

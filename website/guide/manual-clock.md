@@ -7,10 +7,10 @@ Built from `@time-provider/core/deterministic` — see
 
 ```ts
 import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+import { adapter } from "@time-provider/adapter-native/deterministic";
 
 using timeProvider = createTimeProvider
-  .for(plugin)
+  .for(adapter)
   .asManual()
   .withInitialTime("2026-01-01T00:00:00.000Z")
   .create();

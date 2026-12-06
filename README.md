@@ -45,7 +45,7 @@
 Time-Provider is a plain and [DI-friendly](https://solidora.github.io/time-ts/dependency-injection/) object that can be used to improve time-related code testability.
 
 Ready to use, fully deterministic in tests, date-library agnostic and [several times faster](https://github.com/solidora/time-ts/blob/main/BENCHMARK.md) than Jest or Sinon fake timers.
-Bring your own [date library](#available-plugins), and extend it with [addons](#available-addons)!
+Bring your own [date library](#available-adapters), and extend it with [addons](#available-addons)!
 
 [Compare it to Jest fake timers](https://solidora.github.io/time-ts/guide/vs-jest) or [compare it to Sinon fake timers](https://solidora.github.io/time-ts/guide/vs-sinon).
 
@@ -64,7 +64,7 @@ Your codebase is decoupled from any date library or environment's timers, allowi
 - **Four clock strategies**: system, manual, sequential and fixed - same API for production and tests.
 - **Time flow and wall clock steps**: make time flow, simulate a host sleep or a wall-clock correction. Also step from timer to timer.
 - **Deterministic timers**: driven by the clock strategy and run synchronously.
-- **Date-library agnostic**: choose between multiple [date library plugins](#available-plugins) or bring your own. Your code keeps working with the date type it already uses.
+- **Date-library agnostic**: choose between multiple [date library adapters](#available-adapters) or bring your own. Your code keeps working with the date type it already uses.
 - **Timezone support**: backed by the underlying library of your choice.
 - **Tree-shakable**: no deterministic runtimes bundled when not imported.
 - **Extensible**: add features with ready-made [addons](#available-addons), or write your own.
@@ -73,20 +73,20 @@ Your codebase is decoupled from any date library or environment's timers, allowi
 ## Install
 
 ```bash
-npm install @time-provider/core @time-provider/plugin-native
+npm install @time-provider/core @time-provider/adapter-native
 ```
 
-Swap `plugin-native` for `plugin-dayjs`, `plugin-luxon`, `plugin-moment`, `plugin-moment-timezone`, or `plugin-temporal` depending on the date library you use.
+Swap `adapter-native` for `adapter-dayjs`, `adapter-luxon`, `adapter-moment`, `adapter-moment-timezone`, or `adapter-temporal` depending on the date library you use.
 
 ## Usage
 
 ```typescript
 // PROD: import the default production runtime
 import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { adapter } from "@time-provider/adapter-native";
 
 // create a production runtime
-const timeProvider = createTimeProvider.for(plugin).create();
+const timeProvider = createTimeProvider.for(adapter).create();
 
 class UserService {
   constructor(private readonly timeProvider: ITimeProvider<Date>) {}
@@ -100,12 +100,12 @@ class UserService {
 ```typescript
 // TEST: import the deterministic runtime
 import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+import { adapter } from "@time-provider/adapter-native/deterministic";
 
 // create a deterministic runtime
 it("sets the creation date to now", () => {
   const now = "2026-01-01T00:00:00.000Z";
-  using timeProvider = createTimeProvider.for(plugin).asManual().withInitialTime(now).create();
+  using timeProvider = createTimeProvider.for(adapter).asManual().withInitialTime(now).create();
 
   expect(new UserService(timeProvider).createUser().createdAt).toEqual(new Date(now));
 });
@@ -139,7 +139,7 @@ new RetryingOperation(timeProvider).run(sendRequest, pageOnCallEngineer);
 // TEST: same service, injected with a manual provider instead
 describe("RetryingOperation ~ run", () => {
   it("retries until it succeeds", () => {
-    using timeProvider = createTimeProvider.for(plugin).asManual().create();
+    using timeProvider = createTimeProvider.for(adapter).asManual().create();
     let attempts = 0;
     let gaveUp = false;
     new RetryingOperation(timeProvider).run(
@@ -166,10 +166,10 @@ describe("RetryingOperation ~ run", () => {
 | Sequential | Returns a predefined instant sequence | Tests asserting on changing timestamps    | Time reads move to the next instant |
 
 ```typescript
-createTimeProvider.for(plugin).asFixed().withFixedTime("2026-01-01T00:00Z").create();
-createTimeProvider.for(plugin).asManual().withInitialTime("2026-01-01T00:00Z").create();
+createTimeProvider.for(adapter).asFixed().withFixedTime("2026-01-01T00:00Z").create();
+createTimeProvider.for(adapter).asManual().withInitialTime("2026-01-01T00:00Z").create();
 createTimeProvider
-  .for(plugin)
+  .for(adapter)
   .asSequential()
   .withSequentialTime("2026-01-01T00:01Z")
   .withSequentialTime(1767225720000)
@@ -178,11 +178,11 @@ createTimeProvider
 
 > **Manual and sequential clocks run synchronously.** A due timer callback fires in-line, as a direct side effect of the call that made it due (and not on a real event-loop tick). This is what makes them deterministic without `await`, but it also means call ordering can differ subtly from a real async run.
 
-## Addons vs. Plugins
+## Addons vs. Adapters
 
 Within the scope of this library, these two terms refer to different concepts.
 
-- A **plugin** is essentially an adapter. It allows you to connect your preferred date library to the Time-Provider core library without adding any new functionality. Its sole purpose is to bridge the two libraries.
+- An **adapter** allows you to connect your preferred date library to the Time-Provider core library without adding any new functionality. Its sole purpose is to bridge the two libraries.
 - An **addon**, as the name suggests, extends the library by introducing new functionality or enhancing existing facades.
 
 ### Available addons
@@ -193,14 +193,14 @@ Within the scope of this library, these two terms refer to different concepts.
 - [ETA addon](https://www.npmjs.com/package/@time-provider/addon-eta) - get the ETA (estimated time of arrival) for a task by notifying its progression
 - [Idle addon](https://www.npmjs.com/package/@time-provider/addon-idle) - run callbacks when the host reports itself idle, drained on demand on a deterministic clock
 
-### Available plugins
+### Available adapters
 
-- [Day.js plugin](https://www.npmjs.com/package/@time-provider/plugin-dayjs) - use Day.js Dayjs objects
-- [Luxon plugin](https://www.npmjs.com/package/@time-provider/plugin-luxon) - use Luxon DateTime objects
-- [Moment.js plugin](https://www.npmjs.com/package/@time-provider/plugin-moment) - use Moment.js Moment objects
-- [Moment.js (with timezones) plugin](https://www.npmjs.com/package/@time-provider/plugin-moment-timezone) - use Moment.js Moment objects with local time or time zone support
-- [Native JS Date plugin](https://www.npmjs.com/package/@time-provider/plugin-native) - use native JS Date objects
-- [Temporal plugin](https://www.npmjs.com/package/@time-provider/plugin-temporal) - use Temporal ZonedDateTime objects
+- [Day.js adapter](https://www.npmjs.com/package/@time-provider/adapter-dayjs) - use Day.js Dayjs objects
+- [Luxon adapter](https://www.npmjs.com/package/@time-provider/adapter-luxon) - use Luxon DateTime objects
+- [Moment.js adapter](https://www.npmjs.com/package/@time-provider/adapter-moment) - use Moment.js Moment objects
+- [Moment.js (with timezones) adapter](https://www.npmjs.com/package/@time-provider/adapter-moment-timezone) - use Moment.js Moment objects with local time or time zone support
+- [Native JS Date adapter](https://www.npmjs.com/package/@time-provider/adapter-native) - use native JS Date objects
+- [Temporal adapter](https://www.npmjs.com/package/@time-provider/adapter-temporal) - use Temporal ZonedDateTime objects
 
 ## Baseline API
 
@@ -229,11 +229,11 @@ _Note: **idle callbacks** and **animation-frame requests** are available as [add
 
 - [Guide](https://solidora.github.io/time-ts/guide/) - Read the guide
 - [API](https://solidora.github.io/time-ts/api/) - Browse the library API
-- [ARCHITECTURE.md](https://github.com/solidora/time-ts/blob/main/ARCHITECTURE.md) - how the packages fit together, the plugin/adapter model, why native `Date` and plain Moment.js are UTC-only.
+- [ARCHITECTURE.md](https://github.com/solidora/time-ts/blob/main/ARCHITECTURE.md) - how the packages fit together, the adapter/addon model, why native `Date` and plain Moment.js are UTC-only.
 - [CONTRIBUTING.md](https://github.com/solidora/time-ts/blob/main/CONTRIBUTING.md) - development setup, workflow, reporting bugs/features.
 - [BENCHMARK.md](https://github.com/solidora/time-ts/blob/main/BENCHMARK.md) - faster than Jest/Sinon fake timers.
 - Per-package README (`packages/<name>/README.md`) for adapter-specific notes.
-- [CHANGELOG.md](https://github.com/solidora/time-ts/blob/main/CHANGELOG.md) - changes log from the core library and all plugins.
+- [CHANGELOG.md](https://github.com/solidora/time-ts/blob/main/CHANGELOG.md) - changes log from the core library and all adapters.
 
 ## Minimum requirements
 

@@ -13,25 +13,25 @@ import {
 } from "vue";
 import { createTimeProvider } from "@time-provider/core";
 import { createTimeProvider as createDeterministicTimeProvider } from "@time-provider/core/deterministic";
-import { plugin as nativePlugin } from "@time-provider/plugin-native";
-import { plugin as nativeDeterministicPlugin } from "@time-provider/plugin-native/deterministic";
-import { plugin as dayjsPlugin } from "@time-provider/plugin-dayjs";
-import { plugin as dayjsDeterministicPlugin } from "@time-provider/plugin-dayjs/deterministic";
-import { plugin as luxonPlugin } from "@time-provider/plugin-luxon";
-import { plugin as luxonDeterministicPlugin } from "@time-provider/plugin-luxon/deterministic";
-import { plugin as momentPlugin } from "@time-provider/plugin-moment";
-import { plugin as momentDeterministicPlugin } from "@time-provider/plugin-moment/deterministic";
-import { plugin as momentTimezonePlugin } from "@time-provider/plugin-moment-timezone";
-import { plugin as momentTimezoneDeterministicPlugin } from "@time-provider/plugin-moment-timezone/deterministic";
-// plugin-temporal assumes a global `Temporal` is already available - browsers/Node don't
-// ship the TC39 proposal natively yet, so seed it from the polyfill before either plugin
+import { adapter as nativeAdapter } from "@time-provider/adapter-native";
+import { adapter as nativeDeterministicAdapter } from "@time-provider/adapter-native/deterministic";
+import { adapter as dayjsAdapter } from "@time-provider/adapter-dayjs";
+import { adapter as dayjsDeterministicAdapter } from "@time-provider/adapter-dayjs/deterministic";
+import { adapter as luxonAdapter } from "@time-provider/adapter-luxon";
+import { adapter as luxonDeterministicAdapter } from "@time-provider/adapter-luxon/deterministic";
+import { adapter as momentAdapter } from "@time-provider/adapter-moment";
+import { adapter as momentDeterministicAdapter } from "@time-provider/adapter-moment/deterministic";
+import { adapter as momentTimezoneAdapter } from "@time-provider/adapter-moment-timezone";
+import { adapter as momentTimezoneDeterministicAdapter } from "@time-provider/adapter-moment-timezone/deterministic";
+// adapter-temporal assumes a global `Temporal` is already available - browsers/Node don't
+// ship the TC39 proposal natively yet, so seed it from the polyfill before either adapter
 // is ever asked to actually read a Temporal.ZonedDateTime (module load is safe either way).
 import { Temporal } from "@js-temporal/polyfill";
 if (typeof globalThis !== "undefined" && !("Temporal" in globalThis)) {
   (globalThis as unknown as { Temporal: unknown }).Temporal = Temporal;
 }
-import { plugin as temporalPlugin } from "@time-provider/plugin-temporal";
-import { plugin as temporalDeterministicPlugin } from "@time-provider/plugin-temporal/deterministic";
+import { adapter as temporalAdapter } from "@time-provider/adapter-temporal";
+import { adapter as temporalDeterministicAdapter } from "@time-provider/adapter-temporal/deterministic";
 import { addon as animationFrameAddon } from "@time-provider/addon-animation-frame";
 import { addon as animationFrameDeterministicAddon } from "@time-provider/addon-animation-frame/deterministic";
 import { addon as cronAddon } from "@time-provider/addon-cron";
@@ -57,17 +57,17 @@ type SchedulerTimerKind = "once" | "every" | "recurring";
 // but end up in the same row list so a rebuild can clear everything at once.
 type TimerKind = SchedulerTimerKind | "raf" | "cron" | "idle";
 
-interface PluginOption {
+interface AdapterOption {
   key: string;
   label: string;
   importName: string;
-  // The system and deterministic entry points each export their own plugin instance - a system
-  // plugin only type-checks against `createTimeProvider` from "@time-provider/core", and a
+  // The system and deterministic entry points each export their own adapter instance - a system
+  // adapter only type-checks against `createTimeProvider` from "@time-provider/core", and a
   // deterministic one only against "@time-provider/core/deterministic". See /guide/mental-model.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  systemPlugin: any;
+  systemAdapter: any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  deterministicPlugin: any;
+  deterministicAdapter: any;
 }
 
 interface AddonOption {
@@ -115,7 +115,7 @@ interface CronFieldState {
 type EtaMode = "known-total" | "stages" | "duration";
 type EtaAlgorithm = "complete" | "windowed" | "smoothed";
 
-// The builder chain is assembled from runtime choices - plugin, strategy, addons - so no static
+// The builder chain is assembled from runtime choices - adapter, strategy, addons - so no static
 // type follows it. This is the widest shape the panels reach for: a manual provider, the strategy
 // with the largest surface (local time, `advance`, microtasks that drain), plus every addon's
 // facet. A narrower type would need the union of all four strategies narrowed at each call site,
@@ -142,48 +142,48 @@ export interface TimerRow {
 }
 
 function createPlayground() {
-  const pluginOptions: PluginOption[] = [
+  const adapterOptions: AdapterOption[] = [
     {
       key: "native",
       label: "Native Date",
-      importName: "plugin-native",
-      systemPlugin: nativePlugin,
-      deterministicPlugin: nativeDeterministicPlugin,
+      importName: "adapter-native",
+      systemAdapter: nativeAdapter,
+      deterministicAdapter: nativeDeterministicAdapter,
     },
     {
       key: "dayjs",
       label: "Day.js",
-      importName: "plugin-dayjs",
-      systemPlugin: dayjsPlugin,
-      deterministicPlugin: dayjsDeterministicPlugin,
+      importName: "adapter-dayjs",
+      systemAdapter: dayjsAdapter,
+      deterministicAdapter: dayjsDeterministicAdapter,
     },
     {
       key: "luxon",
       label: "Luxon",
-      importName: "plugin-luxon",
-      systemPlugin: luxonPlugin,
-      deterministicPlugin: luxonDeterministicPlugin,
+      importName: "adapter-luxon",
+      systemAdapter: luxonAdapter,
+      deterministicAdapter: luxonDeterministicAdapter,
     },
     {
       key: "moment",
       label: "Moment.js",
-      importName: "plugin-moment",
-      systemPlugin: momentPlugin,
-      deterministicPlugin: momentDeterministicPlugin,
+      importName: "adapter-moment",
+      systemAdapter: momentAdapter,
+      deterministicAdapter: momentDeterministicAdapter,
     },
     {
       key: "moment-timezone",
       label: "Moment.js + moment-timezone",
-      importName: "plugin-moment-timezone",
-      systemPlugin: momentTimezonePlugin,
-      deterministicPlugin: momentTimezoneDeterministicPlugin,
+      importName: "adapter-moment-timezone",
+      systemAdapter: momentTimezoneAdapter,
+      deterministicAdapter: momentTimezoneDeterministicAdapter,
     },
     {
       key: "temporal",
       label: "Temporal",
-      importName: "plugin-temporal",
-      systemPlugin: temporalPlugin,
-      deterministicPlugin: temporalDeterministicPlugin,
+      importName: "adapter-temporal",
+      systemAdapter: temporalAdapter,
+      deterministicAdapter: temporalDeterministicAdapter,
     },
   ];
 
@@ -263,7 +263,7 @@ function createPlayground() {
     sequential: "sync · in-line",
   };
 
-  const selectedPluginKey = ref("temporal");
+  const selectedAdapterKey = ref("temporal");
   const enabledAddons = ref<string[]>(["animation-frame", "idle"]);
   const selectedStrategy = ref<Strategy>("system");
   const timezone = ref("Etc/UTC");
@@ -408,11 +408,11 @@ function createPlayground() {
     etaMode.value === "stages" ? etaSnapshot.value?.stagePercentage : etaSnapshot.value?.percentage,
   );
 
-  const selectedPlugin = computed(
-    () => pluginOptions.find((p) => p.key === selectedPluginKey.value) ?? pluginOptions[0],
+  const selectedAdapter = computed(
+    () => adapterOptions.find((p) => p.key === selectedAdapterKey.value) ?? adapterOptions[0],
   );
   const supportsLocalTime = computed(() =>
-    Boolean(selectedPlugin.value.systemPlugin.supportsLocalTime),
+    Boolean(selectedAdapter.value.systemAdapter.supportsLocalTime),
   );
   const hasAnimationFrameAddon = computed(() => enabledAddons.value.includes("animation-frame"));
   const hasCronAddon = computed(() => enabledAddons.value.includes("cron"));
@@ -538,7 +538,7 @@ function createPlayground() {
 
   function clearEtaTracker() {
     // On the system strategy this stops a real, native every call - without this, rebuilding the
-    // provider (e.g. switching plugins) would otherwise leak it, still ticking against a runtime
+    // provider (e.g. switching adapters) would otherwise leak it, still ticking against a runtime
     // that's no longer reachable from anywhere else.
     if (etaTracker.value) {
       try {
@@ -616,13 +616,13 @@ function createPlayground() {
 
     try {
       // System is built from `createTimeProvider` ("@time-provider/core"); fixed/manual/sequential
-      // are built from the separate deterministic entry point, each with its own plugin instance -
+      // are built from the separate deterministic entry point, each with its own adapter instance -
       // see /guide/mental-model for why the two are split rather than one unified builder.
       const isSystem = selectedStrategy.value === "system";
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       let builder: any = isSystem
-        ? createTimeProvider.for(selectedPlugin.value.systemPlugin)
-        : createDeterministicTimeProvider.for(selectedPlugin.value.deterministicPlugin);
+        ? createTimeProvider.for(selectedAdapter.value.systemAdapter)
+        : createDeterministicTimeProvider.for(selectedAdapter.value.deterministicAdapter);
 
       builder = withAddons(withTimezoneOption(builder), isSystem);
       timeProvider.value = withStrategy(builder).create();
@@ -630,7 +630,7 @@ function createPlayground() {
       const addonSuffix = enabledAddonList.value.map((a) => ` + ${a.label} addon`).join("");
       pushLog(
         "tick",
-        `Built ${selectedPlugin.value.label} · ${selectedStrategy.value} provider${addonSuffix}`,
+        `Built ${selectedAdapter.value.label} · ${selectedStrategy.value} provider${addonSuffix}`,
       );
     } catch (e) {
       buildError.value = e instanceof Error ? e.message : String(e);
@@ -1075,7 +1075,7 @@ function createPlayground() {
   // which is why that button was removed in favor of just reacting to these directly.
   watch(
     [
-      selectedPluginKey,
+      selectedAdapterKey,
       enabledAddons,
       selectedStrategy,
       timezone,
@@ -1089,10 +1089,10 @@ function createPlayground() {
   );
 
   const codeSnippet = computed(() => {
-    const p = selectedPlugin.value;
+    const p = selectedAdapter.value;
     const isSystem = selectedStrategy.value === "system";
 
-    const calls = [".for(plugin)"];
+    const calls = [".for(adapter)"];
     if (supportsLocalTime.value && useHostTz.value) {
       calls.push(`.withHostTimezone() // currently: ${timezone.value.trim()}`);
     } else if (
@@ -1122,9 +1122,9 @@ function createPlayground() {
     const coreImport = isSystem
       ? `import { createTimeProvider } from "@time-provider/core";`
       : `import { createTimeProvider } from "@time-provider/core/deterministic";`;
-    const pluginImport = isSystem
-      ? `import { plugin } from "@time-provider/${p.importName}";`
-      : `import { plugin } from "@time-provider/${p.importName}/deterministic";`;
+    const adapterImport = isSystem
+      ? `import { adapter } from "@time-provider/${p.importName}";`
+      : `import { adapter } from "@time-provider/${p.importName}/deterministic";`;
     const addonImports = enabledAddonList.value
       .map(
         (a) =>
@@ -1132,7 +1132,7 @@ function createPlayground() {
       )
       .join("");
 
-    return `${coreImport}\n${pluginImport}${addonImports}\nconst timeProvider = ${chain}`;
+    return `${coreImport}\n${adapterImport}${addonImports}\nconst timeProvider = ${chain}`;
   });
 
   const codeHtml = ref("");
@@ -1234,7 +1234,7 @@ function createPlayground() {
     moveToNextTimer,
     moveUntilNoTimers,
     openPanes,
-    pluginOptions,
+    adapterOptions,
     readLocal,
     readMonotonic,
     readUtc,
@@ -1251,7 +1251,7 @@ function createPlayground() {
     reversedLog,
     schedulerModeLabel,
     schedulerRows,
-    selectedPluginKey,
+    selectedAdapterKey,
     selectedStrategy,
     sequentialTimes,
     startEtaTracker,

@@ -3,17 +3,17 @@ import { build } from "vite-plus";
 import { fileURLToPath } from "node:url";
 
 /**
- * Every plugin package, by its directory name under packages/. Each one gets
+ * Every adapter package, by its directory name under packages/. Each one gets
  * the same two checks below - see fixtures/system-only/<name>.ts and
  * fixtures/deterministic/<name>.ts.
  */
-const PLUGIN_PACKAGES = [
-  "plugin-dayjs",
-  "plugin-luxon",
-  "plugin-moment",
-  "plugin-moment-timezone",
-  "plugin-native",
-  "plugin-temporal",
+const ADAPTER_PACKAGES = [
+  "adapter-dayjs",
+  "adapter-luxon",
+  "adapter-moment",
+  "adapter-moment-timezone",
+  "adapter-native",
+  "adapter-temporal",
 ] as const;
 
 /*
@@ -32,7 +32,7 @@ const DETERMINISTIC_MARKERS = [
 
 /*
  * The animation addon (@time-provider/addon-animation-frame) is never imported by
- * core or by any plugin - a bundle that never imports and `.use()`s it should
+ * core or by any adapter - a bundle that never imports and `.use()`s it should
  * contain none of its code.
  */
 const ANIMATION_ADDON_MARKERS = [
@@ -41,7 +41,7 @@ const ANIMATION_ADDON_MARKERS = [
 ];
 
 /*
- * Like the plugin packages, @time-provider/addon-animation-frame is itself split
+ * Like the adapter packages, @time-provider/addon-animation-frame is itself split
  * into a system entry point and a deterministic entry point - each should
  * only ever pull in its own scheduler class, never the other's.
  */
@@ -49,14 +49,14 @@ const SYSTEM_ANIMATION_MARKER = "SystemAnimationFrameScheduler";
 const DETERMINISTIC_ANIMATION_MARKER = "DeterministicAnimationFrameScheduler";
 
 /*
- * Same story for @time-provider/addon-cron: never imported by core or by any plugin, so a bundle
+ * Same story for @time-provider/addon-cron: never imported by core or by any adapter, so a bundle
  * that doesn't `.use()` it should carry none of its converter or scheduler.
  */
 const CRON_ADDON_MARKERS = ["CronScheduler", "Invalid cron expression"];
 
 /*
  * Like the animation addon, @time-provider/addon-idle is split into two distinct scheduler
- * classes, one per entry point - never imported by core or by any plugin, so a bundle that
+ * classes, one per entry point - never imported by core or by any adapter, so a bundle that
  * doesn't `.use()` it should carry neither.
  */
 const IDLE_ADDON_MARKERS = ["DeterministicIdleScheduler", "SystemIdleScheduler"];
@@ -118,22 +118,22 @@ async function bundle(entry: string, format: (typeof FORMATS)[number]): Promise<
 }
 
 describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
-  describe.each(PLUGIN_PACKAGES)("%s", (pluginPackage) => {
+  describe.each(ADAPTER_PACKAGES)("%s", (adapterPackage) => {
     test("system-only bundle excludes deterministic runtime code", async () => {
-      const code = await bundle(`./fixtures/system-only/${pluginPackage}.ts`, format);
+      const code = await bundle(`./fixtures/system-only/${adapterPackage}.ts`, format);
       for (const marker of DETERMINISTIC_MARKERS) {
         expect(code).not.toContain(marker);
       }
     });
     test("deterministic runtimes are all included when used", async () => {
-      const code = await bundle(`./fixtures/deterministic/${pluginPackage}.ts`, format);
+      const code = await bundle(`./fixtures/deterministic/${adapterPackage}.ts`, format);
       for (const marker of DETERMINISTIC_MARKERS) {
         expect(code).toContain(marker);
       }
     });
     test("neither fixture pulls in the animation addon - it's never imported", async () => {
       for (const fixture of ["system-only", "deterministic"]) {
-        const code = await bundle(`./fixtures/${fixture}/${pluginPackage}.ts`, format);
+        const code = await bundle(`./fixtures/${fixture}/${adapterPackage}.ts`, format);
         for (const marker of ANIMATION_ADDON_MARKERS) {
           expect(code).not.toContain(marker);
         }
@@ -143,7 +143,7 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
 
   describe("animation addon", () => {
     test("is entirely absent from a bundle that never imports it", async () => {
-      const code = await bundle("./fixtures/deterministic/plugin-native.ts", format);
+      const code = await bundle("./fixtures/deterministic/adapter-native.ts", format);
       for (const marker of ANIMATION_ADDON_MARKERS) {
         expect(code).not.toContain(marker);
       }
@@ -164,7 +164,7 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
 
   describe("cron addon", () => {
     test("is entirely absent from a bundle that never imports it", async () => {
-      const code = await bundle("./fixtures/deterministic/plugin-native.ts", format);
+      const code = await bundle("./fixtures/deterministic/adapter-native.ts", format);
       for (const marker of CRON_ADDON_MARKERS) {
         expect(code).not.toContain(marker);
       }
@@ -204,7 +204,7 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
 
   describe("idle addon", () => {
     test("is entirely absent from a bundle that never imports it", async () => {
-      const code = await bundle("./fixtures/deterministic/plugin-native.ts", format);
+      const code = await bundle("./fixtures/deterministic/adapter-native.ts", format);
       for (const marker of IDLE_ADDON_MARKERS) {
         expect(code).not.toContain(marker);
       }
@@ -234,7 +234,7 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
 
   describe("compat addon", () => {
     test("is entirely absent from a bundle that never imports it", async () => {
-      const code = await bundle("./fixtures/deterministic/plugin-native.ts", format);
+      const code = await bundle("./fixtures/deterministic/adapter-native.ts", format);
       for (const marker of COMPAT_ADDON_MARKERS) {
         expect(code).not.toContain(marker);
       }
@@ -274,7 +274,7 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
 
   describe("eta addon", () => {
     test("is entirely absent from a bundle that never imports it", async () => {
-      const code = await bundle("./fixtures/deterministic/plugin-native.ts", format);
+      const code = await bundle("./fixtures/deterministic/adapter-native.ts", format);
       for (const marker of ETA_ADDON_MARKERS) {
         expect(code).not.toContain(marker);
       }

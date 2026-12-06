@@ -15,10 +15,10 @@ _Note: If the sequence to step through is empty, the resulting clock stays at th
 
 ```ts
 import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+import { adapter } from "@time-provider/adapter-native/deterministic";
 
 const timeProvider = createTimeProvider
-  .for(plugin)
+  .for(adapter)
   .asSequential()
   .withSequentialTime("2026-01-01T00:00:01.000Z")
   .withSequentialTime("2026-01-01T00:00:02.000Z")
@@ -44,7 +44,7 @@ reads from moving it, pause time from a callback nesting depth on:
 
 ```ts
 createTimeProvider
-  .for(plugin)
+  .for(adapter)
   .asSequential()
   .withSequentialTime("2026-01-01T00:00:00.000Z")
   .withSequentialTime("2026-01-01T00:00:10.000Z")

@@ -11,7 +11,7 @@ value, so call `dispose()` yourself:
 ```ts
 import { container, inject, injectable, instanceCachingFactory } from "tsyringe";
 import { createTimeProvider, type IUtcOnlyTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { adapter } from "@time-provider/adapter-native";
 
 export const TIME_PROVIDER = Symbol("TimeProvider");
 
@@ -22,7 +22,7 @@ export class ReminderService {
 }
 
 container.register(TIME_PROVIDER, {
-  useFactory: instanceCachingFactory(() => createTimeProvider.for(plugin).create()),
+  useFactory: instanceCachingFactory(() => createTimeProvider.for(adapter).create()),
 });
 
 // on shutdown

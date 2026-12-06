@@ -9,11 +9,11 @@ Time-Provider, one for a deterministic one:
 
 ```ts
 import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-dayjs";
+import { adapter } from "@time-provider/adapter-dayjs";
 import { addon } from "@time-provider/addon-cron";
 
 const timeProvider = createTimeProvider
-  .for(plugin)
+  .for(adapter)
   .use(addon)
   .withTimezone("Europe/Paris")
   .create();
@@ -25,8 +25,8 @@ const handle = timeProvider.scheduler.cron.schedule("0 9 * * MON-FRI", () =>
 handle.dispose();
 ```
 
-`withTimezone(...)` needs a timezone-aware plugin, hence `plugin-dayjs` above
-rather than `plugin-native`. On a UTC-only plugin the schedule still works,
+`withTimezone(...)` needs a timezone-aware adapter, hence `adapter-dayjs` above
+rather than `adapter-native`. On a UTC-only adapter the schedule still works,
 it just reads in `"Etc/UTC"` — see
 [Timezones & Local Time](/guide/timezones).
 
@@ -36,11 +36,11 @@ away — no real waiting, no flaky timing:
 
 ```ts
 import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+import { adapter } from "@time-provider/adapter-native/deterministic";
 import { addon } from "@time-provider/addon-cron/deterministic";
 
 const timeProvider = createTimeProvider
-  .for(plugin)
+  .for(adapter)
   .use(addon)
   .asManual()
   .withInitialTime("2024-01-01T00:00:00.000Z")
@@ -136,7 +136,7 @@ const summer: MonthName[] = ["JUN", "JUL", "AUG"];
 const spec: ICronSpec = { minute: everyQuarterHour, month: summer };
 ```
 
-Both name types come from the runtime's calendar, so a plugin backed by a
+Both name types come from the runtime's calendar, so an adapter backed by a
 different calendar system substitutes its own — see
 [Which calendar?](#which-calendar) below.
 
@@ -182,9 +182,9 @@ const next = computeNextOccurrence(parsed, runtime.clock.utcNow(), "Europe/Paris
   no match exists within a ten-year search bound, which is how an impossible
   expression like `"0 0 31 2 *"` fails fast instead of spinning.
 
-A plugin that ships its own scheme has it directly, as the
+An adapter that ships its own scheme has it directly, as the
 `calendarScheme` it declares on its `ITimeConverter` — see
-[Writing a Custom Plugin](/plugins/custom).
+[Writing a Custom Adapter](/adapters/custom).
 
 `CronScheduler` is also exported — the class implementing `scheduler.cron` on top of
 `ITimers.recurring`, re-deriving the delay to the next occurrence after
@@ -243,9 +243,9 @@ timeProvider.scheduler.cron.schedule("0 * * * *", () => {
 
 ## Which calendar?
 
-Cron asks the runtime's plugin what its calendar looks like — how many months
+Cron asks the runtime's adapter what its calendar looks like — how many months
 a year has, how long a week is, what the months are called — rather than
-assuming the Gregorian answers. Every plugin shipped today is Gregorian, so
+assuming the Gregorian answers. Every adapter shipped today is Gregorian, so
 this is invisible in normal use; it matters if you write a
-[custom plugin](/plugins/custom) backed by a different calendar system, where
+[custom adapter](/adapters/custom) backed by a different calendar system, where
 your own field ranges and month names apply automatically.

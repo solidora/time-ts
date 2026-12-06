@@ -44,7 +44,7 @@ import { BENCHMARK_MD, START_MARKER } from "./shared/previous.ts";
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const PACKAGES = [
   "core",
-  "plugin-native",
+  "adapter-native",
   "addon-idle",
   "addon-animation-frame",
   "addon-compat",

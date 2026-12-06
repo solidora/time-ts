@@ -11,7 +11,7 @@ which runs on `app.close()`.
 ```ts
 import { Inject, Injectable, Module, type OnModuleDestroy } from "@nestjs/common";
 import { createTimeProvider, type IUtcOnlyTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { adapter } from "@time-provider/adapter-native";
 
 export const TIME_PROVIDER = Symbol("TimeProvider");
 
@@ -23,7 +23,7 @@ export class ReminderService {
 
 @Module({
   providers: [
-    { provide: TIME_PROVIDER, useFactory: () => createTimeProvider.for(plugin).create() },
+    { provide: TIME_PROVIDER, useFactory: () => createTimeProvider.for(adapter).create() },
     ReminderService,
   ],
 })

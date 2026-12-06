@@ -32,7 +32,7 @@ import sinon from "sinon";
 
 ```ts
 import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+import { adapter } from "@time-provider/adapter-native/deterministic";
 import type { IUtcOnlyTimeProvider } from "@time-provider/core";
 ```
 
@@ -107,7 +107,7 @@ it("sends the reminder after 5 minutes", () => {
 
 ```ts
 it("sends the reminder after 5 minutes", () => {
-  using timeProvider = createTimeProvider.for(plugin).asManual().create();
+  using timeProvider = createTimeProvider.for(adapter).asManual().create();
   let sent = 0;
   scheduleReminder(timeProvider, () => sent++);
 
@@ -185,7 +185,7 @@ it("polls four times in two minutes", () => {
 
 ```ts
 it("polls four times in two minutes", () => {
-  using timeProvider = createTimeProvider.for(plugin).asManual().create();
+  using timeProvider = createTimeProvider.for(adapter).asManual().create();
   let polls = 0;
   startPolling(timeProvider, () => polls++);
 
@@ -262,7 +262,7 @@ it("stamps the order", () => {
 it("stamps the order", () => {
   const now = new Date("2026-01-01");
   using timeProvider = createTimeProvider
-    .for(plugin)
+    .for(adapter)
     .asFixed()
     .withFixedTime(now)
     .create();
@@ -348,7 +348,7 @@ it("retries three times", () => {
 
 ```ts
 it("retries three times", () => {
-  using timeProvider = createTimeProvider.for(plugin).asManual().create();
+  using timeProvider = createTimeProvider.for(adapter).asManual().create();
   let attempts = 0;
   retry(timeProvider, () => attempts++);
 
@@ -431,7 +431,7 @@ it("loads after a second", async () => {
 
 ```ts
 it("loads after a second", async () => {
-  using timeProvider = createTimeProvider.for(plugin).asManual().create();
+  using timeProvider = createTimeProvider.for(adapter).asManual().create();
   const result = loadLater(timeProvider, () => "loaded");
 
   timeProvider.clock.moveBy({ seconds: 1 });
@@ -500,7 +500,7 @@ Not supported.
 ```ts
 it("publishes after saving", () => {
   using timeProvider = createTimeProvider
-    .for(plugin)
+    .for(adapter)
     .asSequential()
     .withSequentialTime(0)
     .withSequentialTime(250)
@@ -581,7 +581,7 @@ it("checks once after sleeping", () => {
 
 ```ts
 it("checks once after sleeping", () => {
-  using timeProvider = createTimeProvider.for(plugin).asManual().create();
+  using timeProvider = createTimeProvider.for(adapter).asManual().create();
   let checks = 0;
   startChecking(timeProvider, () => checks++);
 
@@ -644,7 +644,7 @@ it("saves the user", async () => {
 
 ```ts
 it("saves the user", async () => {
-  using timeProvider = createTimeProvider.for(plugin).asManual().create();
+  using timeProvider = createTimeProvider.for(adapter).asManual().create();
   const saved = await db.save(user);
 
   expect(saved).toEqual(user);
@@ -695,7 +695,7 @@ it("draws a second of frames", () => {
 import { addon } from "@time-provider/addon-animation-frame/deterministic";
 
 it("draws a second of frames", () => {
-  using timeProvider = createTimeProvider.for(plugin).use(addon).asManual().create();
+  using timeProvider = createTimeProvider.for(adapter).use(addon).asManual().create();
   const { animation } = timeProvider.scheduler;
   let frames = 0;
   const spin = () => {
@@ -750,7 +750,7 @@ it("prefetches when idle", () => {
 import { addon } from "@time-provider/addon-idle/deterministic";
 
 it("prefetches one page per idle period", () => {
-  using timeProvider = createTimeProvider.for(plugin).use(addon).asManual().create();
+  using timeProvider = createTimeProvider.for(adapter).use(addon).asManual().create();
   const { idle } = timeProvider.scheduler;
   const done: string[] = [];
   for (const url of ["/a", "/b"]) {
@@ -815,7 +815,7 @@ it("runs microtasks between timers", () => {
 
 ```ts
 it("runs a queued microtask", () => {
-  using timeProvider = createTimeProvider.for(plugin).asManual().create();
+  using timeProvider = createTimeProvider.for(adapter).asManual().create();
   const { microtasks } = timeProvider.scheduler;
   const log: string[] = [];
   microtasks.queue(() => log.push("m"));
@@ -827,7 +827,7 @@ it("runs a queued microtask", () => {
 // roughly measured to run in ? ms (see below).
 
 it("runs microtasks between timers", () => {
-  using timeProvider = createTimeProvider.for(plugin).asManual().create();
+  using timeProvider = createTimeProvider.for(adapter).asManual().create();
   const { timers, microtasks } = timeProvider.scheduler;
   const log: string[] = [];
   timers.once({ milliseconds: 10 }, () => {

@@ -10,7 +10,7 @@ when `container.dispose()` runs.
 ```ts
 import { asClass, asFunction, createContainer } from "awilix";
 import { createTimeProvider, type IUtcOnlyTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { adapter } from "@time-provider/adapter-native";
 
 export class ReminderService {
   private readonly timeProvider: IUtcOnlyTimeProvider<Date>;
@@ -22,7 +22,7 @@ export class ReminderService {
 }
 
 export const container = createContainer({ strict: true }).register({
-  timeProvider: asFunction(() => createTimeProvider.for(plugin).create())
+  timeProvider: asFunction(() => createTimeProvider.for(adapter).create())
     .singleton()
     .disposer((timeProvider) => timeProvider.dispose()),
   reminders: asClass(ReminderService),

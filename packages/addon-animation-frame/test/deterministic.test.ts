@@ -24,7 +24,7 @@ type AnimationFacade = {
 /*
  * applyToRuntime only touches what it's documented to (define `.animation`,
  * call the runtime's specific()/countSpecific()), so a minimal object satisfies it for a focused unit test
- * without needing a real plugin/runtime - the cast is safe because these tests
+ * without needing a real adapter/runtime - the cast is safe because these tests
  * never exercise anything else on the fake runtime.
  */
 function fakeDeterministicRuntime(): {

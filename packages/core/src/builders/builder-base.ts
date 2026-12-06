@@ -2,24 +2,24 @@ import type { TimezoneDefinition } from "../types/types.ts";
 import { SystemHelper } from "../runtimes/runtime-base.ts";
 
 /** Shared timezone builder base. */
-export abstract class BaseRuntimeBuilder<TPlugin> {
-  #plugin: TPlugin;
+export abstract class BaseRuntimeBuilder<TAdapter> {
+  #adapter: TAdapter;
   #localTimezone: TimezoneDefinition;
   #shouldUseHostLocalTimezone: boolean;
 
   static defaultTimezone: TimezoneDefinition = "Etc/UTC";
 
-  constructor(plugin: TPlugin, localTimezone: TimezoneDefinition) {
-    if (!plugin) {
-      throw new Error("The given plugin is not defined");
+  constructor(adapter: TAdapter, localTimezone: TimezoneDefinition) {
+    if (!adapter) {
+      throw new Error("The given adapter is not defined");
     }
-    this.#plugin = plugin;
+    this.#adapter = adapter;
     this.#localTimezone = localTimezone;
     this.#shouldUseHostLocalTimezone = false;
   }
 
-  protected get plugin(): TPlugin {
-    return this.#plugin;
+  protected get adapter(): TAdapter {
+    return this.#adapter;
   }
 
   protected get localTimezone() {

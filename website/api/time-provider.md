@@ -32,7 +32,7 @@ why swapping strategies never changes call sites: whatever depends on
 `ITimeProvider<TDate>` only ever sees `clock`, `converter`, `scheduler`, and
 `timings`.
 
-`IUtcOnlyTimeProvider` is what you get from a UTC-only plugin (native
+`IUtcOnlyTimeProvider` is what you get from a UTC-only adapter (native
 `Date`, plain Moment.js) — same shape, but `clock`/`converter` only expose the
 UTC-facing methods. See [Mental Model](/guide/mental-model) for why these
 are two separate interfaces rather than one with optional members.
@@ -80,8 +80,8 @@ interface IUtcOnlyManualTimeProvider<TDate> extends IUtcOnlyDeterministicTimePro
 What `.asManual()....create()` (from `@time-provider/core/deterministic`)
 returns — identical to `IDeterministicTimeProvider`/`IUtcOnlyDeterministicTimeProvider`
 except `clock` is additionally `IMovable`, i.e. has `.moveBy()`, `.moveTo()` and `.moveUntil()`. Which of the
-two you get follows the plugin, exactly as above: `IManualTimeProvider` from
-a timezone-aware plugin, `IUtcOnlyManualTimeProvider` from a UTC-only one.
+two you get follows the adapter, exactly as above: `IManualTimeProvider` from
+a timezone-aware adapter, `IUtcOnlyManualTimeProvider` from a UTC-only one.
 See [Manual Clock](/guide/manual-clock).
 
 Both are exported from `@time-provider/core/deterministic`, and they are the

@@ -31,7 +31,7 @@ This is the compatibility addon for [Time-Provider](https://www.npmjs.com/packag
 Extends the library with a `.compat` facade that exposes low-level-like methods signatures - the native-style timer calls, and the `performance` members under `.compat.performance`. Each global keeps its name, so migrating a call is a pure prefix.
 This is usefull if you want to migrate your codebase to TimeProvider while keeping your native low-level methods signatures.
 
-Just like the plugin packages, this addon is tree-shakable.  
+Just like the adapter packages, this addon is tree-shakable.  
 It is split into a default (system/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
 
 - `@time-provider/addon-compat` - for a **system** (real time) Time-Provider
@@ -45,13 +45,13 @@ It is split into a default (system/real-time) entry point and a deterministic on
 ```ts
 import { createTimeProvider } from "@time-provider/core";
 import { createTimeProvider as createDeterministicTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native";
-import { plugin as deterministicPlugin } from "@time-provider/plugin-native/deterministic";
+import { adapter } from "@time-provider/adapter-native";
+import { adapter as deterministicAdapter } from "@time-provider/adapter-native/deterministic";
 import { addon } from "@time-provider/addon-compat";
 import { addon as deterministicAddon } from "@time-provider/addon-compat/deterministic";
 
 // System: runs on real native timers, in the runtime's local timezone.
-const timeProvider = createTimeProvider.for(plugin).use(addon).create();
+const timeProvider = createTimeProvider.for(adapter).use(addon).create();
 const handle = timeProvider.compat.setTimeout(() => {
   console.info("Native setTimeout call style");
 }, 500);
@@ -72,7 +72,7 @@ console.info(timeProvider.compat.performance.now(), timeProvider.compat.performa
 
 // Deterministic: runs against the runtime's own simulated clock.
 const manual = createDeterministicTimeProvider
-  .for(deterministicPlugin)
+  .for(deterministicAdapter)
   .use(deterministicAddon)
   .asManual()
   .withInitialTime("2024-01-01T00:00:00.000Z")

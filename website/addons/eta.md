@@ -8,10 +8,10 @@ points — one for a system Time-Provider, one for a deterministic one:
 
 ```ts
 import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { adapter } from "@time-provider/adapter-native";
 import { addon } from "@time-provider/addon-eta";
 
-const timeProvider = createTimeProvider.for(plugin).use(addon).create();
+const timeProvider = createTimeProvider.for(adapter).use(addon).create();
 
 const download = timeProvider.eta
   .estimate()
@@ -29,10 +29,10 @@ runtime replays a whole job's reporting without waiting for anything:
 
 ```ts
 import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+import { adapter } from "@time-provider/adapter-native/deterministic";
 import { addon } from "@time-provider/addon-eta/deterministic";
 
-const timeProvider = createTimeProvider.for(plugin).use(addon).asManual().create();
+const timeProvider = createTimeProvider.for(adapter).use(addon).asManual().create();
 
 const snapshots: number[] = [];
 const job = timeProvider.eta

@@ -8,10 +8,10 @@ deterministic one. Like every [addon](/addons/) it composes in with
 
 ```ts
 import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { adapter } from "@time-provider/adapter-native";
 import { addon } from "@time-provider/addon-animation-frame";
 
-const timeProvider = createTimeProvider.for(plugin).use(addon).create();
+const timeProvider = createTimeProvider.for(adapter).use(addon).create();
 
 const handle = timeProvider.scheduler.animation.scheduleFrame(() => draw());
 handle.dispose();
@@ -33,11 +33,11 @@ waiting and no dependence on a display:
 
 ```ts
 import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+import { adapter } from "@time-provider/adapter-native/deterministic";
 import { addon } from "@time-provider/addon-animation-frame/deterministic";
 
 const timeProvider = createTimeProvider
-  .for(plugin)
+  .for(adapter)
   .use(addon)
   .withHostFramesRate(90) // simulate 90 FPS instead of the default 60
   .asManual()
@@ -78,11 +78,11 @@ just call `.use(addon)` once per Time-Provider:
 
 ```ts
 import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+import { adapter } from "@time-provider/adapter-native/deterministic";
 import { addon } from "@time-provider/addon-animation-frame/deterministic";
 
-const fast = createTimeProvider.for(plugin).use(addon).withHostFramesRate(120).asManual().create();
-const slow = createTimeProvider.for(plugin).use(addon).withHostFramesRate(24).asManual().create();
+const fast = createTimeProvider.for(adapter).use(addon).withHostFramesRate(120).asManual().create();
+const slow = createTimeProvider.for(adapter).use(addon).withHostFramesRate(24).asManual().create();
 ```
 
 ## The types
@@ -118,7 +118,7 @@ Compose [`addon-compat`](/addons/compat) before this one and it also gets
 `scheduleFrame` and to the handle's `dispose()`:
 
 ```ts
-const tp = createTimeProvider.for(plugin).use(compat).use(addon).create();
+const tp = createTimeProvider.for(adapter).use(compat).use(addon).create();
 tp.compat.cancelAnimationFrame(tp.compat.requestAnimationFrame(() => draw()));
 ```
 

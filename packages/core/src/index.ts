@@ -28,8 +28,8 @@ export type {
   ITimingMeasureOptions,
   TimingKind,
   IUtcOnlyConverter,
-  ISystemPlugin,
-  IUtcOnlySystemPlugin,
+  ISystemAdapter,
+  IUtcOnlySystemAdapter,
   ITimeProvider,
   IUtcOnlyTimeProvider,
   ITimeConverter,
@@ -46,7 +46,7 @@ export type {
 } from "./types/types.ts";
 export { ScheduledHandleKind } from "./types/types.ts";
 export * from "./helpers/branded-types.ts";
-export { BaseSystemPlugin, BaseUtcOnlySystemPlugin } from "./plugins/system-plugin.ts";
+export { BaseSystemAdapter, BaseUtcOnlySystemAdapter } from "./adapters/system-adapter.ts";
 export { BaseSystemRuntime } from "./runtimes/system-runtime.ts";
 export { TimeInputValidator } from "./runtimes/runtime-base.ts";
 export { ScheduledHandle } from "./runtimes/scheduled-handle.ts";

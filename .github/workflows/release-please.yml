@@ -10,7 +10,7 @@ on:
       paths:
         description: >-
           JSON array of package paths to run post-release-updates/publish for, e.g.
-          ["packages/core","packages/plugin-dayjs"]. Use this to rescue an already-tagged
+          ["packages/core","packages/adapter-dayjs"]. Use this to rescue an already-tagged
           release whose automation failed partway (release-please won't re-flag a release
           it already created, so a plain push won't retrigger these jobs on its own).
         required: true

@@ -30,7 +30,7 @@
 This is the [Idle](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestIdleCallback) addon for [Time-Provider](https://www.npmjs.com/package/@time-provider/core).  
 It adds a `scheduler.idle` facade exposing the idle callback API (`request`, cancelled via `dispose()` on the returned handle), beside the `scheduler.timers` and `scheduler.microtasks` that core already provides.
 
-Just like the plugin packages, this addon is tree-shakable.  
+Just like the adapter packages, this addon is tree-shakable.  
 It is split into a default (system/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
 
 - `@time-provider/addon-idle` - for a **system** (real time) Time-Provider
@@ -48,18 +48,18 @@ It is split into a default (system/real-time) entry point and a deterministic on
 ```ts
 import { createTimeProvider } from "@time-provider/core";
 import { createTimeProvider as createDeterministicTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native";
-import { plugin as deterministicPlugin } from "@time-provider/plugin-native/deterministic";
+import { adapter } from "@time-provider/adapter-native";
+import { adapter as deterministicAdapter } from "@time-provider/adapter-native/deterministic";
 import { addon } from "@time-provider/addon-idle";
 import { addon as deterministicAddon } from "@time-provider/addon-idle/deterministic";
 
 // System: real requestIdleCallback under the hood (or a clear error if not available)
-const timeProvider = createTimeProvider.for(plugin).use(addon).create();
+const timeProvider = createTimeProvider.for(adapter).use(addon).create();
 timeProvider.scheduler.idle.request(() => console.log("Idle!"));
 
 // Deterministic: requests stay pending until you declare the runtime idle
 const manual = createDeterministicTimeProvider
-  .for(deterministicPlugin)
+  .for(deterministicAdapter)
   .use(deterministicAddon)
   .asManual()
   .create();

@@ -49,7 +49,7 @@ This is a Bun workspace monorepo (`packages/*`, `website`, `tools/*`).
 | `vp run <pkg>#<script>`                      | Run one package's script from the repo root, e.g. `vp run @time-provider/core#build`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 A package normally needs to be built (`vp run build`) before another package
-that imports it (e.g. a plugin importing `@time-provider/core`) will
+that imports it (e.g. an adapter importing `@time-provider/core`) will
 type-check or run, since workspace packages resolve through their built
 `dist/` via `exports` in `package.json`.
 
@@ -59,14 +59,14 @@ type-check or run, since workspace packages resolve through their built
   `packages/<name>/src/`, and is published as both an ESM and a CJS build.
 - Conventional Commits, enforced by commitlint (commit-msg hook + CI), driving
   automated versioning and the changelog — e.g. `fix(core): ...`,
-  `feat(plugin-luxon): ...`.
+  `feat(adapter-luxon): ...`.
 - Branch names matching `<type>/<description>` (`ai|bugfix|chore|ci|dependabot|docs|feat|feature|fix|hotfix|perf|release|refactor|test`),
   enforced by `validate-branch-name` in the pre-commit hook and CI.
-- Every bug fix needs a regression test. A change to a plugin's _runtime
+- Every bug fix needs a regression test. A change to an adapter's _runtime
   behavior_ belongs in the shared spec (`packages/test-shared`, run against
-  every plugin) rather than a single plugin's test file, unless the behavior
-  is genuinely plugin-specific.
-- A new plugin needs both a `packages/test` entry (unit-level, against
+  every adapter) rather than a single adapter's test file, unless the behavior
+  is genuinely adapter-specific.
+- A new adapter needs both a `packages/test` entry (unit-level, against
   source) and a `packages/test-e2e` entry (smoke test against the built
   `dist` output). A new addon needs its own suite under
   `packages/<addon>/test/` and a `packages/test-treeshake` fixture pair under
@@ -75,7 +75,7 @@ type-check or run, since workspace packages resolve through their built
   entry, both release configs and the manifest, the standard scripts, the
   README badges - which [CONTRIBUTING.md](./CONTRIBUTING.md#adding-a-package)
   lists in full.
-- `@time-provider/core` has zero runtime dependencies. Each plugin depends
+- `@time-provider/core` has zero runtime dependencies. Each adapter depends
   only on `core` and the one date library it adapts, declared as a
   `peerDependency` (never bundled as a `dependency`); each addon depends only
   on `core` — don't add a new runtime dependency without a strong reason.
@@ -90,15 +90,15 @@ type-check or run, since workspace packages resolve through their built
 - Extended docs live on the website. Update it, and every README, in the same
   change as the code they describe: they must never diverge from it.
 - Packages under `packages/*` are versioned and released **independently**
-  (see [SECURITY.md](./SECURITY.md)) — don't assume `core` and the plugins
+  (see [SECURITY.md](./SECURITY.md)) — don't assume `core` and the adapters
   share a version number.
 
 ## Architecture
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full picture: the core
-abstractions (clock/timers/converter/timings), the plugin/adapter
+abstractions (clock/timers/converter/timings), the adapter
 pattern, how an addon attaches its facade to a runtime, why "full"
-(timezone-aware) and "UTC-only" plugins are separate interface hierarchies,
+(timezone-aware) and "UTC-only" adapters are separate interface hierarchies,
 and how the test suites are organized.
 
 ## Gotchas
@@ -108,8 +108,8 @@ and how the test suites are organized.
   `.vite-hooks/commit-msg` runs `commitlint --edit`. The hook runner puts the repo's
   `node_modules/.bin` on PATH, so they resolve after `vp install` and do not need the
   globally-installed toolchain.
-- Each plugin's `peerDependencies["@time-provider/core"]` range must be kept
-  in sync with whatever `core` version the plugin actually requires.
+- Each adapter's `peerDependencies["@time-provider/core"]` range must be kept
+  in sync with whatever `core` version the adapter actually requires.
 - Workflows tell a release apart through `.github/actions/release-context` only
   (`release-pr`, `release-merge`); never test a release commit's message or branch name
   elsewhere. `release-please.yml` keeps release-please's own `releases_created`.

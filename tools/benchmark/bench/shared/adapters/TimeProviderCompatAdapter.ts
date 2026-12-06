@@ -47,10 +47,10 @@ export class TimeProviderCompatAdapter implements ITimerAdapter {
 
   setup(): void {
     this.#delays.reset();
-    const { createTimeProvider, plugin, compatAddon, idleAddon, animationFrameAddon } = this.#kit;
+    const { createTimeProvider, adapter, compatAddon, idleAddon, animationFrameAddon } = this.#kit;
     // The idle and frame addons add their compat functions only when composed after compat.
     this.#runtime = createTimeProvider
-      .for(plugin)
+      .for(adapter)
       .use(compatAddon)
       .use(idleAddon)
       .use(animationFrameAddon)
@@ -61,9 +61,9 @@ export class TimeProviderCompatAdapter implements ITimerAdapter {
     this.#runtime.dispose();
   }
   createAndDispose(): void {
-    const { createTimeProvider, plugin, compatAddon, idleAddon, animationFrameAddon } = this.#kit;
+    const { createTimeProvider, adapter, compatAddon, idleAddon, animationFrameAddon } = this.#kit;
     createTimeProvider
-      .for(plugin)
+      .for(adapter)
       .use(compatAddon)
       .use(idleAddon)
       .use(animationFrameAddon)

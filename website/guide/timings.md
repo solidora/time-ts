@@ -51,9 +51,9 @@ This makes a measured duration something a test can assert exactly:
 
 ```ts
 import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+import { adapter } from "@time-provider/adapter-native/deterministic";
 
-using timeProvider = createTimeProvider.for(plugin).asManual().create();
+using timeProvider = createTimeProvider.for(adapter).asManual().create();
 
 timeProvider.timings.mark("start");
 timeProvider.clock.moveBy({ seconds: 2 });

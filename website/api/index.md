@@ -9,25 +9,25 @@ import { createTimeProvider } from "@time-provider/core"; // system (real time) 
 import { createTimeProvider } from "@time-provider/core/deterministic"; // fixed / manual / sequential
 ```
 
-Each plugin mirrors the split: import its `plugin` from the package root for
+Each adapter mirrors the split: import its `adapter` from the package root for
 the system entry point, or from its own `/deterministic` subpath for the
-deterministic one. The two `plugin` objects are not interchangeable — a
-system plugin only type-checks against the system `createTimeProvider`, and
+deterministic one. The two `adapter` objects are not interchangeable — a
+system adapter only type-checks against the system `createTimeProvider`, and
 likewise for deterministic.
 
-## `.for(plugin)`
+## `.for(adapter)`
 
 ```ts
 interface IRuntimeBuilder {
-  for<TDate>(adapter: IUtcOnlySystemPlugin<TDate>): IUtcOnlySystemPluggedRuntimeBuilder<TDate>;
-  for<TDate>(adapter: ISystemPlugin<TDate>): ISystemPluggedRuntimeBuilder<TDate>;
+  for<TDate>(adapter: IUtcOnlySystemAdapter<TDate>): IUtcOnlySystemPluggedRuntimeBuilder<TDate>;
+  for<TDate>(adapter: ISystemAdapter<TDate>): ISystemPluggedRuntimeBuilder<TDate>;
 }
 ```
 
-Two overloads, not a union: the plugin you pass picks the builder you get, so
+Two overloads, not a union: the adapter you pass picks the builder you get, so
 the timezone methods below are either there or they aren't. The deterministic
 entry point's `createTimeProvider.for(...)` mirrors this exactly, taking an
-`IDeterministicPlugin`/`IUtcOnlyDeterministicPlugin` instead.
+`IDeterministicAdapter`/`IUtcOnlyDeterministicAdapter` instead.
 
 `createTimeProvider` is a singleton instance of the exported `RuntimeBuilder`
 class, which holds nothing but the `.for(...)` overloads above. You never need
@@ -44,17 +44,17 @@ name a half-built builder, and the finished provider type is what you'd
 annotate anyway. See
 [Naming these types](/api/clock#naming-these-types).
 
-Starts a builder for the given plugin (adapter). Which methods are
+Starts a builder for the given adapter (adapter). Which methods are
 available afterwards (`withTimezone`, `.create()` returning a
-`localNow()`-capable clock, etc.) depends on whether the plugin
+`localNow()`-capable clock, etc.) depends on whether the adapter
 `supportsLocalTime`.
 
 ## From the system entry point (`@time-provider/core`)
 
-Chainable off `.for(plugin)`:
+Chainable off `.for(adapter)`:
 
 - `.withTimezone(tz)` / `.withHostTimezone()` / `.withDefaultTimezone()` —
-  only on a timezone-aware plugin's builder, see
+  only on a timezone-aware adapter's builder, see
   [Timezones & Local Time](/guide/timezones).
 - `.use(addon)` — compose in an addon's extra facade, see [Addons](/addons/).
 - `.create()` — builds and returns the `ITimeProvider<TDate>` (or
@@ -63,7 +63,7 @@ Chainable off `.for(plugin)`:
 
 ## From the deterministic entry point (`@time-provider/core/deterministic`)
 
-Chainable off `.for(plugin)`, in addition to `.withTimezone(...)` and
+Chainable off `.for(adapter)`, in addition to `.withTimezone(...)` and
 `.use(addon)` above:
 
 | Call              | Returns a builder for…                                                                                             |

@@ -9,12 +9,12 @@ body:
       multiple: true
       options:
         - "@time-provider/core"
-        - "@time-provider/plugin-native"
-        - "@time-provider/plugin-dayjs"
-        - "@time-provider/plugin-luxon"
-        - "@time-provider/plugin-moment"
-        - "@time-provider/plugin-moment-timezone"
-        - "@time-provider/plugin-temporal"
+        - "@time-provider/adapter-native"
+        - "@time-provider/adapter-dayjs"
+        - "@time-provider/adapter-luxon"
+        - "@time-provider/adapter-moment"
+        - "@time-provider/adapter-moment-timezone"
+        - "@time-provider/adapter-temporal"
         - "@time-provider/addon-animation-frame"
         - "@time-provider/addon-compat"
         - "@time-provider/addon-cron"

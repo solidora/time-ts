@@ -1,51 +1,51 @@
 # Architecture
 
-This document orients contributors to how `time-provider` turns a plugin (an
+This document orients contributors to how `time-provider` turns an adapter (an
 adapter for a date library) into an `ITimeProvider`. For the public API and
 the motivation behind it, see the [README](./README.md).
 
 ## Packages
 
 The library is a monorepo split into one core package, one adapter
-("plugin") package per supported date library, and one "addon" package per
+("adapter") package per supported date library, and one "addon" package per
 capability layered on top of a runtime:
 
 ```
 packages/
   core/                    @time-provider/core         - abstractions, base classes, the builder
-  plugin-native/           @time-provider/plugin-native - native Date (UTC-only)
-  plugin-dayjs/            @time-provider/plugin-dayjs  - Day.js
-  plugin-luxon/            @time-provider/plugin-luxon  - Luxon
-  plugin-moment/           @time-provider/plugin-moment - Moment.js (UTC-only)
-  plugin-moment-timezone/  @time-provider/plugin-moment-timezone - Moment.js + moment-timezone
-  plugin-temporal/         @time-provider/plugin-temporal - Temporal (@js-temporal/polyfill)
+  adapter-native/           @time-provider/adapter-native - native Date (UTC-only)
+  adapter-dayjs/            @time-provider/adapter-dayjs  - Day.js
+  adapter-luxon/            @time-provider/adapter-luxon  - Luxon
+  adapter-moment/           @time-provider/adapter-moment - Moment.js (UTC-only)
+  adapter-moment-timezone/  @time-provider/adapter-moment-timezone - Moment.js + moment-timezone
+  adapter-temporal/         @time-provider/adapter-temporal - Temporal (@js-temporal/polyfill)
   addon-animation-frame/   @time-provider/addon-animation-frame - scheduler.animation
   addon-compat/            @time-provider/addon-compat - compat, the native-shaped surface
   addon-cron/              @time-provider/addon-cron   - scheduler.cron
   addon-eta/               @time-provider/addon-eta    - eta
   addon-idle/              @time-provider/addon-idle   - scheduler.idle
-  test-shared/             behavior specs shared by every plugin's test suite
-  test/                    per-plugin test entry points, each running the shared specs
-  test-e2e/                one smoke test per plugin against its built dist output
-  test-treeshake/          per-plugin and per-addon bundle assertions - see "Tree-shaking" below
+  test-shared/             behavior specs shared by every adapter's test suite
+  test/                    per-adapter test entry points, each running the shared specs
+  test-e2e/                one smoke test per adapter against its built dist output
+  test-treeshake/          per-adapter and per-addon bundle assertions - see "Tree-shaking" below
 ```
 
-`core` has no runtime dependencies. Each plugin depends only on `core` and
+`core` has no runtime dependencies. Each adapter depends only on `core` and
 its own date library; each addon depends only on `core`.
 
 ## File layout
 
-`core`, every plugin package and every addon package split their `src/` into
+`core`, every adapter package and every addon package split their `src/` into
 exactly two kinds of file, and no more than that:
 
 - **`index.ts` / `deterministic.ts`** - the two public entry points (see
-  "Tree-shaking" below). Thin: a handful of re-exports plus, for a plugin,
+  "Tree-shaking" below). Thin: a handful of re-exports plus, for an adapter,
   the date-library setup (e.g. `dayjs.extend(...)`) and the exported
-  `plugin` const.
+  `adapter` const.
 - Everything else is grouped by what it actually _is_, not by how many
   interfaces or classes happen to be in it:
   - `types.ts` (core) holds every pure `interface`/`type` declaration -
-    `IClock`, `IRuntime`, `ISystemPlugin`, the builder contracts, all of it. A
+    `IClock`, `IRuntime`, `ISystemAdapter`, the builder contracts, all of it. A
     TypeScript type is erased entirely at compile time, so which file it's
     declared in has zero effect on a bundle: one interface per file adds
     navigation overhead without buying anything, so core keeps them in one
@@ -57,20 +57,20 @@ exactly two kinds of file, and no more than that:
     because _that_ split is the one that matters for tree-shaking:
     `runtime-base.ts` / `builder-base.ts` hold what both entry points share;
     `system-*.ts` files hold what only `index.ts` reaches; `deterministic-*.ts`
-    files hold what only `deterministic.ts` reaches. A plugin follows the
+    files hold what only `deterministic.ts` reaches. An adapter follows the
     same split: `runtime-helper.ts` (the shared `RuntimeHelper`), `system.ts`
-    (`SystemPlugin` + `SystemRuntime`), `deterministic-runtimes.ts`
-    (`DeterministicPlugin` + `Fixed`/`Manual`/`SequentialRuntime`).
+    (`SystemAdapter` + `SystemRuntime`), `deterministic-runtimes.ts`
+    (`DeterministicAdapter` + `Fixed`/`Manual`/`SequentialRuntime`).
 
 ## Pipeline
 
 ```
-Plugin (adapter)
-  -> RuntimeBuilder.for(plugin)   (core/src/builders/system-builder.ts,
+Adapter
+  -> RuntimeBuilder.for(adapter)   (core/src/builders/system-builder.ts,
                                     core/src/builders/deterministic-builder.ts)
   -> a PluggedRuntimeBuilder
   -> .create() / .asFixed() / .asManual() / .asSequential()
-  -> a Runtime (plugin's system.ts/deterministic-runtimes.ts, extending a
+  -> a Runtime (adapter's system.ts/deterministic-runtimes.ts, extending a
      core Base* class from system-runtime.ts/deterministic-runtime.ts)
   -> ITimeProvider { clock, converter, scheduler, timings }  (core/src/runtimes/runtime-base.ts)
 ```
@@ -82,9 +82,9 @@ properties. The four runtime kinds (system, fixed, manual, sequential) share
 this shape and differ only in where `timestamp()` comes from and, for
 manual, how it moves.
 
-## How we avoid duplication in plugins codebase
+## How we avoid duplication in adapters codebase
 
-Every plugin needs the same three conversions between its date library's
+Every adapter needs the same three conversions between its date library's
 value and time-provider's internal representation: to a timestamp, to a UTC
 value, to a local value for a given timezone.
 
@@ -99,11 +99,11 @@ interface ITimeConverter<TDate> {
 ```
 
 `BaseRuntime` takes an `ITimeConverter<TDate>` in its constructor and
-implements the three conversion hooks by delegating to it. Each plugin
+implements the three conversion hooks by delegating to it. Each adapter
 writes the conversions exactly once, as a `RuntimeHelper` class (in its own
 `runtime-helper.ts`) whose static methods happen to match `ITimeConverter`'s
 shape - a class value structurally satisfies the interface via its static
-side, so no wrapping is needed. Each of the plugin's four runtime classes
+side, so no wrapping is needed. Each of the adapter's four runtime classes
 (`SystemRuntime` in `system.ts`; `FixedRuntime`/`ManualRuntime`/
 `SequentialRuntime` in `deterministic-runtimes.ts`) then does nothing but
 forward its own constructor arguments plus `RuntimeHelper` into the matching
@@ -117,57 +117,57 @@ export class FixedRuntime extends BaseFixedRuntime<Date> {
 }
 ```
 
-## Why "full" and "UTC-only" plugins are two separate interface hierarchies
+## Why "full" and "UTC-only" adapters are two separate interface hierarchies
 
 Not every date library can represent an arbitrary IANA timezone. Native
 `Date` and plain `Moment.js` cannot; Day.js, Luxon, Moment.js +
 moment-timezone, and Temporal can. `time-provider` reflects this with two
-parallel hierarchies (`ISystemPlugin`/`IRuntime`/`IClock` vs.
-`IUtcOnlySystemPlugin`/`IUtcOnlyRuntime`/`IUtcOnlyClock`, and the same pair for
-the deterministic plugins) rather than one interface with an optional
+parallel hierarchies (`ISystemAdapter`/`IRuntime`/`IClock` vs.
+`IUtcOnlySystemAdapter`/`IUtcOnlyRuntime`/`IUtcOnlyClock`, and the same pair for
+the deterministic adapters) rather than one interface with an optional
 or runtime-checked `localNow()`.
 
 This is deliberate.  
 The two hierarchies must stay separate rather than being merged behind a single `IRuntime<TDate>`
 with an optional method:
 
-- **It's a real, user-facing arity difference.** A "full" plugin's
+- **It's a real, user-facing arity difference.** A "full" adapter's
   `createSystemRuntime(localTimezone)` requires a timezone argument; a
-  UTC-only plugin's `createSystemRuntime()` takes none. Collapsing the two
+  UTC-only adapter's `createSystemRuntime()` takes none. Collapsing the two
   into one signature would force one side to accept a parameter it can't
   honor or silently ignore one it needs.
 - **The two are not distinguishable by a boolean check that TypeScript can
-  narrow.** `ISystemPlugin<TDate>` structurally satisfies
-  `IUtcOnlySystemPlugin<TDate>`
-  (a "full" plugin has every member a "UTC-only" one needs, plus more), so a
+  narrow.** `ISystemAdapter<TDate>` structurally satisfies
+  `IUtcOnlySystemAdapter<TDate>`
+  (a "full" adapter has every member a "UTC-only" one needs, plus more), so a
   conditional type or overload keyed only on the union of the two, without
   narrowing through the `supportsLocalTime` discriminant property first,
-  resolves to the narrower branch for _both_ kinds - silently. Each `Plugin`
+  resolves to the narrower branch for _both_ kinds - silently. Each `Adapter`
   therefore declares `readonly supportsLocalTime: true` or `readonly
   supportsLocalTime: false` as a literal-typed discriminant, and any code
   that needs to treat the two differently must narrow on it explicitly
-  (`plugin.supportsLocalTime ? ... : ...`), even when, as in
+  (`adapter.supportsLocalTime ? ... : ...`), even when, as in
   `RuntimeBuilder.for()`, both branches happen to call the same
   underlying expression - the branching still exists to make the _type_
   resolve correctly, not for the runtime value.
 
-A UTC-only plugin's `Runtime` still has to satisfy `BaseRuntime`'s abstract
+A UTC-only adapter's `Runtime` still has to satisfy `BaseRuntime`'s abstract
 `localNow()`, because `BaseRuntime` is shared by both hierarchies; it does so
 with an implementation that throws, which is correct (nothing reachable
-through the plugin's public `IUtcOnlyRuntime`-typed surface can call it) but
+through the adapter's public `IUtcOnlyRuntime`-typed surface can call it) but
 also means that method is intentionally never exercised by the test suite.
-If you're looking at coverage and wondering why `plugin-native` and
-`plugin-moment` aren't at 100%, this is why.
+If you're looking at coverage and wondering why `adapter-native` and
+`adapter-moment` aren't at 100%, this is why.
 
 ## Addons
 
-A plugin adapts a date library. An addon adds a capability the core knows
+An adapter adapts a date library. An addon adds a capability the core knows
 nothing about: cron schedules, idle callbacks, animation frames, ETA
 estimates, or a native-shaped `compat` surface. A consumer composes one with
 `.use(addon)` on the builder, before choosing the strategy:
 
 ```typescript
-createTimeProvider.for(plugin).use(cronAddon).asManual().create();
+createTimeProvider.for(adapter).use(cronAddon).asManual().create();
 ```
 
 Each addon package exports an `addon()` factory from both entry points -
@@ -226,11 +226,11 @@ addon scheduling on a hot path doesn't walk the facet chain on every call.
 `deterministic.ts` (the deterministic entry, intended to be used in deterministic environments (tests))
 are the _only_ boundary that matter for bundle size.
 
-Every package is tested to be tree-shakable by `packages/test-treeshake` which checks against each of them, for every runtime, and asserts two things per plugin:
+Every package is tested to be tree-shakable by `packages/test-treeshake` which checks against each of them, for every runtime, and asserts two things per adapter:
 
-- A system-only consumer's bundle (`fixtures/system-only/<plugin>.ts`,
+- A system-only consumer's bundle (`fixtures/system-only/<adapter>.ts`,
   built against `index.ts`) contains none of deterministic code markers.
-- A deterministic consumer's bundle (`fixtures/deterministic/<plugin>.ts`, built against `deterministic.ts`,
+- A deterministic consumer's bundle (`fixtures/deterministic/<adapter>.ts`, built against `deterministic.ts`,
   using `.asFixed()`/`.asManual()`/`.asSequential()`) contains every one of
   those same markers.
 
@@ -240,7 +240,7 @@ Addons are checked from their own fixtures (`fixtures/with-<addon>-addon/`,
 one `system.ts` and one `deterministic.ts` each). An addon that splits its
 scheduler in two - animation and idle - has to contribute only the class its
 entry point names; one that shares a single class between both entries - cron,
-eta and compat - still has to drag in only the matching runtime. The plugin
+eta and compat - still has to drag in only the matching runtime. The adapter
 fixtures carry the reverse assertion: none of them imports an addon, so their
 bundles must contain none of an addon's code.
 
@@ -270,23 +270,23 @@ on monotonic time plus a wall offset, so a `snap` only shifts that offset.
 
 ## Testing
 
-- `packages/test-shared` defines the behavior every plugin must satisfy as
+- `packages/test-shared` defines the behavior every adapter must satisfy as
   parameterized spec functions (`testSystemRuntime`, `testFixedRuntime`,
   `testManualRuntime`, `testSequentialRuntime`, `testTimeProvider`,
   `testRuntimeBuilders`, ...), gating the local-time-specific assertions
-  behind `describe.skipIf(!plugin.supportsLocalTime)` so the same suite runs
-  against both kinds of plugin without duplicating it.
-- `packages/test` has one file per plugin (`packages/test/src/plugin-*/all.test.ts`)
-  that imports the built plugin and hands it to `testAll` from
+  behind `describe.skipIf(!adapter.supportsLocalTime)` so the same suite runs
+  against both kinds of adapter without duplicating it.
+- `packages/test` has one file per adapter (`packages/test/src/adapter-*/all.test.ts`)
+  that imports the built adapter and hands it to `testAll` from
   `test-shared`.
-- `packages/test-e2e` has one smoke test per plugin, run against the built
+- `packages/test-e2e` has one smoke test per adapter, run against the built
   `dist` output rather than source, to catch packaging/export mistakes that
   a source-level test wouldn't.
 - Each addon has its own suite under `packages/addon-*/test/`, run against
-  source. Behavior a plugin has to keep working once an addon is composed
+  source. Behavior an adapter has to keep working once an addon is composed
   belongs in the shared spec instead, the way the cron addon's does:
   `test-shared/src/helpers/testCron.ts` is imported by all four runtime specs,
-  so every plugin is exercised with the cron addon composed onto it.
+  so every adapter is exercised with the cron addon composed onto it.
 
 Coverage (`vp test --coverage`) is enforced in CI; see the `build-test` job
 in [`.github/workflows/check.yml`](.github/workflows/check.yml).  

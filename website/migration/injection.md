@@ -56,9 +56,9 @@ class ReminderService {
 }
 ```
 
-`IUtcOnlyTimeProvider<TDate>` fits the UTC-only plugins, such as
-`plugin-native`, and `ITimeProvider<TDate>` the timezone-aware ones (see
-[Plugins](/plugins/)). Code still on compat takes
+`IUtcOnlyTimeProvider<TDate>` fits the UTC-only adapters, such as
+`adapter-native`, and `ITimeProvider<TDate>` the timezone-aware ones (see
+[Adapters](/adapters/)). Code still on compat takes
 `IUtcOnlyTimeProvider<Date> & WithCompatApi<Date>`, imported from
 `@time-provider/addon-compat`.
 
@@ -70,9 +70,9 @@ Create the Time-Provider once, where the app starts, and hand it down.
 ```ts
 // main.ts
 import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { adapter } from "@time-provider/adapter-native";
 
-const timeProvider = createTimeProvider.for(plugin).create();
+const timeProvider = createTimeProvider.for(adapter).create();
 const reminders = new ReminderService(timeProvider);
 ```
 
@@ -83,10 +83,10 @@ restore:
 
 ```ts
 import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+import { adapter } from "@time-provider/adapter-native/deterministic";
 
 it("sends the reminder after five minutes", () => {
-  using timeProvider = createTimeProvider.for(plugin).asManual().create();
+  using timeProvider = createTimeProvider.for(adapter).asManual().create();
   const send = vi.fn();
 
   scheduleReminder(timeProvider, send);

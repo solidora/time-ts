@@ -127,7 +127,7 @@ Note the `IRuntime<TDate>` constraint: an addon is handed the runtime, not the
 narrower `ITimeProvider` facade a consumer holds. That's what gives it typed
 access to everything a runtime carries beyond the four public facades — the
 [cron addon](/addons/cron) reads `runtime.calendarScheme` this way, which is
-how the same cron syntax describes whatever calendar the plugin uses. Both
+how the same cron syntax describes whatever calendar the adapter uses. Both
 cron and [ETA](/addons/eta) also build on `runtime.scheduler`, which is what
 makes their callbacks follow the [clock strategy](/guide/clock-strategies)
 instead of the real event loop.
@@ -152,7 +152,7 @@ shown above. `@time-provider/addon-cron`, `@time-provider/addon-eta`, and
 `@time-provider/addon-compat` instead extend `AddonBuilderBase` from
 `@time-provider/core` — a small base class for the common case of a
 `create()` that just instantiates the addon. Either shape composes the same
-way, with `createTimeProvider.for(plugin).use(addon)`.
+way, with `createTimeProvider.for(adapter).use(addon)`.
 
 ## Two entry points
 
@@ -228,7 +228,7 @@ export function addon<TDate>(): IAddonBuilder<Greeting<TDate>> & IGreetingBuilde
 ```
 
 ```ts
-createTimeProvider.for(plugin).use(addon).withGreetingName("Ada").create();
+createTimeProvider.for(adapter).use(addon).withGreetingName("Ada").create();
 ```
 
 `.use(...)` throws if a spliced-in name is already present on the builder, so a

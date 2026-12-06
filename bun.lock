@@ -17,6 +17,76 @@
         "vitest": "catalog:",
       },
     },
+    "packages/adapter-dayjs": {
+      "name": "@time-provider/adapter-dayjs",
+      "version": "0.8.0",
+      "devDependencies": {
+        "@time-provider/core": "workspace:*",
+      },
+      "peerDependencies": {
+        "@time-provider/core": "^4.3.0",
+        "dayjs": "^1.8.32",
+      },
+    },
+    "packages/adapter-luxon": {
+      "name": "@time-provider/adapter-luxon",
+      "version": "0.9.0",
+      "devDependencies": {
+        "@time-provider/core": "workspace:*",
+        "@types/luxon": "^3.7.6",
+        "luxon": "^3.7.2",
+      },
+      "peerDependencies": {
+        "@time-provider/core": "^4.3.0",
+        "luxon": ">=1.2.1 <1.6.1 || >=1.6.2 <4",
+      },
+    },
+    "packages/adapter-moment": {
+      "name": "@time-provider/adapter-moment",
+      "version": "0.8.0",
+      "devDependencies": {
+        "@time-provider/core": "workspace:*",
+        "moment": "~2.31.0",
+      },
+      "peerDependencies": {
+        "@time-provider/core": "^4.3.0",
+        "moment": ">=2.3.0 <2.11.0 || >=2.11.1 <3",
+      },
+    },
+    "packages/adapter-moment-timezone": {
+      "name": "@time-provider/adapter-moment-timezone",
+      "version": "0.7.0",
+      "devDependencies": {
+        "@time-provider/core": "workspace:*",
+        "moment": "~2.31.0",
+        "moment-timezone": "~0.6.6",
+      },
+      "peerDependencies": {
+        "@time-provider/core": "^4.3.0",
+        "moment": ">=2.9.0 <2.11.0 || >=2.11.1 <3",
+        "moment-timezone": ">=0.2.1 <0.7.0",
+      },
+    },
+    "packages/adapter-native": {
+      "name": "@time-provider/adapter-native",
+      "version": "0.8.0",
+      "devDependencies": {
+        "@time-provider/core": "workspace:*",
+      },
+      "peerDependencies": {
+        "@time-provider/core": "^4.3.0",
+      },
+    },
+    "packages/adapter-temporal": {
+      "name": "@time-provider/adapter-temporal",
+      "version": "0.8.0",
+      "devDependencies": {
+        "@time-provider/core": "workspace:*",
+      },
+      "peerDependencies": {
+        "@time-provider/core": "^4.3.0",
+      },
+    },
     "packages/addon-animation-frame": {
       "name": "@time-provider/addon-animation-frame",
       "version": "0.6.2",
@@ -71,88 +141,18 @@
       "name": "@time-provider/core",
       "version": "4.3.0",
     },
-    "packages/plugin-dayjs": {
-      "name": "@time-provider/plugin-dayjs",
-      "version": "0.8.0",
-      "devDependencies": {
-        "@time-provider/core": "workspace:*",
-      },
-      "peerDependencies": {
-        "@time-provider/core": "^4.3.0",
-        "dayjs": "^1.8.32",
-      },
-    },
-    "packages/plugin-luxon": {
-      "name": "@time-provider/plugin-luxon",
-      "version": "0.9.0",
-      "devDependencies": {
-        "@time-provider/core": "workspace:*",
-        "@types/luxon": "^3.7.6",
-        "luxon": "^3.7.2",
-      },
-      "peerDependencies": {
-        "@time-provider/core": "^4.3.0",
-        "luxon": ">=1.2.1 <1.6.1 || >=1.6.2 <4",
-      },
-    },
-    "packages/plugin-moment": {
-      "name": "@time-provider/plugin-moment",
-      "version": "0.8.0",
-      "devDependencies": {
-        "@time-provider/core": "workspace:*",
-        "moment": "~2.31.0",
-      },
-      "peerDependencies": {
-        "@time-provider/core": "^4.3.0",
-        "moment": ">=2.3.0 <2.11.0 || >=2.11.1 <3",
-      },
-    },
-    "packages/plugin-moment-timezone": {
-      "name": "@time-provider/plugin-moment-timezone",
-      "version": "0.7.0",
-      "devDependencies": {
-        "@time-provider/core": "workspace:*",
-        "moment": "~2.31.0",
-        "moment-timezone": "~0.6.6",
-      },
-      "peerDependencies": {
-        "@time-provider/core": "^4.3.0",
-        "moment": ">=2.9.0 <2.11.0 || >=2.11.1 <3",
-        "moment-timezone": ">=0.2.1 <0.7.0",
-      },
-    },
-    "packages/plugin-native": {
-      "name": "@time-provider/plugin-native",
-      "version": "0.8.0",
-      "devDependencies": {
-        "@time-provider/core": "workspace:*",
-      },
-      "peerDependencies": {
-        "@time-provider/core": "^4.3.0",
-      },
-    },
-    "packages/plugin-temporal": {
-      "name": "@time-provider/plugin-temporal",
-      "version": "0.8.0",
-      "devDependencies": {
-        "@time-provider/core": "workspace:*",
-      },
-      "peerDependencies": {
-        "@time-provider/core": "^4.3.0",
-      },
-    },
     "packages/test": {
       "name": "@time-provider/test",
       "dependencies": {
         "@js-temporal/polyfill": "^0.5.1",
+        "@time-provider/adapter-dayjs": "workspace:*",
+        "@time-provider/adapter-luxon": "workspace:*",
+        "@time-provider/adapter-moment": "workspace:*",
+        "@time-provider/adapter-moment-timezone": "workspace:*",
+        "@time-provider/adapter-native": "workspace:*",
+        "@time-provider/adapter-temporal": "workspace:*",
         "@time-provider/addon-cron": "workspace:*",
         "@time-provider/core": "workspace:*",
-        "@time-provider/plugin-dayjs": "workspace:*",
-        "@time-provider/plugin-luxon": "workspace:*",
-        "@time-provider/plugin-moment": "workspace:*",
-        "@time-provider/plugin-moment-timezone": "workspace:*",
-        "@time-provider/plugin-native": "workspace:*",
-        "@time-provider/plugin-temporal": "workspace:*",
         "@time-provider/test-shared": "workspace:*",
         "@types/luxon": "^3.7.6",
         "dayjs": "~1.11.23",
@@ -165,18 +165,18 @@
       "name": "@time-provider/test-e2e",
       "dependencies": {
         "@js-temporal/polyfill": "^0.5.1",
+        "@time-provider/adapter-dayjs": "workspace:*",
+        "@time-provider/adapter-luxon": "workspace:*",
+        "@time-provider/adapter-moment": "workspace:*",
+        "@time-provider/adapter-moment-timezone": "workspace:*",
+        "@time-provider/adapter-native": "workspace:*",
+        "@time-provider/adapter-temporal": "workspace:*",
         "@time-provider/addon-animation-frame": "workspace:*",
         "@time-provider/addon-compat": "workspace:*",
         "@time-provider/addon-cron": "workspace:*",
         "@time-provider/addon-eta": "workspace:*",
         "@time-provider/addon-idle": "workspace:*",
         "@time-provider/core": "workspace:*",
-        "@time-provider/plugin-dayjs": "workspace:*",
-        "@time-provider/plugin-luxon": "workspace:*",
-        "@time-provider/plugin-moment": "workspace:*",
-        "@time-provider/plugin-moment-timezone": "workspace:*",
-        "@time-provider/plugin-native": "workspace:*",
-        "@time-provider/plugin-temporal": "workspace:*",
         "@types/luxon": "^3.7.6",
         "dayjs": "~1.11.23",
         "luxon": "^3.7.2",
@@ -202,18 +202,18 @@
     "packages/test-treeshake": {
       "name": "@time-provider/test-treeshake",
       "devDependencies": {
+        "@time-provider/adapter-dayjs": "workspace:*",
+        "@time-provider/adapter-luxon": "workspace:*",
+        "@time-provider/adapter-moment": "workspace:*",
+        "@time-provider/adapter-moment-timezone": "workspace:*",
+        "@time-provider/adapter-native": "workspace:*",
+        "@time-provider/adapter-temporal": "workspace:*",
         "@time-provider/addon-animation-frame": "workspace:*",
         "@time-provider/addon-compat": "workspace:*",
         "@time-provider/addon-cron": "workspace:*",
         "@time-provider/addon-eta": "workspace:*",
         "@time-provider/addon-idle": "workspace:*",
         "@time-provider/core": "workspace:*",
-        "@time-provider/plugin-dayjs": "workspace:*",
-        "@time-provider/plugin-luxon": "workspace:*",
-        "@time-provider/plugin-moment": "workspace:*",
-        "@time-provider/plugin-moment-timezone": "workspace:*",
-        "@time-provider/plugin-native": "workspace:*",
-        "@time-provider/plugin-temporal": "workspace:*",
         "vite-plus": "catalog:",
       },
     },
@@ -222,13 +222,13 @@
       "devDependencies": {
         "@jest/fake-timers": "^30",
         "@sinonjs/fake-timers": "^15.5.0",
+        "@time-provider/adapter-native": "workspace:*",
         "@time-provider/addon-animation-frame": "workspace:*",
         "@time-provider/addon-compat": "workspace:*",
         "@time-provider/addon-cron": "workspace:*",
         "@time-provider/addon-eta": "workspace:*",
         "@time-provider/addon-idle": "workspace:*",
         "@time-provider/core": "workspace:*",
-        "@time-provider/plugin-native": "workspace:*",
         "rimraf": "6.1.4",
       },
     },
@@ -236,17 +236,17 @@
       "name": "website",
       "dependencies": {
         "@js-temporal/polyfill": "~0.5.1",
+        "@time-provider/adapter-dayjs": "workspace:*",
+        "@time-provider/adapter-luxon": "workspace:*",
+        "@time-provider/adapter-moment": "workspace:*",
+        "@time-provider/adapter-moment-timezone": "workspace:*",
+        "@time-provider/adapter-native": "workspace:*",
+        "@time-provider/adapter-temporal": "workspace:*",
         "@time-provider/addon-animation-frame": "workspace:*",
         "@time-provider/addon-cron": "workspace:*",
         "@time-provider/addon-eta": "workspace:*",
         "@time-provider/addon-idle": "workspace:*",
         "@time-provider/core": "workspace:*",
-        "@time-provider/plugin-dayjs": "workspace:*",
-        "@time-provider/plugin-luxon": "workspace:*",
-        "@time-provider/plugin-moment": "workspace:*",
-        "@time-provider/plugin-moment-timezone": "workspace:*",
-        "@time-provider/plugin-native": "workspace:*",
-        "@time-provider/plugin-temporal": "workspace:*",
         "dayjs": "~1.11.23",
         "luxon": "^3.7.2",
         "moment": "~2.31.0",
@@ -801,6 +801,18 @@
 
     "@testing-library/user-event": ["@testing-library/user-event@14.6.14", "", { "peerDependencies": { "@testing-library/dom": ">=7.21.4" } }, "sha512-N2IuJHrFLa4uEpVzOqMjwoFJ26PLjbEZnX+8ogaDKRcKyKGb5WviZW4IZ1zOQZJzIZGpB0ESkG4QTjJ4ViiYtA=="],
 
+    "@time-provider/adapter-dayjs": ["@time-provider/adapter-dayjs@workspace:packages/adapter-dayjs"],
+
+    "@time-provider/adapter-luxon": ["@time-provider/adapter-luxon@workspace:packages/adapter-luxon"],
+
+    "@time-provider/adapter-moment": ["@time-provider/adapter-moment@workspace:packages/adapter-moment"],
+
+    "@time-provider/adapter-moment-timezone": ["@time-provider/adapter-moment-timezone@workspace:packages/adapter-moment-timezone"],
+
+    "@time-provider/adapter-native": ["@time-provider/adapter-native@workspace:packages/adapter-native"],
+
+    "@time-provider/adapter-temporal": ["@time-provider/adapter-temporal@workspace:packages/adapter-temporal"],
+
     "@time-provider/addon-animation-frame": ["@time-provider/addon-animation-frame@workspace:packages/addon-animation-frame"],
 
     "@time-provider/addon-compat": ["@time-provider/addon-compat@workspace:packages/addon-compat"],
@@ -814,18 +826,6 @@
     "@time-provider/benchmark": ["@time-provider/benchmark@workspace:tools/benchmark"],
 
     "@time-provider/core": ["@time-provider/core@workspace:packages/core"],
-
-    "@time-provider/plugin-dayjs": ["@time-provider/plugin-dayjs@workspace:packages/plugin-dayjs"],
-
-    "@time-provider/plugin-luxon": ["@time-provider/plugin-luxon@workspace:packages/plugin-luxon"],
-
-    "@time-provider/plugin-moment": ["@time-provider/plugin-moment@workspace:packages/plugin-moment"],
-
-    "@time-provider/plugin-moment-timezone": ["@time-provider/plugin-moment-timezone@workspace:packages/plugin-moment-timezone"],
-
-    "@time-provider/plugin-native": ["@time-provider/plugin-native@workspace:packages/plugin-native"],
-
-    "@time-provider/plugin-temporal": ["@time-provider/plugin-temporal@workspace:packages/plugin-temporal"],
 
     "@time-provider/test": ["@time-provider/test@workspace:packages/test"],
 

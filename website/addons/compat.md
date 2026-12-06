@@ -11,10 +11,10 @@ points — one for a system Time-Provider, one for a deterministic one:
 
 ```ts
 import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { adapter } from "@time-provider/adapter-native";
 import { addon } from "@time-provider/addon-compat";
 
-const timeProvider = createTimeProvider.for(plugin).use(addon).create();
+const timeProvider = createTimeProvider.for(adapter).use(addon).create();
 
 const handle = timeProvider.compat.setTimeout(() => console.log("tick"), 500);
 timeProvider.compat.clearTimeout(handle);
@@ -26,10 +26,10 @@ as code written against `.scheduler`:
 
 ```ts
 import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+import { adapter } from "@time-provider/adapter-native/deterministic";
 import { addon } from "@time-provider/addon-compat/deterministic";
 
-const manual = createTimeProvider.for(plugin).use(addon).asManual().create();
+const manual = createTimeProvider.for(adapter).use(addon).asManual().create();
 
 let ticks = 0;
 manual.compat.setInterval(() => ticks++, 1000);
@@ -117,7 +117,7 @@ optional `compat?`, so TypeScript requires the addon that owns the facade to be
 composed too before you can reach them without a check.
 
 ```ts
-const tp = createTimeProvider.for(plugin).use(compat).use(animation).use(idle).create();
+const tp = createTimeProvider.for(adapter).use(compat).use(animation).use(idle).create();
 
 const frame = tp.compat.requestAnimationFrame(() => draw());
 tp.compat.cancelAnimationFrame(frame);

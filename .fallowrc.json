@@ -14,9 +14,9 @@
       "dup:48e6c9bf:2",
       // BaseDeterministicRuntime contains code inlined for performance (every vs once)
       "dup:88f92297:2",
-      // ignore similarity of deterministic runtime initialization across plugin-moment and plugin-moment-timezone, that would require a useless additional dependency
+      // ignore similarity of deterministic runtime initialization across adapter-moment and adapter-moment-timezone, that would require a useless additional dependency
       "dup:a024a889:2",
-      // ignore similarity of runtime-helper across plugin-moment and plugin-moment-timezone, that would require a useless additional dependency
+      // ignore similarity of runtime-helper across adapter-moment and adapter-moment-timezone, that would require a useless additional dependency
       "dup:4317260c:2"
     ],
     "ignore": [
@@ -77,7 +77,7 @@
     { "package": "vitepress>vite", "source": "package.json" }
   ],
   "ignoreUnresolvedImports": [
-    // in plugin-dayjs, fallow mis-resolves imports of dayjs files that exist
+    // in adapter-dayjs, fallow mis-resolves imports of dayjs files that exist
     "/dayjs/plugin/**"
   ],
   "overrides": [
@@ -87,8 +87,8 @@
       "rules": { "unused-class-members": "off" }
     },
     {
-      // addons and plugins keep a default export alongside the named `addon` or `plugin` (public API)
-      "files": ["packages/{addon,plugin}-*/src/{index,deterministic}.ts"],
+      // addons and adapters keep a default export alongside the named `addon` or `adapter` (public API)
+      "files": ["packages/{addon,adapter}-*/src/{index,deterministic}.ts"],
       "rules": { "duplicate-export-aliases": "off" }
     },
     {

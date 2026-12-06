@@ -4,9 +4,9 @@
 
 ```ts
 import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { adapter } from "@time-provider/adapter-native";
 
-const timeProvider = createTimeProvider.for(plugin).create();
+const timeProvider = createTimeProvider.for(adapter).create();
 
 class UserService {
   constructor(private readonly timeProvider: ITimeProvider<Date>) {}
@@ -17,22 +17,22 @@ class UserService {
 }
 ```
 
-`createTimeProvider.for(plugin).create()` builds a **system** clock — real
+`createTimeProvider.for(adapter).create()` builds a **system** clock — real
 time, real timers, exactly like calling `new Date()` and timers
 directly, just wrapped behind the `ITimeProvider` interface.
 
 ## Tests
 
 Deterministic strategies live behind a separate entry point,
-`@time-provider/core/deterministic`, and require the plugin's own
+`@time-provider/core/deterministic`, and require the adapter's own
 `/deterministic` subpath — see [Mental Model](/guide/mental-model).
 
 ```ts
 import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+import { adapter } from "@time-provider/adapter-native/deterministic";
 
 const timeProvider = createTimeProvider
-  .for(plugin)
+  .for(adapter)
   .asManual()
   .withInitialTime("2026-01-01T00:00:00.000Z")
   .create();
@@ -55,4 +55,4 @@ No `await`,no fake-timer install/restore boilerplate.
 
 ## Try it live
 
-The [Playground](/playground) lets you pick a plugin, and perform all the operation the library exposes.
+The [Playground](/playground) lets you pick an adapter, and perform all the operation the library exposes.

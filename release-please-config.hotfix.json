@@ -42,34 +42,34 @@
       "component": "core",
       "versioning": "always-bump-patch"
     },
-    "packages/plugin-dayjs": {
+    "packages/adapter-dayjs": {
       "release-type": "node",
-      "component": "plugin-dayjs",
+      "component": "adapter-dayjs",
       "versioning": "always-bump-patch"
     },
-    "packages/plugin-luxon": {
+    "packages/adapter-luxon": {
       "release-type": "node",
-      "component": "plugin-luxon",
+      "component": "adapter-luxon",
       "versioning": "always-bump-patch"
     },
-    "packages/plugin-moment": {
+    "packages/adapter-moment": {
       "release-type": "node",
-      "component": "plugin-moment",
+      "component": "adapter-moment",
       "versioning": "always-bump-patch"
     },
-    "packages/plugin-moment-timezone": {
+    "packages/adapter-moment-timezone": {
       "release-type": "node",
-      "component": "plugin-moment-timezone",
+      "component": "adapter-moment-timezone",
       "versioning": "always-bump-patch"
     },
-    "packages/plugin-native": {
+    "packages/adapter-native": {
       "release-type": "node",
-      "component": "plugin-native",
+      "component": "adapter-native",
       "versioning": "always-bump-patch"
     },
-    "packages/plugin-temporal": {
+    "packages/adapter-temporal": {
       "release-type": "node",
-      "component": "plugin-temporal",
+      "component": "adapter-temporal",
       "versioning": "always-bump-patch"
     }
   }

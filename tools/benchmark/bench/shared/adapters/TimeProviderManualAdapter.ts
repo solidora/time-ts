@@ -63,9 +63,9 @@ export class TimeProviderManualAdapter implements ITimerAdapter {
 
   setup(): void {
     this.#delays.reset();
-    const { createTimeProvider, plugin, idleAddon, animationFrameAddon, cronAddon } = this.#kit;
+    const { createTimeProvider, adapter, idleAddon, animationFrameAddon, cronAddon } = this.#kit;
     this.#runtime = createTimeProvider
-      .for(plugin)
+      .for(adapter)
       .use(idleAddon)
       .use(animationFrameAddon)
       .use(cronAddon)
@@ -78,9 +78,9 @@ export class TimeProviderManualAdapter implements ITimerAdapter {
     this.#runtime.dispose();
   }
   createAndDispose(): void {
-    const { createTimeProvider, plugin, idleAddon, animationFrameAddon } = this.#kit;
+    const { createTimeProvider, adapter, idleAddon, animationFrameAddon } = this.#kit;
     createTimeProvider
-      .for(plugin)
+      .for(adapter)
       .use(idleAddon)
       .use(animationFrameAddon)
       .asManual()

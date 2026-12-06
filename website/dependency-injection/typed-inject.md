@@ -11,7 +11,7 @@ does it, since it disposes every value the injector provided.
 ```ts
 import { createInjector } from "typed-inject";
 import { createTimeProvider, type IUtcOnlyTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { adapter } from "@time-provider/adapter-native";
 
 export class ReminderService {
   static inject = ["timeProvider"] as const;
@@ -21,7 +21,7 @@ export class ReminderService {
 }
 
 export const injector = createInjector().provideFactory("timeProvider", () =>
-  createTimeProvider.for(plugin).create(),
+  createTimeProvider.for(adapter).create(),
 );
 export const reminders = injector.injectClass(ReminderService);
 ```

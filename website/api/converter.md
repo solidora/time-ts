@@ -17,10 +17,10 @@ interface IConverter<TDate> extends IUtcOnlyConverter<TDate>, ILocalOnlyConverte
 ```
 
 `IConverter` and `IUtcOnlyConverter` are both exported from `@time-provider/core` —
-which one your `timeProvider.converter` is follows the plugin, exactly as for
+which one your `timeProvider.converter` is follows the adapter, exactly as for
 [IClock](/api/clock). `ILocalOnlyConverter` is **not exported**; it appears here
 because it is part of the public API surface — the local half of what
-`timeProvider.converter` offers on a timezone-aware plugin, and a name tooltips
+`timeProvider.converter` offers on a timezone-aware adapter, and a name tooltips
 will show you — not because you can import it.
 
 Both methods accept an ISO 8601 time string, `EpochMilliseconds` (built with
@@ -33,7 +33,7 @@ library.
 - **`convertToUtc(time)`** — converts `time` into a `TDate` expressed in UTC.
   Always available.
 - **`convertToLocal(time)`** — converts `time` into a `TDate` expressed in the
-  clock's configured local timezone. Only on timezone-aware plugins
+  clock's configured local timezone. Only on timezone-aware adapters
   (`IConverter`, not `IUtcOnlyConverter`) — see
   [Timezones & Local Time](/guide/timezones).
 

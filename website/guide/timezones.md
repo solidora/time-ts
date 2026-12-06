@@ -1,22 +1,22 @@
 # Timezones & Local Time
 
 Not every date library can represent an arbitrary IANA timezone. `time-provider`
-splits plugins into two kinds along that line:
+splits adapters into two kinds along that line:
 
-| Kind     | `localNow()` / `withTimezone()` / `hostTimezone()` | Plugins                                              |
+| Kind     | `localNow()` / `withTimezone()` / `hostTimezone()` | Adapters                                             |
 | -------- | -------------------------------------------------- | ---------------------------------------------------- |
 | Full     | available                                          | Day.js, Luxon, Moment.js + moment-timezone, Temporal |
 | UTC-only | not on the type                                    | native `Date`, plain Moment.js                       |
 
-For a "full" plugin, set the local timezone at build time — `.withTimezone(...)`
+For a "full" adapter, set the local timezone at build time — `.withTimezone(...)`
 works the same way on the system entry point (`@time-provider/core`) and the
 deterministic one (`@time-provider/core/deterministic`):
 
 ```ts
 import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-dayjs";
+import { adapter } from "@time-provider/adapter-dayjs";
 
-const timeProvider = createTimeProvider.for(plugin).withTimezone("America/New_York").create();
+const timeProvider = createTimeProvider.for(adapter).withTimezone("America/New_York").create();
 
 timeProvider.clock.utcNow(); // instant, in UTC
 timeProvider.clock.localNow(); // same instant, rendered in America/New_York
@@ -64,11 +64,11 @@ Moment.js + moment-timezone is the one exception: it resolves both cases
 through moment-timezone's own tzdata-driven logic rather than the algorithm
 above, which currently happens to agree with it.
 
-## UTC-only plugins
+## UTC-only adapters
 
 Native `Date` and plain Moment.js have no IANA-aware date type, so their
 `IUtcOnlyTimeProvider` simply has no `localNow`, `withTimezone`, or
 `hostTimezone` on `clock` — the methods don't exist on the type, rather than
 throwing at runtime. If your code needs real local time, reach for
 Day.js, Luxon, Moment.js + moment-timezone, or Temporal instead — see
-[Plugins](/plugins/).
+[Adapters](/adapters/).

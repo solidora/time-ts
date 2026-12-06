@@ -64,7 +64,7 @@
       </div>
       <p class="pg-note">
         A cron schedule repeats on the next minute the expression matches, in the runtime's local
-        timezone (<code>Etc/UTC</code> for a UTC-only plugin), and follows the same firing model as
+        timezone (<code>Etc/UTC</code> for a UTC-only adapter), and follows the same firing model as
         the timers above — asynchronously on <strong>system</strong>, in-line on
         <strong>manual</strong>/<strong>sequential</strong>, never on <strong>fixed</strong>.
       </p>

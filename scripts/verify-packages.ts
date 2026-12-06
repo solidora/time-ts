@@ -31,7 +31,7 @@
 //   6. the manifest version and the package.json version agree;
 //   7. a publishable package isn't marked private and has the `release`
 //      script the publish job runs;
-//   8. each plugin's and addon's `@time-provider/core` peer range admits the
+//   8. each adapter's and addon's `@time-provider/core` peer range admits the
 //      core version in this repo, or the next major ahead of a breaking release;
 //   9. no publishable package declares runtime dependencies, which is what
 //      lets SECURITY.md say a vulnerability in this repo's tooling cannot
@@ -71,7 +71,7 @@ const FORBIDDEN: ReadonlyArray<{ pattern: RegExp; reason: string }> = [
   { pattern: /(^|\/)vite\.config\./, reason: "build config" },
 ];
 
-/** Peer date libraries a plugin imports, linked into the staging tree from this repo. */
+/** Peer date libraries an adapter imports, linked into the staging tree from this repo. */
 const PEER_SEARCH_ROOTS = [
   "node_modules",
   "packages/test/node_modules",

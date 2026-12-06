@@ -12,12 +12,12 @@ does it through `DestroyRef` when the root injector is destroyed.
 ```ts
 import { DestroyRef, Inject, Injectable, InjectionToken, inject } from "@angular/core";
 import { createTimeProvider, type IUtcOnlyTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { adapter } from "@time-provider/adapter-native";
 
 export const TIME_PROVIDER = new InjectionToken<IUtcOnlyTimeProvider<Date>>("TimeProvider", {
   providedIn: "root",
   factory: () => {
-    const timeProvider = createTimeProvider.for(plugin).create();
+    const timeProvider = createTimeProvider.for(adapter).create();
     inject(DestroyRef).onDestroy(() => timeProvider.dispose());
     return timeProvider;
   },

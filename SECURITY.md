@@ -5,8 +5,8 @@
 `time-provider` is a library for injecting time, timers, and timezone
 handling into applications; it has no network, filesystem, or process
 surface of its own. Reports about the packages under `packages/*`
-(`@time-provider/core`, the `@time-provider/plugin-*` adapters and the
-`@time-provider/addon-*` packages) are in scope. Reports about a third-party date library a plugin adapts (`dayjs`,
+(`@time-provider/core`, the `@time-provider/adapter-*` adapters and the
+`@time-provider/addon-*` packages) are in scope. Reports about a third-party date library an adapter adapts (`dayjs`,
 `luxon`, `moment`, `moment-timezone`, `@js-temporal/polyfill`) should go to
 that project instead, unless the issue is specifically in how
 `time-provider` uses it.
@@ -22,7 +22,7 @@ What the library does check:
   empty or whitespace-only strings for a time value.
 - `toDuration()` and `toInstant()` reject a spec whose fields don't add up to
   a finite number of milliseconds; `toInstant()` also rejects a negative field.
-- A plugin rejects a timezone its own date library can't resolve.
+- An adapter rejects a timezone its own date library can't resolve.
 - `@time-provider/addon-cron` parses expressions strictly: it never evaluates
   them, and it rejects a field that is malformed or out of range for the
   calendar behind the runtime.
@@ -30,7 +30,7 @@ What the library does check:
 What it does not check:
 
 - Whether an arbitrary `TDate` value is semantically valid. That belongs to
-  the date library a plugin adapts, and is reported however that library
+  the date library an adapter adapts, and is reported however that library
   reports it.
 - The magnitude of a finite duration. A caller can schedule a timer an
   arbitrary distance into the future.
@@ -41,7 +41,7 @@ reaches the library from JavaScript, from `any`, or across a network boundary.
 
 ## Dependencies
 
-Every published package declares **no runtime dependencies**. A plugin or addon
+Every published package declares **no runtime dependencies**. An adapter or addon
 declares only peer dependencies - `@time-provider/core`, and the date library it
 adapts - which your application installs and picks the version of. Nothing this
 repository installs to build and test itself is reachable from a published package.
@@ -72,7 +72,7 @@ once.
 
 ## Supported Versions
 
-`@time-provider/core` and each `@time-provider/plugin-*` and
+`@time-provider/core` and each `@time-provider/adapter-*` and
 `@time-provider/addon-*` package are versioned and released independently (see
 [CONTRIBUTING.md#releasing](./CONTRIBUTING.md#releasing)). Only the
 **latest published version of each package** is supported with security

@@ -34,14 +34,14 @@ full signatures.
 ## Dates
 
 `Date` never went through compat, so it moves here straight from the native
-call. `utcNow()` and `localNow()` return the plugin's own date type: a `Date`
-with `plugin-native`, a Day.js object with `plugin-dayjs`, and so on.
+call. `utcNow()` and `localNow()` return the adapter's own date type: a `Date`
+with `adapter-native`, a Day.js object with `adapter-dayjs`, and so on.
 
-| Native                                     | Time-Provider API                                                  |
-| ------------------------------------------ | ------------------------------------------------------------------ |
-| `Date.now()`                               | `clock.timestampNow()`                                             |
-| `new Date()`                               | `clock.utcNow()`                                                   |
-| `dayjs()`, `DateTime.now()`, `moment()`... | `clock.localNow()`, on a [timezone-aware plugin](/guide/timezones) |
+| Native                                     | Time-Provider API                                                   |
+| ------------------------------------------ | ------------------------------------------------------------------- |
+| `Date.now()`                               | `clock.timestampNow()`                                              |
+| `new Date()`                               | `clock.utcNow()`                                                    |
+| `dayjs()`, `DateTime.now()`, `moment()`... | `clock.localNow()`, on a [timezone-aware adapter](/guide/timezones) |
 
 ## Patterns that get simpler
 

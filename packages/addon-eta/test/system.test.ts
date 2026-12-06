@@ -19,7 +19,7 @@ type FakeRuntime = IRuntime<unknown> & {
 /*
  * applyToRuntime only touches what it's documented to (define `.eta`, read `.clock` and
  * `.scheduler.timers`), so a minimal object satisfies it for a focused unit test without needing a real
- * plugin/runtime.
+ * adapter/runtime.
  */
 function fakeSystemRuntime(now: number): {
   runtime: FakeRuntime;
