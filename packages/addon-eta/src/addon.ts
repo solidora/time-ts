@@ -1,4 +1,4 @@
-import { AddonBuilderBase, type IAddonBuilder, type ISystemAddon } from "@time-provider/core";
+import { AddonBuilderBase, type IAddonBuilder, type ISystemAddon } from "@solidora/time";
 import { EtaScheduler } from "./eta-scheduler.ts";
 import type { WithEtaApi } from "./types.ts";
 

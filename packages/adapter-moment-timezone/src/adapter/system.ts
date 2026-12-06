@@ -5,7 +5,7 @@ import {
   toInstant,
   type EpochMilliseconds,
   type TimezoneDefinition,
-} from "@time-provider/core";
+} from "@solidora/time";
 import moment from "moment-timezone";
 import { RuntimeHelper } from "./runtime-helper.ts";
 

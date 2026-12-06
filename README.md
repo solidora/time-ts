@@ -1,11 +1,11 @@
 # Time-Provider
 
-[![npm](https://img.shields.io/npm/v/@time-provider%2Fcore.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/core)
-[![jsr](https://img.shields.io/jsr/v/@time-provider/core?cacheSeconds=43200)](https://jsr.io/@time-provider/core)
-[![jsr score](https://jsr.io/badges/@time-provider/core/score)](https://jsr.io/@time-provider/core/score)
-[![types](https://img.shields.io/npm/types/@time-provider/core?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/core?activeTab=code)
+[![npm](https://img.shields.io/npm/v/@solidora%2Ftime.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time)
+[![jsr](https://img.shields.io/jsr/v/@solidora/time?cacheSeconds=43200)](https://jsr.io/@solidora/time)
+[![jsr score](https://jsr.io/badges/@solidora/time/score)](https://jsr.io/@solidora/time/score)
+[![types](https://img.shields.io/npm/types/@solidora/time?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time?activeTab=code)
 [![Node.js ^18.18 || >=20.4](https://img.shields.io/badge/node-%5E18.18%20%7C%7C%20%3E%3D20.4-blue?logo=node.js&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/package.json)
-[![Deno ~1.39.1 || >=1.43](https://img.shields.io/badge/deno-~1.39.1%20%7C%7C%20%3E%3D1.43-blue?logo=deno&logoColor=white&cacheSeconds=43200)](https://jsr.io/@time-provider/core)
+[![Deno ~1.39.1 || >=1.43](https://img.shields.io/badge/deno-~1.39.1%20%7C%7C%20%3E%3D1.43-blue?logo=deno&logoColor=white&cacheSeconds=43200)](https://jsr.io/@solidora/time)
 [![module ESM + CJS](https://img.shields.io/badge/module-ESM%20%2B%20CJS-blue?logo=javascript&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/core/package.json)
 [![CodeQL](https://img.shields.io/badge/CodeQL-enabled-blue?logo=github&cacheSeconds=43200)](https://github.com/solidora/time-ts)
 [![check](https://github.com/solidora/time-ts/actions/workflows/check.yml/badge.svg)](https://github.com/solidora/time-ts/actions/workflows/check.yml)
@@ -13,13 +13,13 @@
 [![tests](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/jaenyf/5c996e614c598efb1231d96c28444493/raw/time-provider-tests-count-badge.json&cacheSeconds=43200)](https://github.com/solidora/time-ts/actions/workflows/check.yml)
 [![mutation score](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/jaenyf/5c996e614c598efb1231d96c28444493/raw/time-provider-mutation-score-badge.json&cacheSeconds=43200)](https://github.com/solidora/time-ts/actions/workflows/check.yml)
 [![CRAP score](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/jaenyf/5c996e614c598efb1231d96c28444493/raw/time-provider-crap-score-badge.json&cacheSeconds=43200)](https://github.com/solidora/time-ts/actions/workflows/check.yml)
-[![socket](https://badge.socket.dev/npm/package/@time-provider/core/latest)](https://socket.dev/npm/package/@time-provider/core)
-[![npm downloads](https://img.shields.io/npm/dm/@time-provider/core?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/core)
-[![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/core?activeTab=dependencies)
-[![unpacked-size](https://img.shields.io/npm/unpacked-size/@time-provider/core?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Fcore)
-[![minified size](https://img.shields.io/bundlejs/size/@time-provider/core?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Fcore)
+[![socket](https://badge.socket.dev/npm/package/@solidora/time/latest)](https://socket.dev/npm/package/@solidora/time)
+[![npm downloads](https://img.shields.io/npm/dm/@solidora/time?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time)
+[![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time?activeTab=dependencies)
+[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Fcore)
+[![minified size](https://img.shields.io/bundlejs/size/@solidora/time?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Fcore)
 [![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
-[![license](https://img.shields.io/npm/l/@time-provider/core?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
+[![license](https://img.shields.io/npm/l/@solidora/time?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
 <p align="center">
   <picture>
@@ -68,12 +68,12 @@ Your codebase is decoupled from any date library or environment's timers, allowi
 - **Timezone support**: backed by the underlying library of your choice.
 - **Tree-shakable**: no deterministic runtimes bundled when not imported.
 - **Extensible**: add features with ready-made [addons](#available-addons), or write your own.
-- **Zero runtime dependencies** in `@time-provider/core`.
+- **Zero runtime dependencies** in `@solidora/time`.
 
 ## Install
 
 ```bash
-npm install @time-provider/core @time-provider/adapter-native
+npm install @solidora/time @solidora/time-adapter-native
 ```
 
 Swap `adapter-native` for `adapter-dayjs`, `adapter-luxon`, `adapter-moment`, `adapter-moment-timezone`, or `adapter-temporal` depending on the date library you use.
@@ -82,8 +82,8 @@ Swap `adapter-native` for `adapter-dayjs`, `adapter-luxon`, `adapter-moment`, `a
 
 ```typescript
 // PROD: import the default production runtime
-import { createTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-native";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
 
 // create a production runtime
 const timeProvider = createTimeProvider.for(adapter).create();
@@ -99,8 +99,8 @@ class UserService {
 
 ```typescript
 // TEST: import the deterministic runtime
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-native/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
 
 // create a deterministic runtime
 it("sets the creation date to now", () => {
@@ -187,20 +187,20 @@ Within the scope of this library, these two terms refer to different concepts.
 
 ### Available addons
 
-- [Animation-frame API addon](https://www.npmjs.com/package/@time-provider/addon-animation-frame) - access browser-specific animation frame timers
-- [Compat addon](https://www.npmjs.com/package/@time-provider/addon-compat) - keep calling native-style setTimeout/setInterval/queueMicrotask/performance while you migrate
-- [Cron addon](https://www.npmjs.com/package/@time-provider/addon-cron) - schedule recurring callbacks with the cron syntax or a JSON-friendlier one
-- [ETA addon](https://www.npmjs.com/package/@time-provider/addon-eta) - get the ETA (estimated time of arrival) for a task by notifying its progression
-- [Idle addon](https://www.npmjs.com/package/@time-provider/addon-idle) - run callbacks when the host reports itself idle, drained on demand on a deterministic clock
+- [Animation-frame API addon](https://www.npmjs.com/package/@solidora/time-addon-animation-frame) - access browser-specific animation frame timers
+- [Compat addon](https://www.npmjs.com/package/@solidora/time-addon-compat) - keep calling native-style setTimeout/setInterval/queueMicrotask/performance while you migrate
+- [Cron addon](https://www.npmjs.com/package/@solidora/time-addon-cron) - schedule recurring callbacks with the cron syntax or a JSON-friendlier one
+- [ETA addon](https://www.npmjs.com/package/@solidora/time-addon-eta) - get the ETA (estimated time of arrival) for a task by notifying its progression
+- [Idle addon](https://www.npmjs.com/package/@solidora/time-addon-idle) - run callbacks when the host reports itself idle, drained on demand on a deterministic clock
 
 ### Available adapters
 
-- [Day.js adapter](https://www.npmjs.com/package/@time-provider/adapter-dayjs) - use Day.js Dayjs objects
-- [Luxon adapter](https://www.npmjs.com/package/@time-provider/adapter-luxon) - use Luxon DateTime objects
-- [Moment.js adapter](https://www.npmjs.com/package/@time-provider/adapter-moment) - use Moment.js Moment objects
-- [Moment.js (with timezones) adapter](https://www.npmjs.com/package/@time-provider/adapter-moment-timezone) - use Moment.js Moment objects with local time or time zone support
-- [Native JS Date adapter](https://www.npmjs.com/package/@time-provider/adapter-native) - use native JS Date objects
-- [Temporal adapter](https://www.npmjs.com/package/@time-provider/adapter-temporal) - use Temporal ZonedDateTime objects
+- [Day.js adapter](https://www.npmjs.com/package/@solidora/time-adapter-dayjs) - use Day.js Dayjs objects
+- [Luxon adapter](https://www.npmjs.com/package/@solidora/time-adapter-luxon) - use Luxon DateTime objects
+- [Moment.js adapter](https://www.npmjs.com/package/@solidora/time-adapter-moment) - use Moment.js Moment objects
+- [Moment.js (with timezones) adapter](https://www.npmjs.com/package/@solidora/time-adapter-moment-timezone) - use Moment.js Moment objects with local time or time zone support
+- [Native JS Date adapter](https://www.npmjs.com/package/@solidora/time-adapter-native) - use native JS Date objects
+- [Temporal adapter](https://www.npmjs.com/package/@solidora/time-adapter-temporal) - use Temporal ZonedDateTime objects
 
 ## Baseline API
 

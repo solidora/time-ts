@@ -31,7 +31,7 @@ const DETERMINISTIC_MARKERS = [
 ];
 
 /*
- * The animation addon (@time-provider/addon-animation-frame) is never imported by
+ * The animation addon (@solidora/time-addon-animation-frame) is never imported by
  * core or by any adapter - a bundle that never imports and `.use()`s it should
  * contain none of its code.
  */
@@ -41,7 +41,7 @@ const ANIMATION_ADDON_MARKERS = [
 ];
 
 /*
- * Like the adapter packages, @time-provider/addon-animation-frame is itself split
+ * Like the adapter packages, @solidora/time-addon-animation-frame is itself split
  * into a system entry point and a deterministic entry point - each should
  * only ever pull in its own scheduler class, never the other's.
  */
@@ -49,13 +49,13 @@ const SYSTEM_ANIMATION_MARKER = "SystemAnimationFrameScheduler";
 const DETERMINISTIC_ANIMATION_MARKER = "DeterministicAnimationFrameScheduler";
 
 /*
- * Same story for @time-provider/addon-cron: never imported by core or by any adapter, so a bundle
+ * Same story for @solidora/time-addon-cron: never imported by core or by any adapter, so a bundle
  * that doesn't `.use()` it should carry none of its converter or scheduler.
  */
 const CRON_ADDON_MARKERS = ["CronScheduler", "Invalid cron expression"];
 
 /*
- * Like the animation addon, @time-provider/addon-idle is split into two distinct scheduler
+ * Like the animation addon, @solidora/time-addon-idle is split into two distinct scheduler
  * classes, one per entry point - never imported by core or by any adapter, so a bundle that
  * doesn't `.use()` it should carry neither.
  */
@@ -64,13 +64,13 @@ const SYSTEM_IDLE_MARKER = "SystemIdleScheduler";
 const DETERMINISTIC_IDLE_MARKER = "DeterministicIdleScheduler";
 
 /*
- * Like @time-provider/addon-cron, @time-provider/addon-compat shares one CompatRuntime class
+ * Like @solidora/time-addon-cron, @solidora/time-addon-compat shares one CompatRuntime class
  * between both entry points - the split that matters is which *runtime* each one drags in.
  */
 const COMPAT_ADDON_MARKERS = ["CompatRuntime"];
 
 /*
- * Like @time-provider/addon-cron, @time-provider/addon-eta shares one EtaScheduler class
+ * Like @solidora/time-addon-cron, @solidora/time-addon-eta shares one EtaScheduler class
  * between both entry points - the split that matters is which *runtime* each one drags in.
  */
 const ETA_ADDON_MARKERS = ["EtaScheduler"];

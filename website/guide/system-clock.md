@@ -1,13 +1,13 @@
 # System Clock
 
-Built by `.create()` from `@time-provider/core` — the default, production
+Built by `.create()` from `@solidora/time` — the default, production
 entry point. `clock.utcNow()` and `clock.localNow()` return the real current
 time, and `timers` methods (`once`, `every`, `recurring`, `wait`) run on the real, native
 timers.
 
 ```ts
-import { createTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-native";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
 
 const timeProvider = createTimeProvider.for(adapter).create();
 
@@ -19,5 +19,5 @@ This is what production code should be constructed with. Everywhere else in
 the app, depend on `ITimeProvider<TDate>` rather than on this concrete
 strategy, so tests can substitute [Fixed](/guide/fixed-clock),
 [Manual](/guide/manual-clock), or [Sequential](/guide/sequential-clock)
-instead — built from `@time-provider/core/deterministic`, see
+instead — built from `@solidora/time/deterministic`, see
 [Mental Model](/guide/mental-model).

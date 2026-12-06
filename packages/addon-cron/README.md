@@ -1,20 +1,20 @@
-[![npm](https://img.shields.io/npm/v/@time-provider%2Faddon-cron.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/addon-cron)
-[![jsr](https://img.shields.io/jsr/v/@time-provider/addon-cron?cacheSeconds=43200)](https://jsr.io/@time-provider/addon-cron)
-[![jsr score](https://jsr.io/badges/@time-provider/addon-cron/score)](https://jsr.io/@time-provider/addon-cron/score)
-[![types](https://img.shields.io/npm/types/@time-provider/addon-cron?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/addon-cron?activeTab=code)
+[![npm](https://img.shields.io/npm/v/@solidora%2Ftime-addon-cron.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-cron)
+[![jsr](https://img.shields.io/jsr/v/@solidora/time-addon-cron?cacheSeconds=43200)](https://jsr.io/@solidora/time-addon-cron)
+[![jsr score](https://jsr.io/badges/@solidora/time-addon-cron/score)](https://jsr.io/@solidora/time-addon-cron/score)
+[![types](https://img.shields.io/npm/types/@solidora/time-addon-cron?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-cron?activeTab=code)
 [![Node.js ^18.18 || >=20.4](https://img.shields.io/badge/node-%5E18.18%20%7C%7C%20%3E%3D20.4-blue?logo=node.js&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/package.json)
-[![Deno ~1.39.1 || >=1.43](https://img.shields.io/badge/deno-~1.39.1%20%7C%7C%20%3E%3D1.43-blue?logo=deno&logoColor=white&cacheSeconds=43200)](https://jsr.io/@time-provider/addon-cron)
+[![Deno ~1.39.1 || >=1.43](https://img.shields.io/badge/deno-~1.39.1%20%7C%7C%20%3E%3D1.43-blue?logo=deno&logoColor=white&cacheSeconds=43200)](https://jsr.io/@solidora/time-addon-cron)
 [![module ESM + CJS](https://img.shields.io/badge/module-ESM%20%2B%20CJS-blue?logo=javascript&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/addon-cron/package.json)
 [![CodeQL](https://img.shields.io/badge/CodeQL-enabled-blue?logo=github&cacheSeconds=43200)](https://github.com/solidora/time-ts)
 [![check](https://github.com/solidora/time-ts/actions/workflows/check.yml/badge.svg)](https://github.com/solidora/time-ts/actions/workflows/check.yml)
 [![codecov](https://codecov.io/gh/solidora/time-ts/graph/badge.svg)](https://codecov.io/gh/solidora/time-ts)
-[![socket](https://badge.socket.dev/npm/package/@time-provider/addon-cron/latest)](https://socket.dev/npm/package/@time-provider/addon-cron)
-[![npm downloads](https://img.shields.io/npm/dm/@time-provider/addon-cron?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/addon-cron)
-[![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/addon-cron?activeTab=dependencies)
-[![unpacked-size](https://img.shields.io/npm/unpacked-size/@time-provider/addon-cron?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-cron)
-[![minified size](https://img.shields.io/bundlejs/size/@time-provider/addon-cron?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-cron)
+[![socket](https://badge.socket.dev/npm/package/@solidora/time-addon-cron/latest)](https://socket.dev/npm/package/@solidora/time-addon-cron)
+[![npm downloads](https://img.shields.io/npm/dm/@solidora/time-addon-cron?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-cron)
+[![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-cron?activeTab=dependencies)
+[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-addon-cron?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-cron)
+[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-addon-cron?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-cron)
 [![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
-[![license](https://img.shields.io/npm/l/@time-provider/addon-cron?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
+[![license](https://img.shields.io/npm/l/@solidora/time-addon-cron?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
 # [Time-Provider ~ Cron Addon](https://github.com/solidora/time-ts)
 
@@ -27,7 +27,7 @@
 
 ## Description
 
-This is the cron scheduling addon for [Time-Provider](https://www.npmjs.com/package/@time-provider/core).  
+This is the cron scheduling addon for [Time-Provider](https://www.npmjs.com/package/@solidora/time).  
 Extends the library with a `scheduler.cron` facade that runs a callback on a schedule described by a
 standard 5-field cron expression (`minute hour day-of-month month day-of-week`), evaluated in the
 runtime's own local timezone.
@@ -42,22 +42,22 @@ day-of-month or day-of-week counts when both are restricted. It does not support
 Just like the adapter packages, this addon is tree-shakable.  
 It is split into a default (system/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
 
-- `@time-provider/addon-cron` - for a **system** (real time) Time-Provider
-  created via `@time-provider/core`. Schedules run on real native timers.
-- `@time-provider/addon-cron/deterministic` - for a **deterministic**
+- `@solidora/time-addon-cron` - for a **system** (real time) Time-Provider
+  created via `@solidora/time`. Schedules run on real native timers.
+- `@solidora/time-addon-cron/deterministic` - for a **deterministic**
   Time-Provider (fixed/manual/sequential) created via
-  `@time-provider/core/deterministic`. Schedules run against that runtime's own
+  `@solidora/time/deterministic`. Schedules run against that runtime's own
   simulated clock.
 
 ## Usage
 
 ```ts
-import { createTimeProvider } from "@time-provider/core";
-import { createTimeProvider as createDeterministicTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-native";
-import { adapter as deterministicAdapter } from "@time-provider/adapter-native/deterministic";
-import { addon } from "@time-provider/addon-cron";
-import { addon as deterministicAddon } from "@time-provider/addon-cron/deterministic";
+import { createTimeProvider } from "@solidora/time";
+import { createTimeProvider as createDeterministicTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native";
+import { adapter as deterministicAdapter } from "@solidora/time-adapter-native/deterministic";
+import { addon } from "@solidora/time-addon-cron";
+import { addon as deterministicAddon } from "@solidora/time-addon-cron/deterministic";
 
 // System: runs on real native timers, in the runtime's local timezone.
 const timeProvider = createTimeProvider

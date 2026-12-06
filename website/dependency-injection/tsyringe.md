@@ -10,8 +10,8 @@ value, so call `dispose()` yourself:
 
 ```ts
 import { container, inject, injectable, instanceCachingFactory } from "tsyringe";
-import { createTimeProvider, type IUtcOnlyTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-native";
+import { createTimeProvider, type IUtcOnlyTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
 
 export const TIME_PROVIDER = Symbol("TimeProvider");
 

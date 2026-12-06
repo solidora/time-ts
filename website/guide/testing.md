@@ -19,8 +19,8 @@ class RetryJob {
 }
 
 // test
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-native/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
 
 const timeProvider = createTimeProvider
   .for(adapter)

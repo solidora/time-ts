@@ -5,7 +5,7 @@ import {
   type TimezoneDefinition,
   asap,
   type IMoveOptions,
-} from "@time-provider/core";
+} from "@solidora/time";
 import { testTimers } from "./helpers/testTimers.ts";
 import { testMicrotasks } from "./helpers/testMicrotasks.ts";
 import { testConverter } from "./helpers/testConverter.ts";
@@ -21,7 +21,7 @@ import type {
   EpochMilliseconds,
   IDeterministicAdapter,
   IUtcOnlyDeterministicAdapter,
-} from "@time-provider/core/deterministic";
+} from "@solidora/time/deterministic";
 import { testAddonCronSequential } from "./helpers/testCron.ts";
 import { testRuntime } from "./helpers/testRuntime.ts";
 

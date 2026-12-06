@@ -70,7 +70,12 @@ function prepareBaseline(sha: string): string {
     symlinkSync(join(ROOT, "node_modules"), join(worktree, "node_modules"));
     for (const name of PACKAGES) {
       const source = join(worktree, "packages", name);
-      const target = join(directory, "node_modules", "@time-provider", name);
+      const target = join(
+        directory,
+        "node_modules",
+        "@solidora",
+        name === "core" ? "time" : `time-${name}`,
+      );
       execFileSync("vp", ["pack"], { cwd: source, stdio: ["ignore", "ignore", "inherit"] });
       cpSync(join(source, "dist"), join(target, "dist"), { recursive: true });
       copyFileSync(join(source, "package.json"), join(target, "package.json"));

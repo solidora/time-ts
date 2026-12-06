@@ -1,4 +1,4 @@
-import type { IScheduledHandle } from "@time-provider/core";
+import type { IScheduledHandle } from "@solidora/time";
 import type { DayOfWeekName, ICronSpec, MonthName } from "./cron-parser.ts";
 
 /** Adds `scheduler.cron` to a composed Time-Provider. */

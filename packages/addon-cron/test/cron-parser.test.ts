@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
-import { DefaultCalendarScheme, toInstant, type ITimeConverter } from "@time-provider/core";
+import { DefaultCalendarScheme, toInstant, type ITimeConverter } from "@solidora/time";
 import {
   computeNextOccurrence,
   cronExpressionToSpec,

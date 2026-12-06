@@ -6,13 +6,13 @@ import {
   type ISystemAddon,
   type ISystemAdapter,
   type IUtcOnlySystemAdapter,
-} from "@time-provider/core";
+} from "@solidora/time";
 import {
   createTimeProvider as createDeterministicTimeProvider,
   type IDeterministicAdapter,
   type IDeterministicPluggedRuntimeBuilder,
   type IDeterministicAddon,
-} from "@time-provider/core/deterministic";
+} from "@solidora/time/deterministic";
 
 function fakeSystemAdapter(): IUtcOnlySystemAdapter<unknown> {
   return {

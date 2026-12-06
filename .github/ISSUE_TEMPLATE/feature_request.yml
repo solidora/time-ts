@@ -7,7 +7,7 @@ body:
     attributes:
       label: Related package
       options:
-        - "@time-provider/core"
+        - "@solidora/time"
         - An existing adapter
         - A new adapter/adapter
         - An existing addon

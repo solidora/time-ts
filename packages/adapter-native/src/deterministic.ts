@@ -1,6 +1,6 @@
 /** Native `Date` adapter for deterministic Time-Provider runtimes.
  * @module */
-import type { IUtcOnlyDeterministicAdapter } from "@time-provider/core/deterministic";
+import type { IUtcOnlyDeterministicAdapter } from "@solidora/time/deterministic";
 import { DeterministicAdapter } from "./adapter/deterministic-runtimes.ts";
 
 /**

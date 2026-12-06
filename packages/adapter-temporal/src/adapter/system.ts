@@ -4,7 +4,7 @@ import {
   toInstant,
   type EpochMilliseconds,
   type TimezoneDefinition,
-} from "@time-provider/core";
+} from "@solidora/time";
 import { RuntimeHelper } from "./runtime-helper.ts";
 
 class SystemRuntime extends BaseSystemRuntime<Temporal.ZonedDateTime> {

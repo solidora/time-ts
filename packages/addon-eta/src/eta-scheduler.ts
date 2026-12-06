@@ -1,4 +1,4 @@
-import { AddonBase, AddonHelper, type IRuntime } from "@time-provider/core";
+import { AddonBase, AddonHelper, type IRuntime } from "@solidora/time";
 import { EtaTrackBuilder } from "./eta-tracker.ts";
 import type { IEtaApi, IEtaTrackBuilder } from "./types.ts";
 

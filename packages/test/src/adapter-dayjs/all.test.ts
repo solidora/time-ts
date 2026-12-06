@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vite-plus/test";
-import { testAll } from "@time-provider/test-shared";
-import { adapter as systemAdapter } from "@time-provider/adapter-dayjs";
-import { adapter as deterministicAdapter } from "@time-provider/adapter-dayjs/deterministic";
+import { testAll } from "@solidora/time-test-shared";
+import { adapter as systemAdapter } from "@solidora/time-adapter-dayjs";
+import { adapter as deterministicAdapter } from "@solidora/time-adapter-dayjs/deterministic";
 import { Dayjs } from "dayjs";
-import { createTimeProvider } from "@time-provider/core/";
-import { createTimeProvider as createDeterministicTimeProvider } from "@time-provider/core/deterministic";
+import { createTimeProvider } from "@solidora/time";
+import { createTimeProvider as createDeterministicTimeProvider } from "@solidora/time/deterministic";
 
 describe("adapter-dayjs", () => {
   testAll<Dayjs>(systemAdapter, deterministicAdapter);

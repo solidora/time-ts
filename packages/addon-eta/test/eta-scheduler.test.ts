@@ -8,7 +8,7 @@ import {
   type IRuntime,
   type IScheduledHandle,
   type ITimers,
-} from "@time-provider/core";
+} from "@solidora/time";
 import { EtaScheduler } from "../src/eta-scheduler.ts";
 import { EtaTrackBuilder } from "../src/eta-tracker.ts";
 import type { IEtaDurationSnapshot } from "../src/types.ts";

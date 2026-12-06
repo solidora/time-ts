@@ -1,8 +1,8 @@
-import { type TimezoneDefinition } from "@time-provider/core";
+import { type TimezoneDefinition } from "@solidora/time";
 import type {
   IDeterministicAdapter,
   IUtcOnlyDeterministicAdapter,
-} from "@time-provider/core/deterministic";
+} from "@solidora/time/deterministic";
 import { describe, test, expect } from "vite-plus/test";
 import {
   testConstructorArgs,

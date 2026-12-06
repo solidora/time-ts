@@ -4,7 +4,7 @@ import { describe, expect, test } from "vite-plus/test";
 
 /**
  * Guards the workspace metadata that nothing else checks: the peer ranges every adapter and
- * addon declares on `@time-provider/core`, the Node floor every published package states, the
+ * addon declares on `@solidora/time`, the Node floor every published package states, the
  * keyword and README badges each one needs to be findable and correct on npm, the release
  * registration a package needs to be publishable at all, and the branch types the docs promise
  * against the pattern that enforces them. These tests prevent them from drifting.
@@ -25,10 +25,10 @@ const majorOf = (versionOrRange: string) => Number(versionOrRange.replace("^", "
 describe("workspace manifests", () => {
   describe("core peer ranges", () => {
     const declared = manifests.filter(
-      ([, manifest]) => manifest.peerDependencies?.["@time-provider/core"] !== undefined,
+      ([, manifest]) => manifest.peerDependencies?.["@solidora/time"] !== undefined,
     );
     const ranges = declared.map(
-      ([, manifest]) => manifest.peerDependencies["@time-provider/core"] as string,
+      ([, manifest]) => manifest.peerDependencies["@solidora/time"] as string,
     );
 
     test("every package that peers on core declares the same major", () => {
@@ -40,7 +40,7 @@ describe("workspace manifests", () => {
 
     test.each(declared)("%s pins a core minor", (_packageName, manifest) => {
       // `^N.M.0` keeps the major comparison below meaningful.
-      expect(manifest.peerDependencies["@time-provider/core"]).toMatch(/^\^\d+\.\d+\.0$/);
+      expect(manifest.peerDependencies["@solidora/time"]).toMatch(/^\^\d+\.\d+\.0$/);
     });
 
     test("the declared range is not behind the core in this repo", () => {
@@ -89,7 +89,7 @@ describe("workspace manifests", () => {
         .split("\n")
         .filter((line) => line.startsWith("[!["))
         .join("\n")
-        .match(/(?<=(?:@|%40)time-provider(?:\/|%2F))[a-z-]+/g);
+        .match(/(?<=(?:@|%40)solidora(?:\/|%2F))[a-z-]+/g);
 
     test.each(manifests.filter(([, manifest]) => manifest.private === false))(
       "%s links its badges to itself",

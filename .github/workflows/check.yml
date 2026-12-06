@@ -299,7 +299,7 @@ jobs:
       # Fails when a Time-Provider adapter is more than the percentThreshold in tools/benchmark's
       # bench:gate script slower than the same adapter on the baseline, measured on this runner.
       - if: steps.release.outputs.release-merge == 'false'
-        run: vp run @time-provider/benchmark#bench:gate
+        run: vp run @solidora/time-benchmark#bench:gate
 
       - name: Save benchmark baseline
         if: ${{ !cancelled() && steps.release.outputs.release-merge == 'false' && steps.baseline-cache.outputs.cache-hit != 'true' }}

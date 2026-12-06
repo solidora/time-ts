@@ -1,20 +1,20 @@
-[![npm](https://img.shields.io/npm/v/@time-provider%2Faddon-animation-frame.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/addon-animation-frame)
-[![jsr](https://img.shields.io/jsr/v/@time-provider/addon-animation-frame?cacheSeconds=43200)](https://jsr.io/@time-provider/addon-animation-frame)
-[![jsr score](https://jsr.io/badges/@time-provider/addon-animation-frame/score)](https://jsr.io/@time-provider/addon-animation-frame/score)
-[![types](https://img.shields.io/npm/types/@time-provider/addon-animation-frame?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/addon-animation-frame?activeTab=code)
+[![npm](https://img.shields.io/npm/v/@solidora%2Ftime-addon-animation-frame.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-animation-frame)
+[![jsr](https://img.shields.io/jsr/v/@solidora/time-addon-animation-frame?cacheSeconds=43200)](https://jsr.io/@solidora/time-addon-animation-frame)
+[![jsr score](https://jsr.io/badges/@solidora/time-addon-animation-frame/score)](https://jsr.io/@solidora/time-addon-animation-frame/score)
+[![types](https://img.shields.io/npm/types/@solidora/time-addon-animation-frame?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-animation-frame?activeTab=code)
 [![Node.js ^18.18 || >=20.4](https://img.shields.io/badge/node-%5E18.18%20%7C%7C%20%3E%3D20.4-blue?logo=node.js&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/package.json)
-[![Deno ~1.39.1 || >=1.43](https://img.shields.io/badge/deno-~1.39.1%20%7C%7C%20%3E%3D1.43-blue?logo=deno&logoColor=white&cacheSeconds=43200)](https://jsr.io/@time-provider/addon-animation-frame)
+[![Deno ~1.39.1 || >=1.43](https://img.shields.io/badge/deno-~1.39.1%20%7C%7C%20%3E%3D1.43-blue?logo=deno&logoColor=white&cacheSeconds=43200)](https://jsr.io/@solidora/time-addon-animation-frame)
 [![module ESM + CJS](https://img.shields.io/badge/module-ESM%20%2B%20CJS-blue?logo=javascript&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/addon-animation-frame/package.json)
 [![CodeQL](https://img.shields.io/badge/CodeQL-enabled-blue?logo=github&cacheSeconds=43200)](https://github.com/solidora/time-ts)
 [![check](https://github.com/solidora/time-ts/actions/workflows/check.yml/badge.svg)](https://github.com/solidora/time-ts/actions/workflows/check.yml)
 [![codecov](https://codecov.io/gh/solidora/time-ts/graph/badge.svg)](https://codecov.io/gh/solidora/time-ts)
-[![socket](https://badge.socket.dev/npm/package/@time-provider/addon-animation-frame/latest)](https://socket.dev/npm/package/@time-provider/addon-animation-frame)
-[![npm downloads](https://img.shields.io/npm/dm/@time-provider/addon-animation-frame?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/addon-animation-frame)
-[![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/addon-animation-frame?activeTab=dependencies)
-[![unpacked-size](https://img.shields.io/npm/unpacked-size/@time-provider/addon-animation-frame?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-animation-frame)
-[![minified size](https://img.shields.io/bundlejs/size/@time-provider/addon-animation-frame?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-animation-frame)
+[![socket](https://badge.socket.dev/npm/package/@solidora/time-addon-animation-frame/latest)](https://socket.dev/npm/package/@solidora/time-addon-animation-frame)
+[![npm downloads](https://img.shields.io/npm/dm/@solidora/time-addon-animation-frame?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-animation-frame)
+[![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-animation-frame?activeTab=dependencies)
+[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-addon-animation-frame?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-animation-frame)
+[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-addon-animation-frame?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-animation-frame)
 [![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
-[![license](https://img.shields.io/npm/l/@time-provider/addon-animation-frame?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
+[![license](https://img.shields.io/npm/l/@solidora/time-addon-animation-frame?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
 # [Time-Provider ~ Animation Frame API Addon](https://github.com/solidora/time-ts)
 
@@ -27,18 +27,18 @@
 
 ## Description
 
-This is the [Animation Frame API](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame) addon for [Time-Provider](https://www.npmjs.com/package/@time-provider/core).  
+This is the [Animation Frame API](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame) addon for [Time-Provider](https://www.npmjs.com/package/@solidora/time).  
 Extends the library by exposing the animation frame API (`scheduleFrame`) through a dedicated (`scheduler.animation`) facade.
 
 Just like the adapter packages, this addon is tree-shakable.  
 It is split into a default (system/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
 
-- `@time-provider/addon-animation-frame` - for a **system** (real time) Time-Provider
-  created via `@time-provider/core`. `scheduler.animation` passes through to the real
+- `@solidora/time-addon-animation-frame` - for a **system** (real time) Time-Provider
+  created via `@solidora/time`. `scheduler.animation` passes through to the real
   `requestAnimationFrame`/`cancelAnimationFrame` or throws a clear error otherwise (e.g. plain Node.js, which has no native equivalent).
-- `@time-provider/addon-animation-frame/deterministic` - for a **deterministic**
+- `@solidora/time-addon-animation-frame/deterministic` - for a **deterministic**
   Time-Provider (fixed/manual/sequential) created via
-  `@time-provider/core/deterministic`. `scheduler.animation` is simulated against that
+  `@solidora/time/deterministic`. `scheduler.animation` is simulated against that
   runtime's own clock.  
   Registered callbacks fires once this runtime's own
   "now" has moved forward by at least one simulated frame duration.
@@ -48,12 +48,12 @@ Like the native `requestAnimationFrame`, each callback receives the frame time, 
 ## Usage
 
 ```ts
-import { createTimeProvider } from "@time-provider/core";
-import { createTimeProvider as createDeterministicTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-native";
-import { adapter as deterministicAdapter } from "@time-provider/adapter-native/deterministic";
-import { addon } from "@time-provider/addon-animation-frame";
-import { addon as deterministicAddon } from "@time-provider/addon-animation-frame/deterministic";
+import { createTimeProvider } from "@solidora/time";
+import { createTimeProvider as createDeterministicTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native";
+import { adapter as deterministicAdapter } from "@solidora/time-adapter-native/deterministic";
+import { addon } from "@solidora/time-addon-animation-frame";
+import { addon as deterministicAddon } from "@solidora/time-addon-animation-frame/deterministic";
 
 // System: real requestAnimationFrame (or a clear error outside a browser)
 const timeProvider = createTimeProvider.for(adapter).use(addon).create();
@@ -83,7 +83,7 @@ const manual = createDeterministicTimeProvider
 
 ## With the compat addon
 
-Compose [`@time-provider/addon-compat`](https://www.npmjs.com/package/@time-provider/addon-compat) **before** this addon and its `.compat` facade also gets `requestAnimationFrame`/`cancelAnimationFrame`, delegating to `scheduleFrame` and to the handle's `dispose()`. They are declared as an optional `compat?` on `WithAnimationFrameApi`, since they are only there when both addons are composed.
+Compose [`@solidora/time-addon-compat`](https://www.npmjs.com/package/@solidora/time-addon-compat) **before** this addon and its `.compat` facade also gets `requestAnimationFrame`/`cancelAnimationFrame`, delegating to `scheduleFrame` and to the handle's `dispose()`. They are declared as an optional `compat?` on `WithAnimationFrameApi`, since they are only there when both addons are composed.
 
 ## Minimum requirements
 

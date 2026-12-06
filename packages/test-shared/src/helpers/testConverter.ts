@@ -1,4 +1,4 @@
-import type { IConverter, IUtcOnlyConverter } from "@time-provider/core";
+import type { IConverter, IUtcOnlyConverter } from "@solidora/time";
 import { describe, expect, test } from "vite-plus/test";
 
 export function testConverter<TDate>(

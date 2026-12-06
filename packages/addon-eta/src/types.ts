@@ -1,4 +1,4 @@
-import type { DurationMilliseconds, EpochMilliseconds } from "@time-provider/core";
+import type { DurationMilliseconds, EpochMilliseconds } from "@solidora/time";
 
 /** How completion rate is estimated from progress samples. */
 export type EtaRateAlgorithm = "complete" | "windowed" | "smoothed";

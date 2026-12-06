@@ -5,8 +5,8 @@ pick the one matching what you're building. See
 [Mental Model](/guide/mental-model) for why they're split.
 
 ```ts
-import { createTimeProvider } from "@time-provider/core"; // system (real time) only
-import { createTimeProvider } from "@time-provider/core/deterministic"; // fixed / manual / sequential
+import { createTimeProvider } from "@solidora/time"; // system (real time) only
+import { createTimeProvider } from "@solidora/time/deterministic"; // fixed / manual / sequential
 ```
 
 Each adapter mirrors the split: import its `adapter` from the package root for
@@ -36,8 +36,8 @@ the builder `.for(...)` returns, so two call sites never interfere.
 
 `IRuntimeBuilder`, `ISystemPluggedRuntimeBuilder` and
 `IUtcOnlySystemPluggedRuntimeBuilder` are exported from
-`@time-provider/core`, and `IDeterministicPluggedRuntimeBuilder` from
-`@time-provider/core/deterministic`. The remaining builder interfaces — the
+`@solidora/time`, and `IDeterministicPluggedRuntimeBuilder` from
+`@solidora/time/deterministic`. The remaining builder interfaces — the
 UTC-only deterministic one, and the per-strategy builders `.asFixed()`,
 `.asManual()` and `.asSequential()` return — are internal; you never need to
 name a half-built builder, and the finished provider type is what you'd
@@ -49,7 +49,7 @@ available afterwards (`withTimezone`, `.create()` returning a
 `localNow()`-capable clock, etc.) depends on whether the adapter
 `supportsLocalTime`.
 
-## From the system entry point (`@time-provider/core`)
+## From the system entry point (`@solidora/time`)
 
 Chainable off `.for(adapter)`:
 
@@ -61,7 +61,7 @@ Chainable off `.for(adapter)`:
   `IUtcOnlyTimeProvider<TDate>`), backed by the real system clock and native
   timers. See [ITimeProvider](/api/time-provider).
 
-## From the deterministic entry point (`@time-provider/core/deterministic`)
+## From the deterministic entry point (`@solidora/time/deterministic`)
 
 Chainable off `.for(adapter)`, in addition to `.withTimezone(...)` and
 `.use(addon)` above:

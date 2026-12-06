@@ -1,4 +1,4 @@
-import { AddonBuilderBase, type IAddonBuilder, type ISystemAddon } from "@time-provider/core";
+import { AddonBuilderBase, type IAddonBuilder, type ISystemAddon } from "@solidora/time";
 import { SystemAnimationFrameScheduler } from "./system-animation-frame-scheduler.ts";
 import type { WithAnimationFrameApi } from "./types.ts";
 

@@ -10,8 +10,8 @@ does it, since it disposes every value the injector provided.
 
 ```ts
 import { createInjector } from "typed-inject";
-import { createTimeProvider, type IUtcOnlyTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-native";
+import { createTimeProvider, type IUtcOnlyTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
 
 export class ReminderService {
   static inject = ["timeProvider"] as const;

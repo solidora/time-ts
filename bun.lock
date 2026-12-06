@@ -18,142 +18,142 @@
       },
     },
     "packages/adapter-dayjs": {
-      "name": "@time-provider/adapter-dayjs",
-      "version": "0.8.0",
+      "name": "@solidora/time-adapter-dayjs",
+      "version": "0.1.0",
       "devDependencies": {
-        "@time-provider/core": "workspace:*",
+        "@solidora/time": "workspace:*",
       },
       "peerDependencies": {
-        "@time-provider/core": "^4.3.0",
+        "@solidora/time": "^0.1.0",
         "dayjs": "^1.8.32",
       },
     },
     "packages/adapter-luxon": {
-      "name": "@time-provider/adapter-luxon",
-      "version": "0.9.0",
+      "name": "@solidora/time-adapter-luxon",
+      "version": "0.1.0",
       "devDependencies": {
-        "@time-provider/core": "workspace:*",
+        "@solidora/time": "workspace:*",
         "@types/luxon": "^3.7.6",
         "luxon": "^3.7.2",
       },
       "peerDependencies": {
-        "@time-provider/core": "^4.3.0",
+        "@solidora/time": "^0.1.0",
         "luxon": ">=1.2.1 <1.6.1 || >=1.6.2 <4",
       },
     },
     "packages/adapter-moment": {
-      "name": "@time-provider/adapter-moment",
-      "version": "0.8.0",
+      "name": "@solidora/time-adapter-moment",
+      "version": "0.1.0",
       "devDependencies": {
-        "@time-provider/core": "workspace:*",
+        "@solidora/time": "workspace:*",
         "moment": "~2.31.0",
       },
       "peerDependencies": {
-        "@time-provider/core": "^4.3.0",
+        "@solidora/time": "^0.1.0",
         "moment": ">=2.3.0 <2.11.0 || >=2.11.1 <3",
       },
     },
     "packages/adapter-moment-timezone": {
-      "name": "@time-provider/adapter-moment-timezone",
-      "version": "0.7.0",
+      "name": "@solidora/time-adapter-moment-timezone",
+      "version": "0.1.0",
       "devDependencies": {
-        "@time-provider/core": "workspace:*",
+        "@solidora/time": "workspace:*",
         "moment": "~2.31.0",
         "moment-timezone": "~0.6.6",
       },
       "peerDependencies": {
-        "@time-provider/core": "^4.3.0",
+        "@solidora/time": "^0.1.0",
         "moment": ">=2.9.0 <2.11.0 || >=2.11.1 <3",
         "moment-timezone": ">=0.2.1 <0.7.0",
       },
     },
     "packages/adapter-native": {
-      "name": "@time-provider/adapter-native",
-      "version": "0.8.0",
+      "name": "@solidora/time-adapter-native",
+      "version": "0.1.0",
       "devDependencies": {
-        "@time-provider/core": "workspace:*",
+        "@solidora/time": "workspace:*",
       },
       "peerDependencies": {
-        "@time-provider/core": "^4.3.0",
+        "@solidora/time": "^0.1.0",
       },
     },
     "packages/adapter-temporal": {
-      "name": "@time-provider/adapter-temporal",
-      "version": "0.8.0",
+      "name": "@solidora/time-adapter-temporal",
+      "version": "0.1.0",
       "devDependencies": {
-        "@time-provider/core": "workspace:*",
+        "@solidora/time": "workspace:*",
       },
       "peerDependencies": {
-        "@time-provider/core": "^4.3.0",
+        "@solidora/time": "^0.1.0",
       },
     },
     "packages/addon-animation-frame": {
-      "name": "@time-provider/addon-animation-frame",
-      "version": "0.6.2",
+      "name": "@solidora/time-addon-animation-frame",
+      "version": "0.1.0",
       "devDependencies": {
-        "@time-provider/core": "workspace:*",
+        "@solidora/time": "workspace:*",
       },
       "peerDependencies": {
-        "@time-provider/core": "^4.1.0",
+        "@solidora/time": "^0.1.0",
       },
     },
     "packages/addon-compat": {
-      "name": "@time-provider/addon-compat",
-      "version": "0.3.4",
+      "name": "@solidora/time-addon-compat",
+      "version": "0.1.0",
       "devDependencies": {
-        "@time-provider/core": "workspace:*",
+        "@solidora/time": "workspace:*",
       },
       "peerDependencies": {
-        "@time-provider/core": "^4.1.0",
+        "@solidora/time": "^0.1.0",
       },
     },
     "packages/addon-cron": {
-      "name": "@time-provider/addon-cron",
-      "version": "0.6.1",
+      "name": "@solidora/time-addon-cron",
+      "version": "0.1.0",
       "devDependencies": {
-        "@time-provider/core": "workspace:*",
+        "@solidora/time": "workspace:*",
       },
       "peerDependencies": {
-        "@time-provider/core": "^4.2.0",
+        "@solidora/time": "^0.1.0",
       },
     },
     "packages/addon-eta": {
-      "name": "@time-provider/addon-eta",
-      "version": "0.5.1",
+      "name": "@solidora/time-addon-eta",
+      "version": "0.1.0",
       "devDependencies": {
-        "@time-provider/core": "workspace:*",
+        "@solidora/time": "workspace:*",
       },
       "peerDependencies": {
-        "@time-provider/core": "^4.0.0",
+        "@solidora/time": "^0.1.0",
       },
     },
     "packages/addon-idle": {
-      "name": "@time-provider/addon-idle",
-      "version": "0.3.2",
+      "name": "@solidora/time-addon-idle",
+      "version": "0.1.0",
       "devDependencies": {
-        "@time-provider/core": "workspace:*",
+        "@solidora/time": "workspace:*",
       },
       "peerDependencies": {
-        "@time-provider/core": "^4.1.0",
+        "@solidora/time": "^0.1.0",
       },
     },
     "packages/core": {
-      "name": "@time-provider/core",
-      "version": "4.3.0",
+      "name": "@solidora/time",
+      "version": "0.1.0",
     },
     "packages/test": {
-      "name": "@time-provider/test",
+      "name": "@solidora/time-test",
       "dependencies": {
         "@js-temporal/polyfill": "^0.5.1",
-        "@time-provider/adapter-dayjs": "workspace:*",
-        "@time-provider/adapter-luxon": "workspace:*",
-        "@time-provider/adapter-moment": "workspace:*",
-        "@time-provider/adapter-moment-timezone": "workspace:*",
-        "@time-provider/adapter-native": "workspace:*",
-        "@time-provider/adapter-temporal": "workspace:*",
-        "@time-provider/addon-cron": "workspace:*",
-        "@time-provider/core": "workspace:*",
-        "@time-provider/test-shared": "workspace:*",
+        "@solidora/time": "workspace:*",
+        "@solidora/time-adapter-dayjs": "workspace:*",
+        "@solidora/time-adapter-luxon": "workspace:*",
+        "@solidora/time-adapter-moment": "workspace:*",
+        "@solidora/time-adapter-moment-timezone": "workspace:*",
+        "@solidora/time-adapter-native": "workspace:*",
+        "@solidora/time-adapter-temporal": "workspace:*",
+        "@solidora/time-addon-cron": "workspace:*",
+        "@solidora/time-test-shared": "workspace:*",
         "@types/luxon": "^3.7.6",
         "dayjs": "~1.11.23",
         "luxon": "^3.7.2",
@@ -162,21 +162,21 @@
       },
     },
     "packages/test-e2e": {
-      "name": "@time-provider/test-e2e",
+      "name": "@solidora/time-test-e2e",
       "dependencies": {
         "@js-temporal/polyfill": "^0.5.1",
-        "@time-provider/adapter-dayjs": "workspace:*",
-        "@time-provider/adapter-luxon": "workspace:*",
-        "@time-provider/adapter-moment": "workspace:*",
-        "@time-provider/adapter-moment-timezone": "workspace:*",
-        "@time-provider/adapter-native": "workspace:*",
-        "@time-provider/adapter-temporal": "workspace:*",
-        "@time-provider/addon-animation-frame": "workspace:*",
-        "@time-provider/addon-compat": "workspace:*",
-        "@time-provider/addon-cron": "workspace:*",
-        "@time-provider/addon-eta": "workspace:*",
-        "@time-provider/addon-idle": "workspace:*",
-        "@time-provider/core": "workspace:*",
+        "@solidora/time": "workspace:*",
+        "@solidora/time-adapter-dayjs": "workspace:*",
+        "@solidora/time-adapter-luxon": "workspace:*",
+        "@solidora/time-adapter-moment": "workspace:*",
+        "@solidora/time-adapter-moment-timezone": "workspace:*",
+        "@solidora/time-adapter-native": "workspace:*",
+        "@solidora/time-adapter-temporal": "workspace:*",
+        "@solidora/time-addon-animation-frame": "workspace:*",
+        "@solidora/time-addon-compat": "workspace:*",
+        "@solidora/time-addon-cron": "workspace:*",
+        "@solidora/time-addon-eta": "workspace:*",
+        "@solidora/time-addon-idle": "workspace:*",
         "@types/luxon": "^3.7.6",
         "dayjs": "~1.11.23",
         "luxon": "^3.7.2",
@@ -189,46 +189,46 @@
       },
     },
     "packages/test-shared": {
-      "name": "@time-provider/test-shared",
+      "name": "@solidora/time-test-shared",
       "dependencies": {
-        "@time-provider/addon-cron": "workspace:*",
-        "@time-provider/addon-eta": "workspace:*",
-        "@time-provider/core": "workspace:*",
+        "@solidora/time": "workspace:*",
+        "@solidora/time-addon-cron": "workspace:*",
+        "@solidora/time-addon-eta": "workspace:*",
       },
       "peerDependencies": {
         "vite-plus": "catalog:",
       },
     },
     "packages/test-treeshake": {
-      "name": "@time-provider/test-treeshake",
+      "name": "@solidora/time-test-treeshake",
       "devDependencies": {
-        "@time-provider/adapter-dayjs": "workspace:*",
-        "@time-provider/adapter-luxon": "workspace:*",
-        "@time-provider/adapter-moment": "workspace:*",
-        "@time-provider/adapter-moment-timezone": "workspace:*",
-        "@time-provider/adapter-native": "workspace:*",
-        "@time-provider/adapter-temporal": "workspace:*",
-        "@time-provider/addon-animation-frame": "workspace:*",
-        "@time-provider/addon-compat": "workspace:*",
-        "@time-provider/addon-cron": "workspace:*",
-        "@time-provider/addon-eta": "workspace:*",
-        "@time-provider/addon-idle": "workspace:*",
-        "@time-provider/core": "workspace:*",
+        "@solidora/time": "workspace:*",
+        "@solidora/time-adapter-dayjs": "workspace:*",
+        "@solidora/time-adapter-luxon": "workspace:*",
+        "@solidora/time-adapter-moment": "workspace:*",
+        "@solidora/time-adapter-moment-timezone": "workspace:*",
+        "@solidora/time-adapter-native": "workspace:*",
+        "@solidora/time-adapter-temporal": "workspace:*",
+        "@solidora/time-addon-animation-frame": "workspace:*",
+        "@solidora/time-addon-compat": "workspace:*",
+        "@solidora/time-addon-cron": "workspace:*",
+        "@solidora/time-addon-eta": "workspace:*",
+        "@solidora/time-addon-idle": "workspace:*",
         "vite-plus": "catalog:",
       },
     },
     "tools/benchmark": {
-      "name": "@time-provider/benchmark",
+      "name": "@solidora/time-benchmark",
       "devDependencies": {
         "@jest/fake-timers": "^30",
         "@sinonjs/fake-timers": "^15.5.0",
-        "@time-provider/adapter-native": "workspace:*",
-        "@time-provider/addon-animation-frame": "workspace:*",
-        "@time-provider/addon-compat": "workspace:*",
-        "@time-provider/addon-cron": "workspace:*",
-        "@time-provider/addon-eta": "workspace:*",
-        "@time-provider/addon-idle": "workspace:*",
-        "@time-provider/core": "workspace:*",
+        "@solidora/time": "workspace:*",
+        "@solidora/time-adapter-native": "workspace:*",
+        "@solidora/time-addon-animation-frame": "workspace:*",
+        "@solidora/time-addon-compat": "workspace:*",
+        "@solidora/time-addon-cron": "workspace:*",
+        "@solidora/time-addon-eta": "workspace:*",
+        "@solidora/time-addon-idle": "workspace:*",
         "rimraf": "6.1.4",
       },
     },
@@ -236,17 +236,17 @@
       "name": "website",
       "dependencies": {
         "@js-temporal/polyfill": "~0.5.1",
-        "@time-provider/adapter-dayjs": "workspace:*",
-        "@time-provider/adapter-luxon": "workspace:*",
-        "@time-provider/adapter-moment": "workspace:*",
-        "@time-provider/adapter-moment-timezone": "workspace:*",
-        "@time-provider/adapter-native": "workspace:*",
-        "@time-provider/adapter-temporal": "workspace:*",
-        "@time-provider/addon-animation-frame": "workspace:*",
-        "@time-provider/addon-cron": "workspace:*",
-        "@time-provider/addon-eta": "workspace:*",
-        "@time-provider/addon-idle": "workspace:*",
-        "@time-provider/core": "workspace:*",
+        "@solidora/time": "workspace:*",
+        "@solidora/time-adapter-dayjs": "workspace:*",
+        "@solidora/time-adapter-luxon": "workspace:*",
+        "@solidora/time-adapter-moment": "workspace:*",
+        "@solidora/time-adapter-moment-timezone": "workspace:*",
+        "@solidora/time-adapter-native": "workspace:*",
+        "@solidora/time-adapter-temporal": "workspace:*",
+        "@solidora/time-addon-animation-frame": "workspace:*",
+        "@solidora/time-addon-cron": "workspace:*",
+        "@solidora/time-addon-eta": "workspace:*",
+        "@solidora/time-addon-idle": "workspace:*",
         "dayjs": "~1.11.23",
         "luxon": "^3.7.2",
         "moment": "~2.31.0",
@@ -765,6 +765,40 @@
 
     "@sinonjs/samsam": ["@sinonjs/samsam@10.0.2", "", { "dependencies": { "@sinonjs/commons": "^3.0.1", "type-detect": "^4.1.0" } }, "sha512-8lVwD1Df1BmzoaOLhMcGGcz/Jyr5QY2KSB75/YK1QgKzoabTeLdIVyhXNZK9ojfSKSdirbXqdbsXXqP9/Ve8+A=="],
 
+    "@solidora/time": ["@solidora/time@workspace:packages/core"],
+
+    "@solidora/time-adapter-dayjs": ["@solidora/time-adapter-dayjs@workspace:packages/adapter-dayjs"],
+
+    "@solidora/time-adapter-luxon": ["@solidora/time-adapter-luxon@workspace:packages/adapter-luxon"],
+
+    "@solidora/time-adapter-moment": ["@solidora/time-adapter-moment@workspace:packages/adapter-moment"],
+
+    "@solidora/time-adapter-moment-timezone": ["@solidora/time-adapter-moment-timezone@workspace:packages/adapter-moment-timezone"],
+
+    "@solidora/time-adapter-native": ["@solidora/time-adapter-native@workspace:packages/adapter-native"],
+
+    "@solidora/time-adapter-temporal": ["@solidora/time-adapter-temporal@workspace:packages/adapter-temporal"],
+
+    "@solidora/time-addon-animation-frame": ["@solidora/time-addon-animation-frame@workspace:packages/addon-animation-frame"],
+
+    "@solidora/time-addon-compat": ["@solidora/time-addon-compat@workspace:packages/addon-compat"],
+
+    "@solidora/time-addon-cron": ["@solidora/time-addon-cron@workspace:packages/addon-cron"],
+
+    "@solidora/time-addon-eta": ["@solidora/time-addon-eta@workspace:packages/addon-eta"],
+
+    "@solidora/time-addon-idle": ["@solidora/time-addon-idle@workspace:packages/addon-idle"],
+
+    "@solidora/time-benchmark": ["@solidora/time-benchmark@workspace:tools/benchmark"],
+
+    "@solidora/time-test": ["@solidora/time-test@workspace:packages/test"],
+
+    "@solidora/time-test-e2e": ["@solidora/time-test-e2e@workspace:packages/test-e2e"],
+
+    "@solidora/time-test-shared": ["@solidora/time-test-shared@workspace:packages/test-shared"],
+
+    "@solidora/time-test-treeshake": ["@solidora/time-test-treeshake@workspace:packages/test-treeshake"],
+
     "@swc/core": ["@swc/core@1.16.22", "", { "dependencies": { "@swc/counter": "^0.1.3", "@swc/types": "^0.1.28" }, "optionalDependencies": { "@swc/core-darwin-arm64": "1.16.22", "@swc/core-darwin-x64": "1.16.22", "@swc/core-linux-arm-gnueabihf": "1.16.22", "@swc/core-linux-arm64-gnu": "1.16.22", "@swc/core-linux-arm64-musl": "1.16.22", "@swc/core-linux-ppc64-gnu": "1.16.22", "@swc/core-linux-s390x-gnu": "1.16.22", "@swc/core-linux-x64-gnu": "1.16.22", "@swc/core-linux-x64-musl": "1.16.22", "@swc/core-win32-arm64-msvc": "1.16.22", "@swc/core-win32-ia32-msvc": "1.16.22", "@swc/core-win32-x64-msvc": "1.16.22" }, "peerDependencies": { "@swc/helpers": ">=0.5.17" }, "optionalPeers": ["@swc/helpers"], "hasInstallScript": true }, "sha512-kFqhtSmmNSZqJXIK0l9rF+oNg2efaZoeNbN/4qwbNTWfMRKApc6n7rKx827bw8K+4kmu7iH0LZ144QJTQzulHw=="],
 
     "@swc/core-darwin-arm64": ["@swc/core-darwin-arm64@1.16.22", "", { "os": "darwin", "cpu": "arm64" }, "sha512-PddkOjOK3MK01AVOvqG309iAJ0hn5vK37ug9g5Zt5e2aWF3IhVLdDLjMePXts1zi8yc4ild2h9FYCkVYb5+Qcw=="],
@@ -800,40 +834,6 @@
     "@testing-library/dom": ["@testing-library/dom@10.4.2", "", { "dependencies": { "@babel/code-frame": "^7.10.4", "@babel/runtime": "^7.12.5", "@types/aria-query": "^5.0.1", "aria-query": "5.3.0", "dom-accessibility-api": "^0.5.9", "lz-string": "^1.5.0", "picocolors": "1.1.1", "pretty-format": "^27.0.2" } }, "sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q=="],
 
     "@testing-library/user-event": ["@testing-library/user-event@14.6.14", "", { "peerDependencies": { "@testing-library/dom": ">=7.21.4" } }, "sha512-N2IuJHrFLa4uEpVzOqMjwoFJ26PLjbEZnX+8ogaDKRcKyKGb5WviZW4IZ1zOQZJzIZGpB0ESkG4QTjJ4ViiYtA=="],
-
-    "@time-provider/adapter-dayjs": ["@time-provider/adapter-dayjs@workspace:packages/adapter-dayjs"],
-
-    "@time-provider/adapter-luxon": ["@time-provider/adapter-luxon@workspace:packages/adapter-luxon"],
-
-    "@time-provider/adapter-moment": ["@time-provider/adapter-moment@workspace:packages/adapter-moment"],
-
-    "@time-provider/adapter-moment-timezone": ["@time-provider/adapter-moment-timezone@workspace:packages/adapter-moment-timezone"],
-
-    "@time-provider/adapter-native": ["@time-provider/adapter-native@workspace:packages/adapter-native"],
-
-    "@time-provider/adapter-temporal": ["@time-provider/adapter-temporal@workspace:packages/adapter-temporal"],
-
-    "@time-provider/addon-animation-frame": ["@time-provider/addon-animation-frame@workspace:packages/addon-animation-frame"],
-
-    "@time-provider/addon-compat": ["@time-provider/addon-compat@workspace:packages/addon-compat"],
-
-    "@time-provider/addon-cron": ["@time-provider/addon-cron@workspace:packages/addon-cron"],
-
-    "@time-provider/addon-eta": ["@time-provider/addon-eta@workspace:packages/addon-eta"],
-
-    "@time-provider/addon-idle": ["@time-provider/addon-idle@workspace:packages/addon-idle"],
-
-    "@time-provider/benchmark": ["@time-provider/benchmark@workspace:tools/benchmark"],
-
-    "@time-provider/core": ["@time-provider/core@workspace:packages/core"],
-
-    "@time-provider/test": ["@time-provider/test@workspace:packages/test"],
-
-    "@time-provider/test-e2e": ["@time-provider/test-e2e@workspace:packages/test-e2e"],
-
-    "@time-provider/test-shared": ["@time-provider/test-shared@workspace:packages/test-shared"],
-
-    "@time-provider/test-treeshake": ["@time-provider/test-treeshake@workspace:packages/test-treeshake"],
 
     "@tsrs/darwin-arm64": ["@tsrs/darwin-arm64@7.1.0-beta.tsrs7", "", { "os": "darwin", "cpu": "arm64" }, "sha512-ReFWTefHpdpfeTr788cd8eQNZiwOingJhhFWRzdy2564NUz100F0hGUUFrJZr0dpGJ6ASML+YbGE6pU0KxyDrw=="],
 

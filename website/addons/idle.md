@@ -1,15 +1,15 @@
 # Idle Callbacks
 
-[`@time-provider/addon-idle`](https://www.npmjs.com/package/@time-provider/addon-idle)
+[`@solidora/time-addon-idle`](https://www.npmjs.com/package/@solidora/time-addon-idle)
 adds a `scheduler.idle` facade exposing `request`, backed by the host's native
 `requestIdleCallback` on a system Time-Provider and by an explicit `drain()`
 on a deterministic one. Like every [addon](/addons/) it composes in with
 `.use(addon)` and ships two entry points:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-native";
-import { addon } from "@time-provider/addon-idle";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
+import { addon } from "@solidora/time-addon-idle";
 
 const timeProvider = createTimeProvider.for(adapter).use(addon).create();
 
@@ -25,7 +25,7 @@ polling for idle time. There is no separate cancel method, so cancel through
 `handle.dispose()` as you would any other scheduled work in this library. It
 is a no-op if the callback already ran or the handle was already disposed.
 The handle is an `IScheduledHandle`, the same type every other
-`@time-provider/core` timer returns.
+`@solidora/time` timer returns.
 
 ## Idle on a deterministic clock
 
@@ -35,9 +35,9 @@ test declares the runtime idle, and `moveBy()` or a clock read never fires
 one on its own:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-native/deterministic";
-import { addon } from "@time-provider/addon-idle/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
+import { addon } from "@solidora/time-addon-idle/deterministic";
 
 const timeProvider = createTimeProvider.for(adapter).use(addon).asManual().create();
 
@@ -92,7 +92,7 @@ entry point exports `IIdleApi` (the `scheduler.idle` facade) and `WithIdleApi` f
 naming a Time-Provider with this addon composed in:
 
 ```ts
-import type { IIdleApi, WithIdleApi } from "@time-provider/addon-idle";
+import type { IIdleApi, WithIdleApi } from "@solidora/time-addon-idle";
 
 function scheduleCleanup(tp: ITimeProvider<Date> & WithIdleApi) {
   tp.scheduler.idle.request(() => {});

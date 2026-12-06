@@ -1,6 +1,6 @@
 /** Moment.js + moment-timezone adapter for deterministic Time-Provider runtimes.
  * @module */
-import type { IDeterministicAdapter } from "@time-provider/core/deterministic";
+import type { IDeterministicAdapter } from "@solidora/time/deterministic";
 import { DeterministicAdapter } from "./adapter/deterministic-runtimes.ts";
 import type { Moment } from "moment-timezone";
 

@@ -64,8 +64,8 @@ export default defineConfig({
       {
         text: "Links",
         items: [
-          { text: "NPM", link: "https://www.npmjs.com/package/@time-provider/core" },
-          { text: "JSR", link: "https://jsr.io/@time-provider/core" },
+          { text: "NPM", link: "https://www.npmjs.com/package/@solidora/time" },
+          { text: "JSR", link: "https://jsr.io/@solidora/time" },
           { text: "GitHub", link: "https://github.com/solidora/time-ts" },
           {
             text: "Changelog",

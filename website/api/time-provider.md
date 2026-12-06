@@ -58,12 +58,12 @@ interface IUtcOnlyDeterministicTimeProvider<TDate> extends IUtcOnlyTimeProvider<
 ```
 
 What `.asFixed()....create()` and `.asSequential()....create()` (from
-`@time-provider/core/deterministic`) return. The only difference from
+`@solidora/time/deterministic`) return. The only difference from
 `ITimeProvider`/`IUtcOnlyTimeProvider` is `scheduler`, which also reports
 pending timers and drains microtasks on demand. See
 [Deterministic timers](/api/scheduler#deterministic-timers) and
 [IMicrotasks](/api/microtasks). Both are exported from
-`@time-provider/core/deterministic`.
+`@solidora/time/deterministic`.
 
 ## IManualTimeProvider
 
@@ -77,14 +77,14 @@ interface IUtcOnlyManualTimeProvider<TDate> extends IUtcOnlyDeterministicTimePro
 }
 ```
 
-What `.asManual()....create()` (from `@time-provider/core/deterministic`)
+What `.asManual()....create()` (from `@solidora/time/deterministic`)
 returns — identical to `IDeterministicTimeProvider`/`IUtcOnlyDeterministicTimeProvider`
 except `clock` is additionally `IMovable`, i.e. has `.moveBy()`, `.moveTo()` and `.moveUntil()`. Which of the
 two you get follows the adapter, exactly as above: `IManualTimeProvider` from
 a timezone-aware adapter, `IUtcOnlyManualTimeProvider` from a UTC-only one.
 See [Manual Clock](/guide/manual-clock).
 
-Both are exported from `@time-provider/core/deterministic`, and they are the
+Both are exported from `@solidora/time/deterministic`, and they are the
 entry point for naming anything below them —
 `IManualTimeProvider<TDate>["clock"]` and so on. See
 [Naming these types](/api/clock#naming-these-types).
@@ -100,7 +100,7 @@ them. [IConverter](/api/converter) notes the same about `ILocalOnlyConverter`.
 `.use(addon)` on the builder, before `.create()`, widens the resulting
 Time-Provider with the addon's own extra property. An addon that schedules
 callbacks widens the `scheduler` facet (e.g. `scheduler.animation` from
-`@time-provider/addon-animation-frame`); one that doesn't adds a root
-property of its own (e.g. `eta` from `@time-provider/addon-eta`). `clock`,
+`@solidora/time-addon-animation-frame`); one that doesn't adds a root
+property of its own (e.g. `eta` from `@solidora/time-addon-eta`). `clock`,
 `converter`, `scheduler` and `timings` are always present regardless of
 which addons are composed in. See [Addons](/addons/).

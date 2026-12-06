@@ -16,7 +16,7 @@ interface ILocalOnlyConverter<TDate> {
 interface IConverter<TDate> extends IUtcOnlyConverter<TDate>, ILocalOnlyConverter<TDate> {}
 ```
 
-`IConverter` and `IUtcOnlyConverter` are both exported from `@time-provider/core` —
+`IConverter` and `IUtcOnlyConverter` are both exported from `@solidora/time` —
 which one your `timeProvider.converter` is follows the adapter, exactly as for
 [IClock](/api/clock). `ILocalOnlyConverter` is **not exported**; it appears here
 because it is part of the public API surface — the local half of what

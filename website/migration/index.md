@@ -23,14 +23,14 @@ grep -rnE "\b(set|clear)(Timeout|Interval)\(|queueMicrotask\(|(request|cancel)(A
 ## Create one Time-Provider
 
 ```bash
-npm install @time-provider/core @time-provider/adapter-native @time-provider/addon-compat
+npm install @solidora/time @solidora/time-adapter-native @solidora/time-addon-compat
 ```
 
 ```ts
 // time-provider.ts
-import { createTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-native";
-import { addon } from "@time-provider/addon-compat";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
+import { addon } from "@solidora/time-addon-compat";
 
 export const timeProvider = createTimeProvider.for(adapter).use(addon).create();
 ```

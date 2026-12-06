@@ -2,7 +2,7 @@
 
 Holds a predefined list of instants, provided via one or more
 `.withSequentialTime(...)` calls. Built from
-`@time-provider/core/deterministic` — see [Mental Model](/guide/mental-model).
+`@solidora/time/deterministic` — see [Mental Model](/guide/mental-model).
 Each call to `clock.utcNow()` / `clock.localNow()` **consumes the next
 instant in the list** (once only the last one remains, it keeps returning
 that one) — unlike the manual clock, reading time here is itself what
@@ -14,8 +14,8 @@ with — it never consumes an instant or runs callbacks.
 _Note: If the sequence to step through is empty, the resulting clock stays at the Unix epoch._
 
 ```ts
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-native/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
 
 const timeProvider = createTimeProvider
   .for(adapter)

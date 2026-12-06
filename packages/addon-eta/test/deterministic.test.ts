@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
-import { type IScheduledHandle, type ITimers, toDuration, type IAddon } from "@time-provider/core";
-import type { IDeterministicRuntime } from "@time-provider/core/deterministic";
+import { type IScheduledHandle, type ITimers, toDuration, type IAddon } from "@solidora/time";
+import type { IDeterministicRuntime } from "@solidora/time/deterministic";
 import { addon as addonBuilderFactory } from "../src/deterministic.ts";
 import { EtaScheduler } from "../src/eta-scheduler.ts";
 

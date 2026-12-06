@@ -6,7 +6,7 @@ import {
   type EpochMilliseconds,
   type ICalendarScheme,
   type TimezoneDefinition,
-} from "@time-provider/core";
+} from "@solidora/time";
 import { computeNextOccurrence, parseCronExpression, parseCronSpec } from "../src/cron-parser.ts";
 
 /*

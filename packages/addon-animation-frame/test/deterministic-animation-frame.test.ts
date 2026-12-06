@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
-import { toDuration, type IDurationSpec, type IScheduledHandle } from "@time-provider/core";
-import type { IDeterministicRuntime } from "@time-provider/core/deterministic";
+import { toDuration, type IDurationSpec, type IScheduledHandle } from "@solidora/time";
+import type { IDeterministicRuntime } from "@solidora/time/deterministic";
 import { DeterministicAnimationFrameScheduler } from "../src/deterministic-animation-frame-scheduler.ts";
 
 /*

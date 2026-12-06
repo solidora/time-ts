@@ -64,7 +64,7 @@ vp install
 | `vp run -r check`                            | Format, lint, and type-check every package, dry-run each JSR publish, and check its JSDoc coverage (needs Deno)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `vp run verify-packages`                     | Pack every publishable package and check the tarball's contents and `exports` (needs a build first)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `vp run mutation`                            | Run mutation testing (fallow) on the packages' `src` (also runs in CI); results of unchanged code come from the cache in `.fallow/mutation`. Needs a build and a committed worktree                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `vp run @time-provider/benchmark#bench:gate` | Build the newest BENCHMARK.md entry's commit in a temporary worktree and fail if a Time-Provider adapter is more than 5% slower than on it, measured on the same machine in alternating blocks (the first one swapped on each pass) and judged on per-pass trimmed means; when up to 5 tests fail, none more than 20% slower, they get a second attempt with twice the passes, and fail only if slower in both attempts with the last one's 95% confidence interval entirely past 5%; only measures the scenarios running a function, or a package whose build config, changed since that commit, all of them when a root build config or bench file changed (also runs in CI on pushes to main, release merges excepted) |
+| `vp run @solidora/time-benchmark#bench:gate` | Build the newest BENCHMARK.md entry's commit in a temporary worktree and fail if a Time-Provider adapter is more than 5% slower than on it, measured on the same machine in alternating blocks (the first one swapped on each pass) and judged on per-pass trimmed means; when up to 5 tests fail, none more than 20% slower, they get a second attempt with twice the passes, and fail only if slower in both attempts with the last one's 95% confidence interval entirely past 5%; only measures the scenarios running a function, or a package whose build config, changed since that commit, all of them when a root build config or bench file changed (also runs in CI on pushes to main, release merges excepted) |
 | `vp run ready`                               | Run build, check, verify-packages, test, bench:gate and mutation - the full local gate                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 Run a command for a single package from its directory, or use `vp run <pkg>#<script>`
@@ -117,7 +117,7 @@ from the repo root.
   `esModuleInterop`) with those compilers. Only addon-cron needs 5.4
   (`NoInfer`), so the 5.2 configs shim it. When a floor moves, change the
   `typescript-5.x` alias, its configs and scripts with the READMEs.
-- **`@time-provider/core` has zero runtime dependencies**, each adapter
+- **`@solidora/time` has zero runtime dependencies**, each adapter
   depends only on `core` and the date library it adapts, and each addon
   depends only on `core`. Don't add a new runtime dependency without a strong
   reason.
@@ -142,7 +142,7 @@ We use [Vitest](https://vitest.dev/) via `vp test`.
 
 ## Adding a package
 
-A new adapter or addon publishes to npm and to [JSR](https://jsr.io/@time-provider),
+A new adapter or addon publishes to npm and to [JSR](https://jsr.io/@solidora),
 so beyond its `src/`, its tests and its README it needs:
 
 - a `deno.json` carrying `name`, `version`, `exports` and `publish.include`, kept
@@ -185,7 +185,7 @@ manual version bump or changelog edit.
    up to date with the next version number and changelog entry.
 2. Merging a release PR triggers the changelog and `BENCHMARK.md`
    aggregation and a dry run of every released package's publish, to both
-   npm and [JSR](https://jsr.io/@time-provider). Only once all of them pass
+   npm and [JSR](https://jsr.io/@solidora). Only once all of them pass
    does a per-package publish job run the package's `release` script: core
    first, then every other package, since JSR needs the new core published
    before a package depending on it. The script stages the package on npm

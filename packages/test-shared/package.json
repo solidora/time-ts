@@ -1,5 +1,5 @@
 {
-  "name": "@time-provider/test-shared",
+  "name": "@solidora/time-test-shared",
   "private": true,
   "description": "Library tests",
   "files": [
@@ -18,9 +18,9 @@
     "prepublishOnly": "vp run build"
   },
   "dependencies": {
-    "@time-provider/addon-cron": "workspace:*",
-    "@time-provider/addon-eta": "workspace:*",
-    "@time-provider/core": "workspace:*"
+    "@solidora/time": "workspace:*",
+    "@solidora/time-addon-cron": "workspace:*",
+    "@solidora/time-addon-eta": "workspace:*"
   },
   "peerDependencies": {
     "vite-plus": "catalog:"

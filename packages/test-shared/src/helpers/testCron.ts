@@ -1,8 +1,8 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vite-plus/test";
-import type { IDeterministicPluggedRuntimeBuilder } from "@time-provider/core/deterministic";
-import type { ISystemPluggedRuntimeBuilder } from "@time-provider/core";
-import { addon as deterministicCronAddon } from "@time-provider/addon-cron/deterministic";
-import { addon as systemCronAddon } from "@time-provider/addon-cron";
+import type { IDeterministicPluggedRuntimeBuilder } from "@solidora/time/deterministic";
+import type { ISystemPluggedRuntimeBuilder } from "@solidora/time";
+import { addon as deterministicCronAddon } from "@solidora/time-addon-cron/deterministic";
+import { addon as systemCronAddon } from "@solidora/time-addon-cron";
 
 /** Issue #177: `0 9 * * *` scheduled at 08:30, then the wall clock steps to `stepTo`. */
 const WALL_STEP_CASES: [string, string, string[]][] = [

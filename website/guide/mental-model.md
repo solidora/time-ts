@@ -25,14 +25,14 @@ it advances.
 
 ```ts
 // production
-import { createTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-native";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
 
 createTimeProvider.for(adapter).create(); // system only - no .asFixed()/.asManual()/.asSequential() here
 
 // tests
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-native/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
 
 createTimeProvider.for(adapter).asManual().create();
 ```
@@ -44,8 +44,8 @@ and each adapter exports a **different `adapter` object** per entry point
 `IDeterministicAdapter`/`IUtcOnlyDeterministicAdapter` from `/deterministic`) —
 mixing them (e.g. passing a `/deterministic` adapter to the system
 `createTimeProvider`) is a type error. This is deliberate: a production
-bundle that only ever imports `@time-provider/core` and
-`@time-provider/adapter-native` never pulls in the fixed/manual/sequential
+bundle that only ever imports `@solidora/time` and
+`@solidora/time-adapter-native` never pulls in the fixed/manual/sequential
 runtime code at all, since bundlers can tree-shake an entry point that's
 never imported. See the package's own
 [ARCHITECTURE.md](https://github.com/solidora/time-ts/blob/main/ARCHITECTURE.md#tree-shaking)
@@ -80,7 +80,7 @@ methods don't exist on the type, rather than throwing at runtime. See
 (or before picking a deterministic strategy), extends the resulting
 Time-Provider with an extra property beyond `clock`/`converter`/`scheduler`/
 `timings` — e.g. `scheduler.animation` from
-[`@time-provider/addon-animation-frame`](/addons/). An addon that schedules
+[`@solidora/time-addon-animation-frame`](/addons/). An addon that schedules
 callbacks extends the `scheduler` facet rather than the root, so everything
 handing back an `IScheduledHandle` stays in one place. An adapter only ever
 bridges a date library in; an addon adds new surface area to what

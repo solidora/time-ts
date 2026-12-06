@@ -8,7 +8,7 @@ import {
   toInstant,
   type IDurationSpec,
   type IAddon,
-} from "@time-provider/core";
+} from "@solidora/time";
 import { addon as addonBuilderFactory } from "../src/index.ts";
 import { CronScheduler } from "../src/cron-scheduler.ts";
 import { computeNextOccurrence, parseCronExpression } from "../src/cron-parser.ts";

@@ -1,6 +1,6 @@
 {
-  "name": "@time-provider/adapter-luxon",
-  "version": "0.9.0",
+  "name": "@solidora/time-adapter-luxon",
+  "version": "0.1.0",
   "private": false,
   "description": "Luxon adapter for Time-Provider. Solid clock. Own time. Better tests.",
   "keywords": [
@@ -72,12 +72,12 @@
     "release:dry-run": "vp pm stage publish --dry-run && deno publish --dry-run"
   },
   "devDependencies": {
-    "@time-provider/core": "workspace:*",
+    "@solidora/time": "workspace:*",
     "@types/luxon": "^3.7.6",
     "luxon": "^3.7.2"
   },
   "peerDependencies": {
-    "@time-provider/core": "^4.3.0",
+    "@solidora/time": "^0.1.0",
     "luxon": ">=1.2.1 <1.6.1 || >=1.6.2 <4"
   },
   "engines": {

@@ -1,4 +1,4 @@
-import { AddonBuilderBase, type ISystemAddon, type IAddonBuilder } from "@time-provider/core";
+import { AddonBuilderBase, type ISystemAddon, type IAddonBuilder } from "@solidora/time";
 import { SystemIdleScheduler } from "./system-idle-scheduler.ts";
 import type { WithIdleApi } from "./types.ts";
 

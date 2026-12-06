@@ -10,8 +10,8 @@ which runs on `app.close()`.
 
 ```ts
 import { Inject, Injectable, Module, type OnModuleDestroy } from "@nestjs/common";
-import { createTimeProvider, type IUtcOnlyTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-native";
+import { createTimeProvider, type IUtcOnlyTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
 
 export const TIME_PROVIDER = Symbol("TimeProvider");
 

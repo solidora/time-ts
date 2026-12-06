@@ -3,8 +3,8 @@
 ## Production
 
 ```ts
-import { createTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-native";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
 
 const timeProvider = createTimeProvider.for(adapter).create();
 
@@ -24,12 +24,12 @@ directly, just wrapped behind the `ITimeProvider` interface.
 ## Tests
 
 Deterministic strategies live behind a separate entry point,
-`@time-provider/core/deterministic`, and require the adapter's own
+`@solidora/time/deterministic`, and require the adapter's own
 `/deterministic` subpath — see [Mental Model](/guide/mental-model).
 
 ```ts
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-native/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
 
 const timeProvider = createTimeProvider
   .for(adapter)

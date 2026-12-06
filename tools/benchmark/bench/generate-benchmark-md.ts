@@ -45,7 +45,7 @@ function versionsLine(): string {
   const version = (name: string) => `${name} ${require(`${name}/package.json`).version}`;
   return [
     `Benchmarked with: Node ${process.version}`,
-    version("@time-provider/core"),
+    version("@solidora/time"),
     version("@sinonjs/fake-timers"),
     version("@jest/fake-timers"),
   ].join(" · ");

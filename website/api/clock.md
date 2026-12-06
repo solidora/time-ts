@@ -27,7 +27,7 @@ interface ILocalOnlyClock<TDate> extends ITimestampClock, IMonotonicClock {
 interface IClock<TDate> extends IUtcOnlyClock<TDate>, ILocalOnlyClock<TDate> {}
 ```
 
-`IClock` is exported from `@time-provider/core`. `ITimestampClock`,
+`IClock` is exported from `@solidora/time`. `ITimestampClock`,
 `IMonotonicClock`, `IUtcOnlyClock` and `ILocalOnlyClock` are **not exported** — they are shown here
 because they are part of the public API surface, not because you can import
 them: they are the shape your `timeProvider.clock` actually has, and which of
@@ -107,7 +107,7 @@ interface IMovable<TSelf, TDate> {
 Only on a manual clock (see [Manual Clock](/guide/manual-clock)) —
 `IManualClock` from a timezone-aware adapter, `IUtcOnlyManualClock` from a
 UTC-only one. `IMoveSpec`, `IMoveOptions` and `IAdvanceOptions` are exported
-from `@time-provider/core`; the other names are not. They describe what
+from `@solidora/time`; the other names are not. They describe what
 `.asManual()....create()` hands you, so they belong in the reference even
 though the names aren't importable. Derive them from the provider type as shown
 [below](#naming-these-types).
@@ -123,7 +123,7 @@ though the names aren't importable. Derive them from the provider type as shown
 - **`moveUntil("noTimers", options)`** — moves from timer to timer until none
   is pending, and throws once it has fired the builder's
   `withMoveUntilTimersLimit()` (`DEFAULT_MOVE_UNTIL_TIMERS_LIMIT`, 1000,
-  exported from `@time-provider/core/deterministic`).
+  exported from `@solidora/time/deterministic`).
 - **`options.as`** — `"flow"` (the default) lets time pass, firing each due
   timer at its own time. `"sleep"` jumps both clocks and fires each overdue
   timer once. `"snap"` moves only the wall clock. Only a snap may go backward;
@@ -152,7 +152,7 @@ provider types are exported; the clock interfaces above are reached through
 them:
 
 ```ts
-import type { IManualTimeProvider } from "@time-provider/core/deterministic";
+import type { IManualTimeProvider } from "@solidora/time/deterministic";
 
 type ManualClock = IManualTimeProvider<Date>["clock"]; // IManualClock<Date>
 type MoveSpec = Parameters<ManualClock["moveBy"]>[0]; // IMoveSpec
@@ -165,4 +165,4 @@ function movePastRetry(clock: ManualClock, spec: MoveSpec) {
 Use `IUtcOnlyManualTimeProvider` instead for a UTC-only adapter. To name a
 provider that has an addon composed in, intersect with the addon's own exported
 shape — e.g. `IManualTimeProvider<Date> & WithCronApi` from
-`@time-provider/addon-cron`.
+`@solidora/time-addon-cron`.

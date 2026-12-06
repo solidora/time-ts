@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
-import type { IRuntime } from "@time-provider/core";
+import type { IRuntime } from "@solidora/time";
 import { SystemAnimationFrameScheduler } from "../src/system-animation-frame-scheduler.ts";
 
 describe("SystemAnimationFrameScheduler", () => {

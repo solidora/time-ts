@@ -12,18 +12,18 @@ capability layered on top of a runtime:
 
 ```
 packages/
-  core/                    @time-provider/core         - abstractions, base classes, the builder
-  adapter-native/           @time-provider/adapter-native - native Date (UTC-only)
-  adapter-dayjs/            @time-provider/adapter-dayjs  - Day.js
-  adapter-luxon/            @time-provider/adapter-luxon  - Luxon
-  adapter-moment/           @time-provider/adapter-moment - Moment.js (UTC-only)
-  adapter-moment-timezone/  @time-provider/adapter-moment-timezone - Moment.js + moment-timezone
-  adapter-temporal/         @time-provider/adapter-temporal - Temporal (@js-temporal/polyfill)
-  addon-animation-frame/   @time-provider/addon-animation-frame - scheduler.animation
-  addon-compat/            @time-provider/addon-compat - compat, the native-shaped surface
-  addon-cron/              @time-provider/addon-cron   - scheduler.cron
-  addon-eta/               @time-provider/addon-eta    - eta
-  addon-idle/              @time-provider/addon-idle   - scheduler.idle
+  core/                    @solidora/time         - abstractions, base classes, the builder
+  adapter-native/           @solidora/time-adapter-native - native Date (UTC-only)
+  adapter-dayjs/            @solidora/time-adapter-dayjs  - Day.js
+  adapter-luxon/            @solidora/time-adapter-luxon  - Luxon
+  adapter-moment/           @solidora/time-adapter-moment - Moment.js (UTC-only)
+  adapter-moment-timezone/  @solidora/time-adapter-moment-timezone - Moment.js + moment-timezone
+  adapter-temporal/         @solidora/time-adapter-temporal - Temporal (@js-temporal/polyfill)
+  addon-animation-frame/   @solidora/time-addon-animation-frame - scheduler.animation
+  addon-compat/            @solidora/time-addon-compat - compat, the native-shaped surface
+  addon-cron/              @solidora/time-addon-cron   - scheduler.cron
+  addon-eta/               @solidora/time-addon-eta    - eta
+  addon-idle/              @solidora/time-addon-idle   - scheduler.idle
   test-shared/             behavior specs shared by every adapter's test suite
   test/                    per-adapter test entry points, each running the shared specs
   test-e2e/                one smoke test per adapter against its built dist output

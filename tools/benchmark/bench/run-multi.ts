@@ -1,9 +1,9 @@
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { createTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-native";
-import { addon as etaAddon, type IEtaProgressSnapshot } from "@time-provider/addon-eta";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
+import { addon as etaAddon, type IEtaProgressSnapshot } from "@solidora/time-addon-eta";
 import { args } from "./shared/args.ts";
 import { PROGRESS_LOG } from "./shared/aggregate.ts";
 import {

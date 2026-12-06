@@ -1,5 +1,5 @@
 import type { ITimerAdapter } from "./ITimerAdapter.ts";
-import type { IDurationSpec } from "@time-provider/core/deterministic";
+import type { IDurationSpec } from "@solidora/time/deterministic";
 import * as headKit from "./kit.ts";
 import { BASELINE_SUFFIX, type TimeProviderKit } from "../baseline.ts";
 import { AdvanceDelayQueue } from "./AdvanceDelayQueue.ts";

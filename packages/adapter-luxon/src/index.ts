@@ -1,6 +1,6 @@
 /** Luxon adapter for Time-Provider's system runtime.
  * @module */
-import type { ISystemAdapter } from "@time-provider/core";
+import type { ISystemAdapter } from "@solidora/time";
 import { SystemAdapter } from "./adapter/system.ts";
 import { DateTime } from "luxon";
 

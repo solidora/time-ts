@@ -1,15 +1,15 @@
 # Animation Frames
 
-[`@time-provider/addon-animation-frame`](https://www.npmjs.com/package/@time-provider/addon-animation-frame)
+[`@solidora/time-addon-animation-frame`](https://www.npmjs.com/package/@solidora/time-addon-animation-frame)
 adds a `scheduler.animation` facade exposing `scheduleFrame`, backed by the host's
 real display refresh on a system Time-Provider and by simulated frames on a
 deterministic one. Like every [addon](/addons/) it composes in with
 `.use(addon)` and ships two entry points:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-native";
-import { addon } from "@time-provider/addon-animation-frame";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
+import { addon } from "@solidora/time-addon-animation-frame";
 
 const timeProvider = createTimeProvider.for(adapter).use(addon).create();
 
@@ -22,7 +22,7 @@ handle.dispose();
 [`clock.monotonicNow()`](/api/clock) timeline. Call it again from inside the callback to keep
 animating. `handle.dispose()` is a no-op if the frame already ran or was
 already cancelled. The handle is an `IScheduledHandle`, the same type every
-other `@time-provider/core` timer returns.
+other `@solidora/time` timer returns.
 
 ## Simulated frames
 
@@ -32,9 +32,9 @@ frame duration, and receives `clock.monotonicNow()` at that point. So a whole an
 waiting and no dependence on a display:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-native/deterministic";
-import { addon } from "@time-provider/addon-animation-frame/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
+import { addon } from "@solidora/time-addon-animation-frame/deterministic";
 
 const timeProvider = createTimeProvider
   .for(adapter)
@@ -77,9 +77,9 @@ Time-Providers configured with different frame rates never share state —
 just call `.use(addon)` once per Time-Provider:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-native/deterministic";
-import { addon } from "@time-provider/addon-animation-frame/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
+import { addon } from "@solidora/time-addon-animation-frame/deterministic";
 
 const fast = createTimeProvider.for(adapter).use(addon).withHostFramesRate(120).asManual().create();
 const slow = createTimeProvider.for(adapter).use(addon).withHostFramesRate(24).asManual().create();
@@ -90,14 +90,14 @@ const slow = createTimeProvider.for(adapter).use(addon).withHostFramesRate(24).a
 Inference covers ordinary use. If you need to write a type down, the addon
 exports `IAnimationFrameApi` (the `scheduler.animation` facade) and
 `WithAnimationFrameApi` for naming a Time-Provider with this addon composed
-in. Frame handles are the same `IScheduledHandle` every `@time-provider/core`
+in. Frame handles are the same `IScheduledHandle` every `@solidora/time`
 timer returns — there's no addon-specific handle type:
 
 ```ts
 import type {
   IAnimationFrameApi,
   WithAnimationFrameApi,
-} from "@time-provider/addon-animation-frame";
+} from "@solidora/time-addon-animation-frame";
 
 function animate(tp: ITimeProvider<Date> & WithAnimationFrameApi) {
   tp.scheduler.animation.scheduleFrame(() => {});

@@ -4,7 +4,7 @@ import {
   type EpochMilliseconds,
   type ICalendarScheme,
   type TimezoneDefinition,
-} from "@time-provider/core";
+} from "@solidora/time";
 import moment from "moment-timezone";
 import { MomentTimezoneCalendarScheme } from "./calendar-scheme.ts";
 

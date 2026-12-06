@@ -31,9 +31,9 @@ import sinon from "sinon";
 **Time-Provider**
 
 ```ts
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-native/deterministic";
-import type { IUtcOnlyTimeProvider } from "@time-provider/core";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
+import type { IUtcOnlyTimeProvider } from "@solidora/time";
 ```
 
 </div>
@@ -692,7 +692,7 @@ it("draws a second of frames", () => {
 **Time-Provider**
 
 ```ts
-import { addon } from "@time-provider/addon-animation-frame/deterministic";
+import { addon } from "@solidora/time-addon-animation-frame/deterministic";
 
 it("draws a second of frames", () => {
   using timeProvider = createTimeProvider.for(adapter).use(addon).asManual().create();
@@ -747,7 +747,7 @@ it("prefetches when idle", () => {
 **Time-Provider**
 
 ```ts
-import { addon } from "@time-provider/addon-idle/deterministic";
+import { addon } from "@solidora/time-addon-idle/deterministic";
 
 it("prefetches one page per idle period", () => {
   using timeProvider = createTimeProvider.for(adapter).use(addon).asManual().create();

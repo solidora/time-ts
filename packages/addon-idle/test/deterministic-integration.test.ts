@@ -3,8 +3,8 @@ import {
   BaseManualRuntime,
   DEFAULT_MOVE_UNTIL_TIMERS_LIMIT,
   toInstant,
-} from "@time-provider/core/deterministic";
-import type { ITimeConverter } from "@time-provider/core";
+} from "@solidora/time/deterministic";
+import type { ITimeConverter } from "@solidora/time";
 import { addon as addonBuilderFactory } from "../src/deterministic.ts";
 import type { IIdleDeadline, WithDeterministicIdleApi } from "../src/types.ts";
 

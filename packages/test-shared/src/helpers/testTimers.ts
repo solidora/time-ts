@@ -1,5 +1,5 @@
 import { expect, test, describe } from "vite-plus/test";
-import { asap, type IScheduledHandle, type ITimers } from "@time-provider/core";
+import { asap, type IScheduledHandle, type ITimers } from "@solidora/time";
 
 export function testTimers(createSUT: () => ITimers, isTimeFrozen: boolean = false): void {
   describe("once", () => {

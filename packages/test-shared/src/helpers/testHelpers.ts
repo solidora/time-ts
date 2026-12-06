@@ -7,13 +7,13 @@ import {
   type ISystemPluggedRuntimeBuilder,
   type IUtcOnlySystemAdapter,
   type TimezoneDefinition,
-} from "@time-provider/core";
+} from "@solidora/time";
 import {
   createTimeProvider as createDeterministicTimeProvider,
   type IDeterministicAdapter,
   type IDeterministicPluggedRuntimeBuilder,
   type IUtcOnlyDeterministicAdapter,
-} from "@time-provider/core/deterministic";
+} from "@solidora/time/deterministic";
 
 /**
  * Helps getting a wide builder by casting over a discriminant.

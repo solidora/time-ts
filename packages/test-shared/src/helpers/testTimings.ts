@@ -6,7 +6,7 @@ import {
   type ITimers,
   type ITimings,
   type MonotonicMilliseconds,
-} from "@time-provider/core";
+} from "@solidora/time";
 
 type TimingsTestSUT<TDate> = ITimers & {
   timings: ITimings;

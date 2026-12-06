@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
-import type { IRuntime } from "@time-provider/core";
+import type { IRuntime } from "@solidora/time";
 import { SystemIdleScheduler } from "../src/system-idle-scheduler.ts";
 
 const NOT_SUPPORTED = "Environment does not support the Idle Callback API (are you in Safari?)";

@@ -3,7 +3,7 @@ import {
   toInstant,
   type EpochMilliseconds,
   type TimezoneDefinition,
-} from "@time-provider/core";
+} from "@solidora/time";
 import { DateTime } from "luxon";
 
 function convertDateTimeObject(time: DateTime<boolean>): DateTime<boolean> | undefined {

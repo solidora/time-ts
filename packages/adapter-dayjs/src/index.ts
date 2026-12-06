@@ -1,6 +1,6 @@
 /** Day.js adapter for Time-Provider's system runtime.
  * @module */
-import type { ISystemAdapter } from "@time-provider/core";
+import type { ISystemAdapter } from "@solidora/time";
 import { SystemAdapter } from "./adapter/system.ts";
 import dayjs from "dayjs";
 import type { Dayjs } from "dayjs";

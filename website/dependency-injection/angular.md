@@ -11,8 +11,8 @@ does it through `DestroyRef` when the root injector is destroyed.
 
 ```ts
 import { DestroyRef, Inject, Injectable, InjectionToken, inject } from "@angular/core";
-import { createTimeProvider, type IUtcOnlyTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-native";
+import { createTimeProvider, type IUtcOnlyTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
 
 export const TIME_PROVIDER = new InjectionToken<IUtcOnlyTimeProvider<Date>>("TimeProvider", {
   providedIn: "root",

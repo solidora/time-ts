@@ -13,10 +13,10 @@ hero:
   actions:
     - theme: brand
       text: NPM
-      link: https://www.npmjs.com/package/@time-provider/core
+      link: https://www.npmjs.com/package/@solidora/time
     - theme: brand
       text: JSR
-      link: https://jsr.io/@time-provider/core
+      link: https://jsr.io/@solidora/time
     - theme: sponsor
       text: Open Playground
       link: /playground

@@ -3,8 +3,8 @@ import {
   BaseFixedRuntime,
   BaseManualRuntime,
   BaseSequentialRuntime,
-} from "@time-provider/core/deterministic";
-import type { EpochMilliseconds, IMoveOptions, TimezoneDefinition } from "@time-provider/core";
+} from "@solidora/time/deterministic";
+import type { EpochMilliseconds, IMoveOptions, TimezoneDefinition } from "@solidora/time";
 import { RuntimeHelper } from "./runtime-helper.ts";
 import dayjs from "dayjs";
 

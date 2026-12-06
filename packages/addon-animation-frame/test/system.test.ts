@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
-import type { IAddon, IRuntime } from "@time-provider/core";
+import type { IAddon, IRuntime } from "@solidora/time";
 import { addon as addonBuilderFactory } from "../src/index.ts";
 import "./polyfills.ts";
 

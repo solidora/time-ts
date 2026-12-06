@@ -1,6 +1,6 @@
 {
-  "name": "@time-provider/adapter-native",
-  "version": "0.8.0",
+  "name": "@solidora/time-adapter-native",
+  "version": "0.1.0",
   "private": false,
   "description": "Native JS Date adapter for Time-Provider. Solid clock. Own time. Better tests.",
   "keywords": [
@@ -76,10 +76,10 @@
     "release:dry-run": "vp pm stage publish --dry-run && deno publish --dry-run"
   },
   "devDependencies": {
-    "@time-provider/core": "workspace:*"
+    "@solidora/time": "workspace:*"
   },
   "peerDependencies": {
-    "@time-provider/core": "^4.3.0"
+    "@solidora/time": "^0.1.0"
   },
   "engines": {
     "node": "^18.18.0 || >=20.4.0"

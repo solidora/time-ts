@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vite-plus/test";
-import { DefaultCalendarScheme } from "@time-provider/core";
+import { DefaultCalendarScheme } from "@solidora/time";
 import moment from "moment-timezone";
 import { RuntimeHelper } from "../src/adapter/runtime-helper.ts";
 import { MomentTimezoneCalendarScheme } from "../src/adapter/calendar-scheme.ts";
-import { toInstant } from "@time-provider/core";
+import { toInstant } from "@solidora/time";
 
 const sut = RuntimeHelper.calendarScheme;
 /** What a runtime would have used before this adapter supplied its own - the host's ICU. */

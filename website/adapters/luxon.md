@@ -1,15 +1,15 @@
 # Luxon
 
-[`@time-provider/adapter-luxon`](https://www.npmjs.com/package/@time-provider/adapter-luxon)
+[`@solidora/time-adapter-luxon`](https://www.npmjs.com/package/@solidora/time-adapter-luxon)
 
 ```bash
-npm install @time-provider/core @time-provider/adapter-luxon
+npm install @solidora/time @solidora/time-adapter-luxon
 ```
 
 ```ts
 // production
-import { createTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-luxon";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-luxon";
 
 const timeProvider = createTimeProvider.for(adapter).withTimezone("Asia/Tokyo").create();
 
@@ -19,8 +19,8 @@ timeProvider.clock.localNow(); // Luxon DateTime, in Asia/Tokyo
 
 ```ts
 // tests — same date type, from the /deterministic subpath
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-luxon/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-luxon/deterministic";
 
 const timeProvider = createTimeProvider.for(adapter).asFixed().withFixedTime(0).create();
 ```

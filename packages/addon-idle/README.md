@@ -1,20 +1,20 @@
-[![npm](https://img.shields.io/npm/v/@time-provider%2Faddon-idle.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/addon-idle)
-[![jsr](https://img.shields.io/jsr/v/@time-provider/addon-idle?cacheSeconds=43200)](https://jsr.io/@time-provider/addon-idle)
-[![jsr score](https://jsr.io/badges/@time-provider/addon-idle/score)](https://jsr.io/@time-provider/addon-idle/score)
-[![types](https://img.shields.io/npm/types/@time-provider/addon-idle?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/addon-idle?activeTab=code)
+[![npm](https://img.shields.io/npm/v/@solidora%2Ftime-addon-idle.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-idle)
+[![jsr](https://img.shields.io/jsr/v/@solidora/time-addon-idle?cacheSeconds=43200)](https://jsr.io/@solidora/time-addon-idle)
+[![jsr score](https://jsr.io/badges/@solidora/time-addon-idle/score)](https://jsr.io/@solidora/time-addon-idle/score)
+[![types](https://img.shields.io/npm/types/@solidora/time-addon-idle?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-idle?activeTab=code)
 [![Node.js ^18.18 || >=20.4](https://img.shields.io/badge/node-%5E18.18%20%7C%7C%20%3E%3D20.4-blue?logo=node.js&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/package.json)
-[![Deno ~1.39.1 || >=1.43](https://img.shields.io/badge/deno-~1.39.1%20%7C%7C%20%3E%3D1.43-blue?logo=deno&logoColor=white&cacheSeconds=43200)](https://jsr.io/@time-provider/addon-idle)
+[![Deno ~1.39.1 || >=1.43](https://img.shields.io/badge/deno-~1.39.1%20%7C%7C%20%3E%3D1.43-blue?logo=deno&logoColor=white&cacheSeconds=43200)](https://jsr.io/@solidora/time-addon-idle)
 [![module ESM + CJS](https://img.shields.io/badge/module-ESM%20%2B%20CJS-blue?logo=javascript&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/addon-idle/package.json)
 [![CodeQL](https://img.shields.io/badge/CodeQL-enabled-blue?logo=github&cacheSeconds=43200)](https://github.com/solidora/time-ts)
 [![check](https://github.com/solidora/time-ts/actions/workflows/check.yml/badge.svg)](https://github.com/solidora/time-ts/actions/workflows/check.yml)
 [![codecov](https://codecov.io/gh/solidora/time-ts/graph/badge.svg)](https://codecov.io/gh/solidora/time-ts)
-[![socket](https://badge.socket.dev/npm/package/@time-provider/addon-idle/latest)](https://socket.dev/npm/package/@time-provider/addon-idle)
-[![npm downloads](https://img.shields.io/npm/dm/@time-provider/addon-idle?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/addon-idle)
-[![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/addon-idle?activeTab=dependencies)
-[![unpacked-size](https://img.shields.io/npm/unpacked-size/@time-provider/addon-idle?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-idle)
-[![minified size](https://img.shields.io/bundlejs/size/@time-provider/addon-idle?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-idle)
+[![socket](https://badge.socket.dev/npm/package/@solidora/time-addon-idle/latest)](https://socket.dev/npm/package/@solidora/time-addon-idle)
+[![npm downloads](https://img.shields.io/npm/dm/@solidora/time-addon-idle?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-idle)
+[![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-idle?activeTab=dependencies)
+[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-addon-idle?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-idle)
+[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-addon-idle?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-idle)
 [![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
-[![license](https://img.shields.io/npm/l/@time-provider/addon-idle?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
+[![license](https://img.shields.io/npm/l/@solidora/time-addon-idle?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
 # [Time-Provider ~ Idle Addon](https://github.com/solidora/time-ts)
 
@@ -27,31 +27,31 @@
 
 ## Description
 
-This is the [Idle](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestIdleCallback) addon for [Time-Provider](https://www.npmjs.com/package/@time-provider/core).  
+This is the [Idle](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestIdleCallback) addon for [Time-Provider](https://www.npmjs.com/package/@solidora/time).  
 It adds a `scheduler.idle` facade exposing the idle callback API (`request`, cancelled via `dispose()` on the returned handle), beside the `scheduler.timers` and `scheduler.microtasks` that core already provides.
 
 Just like the adapter packages, this addon is tree-shakable.  
 It is split into a default (system/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
 
-- `@time-provider/addon-idle` - for a **system** (real time) Time-Provider
-  created via `@time-provider/core`. `.scheduler.idle.request` passes through to the real
+- `@solidora/time-addon-idle` - for a **system** (real time) Time-Provider
+  created via `@solidora/time`. `.scheduler.idle.request` passes through to the real
   `requestIdleCallback`, or throws a clear error when the host has no native equivalent (e.g.
   Safari) - `cancelIdleCallback` itself stays an internal detail; cancel by calling `dispose()` on
   the handle `.scheduler.idle.request` returns.
-- `@time-provider/addon-idle/deterministic` - for a **deterministic**
+- `@solidora/time-addon-idle/deterministic` - for a **deterministic**
   Time-Provider (fixed/manual/sequential) created via
-  `@time-provider/core/deterministic`. Requests made through `.scheduler.idle.request` stay
+  `@solidora/time/deterministic`. Requests made through `.scheduler.idle.request` stay
   pending until a test declares the runtime idle via `.scheduler.idle.drain()`.
 
 ## Usage
 
 ```ts
-import { createTimeProvider } from "@time-provider/core";
-import { createTimeProvider as createDeterministicTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-native";
-import { adapter as deterministicAdapter } from "@time-provider/adapter-native/deterministic";
-import { addon } from "@time-provider/addon-idle";
-import { addon as deterministicAddon } from "@time-provider/addon-idle/deterministic";
+import { createTimeProvider } from "@solidora/time";
+import { createTimeProvider as createDeterministicTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native";
+import { adapter as deterministicAdapter } from "@solidora/time-adapter-native/deterministic";
+import { addon } from "@solidora/time-addon-idle";
+import { addon as deterministicAddon } from "@solidora/time-addon-idle/deterministic";
 
 // System: real requestIdleCallback under the hood (or a clear error if not available)
 const timeProvider = createTimeProvider.for(adapter).use(addon).create();
@@ -98,7 +98,7 @@ manual.scheduler.idle.drain(1); // "first" - "second" stays pending for the next
 
 ## With the compat addon
 
-Compose [`@time-provider/addon-compat`](https://www.npmjs.com/package/@time-provider/addon-compat) **before** this addon and its `.compat` facade also gets `requestIdleCallback`/`cancelIdleCallback`, delegating to `request` and to the handle's `dispose()`. They are declared as an optional `compat?` on `WithIdleApi`, since they are only there when both addons are composed.
+Compose [`@solidora/time-addon-compat`](https://www.npmjs.com/package/@solidora/time-addon-compat) **before** this addon and its `.compat` facade also gets `requestIdleCallback`/`cancelIdleCallback`, delegating to `request` and to the handle's `dispose()`. They are declared as an optional `compat?` on `WithIdleApi`, since they are only there when both addons are composed.
 
 ## Minimum requirements
 

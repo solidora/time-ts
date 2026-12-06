@@ -1,11 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
-import {
-  toDuration,
-  ScheduledHandleKind,
-  type IAddon,
-  type IDurationSpec,
-} from "@time-provider/core";
-import type { IDeterministicRuntime } from "@time-provider/core/deterministic";
+import { toDuration, ScheduledHandleKind, type IAddon, type IDurationSpec } from "@solidora/time";
+import type { IDeterministicRuntime } from "@solidora/time/deterministic";
 import { addon as addonBuilderFactory, type WithIdleApi } from "../src/deterministic.ts";
 
 type FakeRuntime = IDeterministicRuntime<unknown> & {

@@ -2,7 +2,7 @@ import type { ITimerAdapter } from "./ITimerAdapter.ts";
 import * as headKit from "./kit.ts";
 import { BASELINE_SUFFIX, type TimeProviderKit } from "../baseline.ts";
 import { AdvanceDelayQueue } from "./AdvanceDelayQueue.ts";
-import type { EpochMilliseconds, IDurationSpec } from "@time-provider/core";
+import type { EpochMilliseconds, IDurationSpec } from "@solidora/time";
 import * as mimic from "./mimic.ts";
 
 // Read once: the bench module runner turns every imported-name use into a counted getter call.

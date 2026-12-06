@@ -9,8 +9,8 @@ when `container.dispose()` runs.
 
 ```ts
 import { asClass, asFunction, createContainer } from "awilix";
-import { createTimeProvider, type IUtcOnlyTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-native";
+import { createTimeProvider, type IUtcOnlyTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
 
 export class ReminderService {
   private readonly timeProvider: IUtcOnlyTimeProvider<Date>;

@@ -97,16 +97,21 @@
       "rules": { "unused-class-members": "off" }
     }
   ],
-  "publicPackages": ["@time-provider/*"],
+  "publicPackages": ["@solidora/time", "@solidora/time-*"],
   "workspaces": {
     "settings": {
       "packages/test-e2e": {
         // test-e2e imports time-provider dependencies by paths, directly from build output and also tests typescript 5.2/5.4 floor compatibility
-        "ignoreDependencies": ["@time-provider/*", "typescript-5.2", "typescript-5.4"]
+        "ignoreDependencies": [
+          "@solidora/time",
+          "@solidora/time-*",
+          "typescript-5.2",
+          "typescript-5.4"
+        ]
       },
       "packages/test-treeshake": {
         // test-treeshake imports time-provider dependencies by paths
-        "ignoreDependencies": ["@time-provider/*"]
+        "ignoreDependencies": ["@solidora/time", "@solidora/time-*"]
       },
       "website": {
         // website build also generates test speed comparison against sinon and jest

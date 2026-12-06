@@ -1,15 +1,15 @@
 # Day.js
 
-[`@time-provider/adapter-dayjs`](https://www.npmjs.com/package/@time-provider/adapter-dayjs)
+[`@solidora/time-adapter-dayjs`](https://www.npmjs.com/package/@solidora/time-adapter-dayjs)
 
 ```bash
-npm install @time-provider/core @time-provider/adapter-dayjs
+npm install @solidora/time @solidora/time-adapter-dayjs
 ```
 
 ```ts
 // production
-import { createTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-dayjs";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-dayjs";
 
 const timeProvider = createTimeProvider.for(adapter).withTimezone("America/New_York").create();
 
@@ -19,8 +19,8 @@ timeProvider.clock.localNow(); // dayjs.Dayjs, in America/New_York
 
 ```ts
 // tests — same date type, from the /deterministic subpath
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-dayjs/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-dayjs/deterministic";
 
 const timeProvider = createTimeProvider.for(adapter).asFixed().withFixedTime(0).create();
 ```

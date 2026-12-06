@@ -1,15 +1,15 @@
 # ETA Estimates
 
-[`@time-provider/addon-eta`](https://www.npmjs.com/package/@time-provider/addon-eta)
+[`@solidora/time-addon-eta`](https://www.npmjs.com/package/@solidora/time-addon-eta)
 adds an `.eta` facade that estimates when a job will
 finish and notifies you with a snapshot as it goes. Like every
 [addon](/addons/) it composes in with `.use(addon)` and ships two entry
 points — one for a system Time-Provider, one for a deterministic one:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-native";
-import { addon } from "@time-provider/addon-eta";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
+import { addon } from "@solidora/time-addon-eta";
 
 const timeProvider = createTimeProvider.for(adapter).use(addon).create();
 
@@ -28,9 +28,9 @@ Because notifications run on the Time-Provider's own timers, a deterministic
 runtime replays a whole job's reporting without waiting for anything:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-native/deterministic";
-import { addon } from "@time-provider/addon-eta/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
+import { addon } from "@solidora/time-addon-eta/deterministic";
 
 const timeProvider = createTimeProvider.for(adapter).use(addon).asManual().create();
 
@@ -200,7 +200,7 @@ Plus `IEtaApi` (the `.eta` facade itself), `IEtaTrackBuilder` (what
 and `WithEtaApi` for naming a Time-Provider with this addon composed in:
 
 ```ts
-import type { IEtaProgressSnapshot, WithEtaApi } from "@time-provider/addon-eta";
+import type { IEtaProgressSnapshot, WithEtaApi } from "@solidora/time-addon-eta";
 
 function report(snapshot: IEtaProgressSnapshot) {
   /* ... */

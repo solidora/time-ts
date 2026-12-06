@@ -7,7 +7,7 @@ import type {
   ITimingMeasure,
   ITimingMeasureOptions,
   MonotonicMilliseconds,
-} from "@time-provider/core";
+} from "@solidora/time";
 
 /** The kind of a {@link IPerformanceEntry}. */
 export type PerformanceEntryType =

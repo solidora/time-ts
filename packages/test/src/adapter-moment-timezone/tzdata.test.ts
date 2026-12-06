@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vite-plus/test";
 import moment from "moment-timezone";
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import type { IDeterministicAdapter } from "@time-provider/core/deterministic";
-import { addon as cronAddon } from "@time-provider/addon-cron/deterministic";
-import { adapter as momentTimezoneAdapter } from "@time-provider/adapter-moment-timezone/deterministic";
-import { adapter as luxonAdapter } from "@time-provider/adapter-luxon/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import type { IDeterministicAdapter } from "@solidora/time/deterministic";
+import { addon as cronAddon } from "@solidora/time-addon-cron/deterministic";
+import { adapter as momentTimezoneAdapter } from "@solidora/time-adapter-moment-timezone/deterministic";
+import { adapter as luxonAdapter } from "@solidora/time-adapter-luxon/deterministic";
 
 const ZONE = "Africa/Casablanca";
 

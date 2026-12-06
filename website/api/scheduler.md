@@ -56,7 +56,7 @@ _Note: to clear a timer, call `dispose` on the `IScheduledHandle` returned by th
 `isDisposed` and `signal` members as the [Time-Provider](/api/time-provider).
 Its `signal` aborts when the timer is cleared, and aborting
 `options.signal` clears it. `IDurationSpec` and `IScheduledHandle` are
-exported from `@time-provider/core`; `ITimerOptions` is not.
+exported from `@solidora/time`; `ITimerOptions` is not.
 
 **When each callback actually runs depends on the clock strategy backing
 it** — see [Deterministic Timers](/guide/timers) for the full
@@ -96,7 +96,7 @@ interface IDeterministicTimers extends ITimers {
 ```
 
 Animation frames and idle callbacks are left out. `IDeterministicScheduler`
-and `IDeterministicTimers` are exported from `@time-provider/core/deterministic`. See
+and `IDeterministicTimers` are exported from `@solidora/time/deterministic`. See
 [Moving the Clock](/guide/moving-the-clock#stepping-through-timers).
 
 ## Recurring

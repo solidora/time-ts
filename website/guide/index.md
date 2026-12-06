@@ -47,7 +47,7 @@ See [Mental Model](/guide/mental-model) for how the type-level guarantees are st
 
 ## Zero runtime dependencies
 
-`@time-provider/core` ships no runtime dependencies of its own. Each adapter depends only on core and the
+`@solidora/time` ships no runtime dependencies of its own. Each adapter depends only on core and the
 one date library it adapts — see the
 [ARCHITECTURE.md](https://github.com/solidora/time-ts/blob/main/ARCHITECTURE.md#tree-shaking)
 documentation for more details.
@@ -61,9 +61,9 @@ documentation for more details.
 | **Manual**     | Deterministic | Advances only when told to            | Majority of time-related tests, timer/retry logic tests, simulation                                                  |
 | **Sequential** | Deterministic | Returns a predefined instant sequence | Fine-grained time changes accross multiple time reads that couldn't be simulated withing the scope of a manual clock |
 
-**System** lives behind `@time-provider/core` entry point.  
+**System** lives behind `@solidora/time` entry point.  
 **Fixed**, **Manual**, and **Sequential**
-live behind the separate `@time-provider/core/deterministic` entry point.  
+live behind the separate `@solidora/time/deterministic` entry point.  
 Tree-shaking ensures a production bundle never pulls in test-only code — see
 [Mental Model](/guide/mental-model).  
 For detail on each clock, see [Clock Strategies](/guide/clock-strategies).
@@ -79,6 +79,6 @@ Six adapters plug in the date type your codebase already uses:
 
 An **adapter** simply bridges one date library to the `ITimeProvider` pipeline.  
 An **addon** extends a built Time-Provider with an extra facade — e.g.
-[`@time-provider/addon-animation-frame`](/addons/) adds a `scheduler.animation`
+[`@solidora/time-addon-animation-frame`](/addons/) adds a `scheduler.animation`
 property backed by the same clock strategy.  
 For more details on each, see the [Adapters](/adapters/) or [Addons](/addons/) documentation.

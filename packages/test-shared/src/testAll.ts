@@ -7,11 +7,11 @@ import { testTimeProvider } from "./testTimeProvider.ts";
 import { testRuntimeBuilders } from "./testRuntimeBuilders.ts";
 import { testCalendarSchemeDst } from "./helpers/testCalendarSchemeDst.ts";
 import { getBuilderFor, getDeterministicBuilderFor } from "./helpers/testHelpers.ts";
-import type { ISystemAdapter, IUtcOnlySystemAdapter } from "@time-provider/core";
+import type { ISystemAdapter, IUtcOnlySystemAdapter } from "@solidora/time";
 import type {
   IDeterministicAdapter,
   IUtcOnlyDeterministicAdapter,
-} from "@time-provider/core/deterministic";
+} from "@solidora/time/deterministic";
 
 export function testAll<TDate>(
   systemAdapter: ISystemAdapter<TDate> | IUtcOnlySystemAdapter<TDate>,

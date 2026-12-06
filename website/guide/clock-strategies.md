@@ -3,8 +3,8 @@
 Every strategy produces the same `ITimeProvider<TDate>` shape — only how
 `clock.utcNow()`/`clock.localNow()` computes "now", and whether the
 provider's timers fire synchronously, changes. System comes from
-`createTimeProvider.for(adapter)` in `@time-provider/core`; Fixed, Manual,
-and Sequential come from the same call in `@time-provider/core/deterministic`
+`createTimeProvider.for(adapter)` in `@solidora/time`; Fixed, Manual,
+and Sequential come from the same call in `@solidora/time/deterministic`
 — see [Mental Model](/guide/mental-model) for why they're split.
 
 | Strategy                              | "now" comes from                      | Timers fire                                      | Typical use                            |
@@ -16,16 +16,16 @@ and Sequential come from the same call in `@time-provider/core/deterministic`
 
 ```ts
 // production
-import { createTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-native";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
 
 createTimeProvider.for(adapter).create(); // system (the only strategy this entry point builds)
 ```
 
 ```ts
 // tests
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-native/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
 
 createTimeProvider.for(adapter).asFixed().withFixedTime("2026-01-01T00:00Z").create();
 createTimeProvider.for(adapter).asManual().withInitialTime("2026-01-01T00:00Z").create();

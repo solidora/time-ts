@@ -7,8 +7,8 @@ import {
   toInstant,
   type IDurationSpec,
   type IAddon,
-} from "@time-provider/core";
-import type { IDeterministicRuntime } from "@time-provider/core/deterministic";
+} from "@solidora/time";
+import type { IDeterministicRuntime } from "@solidora/time/deterministic";
 import { addon as addonBuilderFactory } from "../src/deterministic.ts";
 import { CronScheduler } from "../src/cron-scheduler.ts";
 import { computeNextOccurrence, parseCronExpression } from "../src/cron-parser.ts";

@@ -4,7 +4,7 @@ import {
   type IUtcOnlySystemAdapter,
   type TimezoneDefinition,
   asap,
-} from "@time-provider/core";
+} from "@solidora/time";
 import { describe, beforeEach, vi, afterEach, test, expect } from "vite-plus/test";
 import {
   testConstructorArgs,

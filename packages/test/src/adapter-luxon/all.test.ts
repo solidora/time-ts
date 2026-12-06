@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vite-plus/test";
-import { testAll } from "@time-provider/test-shared";
-import { createTimeProvider } from "@time-provider/core";
-import { adapter as systemAdapter } from "@time-provider/adapter-luxon";
-import { adapter as deterministicAdapter } from "@time-provider/adapter-luxon/deterministic";
+import { testAll } from "@solidora/time-test-shared";
+import { createTimeProvider } from "@solidora/time";
+import { adapter as systemAdapter } from "@solidora/time-adapter-luxon";
+import { adapter as deterministicAdapter } from "@solidora/time-adapter-luxon/deterministic";
 import { DateTime } from "luxon";
 
 describe("adapter-luxon", () => {

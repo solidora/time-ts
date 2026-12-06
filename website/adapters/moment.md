@@ -1,15 +1,15 @@
 # Moment.js
 
-[`@time-provider/adapter-moment`](https://www.npmjs.com/package/@time-provider/adapter-moment)
+[`@solidora/time-adapter-moment`](https://www.npmjs.com/package/@solidora/time-adapter-moment)
 
 ```bash
-npm install @time-provider/core @time-provider/adapter-moment
+npm install @solidora/time @solidora/time-adapter-moment
 ```
 
 ```ts
 // production
-import { createTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-moment";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-moment";
 
 const timeProvider = createTimeProvider.for(adapter).create();
 timeProvider.clock.utcNow(); // moment.Moment, in UTC
@@ -17,8 +17,8 @@ timeProvider.clock.utcNow(); // moment.Moment, in UTC
 
 ```ts
 // tests — same date type, from the /deterministic subpath
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-moment/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-moment/deterministic";
 
 const timeProvider = createTimeProvider.for(adapter).asFixed().withFixedTime(0).create();
 ```

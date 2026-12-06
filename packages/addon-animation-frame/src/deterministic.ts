@@ -1,9 +1,9 @@
 /** Deterministic Animation Frame addon.
  * @module */
-import { AddonBuilderBase, type IAddonBuilder } from "@time-provider/core";
+import { AddonBuilderBase, type IAddonBuilder } from "@solidora/time";
 import { DeterministicAnimationFrameScheduler } from "./deterministic-animation-frame-scheduler.ts";
 import type { WithDeterministicAnimationFrameApi } from "./types.ts";
-import type { IDeterministicAddon } from "@time-provider/core/deterministic";
+import type { IDeterministicAddon } from "@solidora/time/deterministic";
 
 export type {
   AnimationFrameCallback,

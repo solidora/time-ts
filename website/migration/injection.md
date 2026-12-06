@@ -31,7 +31,7 @@ export function scheduleReminder(send: () => void) {
 
 <!-- prettier-ignore -->
 ```ts
-import type { IUtcOnlyTimeProvider } from "@time-provider/core";
+import type { IUtcOnlyTimeProvider } from "@solidora/time";
 
 export function scheduleReminder(
   timeProvider: IUtcOnlyTimeProvider<Date>,
@@ -60,7 +60,7 @@ class ReminderService {
 `adapter-native`, and `ITimeProvider<TDate>` the timezone-aware ones (see
 [Adapters](/adapters/)). Code still on compat takes
 `IUtcOnlyTimeProvider<Date> & WithCompatApi<Date>`, imported from
-`@time-provider/addon-compat`.
+`@solidora/time-addon-compat`.
 
 ## Pass it from the entry point
 
@@ -69,8 +69,8 @@ Create the Time-Provider once, where the app starts, and hand it down.
 
 ```ts
 // main.ts
-import { createTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-native";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
 
 const timeProvider = createTimeProvider.for(adapter).create();
 const reminders = new ReminderService(timeProvider);
@@ -82,8 +82,8 @@ The same code now runs on a manual clock, with no fake timers to install or
 restore:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-native/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
 
 it("sends the reminder after five minutes", () => {
   using timeProvider = createTimeProvider.for(adapter).asManual().create();

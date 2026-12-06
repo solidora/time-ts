@@ -1,6 +1,6 @@
 {
-  "name": "@time-provider/adapter-dayjs",
-  "version": "0.8.0",
+  "name": "@solidora/time-adapter-dayjs",
+  "version": "0.1.0",
   "private": false,
   "description": "Day.js adapter for Time-Provider. Solid clock. Own time. Better tests.",
   "keywords": [
@@ -73,10 +73,10 @@
     "release:dry-run": "vp pm stage publish --dry-run && deno publish --dry-run"
   },
   "devDependencies": {
-    "@time-provider/core": "workspace:*"
+    "@solidora/time": "workspace:*"
   },
   "peerDependencies": {
-    "@time-provider/core": "^4.3.0",
+    "@solidora/time": "^0.1.0",
     "dayjs": "^1.8.32"
   },
   "engines": {

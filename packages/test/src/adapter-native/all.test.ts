@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vite-plus/test";
-import { testAll } from "@time-provider/test-shared";
-import { createTimeProvider as createSystemTimeProvider, type IClock } from "@time-provider/core";
-import { createTimeProvider as createDeterministicTimeProvider } from "@time-provider/core/deterministic";
-import { adapter as systemAdapter } from "@time-provider/adapter-native";
-import { adapter as deterministicAdapter } from "@time-provider/adapter-native/deterministic";
+import { testAll } from "@solidora/time-test-shared";
+import { createTimeProvider as createSystemTimeProvider, type IClock } from "@solidora/time";
+import { createTimeProvider as createDeterministicTimeProvider } from "@solidora/time/deterministic";
+import { adapter as systemAdapter } from "@solidora/time-adapter-native";
+import { adapter as deterministicAdapter } from "@solidora/time-adapter-native/deterministic";
 
 describe("adapter-native", () => {
   testAll<Date>(systemAdapter, deterministicAdapter);

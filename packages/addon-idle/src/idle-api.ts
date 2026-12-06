@@ -1,9 +1,4 @@
-import {
-  AddonHelper,
-  type IAddon,
-  type IRuntime,
-  type IScheduledHandle,
-} from "@time-provider/core";
+import { AddonHelper, type IAddon, type IRuntime, type IScheduledHandle } from "@solidora/time";
 import type { IIdleApi } from "./types.ts";
 
 export function applyIdleApi<TDate>(

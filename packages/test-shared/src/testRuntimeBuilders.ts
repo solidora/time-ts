@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vite-plus/test";
-import type { ISystemAdapter, IUtcOnlySystemAdapter } from "@time-provider/core";
-import { createTimeProvider } from "@time-provider/core";
+import type { ISystemAdapter, IUtcOnlySystemAdapter } from "@solidora/time";
+import { createTimeProvider } from "@solidora/time";
 import type {
   IDeterministicAdapter,
   IUtcOnlyDeterministicAdapter,
-} from "@time-provider/core/deterministic";
+} from "@solidora/time/deterministic";
 import {
   getBuilderFor,
   getDeterministicBuilderFor,

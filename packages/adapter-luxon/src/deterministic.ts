@@ -1,6 +1,6 @@
 /** Luxon adapter for Time-Provider's deterministic runtimes.
  * @module */
-import type { IDeterministicAdapter } from "@time-provider/core/deterministic";
+import type { IDeterministicAdapter } from "@solidora/time/deterministic";
 import { DeterministicAdapter } from "./adapter/deterministic-runtimes.ts";
 import { DateTime } from "luxon";
 

@@ -5,7 +5,7 @@ import {
   type ITimers,
   toDuration,
   type IAddon,
-} from "@time-provider/core";
+} from "@solidora/time";
 import { addon as addonBuilderFactory } from "../src/index.ts";
 import { EtaScheduler } from "../src/eta-scheduler.ts";
 

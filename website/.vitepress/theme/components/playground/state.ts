@@ -11,18 +11,18 @@ import {
   shallowRef,
   watch,
 } from "vue";
-import { createTimeProvider } from "@time-provider/core";
-import { createTimeProvider as createDeterministicTimeProvider } from "@time-provider/core/deterministic";
-import { adapter as nativeAdapter } from "@time-provider/adapter-native";
-import { adapter as nativeDeterministicAdapter } from "@time-provider/adapter-native/deterministic";
-import { adapter as dayjsAdapter } from "@time-provider/adapter-dayjs";
-import { adapter as dayjsDeterministicAdapter } from "@time-provider/adapter-dayjs/deterministic";
-import { adapter as luxonAdapter } from "@time-provider/adapter-luxon";
-import { adapter as luxonDeterministicAdapter } from "@time-provider/adapter-luxon/deterministic";
-import { adapter as momentAdapter } from "@time-provider/adapter-moment";
-import { adapter as momentDeterministicAdapter } from "@time-provider/adapter-moment/deterministic";
-import { adapter as momentTimezoneAdapter } from "@time-provider/adapter-moment-timezone";
-import { adapter as momentTimezoneDeterministicAdapter } from "@time-provider/adapter-moment-timezone/deterministic";
+import { createTimeProvider } from "@solidora/time";
+import { createTimeProvider as createDeterministicTimeProvider } from "@solidora/time/deterministic";
+import { adapter as nativeAdapter } from "@solidora/time-adapter-native";
+import { adapter as nativeDeterministicAdapter } from "@solidora/time-adapter-native/deterministic";
+import { adapter as dayjsAdapter } from "@solidora/time-adapter-dayjs";
+import { adapter as dayjsDeterministicAdapter } from "@solidora/time-adapter-dayjs/deterministic";
+import { adapter as luxonAdapter } from "@solidora/time-adapter-luxon";
+import { adapter as luxonDeterministicAdapter } from "@solidora/time-adapter-luxon/deterministic";
+import { adapter as momentAdapter } from "@solidora/time-adapter-moment";
+import { adapter as momentDeterministicAdapter } from "@solidora/time-adapter-moment/deterministic";
+import { adapter as momentTimezoneAdapter } from "@solidora/time-adapter-moment-timezone";
+import { adapter as momentTimezoneDeterministicAdapter } from "@solidora/time-adapter-moment-timezone/deterministic";
 // adapter-temporal assumes a global `Temporal` is already available - browsers/Node don't
 // ship the TC39 proposal natively yet, so seed it from the polyfill before either adapter
 // is ever asked to actually read a Temporal.ZonedDateTime (module load is safe either way).
@@ -30,24 +30,24 @@ import { Temporal } from "@js-temporal/polyfill";
 if (typeof globalThis !== "undefined" && !("Temporal" in globalThis)) {
   (globalThis as unknown as { Temporal: unknown }).Temporal = Temporal;
 }
-import { adapter as temporalAdapter } from "@time-provider/adapter-temporal";
-import { adapter as temporalDeterministicAdapter } from "@time-provider/adapter-temporal/deterministic";
-import { addon as animationFrameAddon } from "@time-provider/addon-animation-frame";
-import { addon as animationFrameDeterministicAddon } from "@time-provider/addon-animation-frame/deterministic";
-import { addon as cronAddon } from "@time-provider/addon-cron";
-import { addon as cronDeterministicAddon } from "@time-provider/addon-cron/deterministic";
-import { addon as etaAddon } from "@time-provider/addon-eta";
-import { addon as etaDeterministicAddon } from "@time-provider/addon-eta/deterministic";
-import { addon as idleAddon } from "@time-provider/addon-idle";
-import { addon as idleDeterministicAddon } from "@time-provider/addon-idle/deterministic";
+import { adapter as temporalAdapter } from "@solidora/time-adapter-temporal";
+import { adapter as temporalDeterministicAdapter } from "@solidora/time-adapter-temporal/deterministic";
+import { addon as animationFrameAddon } from "@solidora/time-addon-animation-frame";
+import { addon as animationFrameDeterministicAddon } from "@solidora/time-addon-animation-frame/deterministic";
+import { addon as cronAddon } from "@solidora/time-addon-cron";
+import { addon as cronDeterministicAddon } from "@solidora/time-addon-cron/deterministic";
+import { addon as etaAddon } from "@solidora/time-addon-eta";
+import { addon as etaDeterministicAddon } from "@solidora/time-addon-eta/deterministic";
+import { addon as idleAddon } from "@solidora/time-addon-idle";
+import { addon as idleDeterministicAddon } from "@solidora/time-addon-idle/deterministic";
 import { copyToClipboard } from "../../clipboard";
 import { highlightTs } from "../../shiki";
-import type { ITimingEntry, ITimingsFilter } from "@time-provider/core";
-import type { IManualTimeProvider } from "@time-provider/core/deterministic";
-import type { WithAnimationFrameApi } from "@time-provider/addon-animation-frame";
-import type { ICronSpec, WithCronApi } from "@time-provider/addon-cron";
-import type { WithEtaApi } from "@time-provider/addon-eta";
-import type { WithIdleApi } from "@time-provider/addon-idle";
+import type { ITimingEntry, ITimingsFilter } from "@solidora/time";
+import type { IManualTimeProvider } from "@solidora/time/deterministic";
+import type { WithAnimationFrameApi } from "@solidora/time-addon-animation-frame";
+import type { ICronSpec, WithCronApi } from "@solidora/time-addon-cron";
+import type { WithEtaApi } from "@solidora/time-addon-eta";
+import type { WithIdleApi } from "@solidora/time-addon-idle";
 
 type Strategy = "system" | "fixed" | "manual" | "sequential";
 // What the Scheduler panel's own dropdown offers - one entry per ITimers method.
@@ -62,8 +62,8 @@ interface AdapterOption {
   label: string;
   importName: string;
   // The system and deterministic entry points each export their own adapter instance - a system
-  // adapter only type-checks against `createTimeProvider` from "@time-provider/core", and a
-  // deterministic one only against "@time-provider/core/deterministic". See /guide/mental-model.
+  // adapter only type-checks against `createTimeProvider` from "@solidora/time", and a
+  // deterministic one only against "@solidora/time/deterministic". See /guide/mental-model.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   systemAdapter: any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -615,7 +615,7 @@ function createPlayground() {
     log.value = [];
 
     try {
-      // System is built from `createTimeProvider` ("@time-provider/core"); fixed/manual/sequential
+      // System is built from `createTimeProvider` ("@solidora/time"); fixed/manual/sequential
       // are built from the separate deterministic entry point, each with its own adapter instance -
       // see /guide/mental-model for why the two are split rather than one unified builder.
       const isSystem = selectedStrategy.value === "system";
@@ -1120,15 +1120,15 @@ function createPlayground() {
     const chain = ["createTimeProvider", ...calls].join("\n  ");
 
     const coreImport = isSystem
-      ? `import { createTimeProvider } from "@time-provider/core";`
-      : `import { createTimeProvider } from "@time-provider/core/deterministic";`;
+      ? `import { createTimeProvider } from "@solidora/time";`
+      : `import { createTimeProvider } from "@solidora/time/deterministic";`;
     const adapterImport = isSystem
-      ? `import { adapter } from "@time-provider/${p.importName}";`
-      : `import { adapter } from "@time-provider/${p.importName}/deterministic";`;
+      ? `import { adapter } from "@solidora/time-${p.importName}";`
+      : `import { adapter } from "@solidora/time-${p.importName}/deterministic";`;
     const addonImports = enabledAddonList.value
       .map(
         (a) =>
-          `\nimport { addon as ${a.varName} } from "@time-provider/${a.importName}${isSystem ? "" : "/deterministic"}";`,
+          `\nimport { addon as ${a.varName} } from "@solidora/time-${a.importName}${isSystem ? "" : "/deterministic"}";`,
       )
       .join("");
 

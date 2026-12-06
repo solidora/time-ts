@@ -1,6 +1,6 @@
 # Cron Schedules
 
-[`@time-provider/addon-cron`](https://www.npmjs.com/package/@time-provider/addon-cron)
+[`@solidora/time-addon-cron`](https://www.npmjs.com/package/@solidora/time-addon-cron)
 adds a `scheduler.cron` facade that runs a callback on a
 schedule described by a standard 5-field cron expression, evaluated in the
 runtime's own local timezone. Like every [addon](/addons/), it composes in
@@ -8,9 +8,9 @@ with `.use(addon)` and ships two entry points — one for a system
 Time-Provider, one for a deterministic one:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-dayjs";
-import { addon } from "@time-provider/addon-cron";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-dayjs";
+import { addon } from "@solidora/time-addon-cron";
 
 const timeProvider = createTimeProvider
   .for(adapter)
@@ -35,9 +35,9 @@ simulated clock, so a whole week of a job's behaviour is a single `moveBy()`
 away — no real waiting, no flaky timing:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-native/deterministic";
-import { addon } from "@time-provider/addon-cron/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
+import { addon } from "@solidora/time-addon-cron/deterministic";
 
 const timeProvider = createTimeProvider
   .for(adapter)
@@ -129,7 +129,7 @@ field/name mismatch a compile-time error: the name types are separate, so
 `{ hour: "MON" }` doesn't type-check.
 
 ```ts
-import type { CronNumericFieldSpec, ICronSpec, MonthName } from "@time-provider/addon-cron";
+import type { CronNumericFieldSpec, ICronSpec, MonthName } from "@solidora/time-addon-cron";
 
 const everyQuarterHour: CronNumericFieldSpec = { from: 0, to: 45, step: 15 };
 const summer: MonthName[] = ["JUN", "JUL", "AUG"];
@@ -158,7 +158,7 @@ import {
   cronExpressionToSpec,
   parseCronExpression,
   parseCronSpec,
-} from "@time-provider/addon-cron";
+} from "@solidora/time-addon-cron";
 
 // inside an addon's applyToRuntime(runtime)
 const scheme = runtime.calendarScheme;
@@ -196,7 +196,7 @@ The `scheduler.cron` property itself is typed `ICronApi`, and `WithCronApi` name
 Time-Provider with this addon composed in:
 
 ```ts
-import type { ICronApi, WithCronApi } from "@time-provider/addon-cron";
+import type { ICronApi, WithCronApi } from "@solidora/time-addon-cron";
 
 function everyMorning(cron: ICronApi) {
   cron.schedule("0 9 * * *", () => {});

@@ -29,8 +29,8 @@ Services making use of Time-Provider can then be tested directly
 with a deterministic clock, whichever container the app uses:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter as nativeDateAdapter } from "@time-provider/adapter-native/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter as nativeDateAdapter } from "@solidora/time-adapter-native/deterministic";
 
 it("sends the reminder after five minutes", () => {
   using timeProvider = createTimeProvider.for(nativeDateAdapter).asManual().create();

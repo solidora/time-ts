@@ -1,13 +1,13 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vite-plus/test";
-import type { IDeterministicPluggedRuntimeBuilder } from "@time-provider/core/deterministic";
-import { toDuration, type ISystemPluggedRuntimeBuilder } from "@time-provider/core";
-import { addon as deterministicEtaAddon } from "@time-provider/addon-eta/deterministic";
+import type { IDeterministicPluggedRuntimeBuilder } from "@solidora/time/deterministic";
+import { toDuration, type ISystemPluggedRuntimeBuilder } from "@solidora/time";
+import { addon as deterministicEtaAddon } from "@solidora/time-addon-eta/deterministic";
 import {
   addon as systemEtaAddon,
   type IEtaDurationSnapshot,
   type IEtaProgressSnapshot,
   type WithEtaApi,
-} from "@time-provider/addon-eta";
+} from "@solidora/time-addon-eta";
 
 type Harness = {
   sut: WithEtaApi<unknown>;

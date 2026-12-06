@@ -1,14 +1,1 @@
-{
-  "packages/addon-animation-frame": "0.6.2",
-  "packages/addon-compat": "0.3.4",
-  "packages/addon-cron": "0.6.1",
-  "packages/addon-eta": "0.5.1",
-  "packages/addon-idle": "0.3.2",
-  "packages/core": "4.3.0",
-  "packages/adapter-dayjs": "0.8.0",
-  "packages/adapter-luxon": "0.9.0",
-  "packages/adapter-moment": "0.8.0",
-  "packages/adapter-moment-timezone": "0.7.0",
-  "packages/adapter-native": "0.8.0",
-  "packages/adapter-temporal": "0.8.0"
-}
+{}

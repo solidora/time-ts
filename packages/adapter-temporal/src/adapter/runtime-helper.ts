@@ -3,7 +3,7 @@ import {
   toInstant,
   type EpochMilliseconds,
   type TimezoneDefinition,
-} from "@time-provider/core";
+} from "@solidora/time";
 
 export class RuntimeHelper {
   /* @__INLINE__ */

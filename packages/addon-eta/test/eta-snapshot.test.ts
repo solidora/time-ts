@@ -5,7 +5,7 @@ import {
   StagedEtaProgressSnapshot,
 } from "../src/eta-snapshot.ts";
 import type { IRateEstimator } from "../src/rate-estimator.ts";
-import { asEpochMilliseconds, toDuration, toInstant } from "@time-provider/core";
+import { asEpochMilliseconds, toDuration, toInstant } from "@solidora/time";
 
 function fakeRateEstimator(rate: number | undefined): IRateEstimator {
   return { addSample: () => {}, estimateRate: () => rate };

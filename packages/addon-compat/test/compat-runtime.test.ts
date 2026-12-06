@@ -9,7 +9,7 @@ import {
   type IScheduledHandle,
   type ITimingEntry,
   type ITimers,
-} from "@time-provider/core";
+} from "@solidora/time";
 import { addon } from "../src/addon.ts";
 import { CompatRuntime } from "../src/compat-runtime.ts";
 import { addon as deterministicAddon } from "../src/deterministic.ts";

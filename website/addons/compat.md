@@ -1,6 +1,6 @@
 # Compatibility Layer
 
-[`@time-provider/addon-compat`](https://www.npmjs.com/package/@time-provider/addon-compat)
+[`@solidora/time-addon-compat`](https://www.npmjs.com/package/@solidora/time-addon-compat)
 adds a `.compat` facade exposing native-style `setTimeout`/`setInterval`/`queueMicrotask`
 call signatures on top of a Time-Provider's own timers, plus a `performance`
 object with the members of the `performance` global. Each global keeps its
@@ -10,9 +10,9 @@ name under `.compat`, so `performance.now()` becomes
 points — one for a system Time-Provider, one for a deterministic one:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-native";
-import { addon } from "@time-provider/addon-compat";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
+import { addon } from "@solidora/time-addon-compat";
 
 const timeProvider = createTimeProvider.for(adapter).use(addon).create();
 
@@ -25,9 +25,9 @@ simulated clock, so code written against this facade is testable the same way
 as code written against `.scheduler`:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-native/deterministic";
-import { addon } from "@time-provider/addon-compat/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
+import { addon } from "@solidora/time-addon-compat/deterministic";
 
 const manual = createTimeProvider.for(adapter).use(addon).asManual().create();
 
@@ -130,7 +130,7 @@ The `.compat` property is typed `ICompatApi`, its `performance` object
 addon composed in:
 
 ```ts
-import type { ICompatApi, WithCompatApi } from "@time-provider/addon-compat";
+import type { ICompatApi, WithCompatApi } from "@solidora/time-addon-compat";
 
 function pollUntilReady(compat: ICompatApi<Date>) {
   compat.setInterval(() => checkReady(), 1000);

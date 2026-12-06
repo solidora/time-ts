@@ -50,8 +50,8 @@ them touches the global timeline.
 This makes a measured duration something a test can assert exactly:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-native/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
 
 using timeProvider = createTimeProvider.for(adapter).asManual().create();
 

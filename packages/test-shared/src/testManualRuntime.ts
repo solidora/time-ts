@@ -4,7 +4,7 @@ import {
   type IDeterministicAdapter,
   type IDeterministicRuntime,
   type IUtcOnlyDeterministicAdapter,
-} from "@time-provider/core/deterministic";
+} from "@solidora/time/deterministic";
 import { testTimers } from "./helpers/testTimers.ts";
 import { testMicrotasks } from "./helpers/testMicrotasks.ts";
 import { testConverter } from "./helpers/testConverter.ts";
@@ -25,7 +25,7 @@ import {
   ScheduledHandleKind,
   type IScheduledHandle,
   type TimezoneDefinition,
-} from "@time-provider/core";
+} from "@solidora/time";
 import { testAddonCronManual } from "./helpers/testCron.ts";
 import { testAddonEtaManual } from "./helpers/testEta.ts";
 import { testRuntime } from "./helpers/testRuntime.ts";

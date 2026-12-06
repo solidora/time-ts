@@ -1,15 +1,15 @@
 # Native Date
 
-[`@time-provider/adapter-native`](https://www.npmjs.com/package/@time-provider/adapter-native)
+[`@solidora/time-adapter-native`](https://www.npmjs.com/package/@solidora/time-adapter-native)
 
 ```bash
-npm install @time-provider/core @time-provider/adapter-native
+npm install @solidora/time @solidora/time-adapter-native
 ```
 
 ```ts
 // production
-import { createTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-native";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
 
 const timeProvider = createTimeProvider.for(adapter).create();
 timeProvider.clock.utcNow(); // Date
@@ -17,8 +17,8 @@ timeProvider.clock.utcNow(); // Date
 
 ```ts
 // tests — same date type, from the /deterministic subpath
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-native/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
 
 const timeProvider = createTimeProvider.for(adapter).asFixed().withFixedTime(0).create();
 ```

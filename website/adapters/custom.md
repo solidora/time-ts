@@ -21,7 +21,7 @@ and omit it to inherit that default. It's what
 `calendarScheme`; ordinary consumers never see it, since it isn't on the
 `ITimeProvider` facade.
 
-`@time-provider/adapter-moment-timezone` is the worked example: it extends
+`@solidora/time-adapter-moment-timezone` is the worked example: it extends
 `DefaultCalendarScheme` and overrides only `decompose`/`compose`, so cron
 resolves against moment-timezone's bundled tzdata rather than the host's ICU.
 
@@ -120,11 +120,11 @@ export class RuntimeHelper {
 
 Your converter receives whatever a caller passed to `convertToUtc`, `withFixedTime`
 and friends, so it has to reject nonsense before handing it to the date library.
-`@time-provider/core` exports `TimeInputValidator` for that, with static guards
+`@solidora/time` exports `TimeInputValidator` for that, with static guards
 the built-in adapters use:
 
 ```ts
-import { TimeInputValidator } from "@time-provider/core";
+import { TimeInputValidator } from "@solidora/time";
 
 static convertToTimestamp(time: string | number | MyDate): number {
   TimeInputValidator.assertValid(time); // throws on undefined, null, NaN, blank string
@@ -144,14 +144,14 @@ static convertToTimestamp(time: string | number | MyDate): number {
 
 Like `core` itself, an adapter is split into a system half and a deterministic
 half (see [Mental Model](/guide/mental-model)) — each with its own base
-classes, imported from `@time-provider/core` and
-`@time-provider/core/deterministic` respectively.
+classes, imported from `@solidora/time` and
+`@solidora/time/deterministic` respectively.
 
 **System** (`index.ts`) — one runtime, forwarding its constructor arguments
 plus `RuntimeHelper` into `BaseSystemRuntime`:
 
 ```ts
-import { BaseSystemAdapter, BaseSystemRuntime, type TimezoneDefinition } from "@time-provider/core";
+import { BaseSystemAdapter, BaseSystemRuntime, type TimezoneDefinition } from "@solidora/time";
 
 class SystemRuntime extends BaseSystemRuntime<MyDate> {
   constructor(localTimezone: TimezoneDefinition) {
@@ -177,7 +177,7 @@ export const adapter: ISystemAdapter<MyDate> = new SystemAdapter();
 
 **Deterministic** (`deterministic.ts`) — three runtimes (fixed, manual,
 sequential), each extending the matching `Base*Runtime` from
-`@time-provider/core/deterministic`. Only the manual one needs the
+`@solidora/time/deterministic`. Only the manual one needs the
 `advanceYears` and `advanceMonths` methods, since only it implements `IAdvanceable`:
 
 ```ts
@@ -186,7 +186,7 @@ import {
   BaseFixedRuntime,
   BaseManualRuntime,
   BaseSequentialRuntime,
-} from "@time-provider/core/deterministic";
+} from "@solidora/time/deterministic";
 
 class FixedRuntime extends BaseFixedRuntime<MyDate> {
   constructor(localTimezone: TimezoneDefinition, fixedTime: string | number | MyDate) {

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
-import type { IMoveSpec } from "@time-provider/core";
+import type { IMoveSpec } from "@solidora/time";
 import { adapter } from "../src/deterministic.ts";
-import { DEFAULT_MOVE_UNTIL_TIMERS_LIMIT } from "@time-provider/core/deterministic";
+import { DEFAULT_MOVE_UNTIL_TIMERS_LIMIT } from "@solidora/time/deterministic";
 
 /*
   This adapter is UTC-only, time `advance` is expected to be host-timezone-free.

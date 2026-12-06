@@ -9,12 +9,12 @@ splits adapters into two kinds along that line:
 | UTC-only | not on the type                                    | native `Date`, plain Moment.js                       |
 
 For a "full" adapter, set the local timezone at build time — `.withTimezone(...)`
-works the same way on the system entry point (`@time-provider/core`) and the
-deterministic one (`@time-provider/core/deterministic`):
+works the same way on the system entry point (`@solidora/time`) and the
+deterministic one (`@solidora/time/deterministic`):
 
 ```ts
-import { createTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-dayjs";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-dayjs";
 
 const timeProvider = createTimeProvider.for(adapter).withTimezone("America/New_York").create();
 
@@ -45,7 +45,7 @@ it never silently guesses the host's timezone for you.
 from an already-known instant and only renders it in local time, so there's
 nothing to disambiguate. The ambiguity only exists the other way around —
 turning local wall-clock fields into an instant — which today only happens
-inside [`@time-provider/addon-cron`](/addons/cron), resolving a schedule's
+inside [`@solidora/time-addon-cron`](/addons/cron), resolving a schedule's
 local time back to when it actually fires.
 
 That resolution is currently fixed, not something a caller can configure:

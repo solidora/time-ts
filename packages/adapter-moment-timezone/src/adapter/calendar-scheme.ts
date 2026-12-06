@@ -1,10 +1,10 @@
-import { DefaultCalendarScheme } from "@time-provider/core";
+import { DefaultCalendarScheme } from "@solidora/time";
 import type {
   CalendarSchemeFields,
   ComposableCalendarSchemeFields,
   ICalendarScheme,
   TimezoneDefinition,
-} from "@time-provider/core";
+} from "@solidora/time";
 import moment from "moment-timezone";
 
 /**

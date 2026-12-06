@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
-import { BaseSystemAdapter, BaseUtcOnlySystemAdapter } from "@time-provider/core";
-import type { IRuntime, IUtcOnlyRuntime, TimezoneDefinition } from "@time-provider/core";
+import { BaseSystemAdapter, BaseUtcOnlySystemAdapter } from "@solidora/time";
+import type { IRuntime, IUtcOnlyRuntime, TimezoneDefinition } from "@solidora/time";
 
 class FakeRuntime {
   constructor(readonly localTimezone: TimezoneDefinition) {}

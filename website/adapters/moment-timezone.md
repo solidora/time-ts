@@ -1,15 +1,15 @@
 # Moment.js + moment-timezone
 
-[`@time-provider/adapter-moment-timezone`](https://www.npmjs.com/package/@time-provider/adapter-moment-timezone)
+[`@solidora/time-adapter-moment-timezone`](https://www.npmjs.com/package/@solidora/time-adapter-moment-timezone)
 
 ```bash
-npm install @time-provider/core @time-provider/adapter-moment-timezone
+npm install @solidora/time @solidora/time-adapter-moment-timezone
 ```
 
 ```ts
 // production
-import { createTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-moment-timezone";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-moment-timezone";
 
 const timeProvider = createTimeProvider.for(adapter).withTimezone("Europe/Paris").create();
 
@@ -19,8 +19,8 @@ timeProvider.clock.localNow(); // moment.Moment, in Europe/Paris
 
 ```ts
 // tests — same date type, from the /deterministic subpath
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-moment-timezone/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-moment-timezone/deterministic";
 
 const timeProvider = createTimeProvider.for(adapter).asFixed().withFixedTime(0).create();
 ```

@@ -1,9 +1,9 @@
 # Temporal
 
-[`@time-provider/adapter-temporal`](https://www.npmjs.com/package/@time-provider/adapter-temporal)
+[`@solidora/time-adapter-temporal`](https://www.npmjs.com/package/@solidora/time-adapter-temporal)
 
 ```bash
-npm install @time-provider/core @time-provider/adapter-temporal
+npm install @solidora/time @solidora/time-adapter-temporal
 ```
 
 Node.js and browsers don't ship the TC39 `Temporal` proposal natively yet,
@@ -21,8 +21,8 @@ if (!("Temporal" in globalThis)) {
 
 ```ts
 // production
-import { createTimeProvider } from "@time-provider/core";
-import { adapter } from "@time-provider/adapter-temporal";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-temporal";
 
 const timeProvider = createTimeProvider.for(adapter).withTimezone("Australia/Sydney").create();
 
@@ -32,8 +32,8 @@ timeProvider.clock.localNow(); // Temporal.ZonedDateTime, in Australia/Sydney
 
 ```ts
 // tests — same date type, from the /deterministic subpath
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { adapter } from "@time-provider/adapter-temporal/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-temporal/deterministic";
 
 const timeProvider = createTimeProvider.for(adapter).asFixed().withFixedTime(0).create();
 ```
