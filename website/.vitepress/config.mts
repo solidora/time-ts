@@ -2,13 +2,13 @@ import { defineConfig } from "vitepress";
 import { sampleTimings } from "./sample-timings.ts";
 
 export default defineConfig({
-  title: "Time-Provider",
+  title: "@solidora/time",
   description: "Solid clock. Own time. Better tests.",
   lang: "en-US",
-  base: "/time-provider/",
+  base: "/time-ts/",
   cleanUrls: true,
   lastUpdated: true,
-  sitemap: { hostname: "https://jaenyf.github.io/time-provider/" },
+  sitemap: { hostname: "https://solidora.github.io/time-ts/" },
   vite: {
     plugins: [sampleTimings()],
     build: {
@@ -20,7 +20,7 @@ export default defineConfig({
       "link",
       {
         rel: "icon",
-        href: "/time-provider/favicon-light.svg",
+        href: "/time-ts/favicon-light.svg",
         type: "image/svg+xml",
         media: "(prefers-color-scheme: light)",
       },
@@ -29,15 +29,15 @@ export default defineConfig({
       "link",
       {
         rel: "icon",
-        href: "/time-provider/favicon-dark.svg",
+        href: "/time-ts/favicon-dark.svg",
         type: "image/svg+xml",
         media: "(prefers-color-scheme: dark)",
       },
     ],
     ["meta", { name: "theme-color", content: "#0f766e" }],
     ["meta", { property: "og:type", content: "website" }],
-    ["meta", { property: "og:site_name", content: "Time-Provider" }],
-    ["meta", { property: "og:title", content: "Time-Provider — Time is a dependency" }],
+    ["meta", { property: "og:site_name", content: "@solidora/time" }],
+    ["meta", { property: "og:title", content: "@solidora/time — Time is a dependency" }],
     [
       "meta",
       {
@@ -50,38 +50,38 @@ export default defineConfig({
   themeConfig: {
     logo: { light: "/logo-light.svg", dark: "/logo-dark.svg" },
     search: { provider: "local" },
-    socialLinks: [{ icon: "github", link: "https://github.com/jaenyf/time-provider" }],
+    socialLinks: [{ icon: "github", link: "https://github.com/solidora/time-ts" }],
     editLink: {
-      pattern: "https://github.com/jaenyf/time-provider/edit/main/website/:path",
+      pattern: "https://github.com/solidora/time-ts/edit/main/website/:path",
       text: "Edit this page on GitHub",
     },
     nav: [
       { text: "Guide", link: "/guide/" },
       { text: "Playground", link: "/playground" },
-      { text: "Plugins", link: "/plugins/" },
+      { text: "Adapters", link: "/adapters/" },
       { text: "Addons", link: "/addons/" },
       { text: "API", link: "/api/" },
       {
         text: "Links",
         items: [
-          { text: "NPM", link: "https://www.npmjs.com/package/@time-provider/core" },
-          { text: "JSR", link: "https://jsr.io/@time-provider/core" },
-          { text: "GitHub", link: "https://github.com/jaenyf/time-provider" },
+          { text: "NPM", link: "https://www.npmjs.com/package/@solidora/time" },
+          { text: "JSR", link: "https://jsr.io/@solidora/time" },
+          { text: "GitHub", link: "https://github.com/solidora/time-ts" },
           {
             text: "Changelog",
-            link: "https://github.com/jaenyf/time-provider/blob/main/CHANGELOG.md",
+            link: "https://github.com/solidora/time-ts/blob/main/CHANGELOG.md",
           },
           {
             text: "Architecture",
-            link: "https://github.com/jaenyf/time-provider/blob/main/ARCHITECTURE.md",
+            link: "https://github.com/solidora/time-ts/blob/main/ARCHITECTURE.md",
           },
           {
             text: "Contributing",
-            link: "https://github.com/jaenyf/time-provider/blob/main/CONTRIBUTING.md",
+            link: "https://github.com/solidora/time-ts/blob/main/CONTRIBUTING.md",
           },
           {
             text: "Benchmark",
-            link: "https://github.com/jaenyf/time-provider/blob/main/BENCHMARK.md",
+            link: "https://github.com/solidora/time-ts/blob/main/BENCHMARK.md",
           },
         ],
       },
@@ -91,7 +91,7 @@ export default defineConfig({
         text: "Introduction",
         collapsed: true,
         items: [
-          { text: "What is Time-Provider", link: "/guide/" },
+          { text: "What is @solidora/time", link: "/guide/" },
           { text: "Install", link: "/guide/install" },
           { text: "Quick Start", link: "/guide/quick-start" },
           { text: "Mental Model", link: "/guide/mental-model" },
@@ -117,7 +117,7 @@ export default defineConfig({
           { text: "Microtasks", link: "/guide/microtasks" },
           { text: "Timings", link: "/guide/timings" },
           { text: "Timezones & Local Time", link: "/guide/timezones" },
-          { text: "Testing With Time-Provider", link: "/guide/testing" },
+          { text: "Testing With @solidora/time", link: "/guide/testing" },
         ],
       },
       {
@@ -147,22 +147,22 @@ export default defineConfig({
         collapsed: true,
         items: [
           { text: "1. Swap the Globals", link: "/migration/" },
-          { text: "2. Use the Time-Provider API", link: "/migration/time-provider-api" },
-          { text: "3. Inject the Time-Provider", link: "/migration/injection" },
+          { text: "2. Use the time provider API", link: "/migration/time-provider-api" },
+          { text: "3. Inject the time provider", link: "/migration/injection" },
         ],
       },
       {
-        text: "Plugins (Adapters)",
+        text: "Adapters",
         collapsed: true,
         items: [
-          { text: "Overview", link: "/plugins/" },
-          { text: "Native Date", link: "/plugins/native" },
-          { text: "Day.js", link: "/plugins/dayjs" },
-          { text: "Luxon", link: "/plugins/luxon" },
-          { text: "Moment.js", link: "/plugins/moment" },
-          { text: "Moment.js + moment-timezone", link: "/plugins/moment-timezone" },
-          { text: "Temporal", link: "/plugins/temporal" },
-          { text: "Writing a Custom Plugin", link: "/plugins/custom" },
+          { text: "Overview", link: "/adapters/" },
+          { text: "Native Date", link: "/adapters/native" },
+          { text: "Day.js", link: "/adapters/dayjs" },
+          { text: "Luxon", link: "/adapters/luxon" },
+          { text: "Moment.js", link: "/adapters/moment" },
+          { text: "Moment.js + moment-timezone", link: "/adapters/moment-timezone" },
+          { text: "Temporal", link: "/adapters/temporal" },
+          { text: "Writing a Custom Adapter", link: "/adapters/custom" },
         ],
       },
       {

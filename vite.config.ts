@@ -27,7 +27,7 @@ export default defineConfig({
       },
       mutation: {
         command:
-          "fallow mutation packages/core/src packages/addon-animation-frame/src packages/addon-compat/src packages/addon-cron/src packages/addon-eta/src packages/addon-idle/src packages/plugin-dayjs/src packages/plugin-luxon/src packages/plugin-moment/src packages/plugin-moment-timezone/src packages/plugin-native/src packages/plugin-temporal/src --format json -o reports/mutation/fallow.json",
+          "fallow mutation packages/core/src packages/addon-animation-frame/src packages/addon-compat/src packages/addon-cron/src packages/addon-eta/src packages/addon-idle/src packages/adapter-dayjs/src packages/adapter-luxon/src packages/adapter-moment/src packages/adapter-moment-timezone/src packages/adapter-native/src packages/adapter-temporal/src --format json -o reports/mutation/fallow.json",
         cache: false,
       },
     },

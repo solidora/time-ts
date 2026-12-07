@@ -6,12 +6,12 @@
     "./packages/addon-eta",
     "./packages/addon-idle",
     "./packages/core",
-    "./packages/plugin-dayjs",
-    "./packages/plugin-luxon",
-    "./packages/plugin-moment-timezone",
-    "./packages/plugin-moment",
-    "./packages/plugin-native",
-    "./packages/plugin-temporal"
+    "./packages/adapter-dayjs",
+    "./packages/adapter-luxon",
+    "./packages/adapter-moment-timezone",
+    "./packages/adapter-moment",
+    "./packages/adapter-native",
+    "./packages/adapter-temporal"
   ],
   "compilerOptions": {
     "noImplicitOverride": false,

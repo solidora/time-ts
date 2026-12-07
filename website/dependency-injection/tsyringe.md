@@ -1,17 +1,17 @@
 # With tsyringe
 
-This example registers the Time-Provider as a singleton with tsyringe, through
+This example registers the time provider as a singleton with tsyringe, through
 `instanceCachingFactory()`.
 
-You may want to dispose the Time-Provider when the container shuts down, so
+You may want to dispose the time provider when the container shuts down, so
 its pending timers do not run once shutdown has started. `container.dispose()`
 only disposes instances that tsyringe constructed itself, not a factory's
 value, so call `dispose()` yourself:
 
 ```ts
 import { container, inject, injectable, instanceCachingFactory } from "tsyringe";
-import { createTimeProvider, type IUtcOnlyTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { createTimeProvider, type IUtcOnlyTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
 
 export const TIME_PROVIDER = Symbol("TimeProvider");
 
@@ -22,7 +22,7 @@ export class ReminderService {
 }
 
 container.register(TIME_PROVIDER, {
-  useFactory: instanceCachingFactory(() => createTimeProvider.for(plugin).create()),
+  useFactory: instanceCachingFactory(() => createTimeProvider.for(adapter).create()),
 });
 
 // on shutdown

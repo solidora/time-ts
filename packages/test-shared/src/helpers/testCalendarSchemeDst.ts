@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vite-plus/test";
-import type { ICalendarScheme } from "@time-provider/core";
+import type { ICalendarScheme } from "@solidora/time";
 
 /**
- * DST gap/overlap resolution, run against a plugin's own runtime rather than
+ * DST gap/overlap resolution, run against an adapter's own runtime rather than
  * `DefaultCalendarScheme` directly - that algorithm already has its own tests in
- * `@time-provider/core`. This instead guards each local-time-capable plugin's
+ * `@solidora/time`. This instead guards each local-time-capable adapter's
  * `compose()`/`toTimestamp()` wiring around the same transition.
  */
 export function testCalendarSchemeDst<TDate>(

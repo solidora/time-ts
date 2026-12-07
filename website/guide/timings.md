@@ -2,7 +2,7 @@
 
 `timeProvider.timings` records **marks** and **measures**, the way
 `performance.mark()` and `performance.measure()` do, but on the
-Time-Provider's own monotonic clock. A mark is a named instant. A measure is a
+time provider's own monotonic clock. A mark is a named instant. A measure is a
 named timespan: a start instant plus a duration.
 
 ```ts
@@ -33,8 +33,8 @@ durations the way `epochArithmetic` does for epoch instants.
   timeline. It is shared by the whole process: a mark recorded here is visible
   to `performance.getEntries()`, and `timings.entries()` lists marks and
   measures other code recorded there too.
-- **Manual** — the Time-Provider keeps its own list, and `monotonicNow()`
-  follows the clock: it starts at `0` when the Time-Provider is created, and
+- **Manual** — the time provider keeps its own list, and `monotonicNow()`
+  follows the clock: it starts at `0` when the time provider is created, and
   `moveBy()` moves it. A [snap](/guide/moving-the-clock) moves only the wall
   clock, so a measure is never negative. The deprecated `advance()` with a
   negative value still moves it backward.
@@ -44,16 +44,16 @@ durations the way `epochArithmetic` does for epoch instants.
 - **Fixed** — time never moves, so every mark sits at `0` and every measure
   that ends at now has a duration of `0`.
 
-Two deterministic Time-Providers never see each other's entries, and none of
+Two deterministic time providers never see each other's entries, and none of
 them touches the global timeline.
 
 This makes a measured duration something a test can assert exactly:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
 
-using timeProvider = createTimeProvider.for(plugin).asManual().create();
+using timeProvider = createTimeProvider.for(adapter).asManual().create();
 
 timeProvider.timings.mark("start");
 timeProvider.clock.moveBy({ seconds: 2 });

@@ -44,12 +44,12 @@ timeProvider.scheduler.microtasks.drain();
 log; // ["m1"]
 ```
 
-Disposing a fixed/manual/sequential Time-Provider discards its still-queued
+Disposing a fixed/manual/sequential time provider discards its still-queued
 microtasks along with its timers, so none of them run afterward. A system
-Time-Provider can't offer the same guarantee: `callback` is already sitting
+time provider can't offer the same guarantee: `callback` is already sitting
 on the host's own microtask queue by the time `queue` returns, which has no
-notion of the Time-Provider it came through, so it still runs even after
-that Time-Provider is disposed.
+notion of the time provider it came through, so it still runs even after
+that time provider is disposed.
 
 Try registering timers and microtasks against a manual clock in the
 [Playground](/playground) to see the firing order for yourself.

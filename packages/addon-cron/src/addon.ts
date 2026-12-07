@@ -1,4 +1,4 @@
-import { AddonBuilderBase, type IAddonBuilder, type ISystemAddon } from "@time-provider/core";
+import { AddonBuilderBase, type IAddonBuilder, type ISystemAddon } from "@solidora/time";
 import { CronScheduler } from "./cron-scheduler.ts";
 import type { WithCronApi } from "./types.ts";
 

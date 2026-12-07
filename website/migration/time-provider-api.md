@@ -2,15 +2,15 @@
 aside: false
 ---
 
-# 2. Use the Time-Provider API
+# 2. Use the time provider API
 
-Compat keeps the native call shapes. The Time-Provider's own API reads
+Compat keeps the native call shapes. The time provider's own API reads
 better: delays are durations instead of milliseconds, a handle cancels itself
 with `dispose()`, and there are primitives with no native counterpart
 (`wait`, `recurring`, [`cron`](/addons/cron)). Rewrite one call at a time;
 both styles run on the same timers.
 
-| Compat                                                           | Time-Provider API                                    |
+| Compat                                                           | `@solidora/time` API                                 |
 | ---------------------------------------------------------------- | ---------------------------------------------------- |
 | `compat.setTimeout(fn, 5_000)`                                   | `scheduler.timers.once({ seconds: 5 }, fn)`          |
 | `compat.setTimeout(fn, 5_000, a)`                                | `scheduler.timers.once({ seconds: 5 }, () => fn(a))` |
@@ -34,14 +34,14 @@ full signatures.
 ## Dates
 
 `Date` never went through compat, so it moves here straight from the native
-call. `utcNow()` and `localNow()` return the plugin's own date type: a `Date`
-with `plugin-native`, a Day.js object with `plugin-dayjs`, and so on.
+call. `utcNow()` and `localNow()` return the adapter's own date type: a `Date`
+with `adapter-native`, a Day.js object with `adapter-dayjs`, and so on.
 
-| Native                                     | Time-Provider API                                                  |
-| ------------------------------------------ | ------------------------------------------------------------------ |
-| `Date.now()`                               | `clock.timestampNow()`                                             |
-| `new Date()`                               | `clock.utcNow()`                                                   |
-| `dayjs()`, `DateTime.now()`, `moment()`... | `clock.localNow()`, on a [timezone-aware plugin](/guide/timezones) |
+| Native                                     | `@solidora/time` API                                                |
+| ------------------------------------------ | ------------------------------------------------------------------- |
+| `Date.now()`                               | `clock.timestampNow()`                                              |
+| `new Date()`                               | `clock.utcNow()`                                                    |
+| `dayjs()`, `DateTime.now()`, `moment()`... | `clock.localNow()`, on a [timezone-aware adapter](/guide/timezones) |
 
 ## Patterns that get simpler
 
@@ -59,7 +59,7 @@ await new Promise<void>((resolve) => timeProvider.compat.setTimeout(resolve, 2_0
 </div>
 <div>
 
-**Time-Provider API**
+**`@solidora/time` API**
 
 ```ts
 await timeProvider.scheduler.timers.wait({ seconds: 2 });
@@ -90,7 +90,7 @@ timeProvider.compat.setTimeout(retry, delay);
 </div>
 <div>
 
-**Time-Provider API**
+**`@solidora/time` API**
 
 ```ts
 let delay = 1_000;
@@ -122,7 +122,7 @@ signal.addEventListener("abort", () => timeProvider.compat.clearTimeout(handle))
 </div>
 <div>
 
-**Time-Provider API**
+**`@solidora/time` API**
 
 ```ts
 timeProvider.scheduler.timers.once({ seconds: 5 }, save, { signal });

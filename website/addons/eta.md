@@ -1,17 +1,17 @@
 # ETA Estimates
 
-[`@time-provider/addon-eta`](https://www.npmjs.com/package/@time-provider/addon-eta)
+[`@solidora/time-addon-eta`](https://www.npmjs.com/package/@solidora/time-addon-eta)
 adds an `.eta` facade that estimates when a job will
 finish and notifies you with a snapshot as it goes. Like every
 [addon](/addons/) it composes in with `.use(addon)` and ships two entry
-points — one for a system Time-Provider, one for a deterministic one:
+points — one for a system time provider, one for a deterministic one:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
-import { addon } from "@time-provider/addon-eta";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
+import { addon } from "@solidora/time-addon-eta";
 
-const timeProvider = createTimeProvider.for(plugin).use(addon).create();
+const timeProvider = createTimeProvider.for(adapter).use(addon).create();
 
 const download = timeProvider.eta
   .estimate()
@@ -24,15 +24,15 @@ response.on("data", (chunk) => download.progress(chunk.length));
 response.on("end", () => download.done());
 ```
 
-Because notifications run on the Time-Provider's own timers, a deterministic
+Because notifications run on the time provider's own timers, a deterministic
 runtime replays a whole job's reporting without waiting for anything:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
-import { addon } from "@time-provider/addon-eta/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
+import { addon } from "@solidora/time-addon-eta/deterministic";
 
-const timeProvider = createTimeProvider.for(plugin).use(addon).asManual().create();
+const timeProvider = createTimeProvider.for(adapter).use(addon).asManual().create();
 
 const snapshots: number[] = [];
 const job = timeProvider.eta
@@ -197,10 +197,10 @@ write one down:
 Plus `IEtaApi` (the `.eta` facade itself), `IEtaTrackBuilder` (what
 `estimate()` returns, before you pick a branch), `IEtaStage`,
 `EtaRateAlgorithm`, `EtaStatus`, the `EtaScheduler` class backing the facade,
-and `WithEtaApi` for naming a Time-Provider with this addon composed in:
+and `WithEtaApi` for naming a time provider with this addon composed in:
 
 ```ts
-import type { IEtaProgressSnapshot, WithEtaApi } from "@time-provider/addon-eta";
+import type { IEtaProgressSnapshot, WithEtaApi } from "@solidora/time-addon-eta";
 
 function report(snapshot: IEtaProgressSnapshot) {
   /* ... */

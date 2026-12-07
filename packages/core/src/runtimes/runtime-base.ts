@@ -24,7 +24,7 @@ export class SystemHelper {
   }
 }
 
-/** Validates time and timezone inputs for plugin authors. */
+/** Validates time and timezone inputs for adapter authors. */
 export class TimeInputValidator {
   private static isMissingTime(time: unknown): boolean {
     return time === undefined || time === null;
@@ -144,7 +144,7 @@ export abstract class BaseRuntime<TDate> implements IRuntime<TDate> {
       return;
     }
     if (this.#abortController !== undefined) {
-      this.#abortController.abort("Time-Provider runtime is being disposed");
+      this.#abortController.abort("@solidora/time runtime is being disposed");
     }
     this.disposeTimersHandles();
     this.disposeAddons();

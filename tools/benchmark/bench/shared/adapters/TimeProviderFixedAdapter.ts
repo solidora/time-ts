@@ -34,8 +34,8 @@ export class TimeProviderFixedAdapter implements ITimerAdapter {
   }
 
   setup(): void {
-    const { createTimeProvider, plugin } = this.#kit;
-    this.#runtime = createTimeProvider.for(plugin).asFixed().create();
+    const { createTimeProvider, adapter } = this.#kit;
+    this.#runtime = createTimeProvider.for(adapter).asFixed().create();
   }
   teardown(): void {
     this.#runtime.dispose();

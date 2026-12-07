@@ -1,10 +1,10 @@
 import {
   type IScheduledHandle,
-  type ISystemPlugin,
-  type IUtcOnlySystemPlugin,
+  type ISystemAdapter,
+  type IUtcOnlySystemAdapter,
   type TimezoneDefinition,
   asap,
-} from "@time-provider/core";
+} from "@solidora/time";
 import { describe, beforeEach, vi, afterEach, test, expect } from "vite-plus/test";
 import {
   testConstructorArgs,
@@ -21,26 +21,28 @@ import { testAddonEtaSystem } from "./helpers/testEta.ts";
 import { testRuntime } from "./helpers/testRuntime.ts";
 
 export function testSystemRuntime<TDate>(
-  plugin: ISystemPlugin<TDate> | IUtcOnlySystemPlugin<TDate>,
+  adapter: ISystemAdapter<TDate> | IUtcOnlySystemAdapter<TDate>,
   parseTimeToUtc: (initialValue: string | number | TDate) => TDate,
   parseTimeToLocal: (initialValue: string | number | TDate) => TDate,
 ): void {
   const createSystemRuntime = (timezone: TimezoneDefinition) =>
-    plugin.supportsLocalTime ? plugin.createSystemRuntime(timezone) : plugin.createSystemRuntime();
+    adapter.supportsLocalTime
+      ? adapter.createSystemRuntime(timezone)
+      : adapter.createSystemRuntime();
   const createSUT = () => createSystemRuntime("Pacific/Kiritimati");
 
   testRuntime(createSUT);
   testConstructorArgs("createSystemRuntime", createSUT);
 
   describe("system", () => {
-    testLocalNow(plugin.supportsLocalTime, createSUT);
-    testWithTimezone<TDate>(plugin.supportsLocalTime, createSUT);
+    testLocalNow(adapter.supportsLocalTime, createSUT);
+    testWithTimezone<TDate>(adapter.supportsLocalTime, createSUT);
     testUtcNow(createSUT);
     testTimestampNow(createSUT);
 
     describe("converter", () => {
       testConverter(
-        plugin.supportsLocalTime,
+        adapter.supportsLocalTime,
         () => createSUT().converter,
         parseTimeToUtc,
         parseTimeToLocal,
@@ -56,7 +58,7 @@ export function testSystemRuntime<TDate>(
           vi.useRealTimers();
         });
         test("can be called without specified delay", () => {
-          const sut = plugin.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
+          const sut = adapter.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
           let callbackCalled = false;
           const callback = () => (callbackCalled = true);
           sut.once(asap(), callback);
@@ -64,7 +66,7 @@ export function testSystemRuntime<TDate>(
           expect(callbackCalled).toBe(true);
         });
         test.each([0, -1, -100])("executes immediate callback", (immediateDelay: number) => {
-          const sut = plugin.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
+          const sut = adapter.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
           let callbackCalled = false;
           const callback = () => (callbackCalled = true);
           sut.once({ milliseconds: immediateDelay }, callback);
@@ -72,7 +74,7 @@ export function testSystemRuntime<TDate>(
           expect(callbackCalled).toBe(true);
         });
         test.each([1, 20, 100])("ignore future callback", async (futureDelay: number) => {
-          const sut = plugin.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
+          const sut = adapter.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
           let callbackCalled = false;
           const callback = () => (callbackCalled = true);
           sut.once({ milliseconds: futureDelay * 2 }, callback);
@@ -80,7 +82,7 @@ export function testSystemRuntime<TDate>(
           expect(callbackCalled).toBe(false);
         });
         test.each([1, 20, 100])("ignore cleared callback", async (futureDelay: number) => {
-          const sut = plugin.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
+          const sut = adapter.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
           let callbackACalled = false;
           const callbackA = () => (callbackACalled = true);
           let callbackBCalled = false;
@@ -103,7 +105,7 @@ export function testSystemRuntime<TDate>(
           vi.useRealTimers();
         });
         test.each([0, -1, -100])("executes immediate callback", (immediateDelay: number) => {
-          const sut = plugin.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
+          const sut = adapter.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
           let callbackCalled = false;
           const callback = () => (callbackCalled = true);
           sut.every({ milliseconds: immediateDelay }, callback);
@@ -111,7 +113,7 @@ export function testSystemRuntime<TDate>(
           expect(callbackCalled).toBe(true);
         });
         test.each([1, 20, 100])("ignore future callback", async (futureDelay: number) => {
-          const sut = plugin.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
+          const sut = adapter.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
           let callbackCalled = false;
           const callback = () => (callbackCalled = true);
           sut.every({ milliseconds: futureDelay * 2 }, callback);
@@ -119,7 +121,7 @@ export function testSystemRuntime<TDate>(
           expect(callbackCalled).toBe(false);
         });
         test.each([1, 20, 100])("ignore cleared callback", async (futureDelay: number) => {
-          const sut = plugin.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
+          const sut = adapter.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
           let callbackACalled = false;
           const callbackA = () => (callbackACalled = true);
           let callbackBCalled = false;
@@ -135,7 +137,7 @@ export function testSystemRuntime<TDate>(
         test.each([3, 30, 300])(
           "runs callbacks multiple times if time advance consequently",
           (expectedRetries: number) => {
-            const sut = plugin.createSystemRuntime("Pacific/Kiritimati");
+            const sut = adapter.createSystemRuntime("Pacific/Kiritimati");
             let retries = 0;
             sut.scheduler.timers.every({ milliseconds: 1000 }, () => {
               retries++;
@@ -156,7 +158,7 @@ export function testSystemRuntime<TDate>(
         test.each([1, 20, 100])(
           "executes next callback when time advance",
           (futureDelay: number) => {
-            const sut = plugin.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
+            const sut = adapter.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
             let callbackCalled = false;
             sut.recurring(
               () => {
@@ -170,7 +172,7 @@ export function testSystemRuntime<TDate>(
           },
         );
         test.each([1, 20, 100])("ignore future callback", (futureDelay: number) => {
-          const sut = plugin.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
+          const sut = adapter.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
           let callbackCalled = false;
           sut.recurring(
             () => {
@@ -183,7 +185,7 @@ export function testSystemRuntime<TDate>(
           expect(callbackCalled).toBe(false);
         });
         test.each([1, 20, 100])("ignore cleared callback", (futureDelay: number) => {
-          const sut = plugin.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
+          const sut = adapter.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
           let callbackACalled = false;
           let callbackBCalled = false;
           const handleA = sut.recurring(
@@ -207,7 +209,7 @@ export function testSystemRuntime<TDate>(
           expect(callbackBCalled).toBe(false);
         });
         test("stops once callback returns false, instead of continuing to recur", () => {
-          const sut = plugin.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
+          const sut = adapter.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
           let runs = 0;
           sut.recurring(
             () => {
@@ -220,7 +222,7 @@ export function testSystemRuntime<TDate>(
           expect(runs).toBe(3);
         });
         test("recomputes a fresh delay before every run", () => {
-          const sut = plugin.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
+          const sut = adapter.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
           const delays = [10, 5, 1];
           let calls = 1; // delays[0] is consumed as the initial delay below
           let runs = 0;
@@ -236,7 +238,7 @@ export function testSystemRuntime<TDate>(
         });
         describe("issue#131", () => {
           test("does not invoke recurring B if recurring A cancels it during the same time advance", () => {
-            const sut = plugin.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
+            const sut = adapter.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
             let callbackBCallCount = 0;
             const recurringHandleB = sut.recurring(
               () => {
@@ -256,7 +258,7 @@ export function testSystemRuntime<TDate>(
             expect(callbackBCallCount).toBe(0);
           });
           test("a dispose() reentrant to its own callback stops the schedule immediately", () => {
-            const sut = plugin.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
+            const sut = adapter.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
             let runs = 0;
             let handle: IScheduledHandle;
             handle = sut.recurring(
@@ -282,8 +284,8 @@ export function testSystemRuntime<TDate>(
           expect(runs).toBe(1);
         });
         test("clearing a recurring handle is not scoped to the runtime it's called through - native timers are process-global", () => {
-          const sut = plugin.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
-          const otherRuntime = plugin.createSystemRuntime("Pacific/Kiritimati");
+          const sut = adapter.createSystemRuntime("Pacific/Kiritimati").scheduler.timers;
+          const otherRuntime = adapter.createSystemRuntime("Pacific/Kiritimati");
           let callCount = 0;
           const handle = sut.recurring(
             () => {
@@ -350,11 +352,11 @@ export function testSystemRuntime<TDate>(
     });
 
     describe("addon-cron", () => {
-      testAddonCronSystem(() => getBuilderFor(plugin));
+      testAddonCronSystem(() => getBuilderFor(adapter));
     });
 
     describe("addon-eta", () => {
-      testAddonEtaSystem(() => getBuilderFor(plugin));
+      testAddonEtaSystem(() => getBuilderFor(adapter));
     });
   });
 }

@@ -1,35 +1,35 @@
 # Compatibility Layer
 
-[`@time-provider/addon-compat`](https://www.npmjs.com/package/@time-provider/addon-compat)
+[`@solidora/time-addon-compat`](https://www.npmjs.com/package/@solidora/time-addon-compat)
 adds a `.compat` facade exposing native-style `setTimeout`/`setInterval`/`queueMicrotask`
-call signatures on top of a Time-Provider's own timers, plus a `performance`
+call signatures on top of a time provider's own timers, plus a `performance`
 object with the members of the `performance` global. Each global keeps its
 name under `.compat`, so `performance.now()` becomes
 `timeProvider.compat.performance.now()`. Like every
 [addon](/addons/) it composes in with `.use(addon)` and ships two entry
-points — one for a system Time-Provider, one for a deterministic one:
+points — one for a system time provider, one for a deterministic one:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
-import { addon } from "@time-provider/addon-compat";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
+import { addon } from "@solidora/time-addon-compat";
 
-const timeProvider = createTimeProvider.for(plugin).use(addon).create();
+const timeProvider = createTimeProvider.for(adapter).use(addon).create();
 
 const handle = timeProvider.compat.setTimeout(() => console.log("tick"), 500);
 timeProvider.compat.clearTimeout(handle);
 ```
 
-On a deterministic Time-Provider the same calls run against that runtime's own
+On a deterministic time provider the same calls run against that runtime's own
 simulated clock, so code written against this facade is testable the same way
 as code written against `.scheduler`:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
-import { addon } from "@time-provider/addon-compat/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
+import { addon } from "@solidora/time-addon-compat/deterministic";
 
-const manual = createTimeProvider.for(plugin).use(addon).asManual().create();
+const manual = createTimeProvider.for(adapter).use(addon).asManual().create();
 
 let ticks = 0;
 manual.compat.setInterval(() => ticks++, 1000);
@@ -42,7 +42,7 @@ console.log(ticks); // 3
 `.scheduler` (`once`/`every`/`recurring`/`wait`) is the library's own API — see
 [Deterministic Timers](/guide/timers). This addon exists for the codebase that
 already calls `setTimeout`/`setInterval`/`clearTimeout`/etc. directly and wants
-to migrate onto a Time-Provider incrementally: swap the call site for
+to migrate onto a time provider incrementally: swap the call site for
 `timeProvider.compat.setTimeout(...)`, without rewriting it to the
 `once`/`dispose()` shape first. Under the hood every method delegates straight
 to `.scheduler`, so it follows the exact same [clock strategy](/guide/clock-strategies)
@@ -50,7 +50,7 @@ rules — real timers on a system clock, synchronous and in-line on
 manual/sequential, never firing on a fixed clock.
 
 See [Migration](/migration/) for the full path, from compat to an injected
-Time-Provider.
+`@solidora/time`.
 
 ## The methods
 
@@ -84,11 +84,11 @@ timeProvider.compat.performance.measure("request", "request-start");
 console.log(timeProvider.compat.performance.getEntriesByName("request")[0]?.duration);
 ```
 
-They map onto the Time-Provider's own [`clock.monotonicNow()`](/api/clock),
+They map onto the time provider's own [`clock.monotonicNow()`](/api/clock),
 `clock.monotonicOrigin` and [`timings`](/api/timings), so on a deterministic
-Time-Provider they read that runtime's simulated timeline — the point being that
+time provider they read that runtime's simulated timeline — the point being that
 a file calling `performance.mark(...)` and `setTimeout(...)` side by side has one
-object to swap them both for. On a system Time-Provider, the `getEntries*`
+object to swap them both for. On a system time provider, the `getEntries*`
 readers list the host's whole timeline, including entries it records itself
 (`resource`, `navigation`...), as the `performance` global does.
 
@@ -117,7 +117,7 @@ optional `compat?`, so TypeScript requires the addon that owns the facade to be
 composed too before you can reach them without a check.
 
 ```ts
-const tp = createTimeProvider.for(plugin).use(compat).use(animation).use(idle).create();
+const tp = createTimeProvider.for(adapter).use(compat).use(animation).use(idle).create();
 
 const frame = tp.compat.requestAnimationFrame(() => draw());
 tp.compat.cancelAnimationFrame(frame);
@@ -126,11 +126,11 @@ tp.compat.cancelAnimationFrame(frame);
 ## Naming the types
 
 The `.compat` property is typed `ICompatApi`, its `performance` object
-`ICompatPerformance`, and `WithCompatApi` names a Time-Provider with this
+`ICompatPerformance`, and `WithCompatApi` names a time provider with this
 addon composed in:
 
 ```ts
-import type { ICompatApi, WithCompatApi } from "@time-provider/addon-compat";
+import type { ICompatApi, WithCompatApi } from "@solidora/time-addon-compat";
 
 function pollUntilReady(compat: ICompatApi<Date>) {
   compat.setInterval(() => checkReady(), 1000);

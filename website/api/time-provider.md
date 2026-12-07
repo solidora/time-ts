@@ -32,7 +32,7 @@ why swapping strategies never changes call sites: whatever depends on
 `ITimeProvider<TDate>` only ever sees `clock`, `converter`, `scheduler`, and
 `timings`.
 
-`IUtcOnlyTimeProvider` is what you get from a UTC-only plugin (native
+`IUtcOnlyTimeProvider` is what you get from a UTC-only adapter (native
 `Date`, plain Moment.js) — same shape, but `clock`/`converter` only expose the
 UTC-facing methods. See [Mental Model](/guide/mental-model) for why these
 are two separate interfaces rather than one with optional members.
@@ -41,9 +41,9 @@ are two separate interfaces rather than one with optional members.
   the composed addons. Calling it again does nothing. `[Symbol.dispose]()` does the same,
   so `using timeProvider = ...create()` disposes it at the end of the scope.
 - **`.isDisposed`** — `true` once `dispose()` has run. Scheduling on a disposed
-  Time-Provider throws.
+  `@solidora/time` throws.
 - **`.signal`** — an `AbortSignal` aborted on dispose, to tie your own work to
-  the Time-Provider's lifetime.
+  the time provider's lifetime.
 
 ## IDeterministicTimeProvider
 
@@ -58,12 +58,12 @@ interface IUtcOnlyDeterministicTimeProvider<TDate> extends IUtcOnlyTimeProvider<
 ```
 
 What `.asFixed()....create()` and `.asSequential()....create()` (from
-`@time-provider/core/deterministic`) return. The only difference from
+`@solidora/time/deterministic`) return. The only difference from
 `ITimeProvider`/`IUtcOnlyTimeProvider` is `scheduler`, which also reports
 pending timers and drains microtasks on demand. See
 [Deterministic timers](/api/scheduler#deterministic-timers) and
 [IMicrotasks](/api/microtasks). Both are exported from
-`@time-provider/core/deterministic`.
+`@solidora/time/deterministic`.
 
 ## IManualTimeProvider
 
@@ -77,14 +77,14 @@ interface IUtcOnlyManualTimeProvider<TDate> extends IUtcOnlyDeterministicTimePro
 }
 ```
 
-What `.asManual()....create()` (from `@time-provider/core/deterministic`)
+What `.asManual()....create()` (from `@solidora/time/deterministic`)
 returns — identical to `IDeterministicTimeProvider`/`IUtcOnlyDeterministicTimeProvider`
 except `clock` is additionally `IMovable`, i.e. has `.moveBy()`, `.moveTo()` and `.moveUntil()`. Which of the
-two you get follows the plugin, exactly as above: `IManualTimeProvider` from
-a timezone-aware plugin, `IUtcOnlyManualTimeProvider` from a UTC-only one.
+two you get follows the adapter, exactly as above: `IManualTimeProvider` from
+a timezone-aware adapter, `IUtcOnlyManualTimeProvider` from a UTC-only one.
 See [Manual Clock](/guide/manual-clock).
 
-Both are exported from `@time-provider/core/deterministic`, and they are the
+Both are exported from `@solidora/time/deterministic`, and they are the
 entry point for naming anything below them —
 `IManualTimeProvider<TDate>["clock"]` and so on. See
 [Naming these types](/api/clock#naming-these-types).
@@ -98,9 +98,9 @@ them. [IConverter](/api/converter) notes the same about `ILocalOnlyConverter`.
 ## Composing with an addon
 
 `.use(addon)` on the builder, before `.create()`, widens the resulting
-Time-Provider with the addon's own extra property. An addon that schedules
+`@solidora/time` with the addon's own extra property. An addon that schedules
 callbacks widens the `scheduler` facet (e.g. `scheduler.animation` from
-`@time-provider/addon-animation-frame`); one that doesn't adds a root
-property of its own (e.g. `eta` from `@time-provider/addon-eta`). `clock`,
+`@solidora/time-addon-animation-frame`); one that doesn't adds a root
+property of its own (e.g. `eta` from `@solidora/time-addon-eta`). `clock`,
 `converter`, `scheduler` and `timings` are always present regardless of
 which addons are composed in. See [Addons](/addons/).

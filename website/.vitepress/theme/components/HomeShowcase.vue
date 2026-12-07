@@ -58,10 +58,10 @@ async function copyCode(code: string, key: "production" | "test") {
   }, 1500);
 }
 
-const productionCode = `import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+const productionCode = `import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
 
-const timeProvider = createTimeProvider.for(plugin).create();
+const timeProvider = createTimeProvider.for(adapter).create();
 
 class UserService {
   constructor(private readonly timeProvider: ITimeProvider<Date>) {}
@@ -71,11 +71,11 @@ class UserService {
   }
 }`;
 
-const testCode = `import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+const testCode = `import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
 
 using timeProvider = createTimeProvider
-  .for(plugin)
+  .for(adapter)
   .asManual()
   .withInitialTime("2026-01-01T00:00:00.000Z")
   .create();

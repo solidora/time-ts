@@ -1,5 +1,5 @@
 import type { ITimerAdapter } from "./ITimerAdapter.ts";
-import type { IDurationSpec } from "@time-provider/core/deterministic";
+import type { IDurationSpec } from "@solidora/time/deterministic";
 import * as headKit from "./kit.ts";
 import { BASELINE_SUFFIX, type TimeProviderKit } from "../baseline.ts";
 import { AdvanceDelayQueue } from "./AdvanceDelayQueue.ts";
@@ -60,9 +60,9 @@ export class TimeProviderSequentialAdapter implements ITimerAdapter {
 
   setup(): void {
     this.#delays.reset();
-    const { createTimeProvider, plugin, idleAddon, animationFrameAddon, cronAddon } = this.#kit;
+    const { createTimeProvider, adapter, idleAddon, animationFrameAddon, cronAddon } = this.#kit;
     const builder = createTimeProvider
-      .for(plugin)
+      .for(adapter)
       .use(idleAddon)
       .use(animationFrameAddon)
       .use(cronAddon)
@@ -77,9 +77,9 @@ export class TimeProviderSequentialAdapter implements ITimerAdapter {
     this.#runtime.dispose();
   }
   createAndDispose(): void {
-    const { createTimeProvider, plugin, idleAddon, animationFrameAddon } = this.#kit;
+    const { createTimeProvider, adapter, idleAddon, animationFrameAddon } = this.#kit;
     createTimeProvider
-      .for(plugin)
+      .for(adapter)
       .use(idleAddon)
       .use(animationFrameAddon)
       .asSequential()

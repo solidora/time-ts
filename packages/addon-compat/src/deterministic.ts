@@ -1,7 +1,7 @@
 /** Deterministic compatibility addon.
  * @module */
-import { AddonBuilderBase, type IAddonBuilder } from "@time-provider/core";
-import type { IDeterministicAddon } from "@time-provider/core/deterministic";
+import { AddonBuilderBase, type IAddonBuilder } from "@solidora/time";
+import type { IDeterministicAddon } from "@solidora/time/deterministic";
 import { CompatRuntime } from "./compat-runtime.ts";
 import type { WithCompatApi } from "./types.ts";
 

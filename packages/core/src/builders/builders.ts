@@ -1,23 +1,23 @@
 import type {
-  IDeterministicPlugin,
+  IDeterministicAdapter,
   IDisposable,
   IDeterministicTimeProvider,
   IManualTimeProvider,
   IMoveOptions,
   IRuntime,
-  ISystemPlugin,
+  ISystemAdapter,
   ITimeProvider,
-  IUtcOnlyDeterministicPlugin,
+  IUtcOnlyDeterministicAdapter,
   IUtcOnlyDeterministicTimeProvider,
   IUtcOnlyManualTimeProvider,
-  IUtcOnlySystemPlugin,
+  IUtcOnlySystemAdapter,
   IUtcOnlyTimeProvider,
   TimezoneDefinition,
   IDeterministicRuntime,
 } from "../types/types.ts";
 
 interface ICreateTimeProvider<TProvider> {
-  /** Builds the Time-Provider. */
+  /** Builds the time provider. */
   create(): TProvider;
 }
 
@@ -53,14 +53,14 @@ interface IWithRuntime<TDate, TRuntime extends IRuntime<TDate> | IDeterministicR
 /** An addon attached by `.use()`. */
 export interface IAddon<_TDate> extends IDisposable {}
 
-/** An addon for a system Time-Provider. */
+/** An addon for a system time provider. */
 export interface ISystemAddon<TDate> extends IAddon<TDate>, IWithRuntime<TDate, IRuntime<TDate>> {}
 
-/** An addon for a deterministic Time-Provider. */
+/** An addon for a deterministic time provider. */
 export interface IDeterministicAddon<TDate>
   extends IAddon<TDate>, IWithRuntime<TDate, IDeterministicRuntime<TDate>> {}
 
-/** Public addon members exposed by a composed Time-Provider. */
+/** Public addon members exposed by a composed time provider. */
 type PublicAddonSurface<TDate, TAddon extends IAddon<TDate>> = Omit<
   TAddon,
   keyof IAddon<TDate> | keyof IWithRuntime<TDate, IRuntime<TDate> | IDeterministicRuntime<TDate>>
@@ -82,15 +82,15 @@ export type PublicBuilderSurface<TBuilderExtra> = Omit<TBuilderExtra, keyof IAdd
 
 /** Selects a deterministic runtime strategy. */
 interface IAsRuntimeBuilders<TFixed, TManual, TSequential> {
-  /** Starts a manual Time-Provider. */
+  /** Starts a manual time provider. */
   asManual(): TManual;
-  /** Starts a fixed Time-Provider. */
+  /** Starts a fixed time provider. */
   asFixed(): TFixed;
-  /** Starts a sequential Time-Provider. */
+  /** Starts a sequential time provider. */
   asSequential(): TSequential;
 }
 
-/** Builds a fixed-time deterministic Time-Provider. */
+/** Builds a fixed-time deterministic time provider. */
 export interface IFixedRuntimeBuilder<TDate, TExtra = unknown>
   extends
     ICreateTimeProvider<IDeterministicTimeProvider<TDate> & TExtra>,
@@ -99,7 +99,7 @@ export interface IFixedRuntimeBuilder<TDate, TExtra = unknown>
   withFixedTime(initialDateTime: string | number | TDate): IFixedRuntimeBuilder<TDate, TExtra>;
 }
 
-/** Builds a fixed-time deterministic UTC-only Time-Provider. */
+/** Builds a fixed-time deterministic UTC-only time provider. */
 interface IUtcOnlyFixedRuntimeBuilder<TDate, TExtra = unknown> extends ICreateTimeProvider<
   IUtcOnlyDeterministicTimeProvider<TDate> & TExtra
 > {
@@ -109,7 +109,7 @@ interface IUtcOnlyFixedRuntimeBuilder<TDate, TExtra = unknown> extends ICreateTi
   ): IUtcOnlyFixedRuntimeBuilder<TDate, TExtra>;
 }
 
-/** Builds a manual deterministic Time-Provider. */
+/** Builds a manual deterministic time provider. */
 export interface IManualRuntimeBuilder<TDate, TExtra = unknown>
   extends
     ICreateTimeProvider<IManualTimeProvider<TDate> & TExtra>,
@@ -123,7 +123,7 @@ export interface IManualRuntimeBuilder<TDate, TExtra = unknown>
   withMoveUntilTimersLimit(limit: number): IManualRuntimeBuilder<TDate, TExtra>;
 }
 
-/** Builds a manual deterministic UTC-only Time-Provider. */
+/** Builds a manual deterministic UTC-only time provider. */
 interface IUtcOnlyManualRuntimeBuilder<TDate, TExtra = unknown> extends ICreateTimeProvider<
   IUtcOnlyManualTimeProvider<TDate> & TExtra
 > {
@@ -138,7 +138,7 @@ interface IUtcOnlyManualRuntimeBuilder<TDate, TExtra = unknown> extends ICreateT
   withMoveUntilTimersLimit(limit: number): IUtcOnlyManualRuntimeBuilder<TDate, TExtra>;
 }
 
-/** Builds a sequential deterministic Time-Provider. */
+/** Builds a sequential deterministic time provider. */
 export interface ISequentialRuntimeBuilder<TDate, TExtra = unknown>
   extends
     ICreateTimeProvider<IDeterministicTimeProvider<TDate> & TExtra>,
@@ -156,7 +156,7 @@ export interface ISequentialRuntimeBuilder<TDate, TExtra = unknown>
   withTimePausedFromDepth(depth: number): ISequentialRuntimeBuilder<TDate, TExtra>;
 }
 
-/** Builds a sequential deterministic UTC-only Time-Provider. */
+/** Builds a sequential deterministic UTC-only time provider. */
 interface IUtcOnlySequentialRuntimeBuilder<TDate, TExtra = unknown> extends ICreateTimeProvider<
   IUtcOnlyDeterministicTimeProvider<TDate> & TExtra
 > {
@@ -173,7 +173,7 @@ interface IUtcOnlySequentialRuntimeBuilder<TDate, TExtra = unknown> extends ICre
   withTimePausedFromDepth(depth: number): IUtcOnlySequentialRuntimeBuilder<TDate, TExtra>;
 }
 
-/** Builds a system Time-Provider, optionally with addons. */
+/** Builds a system time provider, optionally with addons. */
 export interface ISystemPluggedRuntimeBuilder<TDate, TExtra = unknown>
   extends
     ICreateTimeProvider<ITimeProvider<TDate> & TExtra>,
@@ -188,7 +188,7 @@ export interface ISystemPluggedRuntimeBuilder<TDate, TExtra = unknown>
     PublicBuilderSurface<TBuilderExtra>;
 }
 
-/** Builds a system UTC-only Time-Provider, optionally with addons. */
+/** Builds a system UTC-only time provider, optionally with addons. */
 export interface IUtcOnlySystemPluggedRuntimeBuilder<
   TDate,
   TExtra = unknown,
@@ -203,7 +203,7 @@ export interface IUtcOnlySystemPluggedRuntimeBuilder<
     PublicBuilderSurface<TBuilderExtra>;
 }
 
-/** Entry point for building a deterministic Time-Provider. */
+/** Entry point for building a deterministic time provider. */
 export interface IDeterministicPluggedRuntimeBuilder<TDate, TExtra = unknown>
   extends
     IComposeWithTimezone<IDeterministicPluggedRuntimeBuilder<TDate, TExtra>>,
@@ -222,7 +222,7 @@ export interface IDeterministicPluggedRuntimeBuilder<TDate, TExtra = unknown>
     PublicBuilderSurface<TBuilderExtra>;
 }
 
-/** Entry point for building a deterministic UTC-only Time-Provider. */
+/** Entry point for building a deterministic UTC-only time provider. */
 export interface IUtcOnlyDeterministicPluggedRuntimeBuilder<
   TDate,
   TExtra = unknown,
@@ -244,31 +244,31 @@ export interface IUtcOnlyDeterministicPluggedRuntimeBuilder<
 /** Factory for system runtime builders. */
 export interface IRuntimeBuilder {
   /**
-   * Creates a Time-Provider builder.
-   * @param adapter The plugin.
+   * Creates a time provider builder.
+   * @param adapter The adapter.
    */
-  for<TDate>(adapter: IUtcOnlySystemPlugin<TDate>): IUtcOnlySystemPluggedRuntimeBuilder<TDate>;
+  for<TDate>(adapter: IUtcOnlySystemAdapter<TDate>): IUtcOnlySystemPluggedRuntimeBuilder<TDate>;
 
   /**
-   * Creates a Time-Provider builder.
-   * @param adapter The plugin.
+   * Creates a time provider builder.
+   * @param adapter The adapter.
    */
-  for<TDate>(adapter: ISystemPlugin<TDate>): ISystemPluggedRuntimeBuilder<TDate>;
+  for<TDate>(adapter: ISystemAdapter<TDate>): ISystemPluggedRuntimeBuilder<TDate>;
 }
 
 /** Factory for deterministic runtime builders. */
 export interface IDeterministicRuntimeBuilder {
   /**
-   * Creates a deterministic Time-Provider builder.
-   * @param adapter The plugin.
+   * Creates a deterministic time provider builder.
+   * @param adapter The adapter.
    */
   for<TDate>(
-    adapter: IUtcOnlyDeterministicPlugin<TDate>,
+    adapter: IUtcOnlyDeterministicAdapter<TDate>,
   ): IUtcOnlyDeterministicPluggedRuntimeBuilder<TDate>;
 
   /**
-   * Creates a deterministic Time-Provider builder.
-   * @param adapter The plugin.
+   * Creates a deterministic time provider builder.
+   * @param adapter The adapter.
    */
-  for<TDate>(adapter: IDeterministicPlugin<TDate>): IDeterministicPluggedRuntimeBuilder<TDate>;
+  for<TDate>(adapter: IDeterministicAdapter<TDate>): IDeterministicPluggedRuntimeBuilder<TDate>;
 }

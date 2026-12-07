@@ -1,4 +1,4 @@
-import type { IScheduledHandle, MonotonicMilliseconds } from "@time-provider/core";
+import type { IScheduledHandle, MonotonicMilliseconds } from "@solidora/time";
 
 /** Receives the frame time, on the `clock.monotonicNow()` timeline. */
 export type AnimationFrameCallback = (time: MonotonicMilliseconds) => void;

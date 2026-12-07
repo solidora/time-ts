@@ -1,11 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
-import {
-  toDuration,
-  ScheduledHandleKind,
-  type IAddon,
-  type IDurationSpec,
-} from "@time-provider/core";
-import type { IDeterministicRuntime } from "@time-provider/core/deterministic";
+import { toDuration, ScheduledHandleKind, type IAddon, type IDurationSpec } from "@solidora/time";
+import type { IDeterministicRuntime } from "@solidora/time/deterministic";
 import { addon as addonBuilderFactory, type WithIdleApi } from "../src/deterministic.ts";
 
 type FakeRuntime = IDeterministicRuntime<unknown> & {
@@ -24,7 +19,7 @@ type IdleFacade = {
 /*
  * applyToRuntime only touches what it's documented to (define `.idle`, use the runtime's
  * specific()/takeOutSpecificCallbacks() at request time), so a minimal fake satisfies it for a
- * focused unit test without needing a real plugin/runtime - the cast is safe because these tests
+ * focused unit test without needing a real adapter/runtime - the cast is safe because these tests
  * never exercise anything else on the fake runtime.
  */
 function fakeDeterministicRuntime(): {

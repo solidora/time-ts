@@ -10,7 +10,7 @@ import {
   type IDefaultCalendarScheme,
   type EpochMilliseconds,
   type IRuntime,
-} from "@time-provider/core";
+} from "@solidora/time";
 import { computeNextOccurrence, parseCronExpression } from "../src/cron-parser.ts";
 import { CronScheduler } from "../src/cron-scheduler.ts";
 

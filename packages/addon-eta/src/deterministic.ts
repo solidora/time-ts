@@ -1,7 +1,7 @@
 /** Deterministic ETA estimation addon.
  * @module */
-import { AddonBuilderBase, type IAddonBuilder } from "@time-provider/core";
-import type { IDeterministicAddon } from "@time-provider/core/deterministic";
+import { AddonBuilderBase, type IAddonBuilder } from "@solidora/time";
+import type { IDeterministicAddon } from "@solidora/time/deterministic";
 import { EtaScheduler } from "./eta-scheduler.ts";
 import type { WithEtaApi } from "./types.ts";
 

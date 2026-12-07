@@ -4,8 +4,8 @@ import {
   ScheduledHandleKind,
   type IDurationSpec,
   type IScheduledHandle,
-} from "@time-provider/core";
-import type { IDeterministicRuntime } from "@time-provider/core/deterministic";
+} from "@solidora/time";
+import type { IDeterministicRuntime } from "@solidora/time/deterministic";
 import { DeterministicIdleScheduler } from "../src/deterministic-idle-scheduler.ts";
 
 interface TaggedEntry {

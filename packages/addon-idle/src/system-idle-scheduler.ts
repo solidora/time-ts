@@ -1,4 +1,4 @@
-import { AddonBase, type IRuntime, type IScheduledHandle } from "@time-provider/core";
+import { AddonBase, type IRuntime, type IScheduledHandle } from "@solidora/time";
 import type { IIdleApi, IIdleDeadline, IIdleRequestOptions } from "./types.ts";
 import { applyIdleApi } from "./idle-api.ts";
 

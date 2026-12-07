@@ -1,10 +1,5 @@
 import { expect, test, describe } from "vite-plus/test";
-import {
-  asap,
-  type IRuntime,
-  type IScheduledHandle,
-  type IUtcOnlyRuntime,
-} from "@time-provider/core";
+import { asap, type IRuntime, type IScheduledHandle, type IUtcOnlyRuntime } from "@solidora/time";
 
 export function testRuntime<TDate>(
   createSUT: () => IRuntime<TDate> | IUtcOnlyRuntime<TDate>,

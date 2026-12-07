@@ -8,18 +8,18 @@ body:
       label: Affected package(s)
       multiple: true
       options:
-        - "@time-provider/core"
-        - "@time-provider/plugin-native"
-        - "@time-provider/plugin-dayjs"
-        - "@time-provider/plugin-luxon"
-        - "@time-provider/plugin-moment"
-        - "@time-provider/plugin-moment-timezone"
-        - "@time-provider/plugin-temporal"
-        - "@time-provider/addon-animation-frame"
-        - "@time-provider/addon-compat"
-        - "@time-provider/addon-cron"
-        - "@time-provider/addon-eta"
-        - "@time-provider/addon-idle"
+        - "@solidora/time"
+        - "@solidora/time-adapter-native"
+        - "@solidora/time-adapter-dayjs"
+        - "@solidora/time-adapter-luxon"
+        - "@solidora/time-adapter-moment"
+        - "@solidora/time-adapter-moment-timezone"
+        - "@solidora/time-adapter-temporal"
+        - "@solidora/time-addon-animation-frame"
+        - "@solidora/time-addon-compat"
+        - "@solidora/time-addon-cron"
+        - "@solidora/time-addon-eta"
+        - "@solidora/time-addon-idle"
         - Not sure
     validations:
       required: true
@@ -27,7 +27,7 @@ body:
     id: version
     attributes:
       label: Package version(s)
-      placeholder: e.g. @time-provider/core@1.1.0
+      placeholder: e.g. @solidora/time@1.1.0
     validations:
       required: true
   - type: textarea

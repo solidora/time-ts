@@ -1,4 +1,4 @@
-/** Deterministic Time-Provider runtimes: fixed, manual and sequential.
+/** Deterministic @solidora/time runtimes: fixed, manual and sequential.
  * @module */
 export { AddonHelper } from "./addons/addon-helper.ts";
 export { DefaultCalendarScheme } from "./calendar/default-calendar-scheme.ts";
@@ -7,8 +7,8 @@ export type {
   DurationMilliseconds,
   EpochMilliseconds,
   MonotonicMilliseconds,
-  IDeterministicPlugin,
-  IUtcOnlyDeterministicPlugin,
+  IDeterministicAdapter,
+  IUtcOnlyDeterministicAdapter,
   IDeterministicMicrotasks,
   IDeterministicScheduler,
   IDeterministicTimers,
@@ -24,9 +24,9 @@ export type {
 export * from "./helpers/branded-types.ts";
 export { DEFAULT_MOVE_UNTIL_TIMERS_LIMIT } from "./types/types.ts";
 export {
-  BaseDeterministicPlugin,
-  BaseUtcOnlyDeterministicPlugin,
-} from "./plugins/deterministic-plugin.ts";
+  BaseDeterministicAdapter,
+  BaseUtcOnlyDeterministicAdapter,
+} from "./adapters/deterministic-adapter.ts";
 export { BaseFixedRuntime } from "./runtimes/deterministic/BaseFixedRuntime.ts";
 export { BaseManualRuntime } from "./runtimes/deterministic/BaseManualRuntime.ts";
 export { BaseSequentialRuntime } from "./runtimes/deterministic/BaseSequentialRuntime.ts";

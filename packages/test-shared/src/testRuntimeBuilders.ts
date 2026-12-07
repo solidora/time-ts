@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vite-plus/test";
-import type { ISystemPlugin, IUtcOnlySystemPlugin } from "@time-provider/core";
-import { createTimeProvider } from "@time-provider/core";
+import type { ISystemAdapter, IUtcOnlySystemAdapter } from "@solidora/time";
+import { createTimeProvider } from "@solidora/time";
 import type {
-  IDeterministicPlugin,
-  IUtcOnlyDeterministicPlugin,
-} from "@time-provider/core/deterministic";
+  IDeterministicAdapter,
+  IUtcOnlyDeterministicAdapter,
+} from "@solidora/time/deterministic";
 import {
   getBuilderFor,
   getDeterministicBuilderFor,
@@ -14,63 +14,65 @@ import {
 } from "./helpers/testHelpers.ts";
 
 export function testRuntimeBuilders<TDate>(
-  systemPlugin: ISystemPlugin<TDate> | IUtcOnlySystemPlugin<TDate>,
-  deterministicPlugin: IDeterministicPlugin<TDate> | IUtcOnlyDeterministicPlugin<TDate>,
+  systemAdapter: ISystemAdapter<TDate> | IUtcOnlySystemAdapter<TDate>,
+  deterministicAdapter: IDeterministicAdapter<TDate> | IUtcOnlyDeterministicAdapter<TDate>,
 ): void {
   describe("for", () => {
     test.each([undefined, null])(
-      "throws when forcing an undefined plugin",
+      "throws when forcing an undefined adapter",
       (undefinedValue: unknown) => {
         expect(() => {
-          createTimeProvider.for(undefinedValue as IUtcOnlySystemPlugin<Date>);
+          createTimeProvider.for(undefinedValue as IUtcOnlySystemAdapter<Date>);
         }).toThrow();
       },
     );
   });
 
   describe("system", () => {
-    testBuilder(systemPlugin.supportsLocalTime, () => getBuilderFor(systemPlugin));
-    testCreatedValue(() => getBuilderFor(systemPlugin).create());
+    testBuilder(systemAdapter.supportsLocalTime, () => getBuilderFor(systemAdapter));
+    testCreatedValue(() => getBuilderFor(systemAdapter).create());
   });
 
   describe("fixed", () => {
-    testBuilder(deterministicPlugin.supportsLocalTime, () =>
-      getDeterministicBuilderFor(deterministicPlugin).asFixed(),
+    testBuilder(deterministicAdapter.supportsLocalTime, () =>
+      getDeterministicBuilderFor(deterministicAdapter).asFixed(),
     );
     testCreatedValue(() =>
-      getDeterministicBuilderFor(deterministicPlugin)
+      getDeterministicBuilderFor(deterministicAdapter)
         .asFixed()
         .withFixedTime("2026-01-01T00:00Z")
         .create(),
     );
-    testDefaultEpochTime(() => getDeterministicBuilderFor(deterministicPlugin).asFixed().create());
+    testDefaultEpochTime(() => getDeterministicBuilderFor(deterministicAdapter).asFixed().create());
   });
 
   describe("manual", () => {
-    testBuilder(deterministicPlugin.supportsLocalTime, () =>
-      getDeterministicBuilderFor(deterministicPlugin).asManual(),
+    testBuilder(deterministicAdapter.supportsLocalTime, () =>
+      getDeterministicBuilderFor(deterministicAdapter).asManual(),
     );
     testCreatedValue(() =>
-      getDeterministicBuilderFor(deterministicPlugin)
+      getDeterministicBuilderFor(deterministicAdapter)
         .asManual()
         .withInitialTime("2026-01-01T00:00Z")
         .create(),
     );
-    testDefaultEpochTime(() => getDeterministicBuilderFor(deterministicPlugin).asManual().create());
+    testDefaultEpochTime(() =>
+      getDeterministicBuilderFor(deterministicAdapter).asManual().create(),
+    );
   });
 
   describe("sequential", () => {
-    testBuilder(deterministicPlugin.supportsLocalTime, () =>
-      getDeterministicBuilderFor(deterministicPlugin).asSequential(),
+    testBuilder(deterministicAdapter.supportsLocalTime, () =>
+      getDeterministicBuilderFor(deterministicAdapter).asSequential(),
     );
     testCreatedValue(() =>
-      getDeterministicBuilderFor(deterministicPlugin)
+      getDeterministicBuilderFor(deterministicAdapter)
         .asSequential()
         .withSequentialTime("2026-01-01T00:00Z")
         .create(),
     );
     testDefaultEpochTime(() =>
-      getDeterministicBuilderFor(deterministicPlugin).asSequential().create(),
+      getDeterministicBuilderFor(deterministicAdapter).asSequential().create(),
     );
   });
 }

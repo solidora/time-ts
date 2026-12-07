@@ -4,19 +4,19 @@
     "ignoredClones": [
       // ignore inlined signal getter similarity accros BaseRuntime and ScheduledHandle
       "dup:7128addb:2",
-      // ignore the similarity of dispose/isDisposed/[Symbol.dispose] accros time-provider/addons (compat,cron,eta)
+      // ignore the similarity of dispose/isDisposed/[Symbol.dispose] across addons (compat,cron,eta)
       "dup:30dffa00:3",
-      // ignore the similarity of dispose/isDisposed/[Symbol.dispose] accros time-provider/addons (animation-frame,eta,idle)
+      // ignore the similarity of dispose/isDisposed/[Symbol.dispose] across addons (animation-frame,eta,idle)
       "dup:a2aca506:3",
-      // ignore the similarity of dispose/isDisposed/[Symbol.dispose] accros time-provider/addons (animation-frame,idle deterministic)
+      // ignore the similarity of dispose/isDisposed/[Symbol.dispose] across addons (animation-frame,idle deterministic)
       "dup:04d78313:2",
-      // ignore the similarity of dispose/isDisposed/[Symbol.dispose] accros time-provider/addons (animation-frame,idle system)
+      // ignore the similarity of dispose/isDisposed/[Symbol.dispose] across addons (animation-frame,idle system)
       "dup:48e6c9bf:2",
       // BaseDeterministicRuntime contains code inlined for performance (every vs once)
       "dup:88f92297:2",
-      // ignore similarity of deterministic runtime initialization across plugin-moment and plugin-moment-timezone, that would require a useless additional dependency
-      "dup:a024a889:2",
-      // ignore similarity of runtime-helper across plugin-moment and plugin-moment-timezone, that would require a useless additional dependency
+      // ignore similarity of deterministic runtime initialization across adapter-moment and adapter-moment-timezone, that would require a useless additional dependency
+      "dup:e4dcd77f:2",
+      // ignore similarity of runtime-helper across adapter-moment and adapter-moment-timezone, that would require a useless additional dependency
       "dup:4317260c:2"
     ],
     "ignore": [
@@ -77,7 +77,7 @@
     { "package": "vitepress>vite", "source": "package.json" }
   ],
   "ignoreUnresolvedImports": [
-    // in plugin-dayjs, fallow mis-resolves imports of dayjs files that exist
+    // in adapter-dayjs, fallow mis-resolves imports of dayjs files that exist
     "/dayjs/plugin/**"
   ],
   "overrides": [
@@ -87,8 +87,8 @@
       "rules": { "unused-class-members": "off" }
     },
     {
-      // addons and plugins keep a default export alongside the named `addon` or `plugin` (public API)
-      "files": ["packages/{addon,plugin}-*/src/{index,deterministic}.ts"],
+      // addons and adapters keep a default export alongside the named `addon` or `adapter` (public API)
+      "files": ["packages/{addon,adapter}-*/src/{index,deterministic}.ts"],
       "rules": { "duplicate-export-aliases": "off" }
     },
     {
@@ -97,16 +97,21 @@
       "rules": { "unused-class-members": "off" }
     }
   ],
-  "publicPackages": ["@time-provider/*"],
+  "publicPackages": ["@solidora/time", "@solidora/time-*"],
   "workspaces": {
     "settings": {
       "packages/test-e2e": {
-        // test-e2e imports time-provider dependencies by paths, directly from build output and also tests typescript 5.2/5.4 floor compatibility
-        "ignoreDependencies": ["@time-provider/*", "typescript-5.2", "typescript-5.4"]
+        // test-e2e imports @solidora/time dependencies by paths, directly from build output and also tests typescript 5.2/5.4 floor compatibility
+        "ignoreDependencies": [
+          "@solidora/time",
+          "@solidora/time-*",
+          "typescript-5.2",
+          "typescript-5.4"
+        ]
       },
       "packages/test-treeshake": {
-        // test-treeshake imports time-provider dependencies by paths
-        "ignoreDependencies": ["@time-provider/*"]
+        // test-treeshake imports @solidora/time dependencies by paths
+        "ignoreDependencies": ["@solidora/time", "@solidora/time-*"]
       },
       "website": {
         // website build also generates test speed comparison against sinon and jest

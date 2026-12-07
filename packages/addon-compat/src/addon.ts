@@ -1,4 +1,4 @@
-import { AddonBuilderBase, type IAddonBuilder, type ISystemAddon } from "@time-provider/core";
+import { AddonBuilderBase, type IAddonBuilder, type ISystemAddon } from "@solidora/time";
 import { CompatRuntime } from "./compat-runtime.ts";
 import type { WithCompatApi } from "./types.ts";
 

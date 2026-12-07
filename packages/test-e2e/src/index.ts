@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
 import { createTimeProvider } from "../../core/dist/deterministic.mjs";
-import { plugin } from "../../plugin-native/dist/deterministic.mjs";
+import { adapter } from "../../adapter-native/dist/deterministic.mjs";
 import { addon as addonAnimationFrame } from "../../addon-animation-frame/dist/deterministic.mjs";
 import { addon as addonCron } from "../../addon-cron/dist/deterministic.mjs";
 import { addon as addonCompat } from "../../addon-compat/dist/deterministic.mjs";
@@ -15,7 +15,7 @@ describe("e2e", () => {
   describe("general", () => {
     test("basic assertion", async () => {
       using tp = createTimeProvider
-        .for(plugin)
+        .for(adapter)
         .use(addonCompat)
         .use(addonAnimationFrame)
         .withHostFramesRate(42)

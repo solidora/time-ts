@@ -1,34 +1,34 @@
-[![npm](https://img.shields.io/npm/v/@time-provider%2Faddon-eta.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/addon-eta)
-[![jsr](https://img.shields.io/jsr/v/@time-provider/addon-eta?cacheSeconds=43200)](https://jsr.io/@time-provider/addon-eta)
-[![jsr score](https://jsr.io/badges/@time-provider/addon-eta/score)](https://jsr.io/@time-provider/addon-eta/score)
-[![types](https://img.shields.io/npm/types/@time-provider/addon-eta?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/addon-eta?activeTab=code)
-[![Node.js ^18.18 || >=20.4](https://img.shields.io/badge/node-%5E18.18%20%7C%7C%20%3E%3D20.4-blue?logo=node.js&logoColor=white&cacheSeconds=43200)](https://github.com/jaenyf/time-provider/blob/main/package.json)
-[![Deno ~1.39.1 || >=1.43](https://img.shields.io/badge/deno-~1.39.1%20%7C%7C%20%3E%3D1.43-blue?logo=deno&logoColor=white&cacheSeconds=43200)](https://jsr.io/@time-provider/addon-eta)
-[![module ESM + CJS](https://img.shields.io/badge/module-ESM%20%2B%20CJS-blue?logo=javascript&logoColor=white&cacheSeconds=43200)](https://github.com/jaenyf/time-provider/blob/main/packages/addon-eta/package.json)
-[![CodeQL](https://img.shields.io/badge/CodeQL-enabled-blue?logo=github&cacheSeconds=43200)](https://github.com/jaenyf/time-provider)
-[![check](https://github.com/jaenyf/time-provider/actions/workflows/check.yml/badge.svg)](https://github.com/jaenyf/time-provider/actions/workflows/check.yml)
-[![codecov](https://codecov.io/gh/jaenyf/time-provider/graph/badge.svg)](https://codecov.io/gh/jaenyf/time-provider)
-[![socket](https://badge.socket.dev/npm/package/@time-provider/addon-eta/latest)](https://socket.dev/npm/package/@time-provider/addon-eta)
-[![npm downloads](https://img.shields.io/npm/dm/@time-provider/addon-eta?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/addon-eta)
-[![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@time-provider/addon-eta?activeTab=dependencies)
-[![unpacked-size](https://img.shields.io/npm/unpacked-size/@time-provider/addon-eta?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-eta)
-[![minified size](https://img.shields.io/bundlejs/size/@time-provider/addon-eta?cacheSeconds=43200)](https://bundlejs.com/?q=%40time-provider%2Faddon-eta)
+[![npm](https://img.shields.io/npm/v/@solidora%2Ftime-addon-eta.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-eta)
+[![jsr](https://img.shields.io/jsr/v/@solidora/time-addon-eta?cacheSeconds=43200)](https://jsr.io/@solidora/time-addon-eta)
+[![jsr score](https://jsr.io/badges/@solidora/time-addon-eta/score)](https://jsr.io/@solidora/time-addon-eta/score)
+[![types](https://img.shields.io/npm/types/@solidora/time-addon-eta?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-eta?activeTab=code)
+[![Node.js ^18.18 || >=20.4](https://img.shields.io/badge/node-%5E18.18%20%7C%7C%20%3E%3D20.4-blue?logo=node.js&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/package.json)
+[![Deno ~1.39.1 || >=1.43](https://img.shields.io/badge/deno-~1.39.1%20%7C%7C%20%3E%3D1.43-blue?logo=deno&logoColor=white&cacheSeconds=43200)](https://jsr.io/@solidora/time-addon-eta)
+[![module ESM + CJS](https://img.shields.io/badge/module-ESM%20%2B%20CJS-blue?logo=javascript&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/addon-eta/package.json)
+[![CodeQL](https://img.shields.io/badge/CodeQL-enabled-blue?logo=github&cacheSeconds=43200)](https://github.com/solidora/time-ts)
+[![check](https://github.com/solidora/time-ts/actions/workflows/check.yml/badge.svg)](https://github.com/solidora/time-ts/actions/workflows/check.yml)
+[![codecov](https://codecov.io/gh/solidora/time-ts/graph/badge.svg)](https://codecov.io/gh/solidora/time-ts)
+[![socket](https://badge.socket.dev/npm/package/@solidora/time-addon-eta/latest)](https://socket.dev/npm/package/@solidora/time-addon-eta)
+[![npm downloads](https://img.shields.io/npm/dm/@solidora/time-addon-eta?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-eta)
+[![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-eta?activeTab=dependencies)
+[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-addon-eta?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-addon-eta)
+[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-addon-eta?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-addon-eta)
 [![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
-[![license](https://img.shields.io/npm/l/@time-provider/addon-eta?cacheSeconds=43200)](https://github.com/jaenyf/time-provider/blob/main/LICENSE)
+[![license](https://img.shields.io/npm/l/@solidora/time-addon-eta?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
-# [Time-Provider ~ ETA Addon](https://github.com/jaenyf/time-provider)
+# [@solidora/time ~ ETA Addon](https://github.com/solidora/time-ts)
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://jaenyf.github.io/time-provider/logo-with-line-dark.svg">
-    <img alt="Time-Provider" src="https://jaenyf.github.io/time-provider/logo-with-line-light.svg" width="172">
+    <source media="(prefers-color-scheme: dark)" srcset="https://solidora.github.io/time-ts/logo-with-line-dark.svg">
+    <img alt="@solidora/time" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
   </picture>
 </p>
 
 ## Description
 
 This is the ETA (estimated time of arrival) addon for
-[Time-Provider](https://www.npmjs.com/package/@time-provider/core). Extends the library with an
+[`@solidora/time`](https://www.npmjs.com/package/@solidora/time). Extends the library with an
 `.eta` facade that periodically reports progress and a projected completion time for a long-running task.
 
 Three mutually exclusive ways to start a schedule:
@@ -47,24 +47,24 @@ notification by itself. Notifications are delivered strictly on the configured i
 (`withNotificationInterval`, defaulting to 1000ms), decoupling how often progress is reported from
 how often a consumer is notified.
 
-Just like the plugin packages, this addon is tree-shakable.  
+Just like the adapter packages, this addon is tree-shakable.  
 It is split into a default (system/real-time) entry point and a deterministic one, so each import
 pulls in only the code it needs:
 
-- `@time-provider/addon-eta` - for a **system** (real time) Time-Provider created via
-  `@time-provider/core`. Notifications run on real native timers.
-- `@time-provider/addon-eta/deterministic` - for a **deterministic** Time-Provider
-  (fixed/manual/sequential) created via `@time-provider/core/deterministic`. Notifications run
+- `@solidora/time-addon-eta` - for a **system** (real time) time provider created via
+  `@solidora/time`. Notifications run on real native timers.
+- `@solidora/time-addon-eta/deterministic` - for a **deterministic** `@solidora/time`
+  (fixed/manual/sequential) created via `@solidora/time/deterministic`. Notifications run
   against that runtime's own simulated clock.
 
 ## Usage
 
 ```ts
-import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
-import { addon } from "@time-provider/addon-eta";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
+import { addon } from "@solidora/time-addon-eta";
 
-const timeProvider = createTimeProvider.for(plugin).use(addon).create();
+const timeProvider = createTimeProvider.for(adapter).use(addon).create();
 
 const tracker = timeProvider.eta
   .estimate()

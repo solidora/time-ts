@@ -3,14 +3,14 @@
 Always returns the same instant, no matter how many times you read it, and
 never advances — so a timer callback registered against it is
 never due, regardless of its delay. Built from
-`@time-provider/core/deterministic` — see [Mental Model](/guide/mental-model).
+`@solidora/time/deterministic` — see [Mental Model](/guide/mental-model).
 
 ```ts
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
 
 const timeProvider = createTimeProvider
-  .for(plugin)
+  .for(adapter)
   .asFixed()
   .withFixedTime("2026-01-01T00:00:00.000Z")
   .create();

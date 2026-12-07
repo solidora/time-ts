@@ -7,8 +7,10 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "paths": {
-      "@time-provider/*/deterministic": ["./packages/*/src/deterministic"],
-      "@time-provider/*": ["./packages/*/src"]
+      "@solidora/time/deterministic": ["./packages/core/src/deterministic"],
+      "@solidora/time": ["./packages/core/src"],
+      "@solidora/time-*/deterministic": ["./packages/*/src/deterministic"],
+      "@solidora/time-*": ["./packages/*/src"]
     }
   },
   "include": ["*.ts", "scripts/**/*.ts", "tools/**/*.ts", "website/scripts/**/*.ts"]

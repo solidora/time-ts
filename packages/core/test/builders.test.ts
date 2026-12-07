@@ -4,88 +4,88 @@ import {
   type IAddon,
   type IAddonBuilder,
   type ISystemAddon,
-  type ISystemPlugin,
-  type IUtcOnlySystemPlugin,
-} from "@time-provider/core";
+  type ISystemAdapter,
+  type IUtcOnlySystemAdapter,
+} from "@solidora/time";
 import {
   createTimeProvider as createDeterministicTimeProvider,
-  type IDeterministicPlugin,
+  type IDeterministicAdapter,
   type IDeterministicPluggedRuntimeBuilder,
   type IDeterministicAddon,
-} from "@time-provider/core/deterministic";
+} from "@solidora/time/deterministic";
 
-function fakeSystemPlugin(): IUtcOnlySystemPlugin<unknown> {
+function fakeSystemAdapter(): IUtcOnlySystemAdapter<unknown> {
   return {
     supportsLocalTime: false,
     createSystemRuntime: () =>
-      ({}) as ReturnType<IUtcOnlySystemPlugin<unknown>["createSystemRuntime"]>,
+      ({}) as ReturnType<IUtcOnlySystemAdapter<unknown>["createSystemRuntime"]>,
   };
 }
 
-function fakeTimezoneCapturingSystemPlugin(): {
-  plugin: ISystemPlugin<unknown>;
+function fakeTimezoneCapturingSystemAdapter(): {
+  adapter: ISystemAdapter<unknown>;
   getLastTimezone: () => string | undefined;
 } {
   let lastTimezone: string | undefined;
-  const plugin: ISystemPlugin<unknown> = {
+  const adapter: ISystemAdapter<unknown> = {
     supportsLocalTime: true,
     createSystemRuntime: (timezone) => {
       lastTimezone = timezone;
-      return {} as ReturnType<ISystemPlugin<unknown>["createSystemRuntime"]>;
+      return {} as ReturnType<ISystemAdapter<unknown>["createSystemRuntime"]>;
     },
   };
-  return { plugin, getLastTimezone: () => lastTimezone };
+  return { adapter, getLastTimezone: () => lastTimezone };
 }
 
-function fakeTimezoneCapturingDeterministicPlugin(): {
-  plugin: IDeterministicPlugin<unknown>;
+function fakeTimezoneCapturingDeterministicAdapter(): {
+  adapter: IDeterministicAdapter<unknown>;
   getLastTimezone: () => string | undefined;
 } {
   let lastTimezone: string | undefined;
-  type Plugin = IDeterministicPlugin<unknown>;
-  const plugin: Plugin = {
+  type Adapter = IDeterministicAdapter<unknown>;
+  const adapter: Adapter = {
     supportsLocalTime: true,
     createManualRuntime: (timezone) => {
       lastTimezone = timezone;
-      return {} as ReturnType<Plugin["createManualRuntime"]>;
+      return {} as ReturnType<Adapter["createManualRuntime"]>;
     },
     createFixedRuntime: (timezone) => {
       lastTimezone = timezone;
-      return {} as ReturnType<Plugin["createFixedRuntime"]>;
+      return {} as ReturnType<Adapter["createFixedRuntime"]>;
     },
     createSequentialRuntime: (timezone) => {
       lastTimezone = timezone;
-      return {} as ReturnType<Plugin["createSequentialRuntime"]>;
+      return {} as ReturnType<Adapter["createSequentialRuntime"]>;
     },
   };
-  return { plugin, getLastTimezone: () => lastTimezone };
+  return { adapter, getLastTimezone: () => lastTimezone };
 }
 
-function fakeSequentialTimesCapturingDeterministicPlugin(): {
-  plugin: IDeterministicPlugin<unknown>;
+function fakeSequentialTimesCapturingDeterministicAdapter(): {
+  adapter: IDeterministicAdapter<unknown>;
   getLastSequentialTimes: () => readonly unknown[] | undefined;
 } {
   let lastSequentialTimes: readonly unknown[] | undefined;
-  type Plugin = IDeterministicPlugin<unknown>;
-  const plugin: Plugin = {
+  type Adapter = IDeterministicAdapter<unknown>;
+  const adapter: Adapter = {
     supportsLocalTime: true,
-    createManualRuntime: () => ({}) as ReturnType<Plugin["createManualRuntime"]>,
-    createFixedRuntime: () => ({}) as ReturnType<Plugin["createFixedRuntime"]>,
+    createManualRuntime: () => ({}) as ReturnType<Adapter["createManualRuntime"]>,
+    createFixedRuntime: () => ({}) as ReturnType<Adapter["createFixedRuntime"]>,
     createSequentialRuntime: (_timezone, sequentialTimes) => {
       lastSequentialTimes = sequentialTimes;
-      return {} as ReturnType<Plugin["createSequentialRuntime"]>;
+      return {} as ReturnType<Adapter["createSequentialRuntime"]>;
     },
   };
-  return { plugin, getLastSequentialTimes: () => lastSequentialTimes };
+  return { adapter, getLastSequentialTimes: () => lastSequentialTimes };
 }
 
-function fakeDeterministicPlugin(): IDeterministicPlugin<unknown> {
-  type Plugin = IDeterministicPlugin<unknown>;
+function fakeDeterministicAdapter(): IDeterministicAdapter<unknown> {
+  type Adapter = IDeterministicAdapter<unknown>;
   return {
     supportsLocalTime: true,
-    createManualRuntime: () => ({}) as ReturnType<Plugin["createManualRuntime"]>,
-    createFixedRuntime: () => ({}) as ReturnType<Plugin["createFixedRuntime"]>,
-    createSequentialRuntime: () => ({}) as ReturnType<Plugin["createSequentialRuntime"]>,
+    createManualRuntime: () => ({}) as ReturnType<Adapter["createManualRuntime"]>,
+    createFixedRuntime: () => ({}) as ReturnType<Adapter["createFixedRuntime"]>,
+    createSequentialRuntime: () => ({}) as ReturnType<Adapter["createSequentialRuntime"]>,
   };
 }
 
@@ -147,15 +147,15 @@ function fakeAddonBuilderWithBuilderExtra(): IAddonBuilder<
 
 describe("RuntimeBuilder", () => {
   describe("for", () => {
-    test.each([undefined, null])("throws a descriptive error for %s plugin", (undefinedValue) => {
+    test.each([undefined, null])("throws a descriptive error for %s adapter", (undefinedValue) => {
       expect(() => {
-        createTimeProvider.for(undefinedValue as unknown as IUtcOnlySystemPlugin<unknown>);
-      }).toThrow("The given plugin is not defined");
+        createTimeProvider.for(undefinedValue as unknown as IUtcOnlySystemAdapter<unknown>);
+      }).toThrow("The given adapter is not defined");
     });
 
     test("uses the given timezone by default, not the host's", () => {
-      const { plugin, getLastTimezone } = fakeTimezoneCapturingSystemPlugin();
-      createTimeProvider.for(plugin).create();
+      const { adapter, getLastTimezone } = fakeTimezoneCapturingSystemAdapter();
+      createTimeProvider.for(adapter).create();
       expect(getLastTimezone()).toBe("Etc/UTC");
     });
   });
@@ -165,29 +165,29 @@ describe("SystemPluggedRuntimeBuilder", () => {
   describe("use", () => {
     test("does not build the addon yet - create() is deferred to the runtime-builder's own create()", () => {
       const { factory, calls } = fakeAddonBuilder();
-      createTimeProvider.for(fakeSystemPlugin()).use(factory);
+      createTimeProvider.for(fakeSystemAdapter()).use(factory);
       expect(calls.create).toBe(0);
     });
 
     test("returns the builder, for chaining", () => {
-      const builder = createTimeProvider.for(fakeSystemPlugin());
+      const builder = createTimeProvider.for(fakeSystemAdapter());
       expect(builder.use(fakeAddonBuilder().factory)).toBe(builder);
     });
 
     test("throws instead of silently shadowing an existing builder method", () => {
-      const builder = createTimeProvider.for(fakeSystemPlugin());
+      const builder = createTimeProvider.for(fakeSystemAdapter());
       expect(() => builder.use(fakeCollidingAddonBuilder("withTimezone"))).toThrow(/collides/);
     });
 
     test("composes with a second, different addon-builder - not a false collision on create", () => {
-      const builder = createTimeProvider.for(fakeSystemPlugin());
+      const builder = createTimeProvider.for(fakeSystemAdapter());
       expect(() =>
         builder.use(fakeAddonBuilder().factory).use(fakeAddonBuilder().factory),
       ).not.toThrow();
     });
 
     test("using the same addon-builder factory a second time doesn't falsely collide either", () => {
-      const builder = createTimeProvider.for(fakeSystemPlugin());
+      const builder = createTimeProvider.for(fakeSystemAdapter());
       const { factory } = fakeAddonBuilder();
       expect(() => builder.use(factory).use(factory)).not.toThrow();
     });
@@ -198,7 +198,7 @@ describe("SystemPluggedRuntimeBuilder", () => {
       // runtime, and `.use()` infers them from the factory's return type so they land on its
       // type too. No cast here: that this line compiles is half of what the test asserts.
       const builder = createTimeProvider
-        .for(fakeSystemPlugin())
+        .for(fakeSystemAdapter())
         .use(fakeAddonBuilderWithBuilderExtra);
       expect(builder.withExtra()).toBe("extra-value");
     });
@@ -208,7 +208,7 @@ describe("SystemPluggedRuntimeBuilder", () => {
       // addon-builder must not leak onto a chain composed with a different one, where calling it
       // would throw. `withExtra` was previously declared by module augmentation, which is
       // program-global and put it on every builder in the program.
-      const builder = createTimeProvider.for(fakeSystemPlugin()).use(fakeAddonBuilder().factory);
+      const builder = createTimeProvider.for(fakeSystemAdapter()).use(fakeAddonBuilder().factory);
       // @ts-expect-error - withExtra belongs to fakeAddonBuilderWithBuilderExtra, not this chain.
       expect(() => builder.withExtra()).toThrow();
     });
@@ -217,21 +217,21 @@ describe("SystemPluggedRuntimeBuilder", () => {
   describe("create", () => {
     test("builds and applies every used addon to the created runtime", () => {
       const { factory, calls } = fakeAddonBuilder();
-      createTimeProvider.for(fakeSystemPlugin()).use(factory).create();
+      createTimeProvider.for(fakeSystemAdapter()).use(factory).create();
       expect(calls.create).toBe(1);
       expect(calls.applyToRuntime).toBe(1);
     });
 
     test("never builds an addon that was never used", () => {
       const { calls } = fakeAddonBuilder();
-      createTimeProvider.for(fakeSystemPlugin()).create();
+      createTimeProvider.for(fakeSystemAdapter()).create();
       expect(calls.create).toBe(0);
     });
 
     test("applies every used addon when two different addon-builders are composed", () => {
       const { factory: factoryA, calls: callsA } = fakeAddonBuilder();
       const { factory: factoryB, calls: callsB } = fakeAddonBuilder();
-      createTimeProvider.for(fakeSystemPlugin()).use(factoryA).use(factoryB).create();
+      createTimeProvider.for(fakeSystemAdapter()).use(factoryA).use(factoryB).create();
       expect(callsA.applyToRuntime).toBe(1);
       expect(callsB.applyToRuntime).toBe(1);
     });
@@ -240,9 +240,9 @@ describe("SystemPluggedRuntimeBuilder", () => {
       // Type-only regression check (enforced by `vp check`'s typecheck, not this test's runtime
       // assertions): PublicAddonSurface must strip .runtime/.applyToRuntime - added via
       // IWithRuntime, not IAddon itself - along with .dispose/.isDisposed, or they leak onto
-      // every composed Time-Provider's public type.
+      // every composed time provider's public type.
       const provider = createTimeProvider
-        .for(fakeSystemPlugin())
+        .for(fakeSystemAdapter())
         .use(fakeAddonBuilder().factory)
         .create();
       // @ts-expect-error - .runtime is addon-only; it must not be part of the composed type.
@@ -258,8 +258,8 @@ describe("SystemPluggedRuntimeBuilder", () => {
 describe("DeterministicRuntimeBuilder", () => {
   describe("for", () => {
     test("uses the given timezone by default, not the host's", () => {
-      const { plugin, getLastTimezone } = fakeTimezoneCapturingDeterministicPlugin();
-      createDeterministicTimeProvider.for(plugin).asFixed().create();
+      const { adapter, getLastTimezone } = fakeTimezoneCapturingDeterministicAdapter();
+      createDeterministicTimeProvider.for(adapter).asFixed().create();
       expect(getLastTimezone()).toBe("Etc/UTC");
     });
   });
@@ -268,15 +268,16 @@ describe("DeterministicRuntimeBuilder", () => {
 describe("DeterministicPluggedRuntimeBuilder", () => {
   describe("asManual().withMoveUntilTimersLimit", () => {
     test("accepts the smallest limit, 1", () => {
-      const builder = createDeterministicTimeProvider.for(fakeDeterministicPlugin()).asManual();
+      const builder = createDeterministicTimeProvider.for(fakeDeterministicAdapter()).asManual();
       expect(() => builder.withMoveUntilTimersLimit(1)).not.toThrow();
     });
   });
 
   describe("asSequential().create()", () => {
     test("defaults to a single epoch-0 entry when withSequentialTime was never called", () => {
-      const { plugin, getLastSequentialTimes } = fakeSequentialTimesCapturingDeterministicPlugin();
-      createDeterministicTimeProvider.for(plugin).asSequential().create();
+      const { adapter, getLastSequentialTimes } =
+        fakeSequentialTimesCapturingDeterministicAdapter();
+      createDeterministicTimeProvider.for(adapter).asSequential().create();
       expect(getLastSequentialTimes()).toEqual([{ time: 0 }]);
     });
   });
@@ -284,43 +285,43 @@ describe("DeterministicPluggedRuntimeBuilder", () => {
   describe("use", () => {
     test("does not build the addon yet - create() is deferred to the strategy builder's own create()", () => {
       const { factory, calls } = fakeAddonBuilder();
-      createDeterministicTimeProvider.for(fakeDeterministicPlugin()).use(factory);
+      createDeterministicTimeProvider.for(fakeDeterministicAdapter()).use(factory);
       expect(calls.create).toBe(0);
     });
 
     test("returns the builder, for chaining", () => {
-      const builder = createDeterministicTimeProvider.for(fakeDeterministicPlugin());
+      const builder = createDeterministicTimeProvider.for(fakeDeterministicAdapter());
       expect(builder.use(fakeAddonBuilder().factory)).toBe(builder);
     });
 
     test("throws instead of silently shadowing an existing builder method", () => {
-      const builder = createDeterministicTimeProvider.for(fakeDeterministicPlugin());
+      const builder = createDeterministicTimeProvider.for(fakeDeterministicAdapter());
       expect(() => builder.use(fakeCollidingAddonBuilder("asManual"))).toThrow(/collides/);
     });
 
     test("composes with a second, different addon-builder - not a false collision on create", () => {
-      const builder = createDeterministicTimeProvider.for(fakeDeterministicPlugin());
+      const builder = createDeterministicTimeProvider.for(fakeDeterministicAdapter());
       expect(() =>
         builder.use(fakeAddonBuilder().factory).use(fakeAddonBuilder().factory),
       ).not.toThrow();
     });
 
     test("using the same addon-builder factory a second time doesn't falsely collide either", () => {
-      const builder = createDeterministicTimeProvider.for(fakeDeterministicPlugin());
+      const builder = createDeterministicTimeProvider.for(fakeDeterministicAdapter());
       const { factory } = fakeAddonBuilder();
       expect(() => builder.use(factory).use(factory)).not.toThrow();
     });
 
     test("splices an addon-builder's own extra builder-chain method onto the builder", () => {
       const builder = createDeterministicTimeProvider
-        .for(fakeDeterministicPlugin())
+        .for(fakeDeterministicAdapter())
         .use(fakeAddonBuilderWithBuilderExtra);
       expect(builder.withExtra()).toBe("extra-value");
     });
 
     test("doesn't surface a builder extra on a chain that never used that addon", () => {
       const builder = createDeterministicTimeProvider
-        .for(fakeDeterministicPlugin())
+        .for(fakeDeterministicAdapter())
         .use(fakeAddonBuilder().factory);
       // @ts-expect-error - withExtra belongs to fakeAddonBuilderWithBuilderExtra, not this chain.
       expect(() => builder.withExtra()).toThrow();
@@ -343,7 +344,7 @@ describe("DeterministicPluggedRuntimeBuilder", () => {
   ] as const)("%s().create()", (_name, create) => {
     test("builds and applies every used addon to the created runtime", () => {
       const { factory, calls } = fakeAddonBuilder();
-      const builder = createDeterministicTimeProvider.for(fakeDeterministicPlugin()).use(factory);
+      const builder = createDeterministicTimeProvider.for(fakeDeterministicAdapter()).use(factory);
       create(builder);
       expect(calls.create).toBe(1);
       expect(calls.applyToRuntime).toBe(1);
@@ -351,7 +352,7 @@ describe("DeterministicPluggedRuntimeBuilder", () => {
 
     test("never builds an addon that was never used", () => {
       const { calls } = fakeAddonBuilder();
-      const builder = createDeterministicTimeProvider.for(fakeDeterministicPlugin());
+      const builder = createDeterministicTimeProvider.for(fakeDeterministicAdapter());
       create(builder);
       expect(calls.create).toBe(0);
     });
@@ -360,7 +361,7 @@ describe("DeterministicPluggedRuntimeBuilder", () => {
       const { factory: factoryA, calls: callsA } = fakeAddonBuilder();
       const { factory: factoryB, calls: callsB } = fakeAddonBuilder();
       const builder = createDeterministicTimeProvider
-        .for(fakeDeterministicPlugin())
+        .for(fakeDeterministicAdapter())
         .use(factoryA)
         .use(factoryB);
       create(builder);
@@ -371,7 +372,7 @@ describe("DeterministicPluggedRuntimeBuilder", () => {
     test("the composed provider's type excludes addon-only lifecycle members", () => {
       // Same regression as the system builder's - see that test for why.
       const builder = createDeterministicTimeProvider
-        .for(fakeDeterministicPlugin())
+        .for(fakeDeterministicAdapter())
         .use(fakeAddonBuilder().factory);
       const provider = create(builder);
       // @ts-expect-error - .runtime is addon-only; it must not be part of the composed type.

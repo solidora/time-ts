@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
-import type { IAddon, IRuntime } from "@time-provider/core";
+import type { IAddon, IRuntime } from "@solidora/time";
 import { addon as addonBuilderFactory } from "../src/index.ts";
 import "./polyfills.ts";
 
@@ -13,7 +13,7 @@ type FakeRuntime = IRuntime<unknown> & {
 
 /*
  * applyToRuntime only touches what it's documented to (define `.idle`), so a minimal object
- * satisfies it for a focused unit test without needing a real plugin/runtime - the cast is safe
+ * satisfies it for a focused unit test without needing a real adapter/runtime - the cast is safe
  * because these tests never exercise anything else on the fake runtime.
  */
 function fakeSystemRuntime(): FakeRuntime {

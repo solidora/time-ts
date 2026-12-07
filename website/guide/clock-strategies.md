@@ -3,8 +3,8 @@
 Every strategy produces the same `ITimeProvider<TDate>` shape — only how
 `clock.utcNow()`/`clock.localNow()` computes "now", and whether the
 provider's timers fire synchronously, changes. System comes from
-`createTimeProvider.for(plugin)` in `@time-provider/core`; Fixed, Manual,
-and Sequential come from the same call in `@time-provider/core/deterministic`
+`createTimeProvider.for(adapter)` in `@solidora/time`; Fixed, Manual,
+and Sequential come from the same call in `@solidora/time/deterministic`
 — see [Mental Model](/guide/mental-model) for why they're split.
 
 | Strategy                              | "now" comes from                      | Timers fire                                      | Typical use                            |
@@ -16,21 +16,21 @@ and Sequential come from the same call in `@time-provider/core/deterministic`
 
 ```ts
 // production
-import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
 
-createTimeProvider.for(plugin).create(); // system (the only strategy this entry point builds)
+createTimeProvider.for(adapter).create(); // system (the only strategy this entry point builds)
 ```
 
 ```ts
 // tests
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
 
-createTimeProvider.for(plugin).asFixed().withFixedTime("2026-01-01T00:00Z").create();
-createTimeProvider.for(plugin).asManual().withInitialTime("2026-01-01T00:00Z").create();
+createTimeProvider.for(adapter).asFixed().withFixedTime("2026-01-01T00:00Z").create();
+createTimeProvider.for(adapter).asManual().withInitialTime("2026-01-01T00:00Z").create();
 createTimeProvider
-  .for(plugin)
+  .for(adapter)
   .asSequential()
   .withSequentialTime("2026-01-01T00:01Z")
   .withSequentialTime("2026-01-01T00:02Z")
@@ -39,7 +39,7 @@ createTimeProvider
 
 Every builder (including the system one) accepts `.withTimezone(tz)` /
 `.withHostTimezone()` / `.withDefaultTimezone()` before `.create()`, for
-plugins whose date library supports real local time — see
+adapters whose date library supports real local time — see
 [Timezones & Local Time](/guide/timezones).
 
 Play with each strategy interactively in the [Playground](/playground).

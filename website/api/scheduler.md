@@ -53,10 +53,10 @@ with a delay of `0`.
 _Note: to clear a timer, call `dispose` on the `IScheduledHandle` returned by the corresponding timer method._
 
 `IScheduledHandle` has the same `dispose()`, `[Symbol.dispose]()`,
-`isDisposed` and `signal` members as the [Time-Provider](/api/time-provider).
+`isDisposed` and `signal` members as the [`@solidora/time`](/api/time-provider).
 Its `signal` aborts when the timer is cleared, and aborting
 `options.signal` clears it. `IDurationSpec` and `IScheduledHandle` are
-exported from `@time-provider/core`; `ITimerOptions` is not.
+exported from `@solidora/time`; `ITimerOptions` is not.
 
 **When each callback actually runs depends on the clock strategy backing
 it** — see [Deterministic Timers](/guide/timers) for the full
@@ -75,7 +75,7 @@ handle.dispose(); // no-op if already fired/cleared
 
 ## Deterministic timers
 
-On a fixed, manual or sequential Time-Provider, `scheduler` is an
+On a fixed, manual or sequential time provider, `scheduler` is an
 `IDeterministicScheduler`: `scheduler.timers` also reports what is pending,
 and `scheduler.microtasks` is an [`IDeterministicMicrotasks`](/api/microtasks).
 
@@ -96,7 +96,7 @@ interface IDeterministicTimers extends ITimers {
 ```
 
 Animation frames and idle callbacks are left out. `IDeterministicScheduler`
-and `IDeterministicTimers` are exported from `@time-provider/core/deterministic`. See
+and `IDeterministicTimers` are exported from `@solidora/time/deterministic`. See
 [Moving the Clock](/guide/moving-the-clock#stepping-through-timers).
 
 ## Recurring
@@ -126,7 +126,7 @@ the very first run. Every run after that is scheduled from `callback`'s own retu
 
 `scheduler` is where everything that schedules a callback to run later sits,
 so the addons that schedule extend this facet rather than the root of the
-Time-Provider. Each one hands back the same `IScheduledHandle` the
+time provider. Each one hands back the same `IScheduledHandle` the
 primitives above do, so one `dispose()` story covers all of them:
 
 - `scheduler.timers` - the primitives above.

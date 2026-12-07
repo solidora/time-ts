@@ -2,7 +2,7 @@ import type { ITimerAdapter } from "./ITimerAdapter.ts";
 import * as headKit from "./kit.ts";
 import { BASELINE_SUFFIX, type TimeProviderKit } from "../baseline.ts";
 import { AdvanceDelayQueue } from "./AdvanceDelayQueue.ts";
-import type { EpochMilliseconds, IDurationSpec } from "@time-provider/core";
+import type { EpochMilliseconds, IDurationSpec } from "@solidora/time";
 import * as mimic from "./mimic.ts";
 
 // Read once: the bench module runner turns every imported-name use into a counted getter call.
@@ -63,9 +63,9 @@ export class TimeProviderManualAdapter implements ITimerAdapter {
 
   setup(): void {
     this.#delays.reset();
-    const { createTimeProvider, plugin, idleAddon, animationFrameAddon, cronAddon } = this.#kit;
+    const { createTimeProvider, adapter, idleAddon, animationFrameAddon, cronAddon } = this.#kit;
     this.#runtime = createTimeProvider
-      .for(plugin)
+      .for(adapter)
       .use(idleAddon)
       .use(animationFrameAddon)
       .use(cronAddon)
@@ -78,9 +78,9 @@ export class TimeProviderManualAdapter implements ITimerAdapter {
     this.#runtime.dispose();
   }
   createAndDispose(): void {
-    const { createTimeProvider, plugin, idleAddon, animationFrameAddon } = this.#kit;
+    const { createTimeProvider, adapter, idleAddon, animationFrameAddon } = this.#kit;
     createTimeProvider
-      .for(plugin)
+      .for(adapter)
       .use(idleAddon)
       .use(animationFrameAddon)
       .asManual()
@@ -188,7 +188,7 @@ export class TimeProviderManualAdapter implements ITimerAdapter {
   wait(delayMs: number): Promise<void> {
     return this.#runtime.scheduler.timers.wait({ milliseconds: delayMs });
   }
-  // Time-Provider has no async move, so this loops the way user code has to.
+  // @solidora/time has no async move, so this loops the way user code has to.
   runAllAsync(): Promise<void> {
     const { scheduler, clock } = this.#runtime;
     return runAllAsync(

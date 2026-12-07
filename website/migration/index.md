@@ -4,15 +4,15 @@ aside: false
 
 # 1. Swap the Globals
 
-Moving a codebase onto Time-Provider takes three steps, and you can ship after
+Moving a codebase onto `@solidora/time` takes three steps, and you can ship after
 each one:
 
 1. **Swap the globals**: prefix `setTimeout`, `performance.now()` and friends
    with `timeProvider.compat.`, arguments unchanged.
-2. **[Use the Time-Provider API](/migration/time-provider-api)**: rewrite each
+2. **[Use the time provider API](/migration/time-provider-api)**: rewrite each
    compat call, and each `Date.now()`, to the library's own API.
-3. **[Inject the Time-Provider](/migration/injection)**: have your code receive
-   the Time-Provider, so a test can hand it a clock it controls.
+3. **[Inject the time provider](/migration/injection)**: have your code receive
+   the time provider, so a test can hand it a clock it controls.
 
 ## Find the call sites
 
@@ -20,22 +20,22 @@ each one:
 grep -rnE "\b(set|clear)(Timeout|Interval)\(|queueMicrotask\(|(request|cancel)(AnimationFrame|IdleCallback)\(|performance\.|Date\.now\(|new Date\(\)" src
 ```
 
-## Create one Time-Provider
+## Create one time provider
 
 ```bash
-npm install @time-provider/core @time-provider/plugin-native @time-provider/addon-compat
+npm install @solidora/time @solidora/time-adapter-native @solidora/time-addon-compat
 ```
 
 ```ts
 // time-provider.ts
-import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
-import { addon } from "@time-provider/addon-compat";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
+import { addon } from "@solidora/time-addon-compat";
 
-export const timeProvider = createTimeProvider.for(plugin).use(addon).create();
+export const timeProvider = createTimeProvider.for(adapter).use(addon).create();
 ```
 
-Pick the [plugin](/plugins/) matching the date library you already use.
+Pick the [adapter](/adapters/) matching the date library you already use.
 
 ## Prefix the calls
 
@@ -90,7 +90,7 @@ Everything the [compat addon](/addons/compat) covers:
   Pass it to the matching `clear*` or `cancel*` as before.
 - Compose the compat addon before `addon-animation-frame` and `addon-idle`,
   or their methods are missing from `.compat`.
-- `Date` has no compat equivalent. Each plugin returns its own date type (a
+- `Date` has no compat equivalent. Each adapter returns its own date type (a
   `Date`, a Day.js object, a Luxon `DateTime`...), so dates move straight to
   the clock in [step 2](/migration/time-provider-api#dates).
 

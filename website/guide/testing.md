@@ -1,4 +1,4 @@
-# Testing With Time-Provider
+# Testing With @solidora/time
 
 The pattern across all four strategies: production code depends on
 `ITimeProvider<TDate>` (or the narrower `IClock`/`IConverter`/`ITimers`
@@ -19,11 +19,11 @@ class RetryJob {
 }
 
 // test
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
 
 const timeProvider = createTimeProvider
-  .for(plugin)
+  .for(adapter)
   .asManual()
   .withInitialTime("2026-01-01T00:00:00.000Z")
   .create();

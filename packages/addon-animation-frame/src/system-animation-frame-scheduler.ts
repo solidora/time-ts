@@ -1,4 +1,4 @@
-import { AddonBase, type IScheduledHandle, type IRuntime } from "@time-provider/core";
+import { AddonBase, type IScheduledHandle, type IRuntime } from "@solidora/time";
 import type { AnimationFrameCallback, IAnimationFrameScheduler } from "./types.ts";
 import { applyAnimationFrameApi } from "./animation-frame-api.ts";
 

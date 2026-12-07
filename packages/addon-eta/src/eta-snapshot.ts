@@ -5,8 +5,8 @@ import type {
   IStagedEtaProgressSnapshot,
 } from "./types.ts";
 import type { IRateEstimator } from "./rate-estimator.ts";
-import type { DurationMilliseconds, EpochMilliseconds } from "@time-provider/core";
-import { epochArithmetic } from "@time-provider/core";
+import type { DurationMilliseconds, EpochMilliseconds } from "@solidora/time";
+import { epochArithmetic } from "@solidora/time";
 
 class Lazy<T> {
   #compute: () => T;

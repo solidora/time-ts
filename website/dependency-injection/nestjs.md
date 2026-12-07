@@ -1,17 +1,17 @@
 # With NestJS
 
-This example registers the Time-Provider as a singleton with NestJS, through a
+This example registers the time provider as a singleton with NestJS, through a
 factory provider.
 
-You may want to dispose the Time-Provider when the container shuts down, so
+You may want to dispose the time provider when the container shuts down, so
 its pending timers do not run once shutdown has started. Nest does not call
 `dispose()` on a factory's value, so the module does it in `onModuleDestroy()`,
 which runs on `app.close()`.
 
 ```ts
 import { Inject, Injectable, Module, type OnModuleDestroy } from "@nestjs/common";
-import { createTimeProvider, type IUtcOnlyTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { createTimeProvider, type IUtcOnlyTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
 
 export const TIME_PROVIDER = Symbol("TimeProvider");
 
@@ -23,7 +23,7 @@ export class ReminderService {
 
 @Module({
   providers: [
-    { provide: TIME_PROVIDER, useFactory: () => createTimeProvider.for(plugin).create() },
+    { provide: TIME_PROVIDER, useFactory: () => createTimeProvider.for(adapter).create() },
     ReminderService,
   ],
 })

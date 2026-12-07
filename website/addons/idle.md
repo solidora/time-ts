@@ -1,17 +1,17 @@
 # Idle Callbacks
 
-[`@time-provider/addon-idle`](https://www.npmjs.com/package/@time-provider/addon-idle)
+[`@solidora/time-addon-idle`](https://www.npmjs.com/package/@solidora/time-addon-idle)
 adds a `scheduler.idle` facade exposing `request`, backed by the host's native
-`requestIdleCallback` on a system Time-Provider and by an explicit `drain()`
+`requestIdleCallback` on a system time provider and by an explicit `drain()`
 on a deterministic one. Like every [addon](/addons/) it composes in with
 `.use(addon)` and ships two entry points:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
-import { addon } from "@time-provider/addon-idle";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
+import { addon } from "@solidora/time-addon-idle";
 
-const timeProvider = createTimeProvider.for(plugin).use(addon).create();
+const timeProvider = createTimeProvider.for(adapter).use(addon).create();
 
 const handle = timeProvider.scheduler.idle.request(() => reindexSearchCache());
 handle.dispose();
@@ -25,7 +25,7 @@ polling for idle time. There is no separate cancel method, so cancel through
 `handle.dispose()` as you would any other scheduled work in this library. It
 is a no-op if the callback already ran or the handle was already disposed.
 The handle is an `IScheduledHandle`, the same type every other
-`@time-provider/core` timer returns.
+`@solidora/time` timer returns.
 
 ## Idle on a deterministic clock
 
@@ -35,11 +35,11 @@ test declares the runtime idle, and `moveBy()` or a clock read never fires
 one on its own:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
-import { addon } from "@time-provider/addon-idle/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
+import { addon } from "@solidora/time-addon-idle/deterministic";
 
-const timeProvider = createTimeProvider.for(plugin).use(addon).asManual().create();
+const timeProvider = createTimeProvider.for(adapter).use(addon).asManual().create();
 
 const ran: string[] = [];
 timeProvider.scheduler.idle.request(() => ran.push("first"));
@@ -79,7 +79,7 @@ The system addon constructs eagerly and **throws** if the host has no
 `requestIdleCallback`/`cancelIdleCallback`. Safari has no native equivalent,
 and neither does Node.js, which exposes no such global. That surfaces at
 `.create()`, not at the first request, so a host without the API fails while
-you are building the Time-Provider rather than much later.
+you are building the time provider rather than much later.
 
 The deterministic addon never touches the host API, so it works everywhere.
 Logic written against `scheduler.idle` stays testable on a runtime that could not run
@@ -89,10 +89,10 @@ it for real.
 
 Inference covers ordinary use. If you need to write a type down, the root
 entry point exports `IIdleApi` (the `scheduler.idle` facade) and `WithIdleApi` for
-naming a Time-Provider with this addon composed in:
+naming a time provider with this addon composed in:
 
 ```ts
-import type { IIdleApi, WithIdleApi } from "@time-provider/addon-idle";
+import type { IIdleApi, WithIdleApi } from "@solidora/time-addon-idle";
 
 function scheduleCleanup(tp: ITimeProvider<Date> & WithIdleApi) {
   tp.scheduler.idle.request(() => {});
@@ -101,7 +101,7 @@ function scheduleCleanup(tp: ITimeProvider<Date> & WithIdleApi) {
 
 `IIdleDeadline` and `IIdleRequestOptions` name the callback's argument and
 the request options. From the `/deterministic` entry point, `IIdleApi` and `WithIdleApi` add
-`drain` and `pendingCount`, so a test helper that takes a Time-Provider can drain it.
+`drain` and `pendingCount`, so a test helper that takes a time provider can drain it.
 
 The implementation classes are exported too, for the rare case of building a
 facade outside the addon pipeline: `SystemIdleScheduler` from the root entry
@@ -114,7 +114,7 @@ Compose [`addon-compat`](/addons/compat) before this one and it also gets
 `request` and to the handle's `dispose()`:
 
 ```ts
-const tp = createTimeProvider.for(plugin).use(compat).use(addon).create();
+const tp = createTimeProvider.for(adapter).use(compat).use(addon).create();
 tp.compat.cancelIdleCallback(tp.compat.requestIdleCallback(() => reconcile()));
 ```
 

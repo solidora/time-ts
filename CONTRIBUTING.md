@@ -1,4 +1,4 @@
-# Contributing to Time-Provider
+# Contributing to @solidora/time
 
 Thanks for your interest in contributing. This guide covers reporting bugs
 and requesting features, the development setup, workflow, and quality
@@ -9,19 +9,19 @@ expectations.
 **Found a security vulnerability?** Don't open a public issue - see
 [SECURITY.md](./SECURITY.md) for private reporting instead.
 
-For anything else, check [open issues](https://github.com/jaenyf/time-provider/issues)
+For anything else, check [open issues](https://github.com/solidora/time-ts/issues)
 first to avoid filing a duplicate, then:
 
-- **Bug report:** open a [Bug report](https://github.com/jaenyf/time-provider/issues/new?template=bug_report.yml).
+- **Bug report:** open a [Bug report](https://github.com/solidora/time-ts/issues/new?template=bug_report.yml).
   It asks for the affected package(s) and version, a minimal reproduction,
   expected vs. actual behavior, and your runtime (Node/Bun version or
   browser) - the more of that you can fill in, the faster it's actionable.
 - **Feature request or new adapter idea:** open a
-  [Feature request](https://github.com/jaenyf/time-provider/issues/new?template=feature_request.yml).
+  [Feature request](https://github.com/solidora/time-ts/issues/new?template=feature_request.yml).
   Describe the problem you're trying to solve rather than just the API you
   have in mind - it's easier to evaluate and may already be solvable another
   way. Requesting a new date-library adapter, or a new addon, fits here too;
-  see [ARCHITECTURE.md](./ARCHITECTURE.md) for what a plugin has to implement
+  see [ARCHITECTURE.md](./ARCHITECTURE.md) for what an adapter has to implement
   and how an addon attaches to a runtime, if you want to gauge the shape of
   the work yourself.
 - **Something else, or neither template fits:** open a blank issue.
@@ -48,8 +48,8 @@ Requires two tools installed and available in the PATH:
 _Note: Vite+ will automatically download the pinned package manager version (currently [Bun](https://bun.com/)) and a compatible [Node.js](https://nodejs.org/) runtime if they aren't already available on your system._
 
 ```bash
-git clone https://github.com/jaenyf/time-provider.git
-cd time-provider
+git clone https://github.com/solidora/time-ts.git
+cd time-ts
 vp install
 ```
 
@@ -64,7 +64,7 @@ vp install
 | `vp run -r check`                            | Format, lint, and type-check every package, dry-run each JSR publish, and check its JSDoc coverage (needs Deno)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `vp run verify-packages`                     | Pack every publishable package and check the tarball's contents and `exports` (needs a build first)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `vp run mutation`                            | Run mutation testing (fallow) on the packages' `src` (also runs in CI); results of unchanged code come from the cache in `.fallow/mutation`. Needs a build and a committed worktree                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `vp run @time-provider/benchmark#bench:gate` | Build the newest BENCHMARK.md entry's commit in a temporary worktree and fail if a Time-Provider adapter is more than 5% slower than on it, measured on the same machine in alternating blocks (the first one swapped on each pass) and judged on per-pass trimmed means; when up to 5 tests fail, none more than 20% slower, they get a second attempt with twice the passes, and fail only if slower in both attempts with the last one's 95% confidence interval entirely past 5%; only measures the scenarios running a function, or a package whose build config, changed since that commit, all of them when a root build config or bench file changed (also runs in CI on pushes to main, release merges excepted) |
+| `vp run @solidora/time-benchmark#bench:gate` | Build the newest BENCHMARK.md entry's commit in a temporary worktree and fail if a time provider adapter is more than 5% slower than on it, measured on the same machine in alternating blocks (the first one swapped on each pass) and judged on per-pass trimmed means; when up to 5 tests fail, none more than 20% slower, they get a second attempt with twice the passes, and fail only if slower in both attempts with the last one's 95% confidence interval entirely past 5%; only measures the scenarios running a function, or a package whose build config, changed since that commit, all of them when a root build config or bench file changed (also runs in CI on pushes to main, release merges excepted) |
 | `vp run ready`                               | Run build, check, verify-packages, test, bench:gate and mutation - the full local gate                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 Run a command for a single package from its directory, or use `vp run <pkg>#<script>`
@@ -89,7 +89,7 @@ from the repo root.
    vp run ready
    ```
 5. Commit using [Conventional Commits](https://www.conventionalcommits.org/)
-   (e.g. `feat(plugin-luxon): ...`, `fix(core): ...`). This is enforced by
+   (e.g. `feat(adapter-luxon): ...`, `fix(core): ...`). This is enforced by
    commitlint, both as a local commit-msg hook and in CI, and the commit
    history drives automated versioning and the changelog (see
    [Releasing](#releasing)).
@@ -117,7 +117,7 @@ from the repo root.
   `esModuleInterop`) with those compilers. Only addon-cron needs 5.4
   (`NoInfer`), so the 5.2 configs shim it. When a floor moves, change the
   `typescript-5.x` alias, its configs and scripts with the READMEs.
-- **`@time-provider/core` has zero runtime dependencies**, each plugin
+- **`@solidora/time` has zero runtime dependencies**, each adapter
   depends only on `core` and the date library it adapts, and each addon
   depends only on `core`. Don't add a new runtime dependency without a strong
   reason.
@@ -127,22 +127,22 @@ from the repo root.
 We use [Vitest](https://vitest.dev/) via `vp test`.
 
 - Every bug fix needs a regression test.
-- A change to a plugin's runtime behavior should be added to the shared spec
-  in `packages/test-shared` (run against every plugin) rather than to a
-  single plugin's test file, unless the behavior is genuinely
-  plugin-specific.
-- A new plugin needs an entry in `packages/test` (unit-level, against
+- A change to an adapter's runtime behavior should be added to the shared spec
+  in `packages/test-shared` (run against every adapter) rather than to a
+  single adapter's test file, unless the behavior is genuinely
+  adapter-specific.
+- A new adapter needs an entry in `packages/test` (unit-level, against
   source) and `packages/test-e2e` (a smoke test against the built `dist`
   output).
 - A new addon needs its own suite under `packages/<addon>/test/` and a
   `packages/test-treeshake` fixture pair (`fixtures/with-<addon>-addon/`),
-  proving each entry point pulls in only its own code. Behavior every plugin
+  proving each entry point pulls in only its own code. Behavior every adapter
   has to keep working once the addon is composed belongs in the shared spec,
   next to the cron addon's.
 
 ## Adding a package
 
-A new plugin or addon publishes to npm and to [JSR](https://jsr.io/@time-provider),
+A new adapter or addon publishes to npm and to [JSR](https://jsr.io/@solidora),
 so beyond its `src/`, its tests and its README it needs:
 
 - a `deno.json` carrying `name`, `version`, `exports` and `publish.include`, kept
@@ -185,7 +185,7 @@ manual version bump or changelog edit.
    up to date with the next version number and changelog entry.
 2. Merging a release PR triggers the changelog and `BENCHMARK.md`
    aggregation and a dry run of every released package's publish, to both
-   npm and [JSR](https://jsr.io/@time-provider). Only once all of them pass
+   npm and [JSR](https://jsr.io/@solidora). Only once all of them pass
    does a per-package publish job run the package's `release` script: core
    first, then every other package, since JSR needs the new core published
    before a package depending on it. The script stages the package on npm
@@ -205,6 +205,6 @@ independently of whatever is queued on `main`.
 ## Project Structure
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md) for how the packages fit together:
-the core abstractions, the plugin/adapter pattern, how an addon attaches its
-facade to a runtime, why "full" and "UTC-only" plugins are separate interface
+the core abstractions, the adapter pattern, how an addon attaches its
+facade to a runtime, why "full" and "UTC-only" adapters are separate interface
 hierarchies, and how the test suites are organized.

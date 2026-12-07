@@ -4,8 +4,8 @@ import type {
   DefaultCalendarSchemeMonthName,
   DefaultCalendarSchemeWeekdayName,
   ICalendarScheme,
-} from "@time-provider/core";
-import { CalendarSchemeFieldsHelper } from "@time-provider/core";
+} from "@solidora/time";
+import { CalendarSchemeFieldsHelper } from "@solidora/time";
 
 /** Bounds and names accepted by one cron field. */
 interface FieldBounds {

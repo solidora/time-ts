@@ -1,5 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "d52df975db5e20baa95ff97b17ed99a0d18f5d7a",
   "changelog-path": "CHANGELOG.md",
   "separate-pull-requests": false,
   "include-component-in-tag": true,
@@ -14,63 +15,87 @@
   "packages": {
     "packages/addon-animation-frame": {
       "release-type": "node",
-      "component": "addon-animation-frame",
-      "versioning": "always-bump-patch"
+      "component": "time-addon-animation-frame",
+      "versioning": "always-bump-patch",
+      "package-name": "@solidora/time-addon-animation-frame",
+      "initial-version": "0.1.0"
     },
     "packages/addon-compat": {
       "release-type": "node",
-      "component": "addon-compat",
-      "versioning": "always-bump-patch"
+      "component": "time-addon-compat",
+      "versioning": "always-bump-patch",
+      "package-name": "@solidora/time-addon-compat",
+      "initial-version": "0.1.0"
     },
     "packages/addon-cron": {
       "release-type": "node",
-      "component": "addon-cron",
-      "versioning": "always-bump-patch"
+      "component": "time-addon-cron",
+      "versioning": "always-bump-patch",
+      "package-name": "@solidora/time-addon-cron",
+      "initial-version": "0.1.0"
     },
     "packages/addon-eta": {
       "release-type": "node",
-      "component": "addon-eta",
-      "versioning": "always-bump-patch"
+      "component": "time-addon-eta",
+      "versioning": "always-bump-patch",
+      "package-name": "@solidora/time-addon-eta",
+      "initial-version": "0.1.0"
     },
     "packages/addon-idle": {
       "release-type": "node",
-      "component": "addon-idle",
-      "versioning": "always-bump-patch"
+      "component": "time-addon-idle",
+      "versioning": "always-bump-patch",
+      "package-name": "@solidora/time-addon-idle",
+      "initial-version": "0.1.0"
     },
     "packages/core": {
       "release-type": "node",
-      "component": "core",
-      "versioning": "always-bump-patch"
+      "component": "time",
+      "versioning": "always-bump-patch",
+      "package-name": "@solidora/time",
+      "initial-version": "0.1.0"
     },
-    "packages/plugin-dayjs": {
+    "packages/adapter-dayjs": {
       "release-type": "node",
-      "component": "plugin-dayjs",
-      "versioning": "always-bump-patch"
+      "component": "time-adapter-dayjs",
+      "versioning": "always-bump-patch",
+      "package-name": "@solidora/time-adapter-dayjs",
+      "initial-version": "0.1.0"
     },
-    "packages/plugin-luxon": {
+    "packages/adapter-luxon": {
       "release-type": "node",
-      "component": "plugin-luxon",
-      "versioning": "always-bump-patch"
+      "component": "time-adapter-luxon",
+      "versioning": "always-bump-patch",
+      "package-name": "@solidora/time-adapter-luxon",
+      "initial-version": "0.1.0"
     },
-    "packages/plugin-moment": {
+    "packages/adapter-moment": {
       "release-type": "node",
-      "component": "plugin-moment",
-      "versioning": "always-bump-patch"
+      "component": "time-adapter-moment",
+      "versioning": "always-bump-patch",
+      "package-name": "@solidora/time-adapter-moment",
+      "initial-version": "0.1.0"
     },
-    "packages/plugin-moment-timezone": {
+    "packages/adapter-moment-timezone": {
       "release-type": "node",
-      "component": "plugin-moment-timezone",
-      "versioning": "always-bump-patch"
+      "component": "time-adapter-moment-timezone",
+      "versioning": "always-bump-patch",
+      "package-name": "@solidora/time-adapter-moment-timezone",
+      "initial-version": "0.1.0"
     },
-    "packages/plugin-native": {
+    "packages/adapter-native": {
       "release-type": "node",
-      "component": "plugin-native",
-      "versioning": "always-bump-patch"
+      "component": "time-adapter-native",
+      "versioning": "always-bump-patch",
+      "package-name": "@solidora/time-adapter-native",
+      "initial-version": "0.1.0"
     },
-    "packages/plugin-temporal": {
+    "packages/adapter-temporal": {
       "release-type": "node",
-      "component": "plugin-temporal",
-      "versioning": "always-bump-patch"
+      "component": "time-adapter-temporal",
+      "versioning": "always-bump-patch",
+      "package-name": "@solidora/time-adapter-temporal",
+      "initial-version": "0.1.0"
     }
   }
 }

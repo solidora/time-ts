@@ -2,15 +2,15 @@
 
 Starts at `withInitialTime(...)` and only moves when you call
 `clock.moveBy(...)` or `clock.moveTo(...)` — reading `utcNow()`/`localNow()` never changes it.
-Built from `@time-provider/core/deterministic` — see
+Built from `@solidora/time/deterministic` — see
 [Mental Model](/guide/mental-model).
 
 ```ts
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
 
 using timeProvider = createTimeProvider
-  .for(plugin)
+  .for(adapter)
   .asManual()
   .withInitialTime("2026-01-01T00:00:00.000Z")
   .create();

@@ -5,7 +5,7 @@ import {
   type IRuntime,
   AddonHelper,
   type EpochMilliseconds,
-} from "@time-provider/core";
+} from "@solidora/time";
 import {
   computeNextOccurrence,
   parseCronExpression,

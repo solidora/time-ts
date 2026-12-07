@@ -1,6 +1,6 @@
-import { AddonBase, ScheduledHandleKind, type IScheduledHandle } from "@time-provider/core";
+import { AddonBase, ScheduledHandleKind, type IScheduledHandle } from "@solidora/time";
 import type { AnimationFrameCallback, IDeterministicAnimationFrameScheduler } from "./types.ts";
-import type { IDeterministicAddon, IDeterministicRuntime } from "@time-provider/core/deterministic";
+import type { IDeterministicAddon, IDeterministicRuntime } from "@solidora/time/deterministic";
 import { applyAnimationFrameApi } from "./animation-frame-api.ts";
 
 const ANIMATION_FRAME_TAG = Symbol("animation frame");

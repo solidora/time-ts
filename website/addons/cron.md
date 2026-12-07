@@ -1,19 +1,19 @@
 # Cron Schedules
 
-[`@time-provider/addon-cron`](https://www.npmjs.com/package/@time-provider/addon-cron)
+[`@solidora/time-addon-cron`](https://www.npmjs.com/package/@solidora/time-addon-cron)
 adds a `scheduler.cron` facade that runs a callback on a
 schedule described by a standard 5-field cron expression, evaluated in the
 runtime's own local timezone. Like every [addon](/addons/), it composes in
 with `.use(addon)` and ships two entry points — one for a system
-Time-Provider, one for a deterministic one:
+time provider, one for a deterministic one:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-dayjs";
-import { addon } from "@time-provider/addon-cron";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-dayjs";
+import { addon } from "@solidora/time-addon-cron";
 
 const timeProvider = createTimeProvider
-  .for(plugin)
+  .for(adapter)
   .use(addon)
   .withTimezone("Europe/Paris")
   .create();
@@ -25,22 +25,22 @@ const handle = timeProvider.scheduler.cron.schedule("0 9 * * MON-FRI", () =>
 handle.dispose();
 ```
 
-`withTimezone(...)` needs a timezone-aware plugin, hence `plugin-dayjs` above
-rather than `plugin-native`. On a UTC-only plugin the schedule still works,
+`withTimezone(...)` needs a timezone-aware adapter, hence `adapter-dayjs` above
+rather than `adapter-native`. On a UTC-only adapter the schedule still works,
 it just reads in `"Etc/UTC"` — see
 [Timezones & Local Time](/guide/timezones).
 
-On a deterministic Time-Provider the schedule runs against that runtime's own
+On a deterministic time provider the schedule runs against that runtime's own
 simulated clock, so a whole week of a job's behaviour is a single `moveBy()`
 away — no real waiting, no flaky timing:
 
 ```ts
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
-import { addon } from "@time-provider/addon-cron/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
+import { addon } from "@solidora/time-addon-cron/deterministic";
 
 const timeProvider = createTimeProvider
-  .for(plugin)
+  .for(adapter)
   .use(addon)
   .asManual()
   .withInitialTime("2024-01-01T00:00:00.000Z")
@@ -129,14 +129,14 @@ field/name mismatch a compile-time error: the name types are separate, so
 `{ hour: "MON" }` doesn't type-check.
 
 ```ts
-import type { CronNumericFieldSpec, ICronSpec, MonthName } from "@time-provider/addon-cron";
+import type { CronNumericFieldSpec, ICronSpec, MonthName } from "@solidora/time-addon-cron";
 
 const everyQuarterHour: CronNumericFieldSpec = { from: 0, to: 45, step: 15 };
 const summer: MonthName[] = ["JUN", "JUL", "AUG"];
 const spec: ICronSpec = { minute: everyQuarterHour, month: summer };
 ```
 
-Both name types come from the runtime's calendar, so a plugin backed by a
+Both name types come from the runtime's calendar, so an adapter backed by a
 different calendar system substitutes its own — see
 [Which calendar?](#which-calendar) below.
 
@@ -158,7 +158,7 @@ import {
   cronExpressionToSpec,
   parseCronExpression,
   parseCronSpec,
-} from "@time-provider/addon-cron";
+} from "@solidora/time-addon-cron";
 
 // inside an addon's applyToRuntime(runtime)
 const scheme = runtime.calendarScheme;
@@ -182,9 +182,9 @@ const next = computeNextOccurrence(parsed, runtime.clock.utcNow(), "Europe/Paris
   no match exists within a ten-year search bound, which is how an impossible
   expression like `"0 0 31 2 *"` fails fast instead of spinning.
 
-A plugin that ships its own scheme has it directly, as the
+An adapter that ships its own scheme has it directly, as the
 `calendarScheme` it declares on its `ITimeConverter` — see
-[Writing a Custom Plugin](/plugins/custom).
+[Writing a Custom Adapter](/adapters/custom).
 
 `CronScheduler` is also exported — the class implementing `scheduler.cron` on top of
 `ITimers.recurring`, re-deriving the delay to the next occurrence after
@@ -193,10 +193,10 @@ if you need a cron facade outside the addon pipeline, passing it the timers,
 a `timestampNow` reader, a timezone reader, and an `ICalendarScheme`.
 
 The `scheduler.cron` property itself is typed `ICronApi`, and `WithCronApi` names a
-Time-Provider with this addon composed in:
+time provider with this addon composed in:
 
 ```ts
-import type { ICronApi, WithCronApi } from "@time-provider/addon-cron";
+import type { ICronApi, WithCronApi } from "@solidora/time-addon-cron";
 
 function everyMorning(cron: ICronApi) {
   cron.schedule("0 9 * * *", () => {});
@@ -243,9 +243,9 @@ timeProvider.scheduler.cron.schedule("0 * * * *", () => {
 
 ## Which calendar?
 
-Cron asks the runtime's plugin what its calendar looks like — how many months
+Cron asks the runtime's adapter what its calendar looks like — how many months
 a year has, how long a week is, what the months are called — rather than
-assuming the Gregorian answers. Every plugin shipped today is Gregorian, so
+assuming the Gregorian answers. Every adapter shipped today is Gregorian, so
 this is invisible in normal use; it matters if you write a
-[custom plugin](/plugins/custom) backed by a different calendar system, where
+[custom adapter](/adapters/custom) backed by a different calendar system, where
 your own field ranges and month names apply automatically.

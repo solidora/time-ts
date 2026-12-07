@@ -1,4 +1,4 @@
-import type { DurationMilliseconds, EpochMilliseconds } from "@time-provider/core";
+import type { DurationMilliseconds, EpochMilliseconds } from "@solidora/time";
 
 /** How completion rate is estimated from progress samples. */
 export type EtaRateAlgorithm = "complete" | "windowed" | "smoothed";
@@ -146,7 +146,7 @@ export interface IEtaTrackBuilder {
   withEstimatedDuration(expectedDurationMilliseconds: number): IDurationEtaTrackBuilder;
 }
 
-/** Adds `eta` to a composed Time-Provider. */
+/** Adds `eta` to a composed time provider. */
 export type WithEtaApi<TDate> = {
   /** ETA API facade. */
   eta: IEtaApi<TDate>;

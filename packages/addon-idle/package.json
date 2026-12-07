@@ -1,8 +1,8 @@
 {
-  "name": "@time-provider/addon-idle",
-  "version": "0.3.2",
+  "name": "@solidora/time-addon-idle",
+  "version": "0.1.0",
   "private": false,
-  "description": "Idle callback addon for Time-Provider. Solid clock. Own time. Better tests.",
+  "description": "Idle callback addon for @solidora/time. Solid clock. Own time. Better tests.",
   "keywords": [
     "clock",
     "date",
@@ -26,15 +26,15 @@
     "timers",
     "typescript"
   ],
-  "homepage": "https://jaenyf.github.io/time-provider/",
+  "homepage": "https://solidora.github.io/time-ts/",
   "bugs": {
-    "url": "https://github.com/jaenyf/time-provider/issues"
+    "url": "https://github.com/solidora/time-ts/issues"
   },
   "license": "MIT",
   "author": "jaenyf",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jaenyf/time-provider.git"
+    "url": "git+https://github.com/solidora/time-ts.git"
   },
   "files": [
     "dist"
@@ -74,10 +74,10 @@
     "release:dry-run": "vp pm stage publish --dry-run && deno publish --dry-run"
   },
   "devDependencies": {
-    "@time-provider/core": "workspace:*"
+    "@solidora/time": "workspace:*"
   },
   "peerDependencies": {
-    "@time-provider/core": "^4.1.0"
+    "@solidora/time": "^0.1.0"
   },
   "engines": {
     "node": "^18.18.0 || >=20.4.0"

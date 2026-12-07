@@ -1,11 +1,11 @@
 # Mental Model
 
-One pipeline turns a plugin (an adapter for a date library) into an
+One pipeline turns an adapter (an adapter for a date library) into an
 `ITimeProvider`:
 
 ```
-Plugin (adapter)
-  -> createTimeProvider.for(plugin)     a PluggedRuntimeBuilder
+Adapter (adapter)
+  -> createTimeProvider.for(adapter)     a PluggedRuntimeBuilder
   -> .create() / .asFixed() / .asManual() / .asSequential()
   -> a Runtime
   -> ITimeProvider { clock, converter, scheduler, timings }
@@ -25,67 +25,67 @@ it advances.
 
 ```ts
 // production
-import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
 
-createTimeProvider.for(plugin).create(); // system only - no .asFixed()/.asManual()/.asSequential() here
+createTimeProvider.for(adapter).create(); // system only - no .asFixed()/.asManual()/.asSequential() here
 
 // tests
-import { createTimeProvider } from "@time-provider/core/deterministic";
-import { plugin } from "@time-provider/plugin-native/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
 
-createTimeProvider.for(plugin).asManual().create();
+createTimeProvider.for(adapter).asManual().create();
 ```
 
-Both `createTimeProvider`s share the same name and shape (`.for(plugin)`,
+Both `createTimeProvider`s share the same name and shape (`.for(adapter)`,
 `.withTimezone(...)`, `.use(addon)`, ...) but come from different modules,
-and each plugin exports a **different `plugin` object** per entry point
-(`ISystemPlugin`/`IUtcOnlySystemPlugin` from the default export vs.
-`IDeterministicPlugin`/`IUtcOnlyDeterministicPlugin` from `/deterministic`) —
-mixing them (e.g. passing a `/deterministic` plugin to the system
+and each adapter exports a **different `adapter` object** per entry point
+(`ISystemAdapter`/`IUtcOnlySystemAdapter` from the default export vs.
+`IDeterministicAdapter`/`IUtcOnlyDeterministicAdapter` from `/deterministic`) —
+mixing them (e.g. passing a `/deterministic` adapter to the system
 `createTimeProvider`) is a type error. This is deliberate: a production
-bundle that only ever imports `@time-provider/core` and
-`@time-provider/plugin-native` never pulls in the fixed/manual/sequential
+bundle that only ever imports `@solidora/time` and
+`@solidora/time-adapter-native` never pulls in the fixed/manual/sequential
 runtime code at all, since bundlers can tree-shake an entry point that's
 never imported. See the package's own
-[ARCHITECTURE.md](https://github.com/jaenyf/time-provider/blob/main/ARCHITECTURE.md#tree-shaking)
+[ARCHITECTURE.md](https://github.com/solidora/time-ts/blob/main/ARCHITECTURE.md#tree-shaking)
 for how this is verified in CI.
 
-## Two plugin hierarchies, on purpose
+## Two adapter hierarchies, on purpose
 
 Not every date library can represent an arbitrary IANA timezone: native
 `Date` and plain Moment.js cannot; Day.js, Luxon, Moment.js +
 moment-timezone, and Temporal can. Rather than one interface with an
-optional or runtime-checked `localNow()`, time-provider keeps two parallel
-hierarchies per entry point — `ISystemPlugin`/`IRuntime`/`IClock` (or
-`IDeterministicPlugin` on the deterministic side) for "full"
-(timezone-aware) plugins, and `IUtcOnlySystemPlugin`/`IUtcOnlyRuntime`/
-`IUtcOnlyClock` (or `IUtcOnlyDeterministicPlugin`) for UTC-only ones.
+optional or runtime-checked `localNow()`, `@solidora/time` keeps two parallel
+hierarchies per entry point — `ISystemAdapter`/`IRuntime`/`IClock` (or
+`IDeterministicAdapter` on the deterministic side) for "full"
+(timezone-aware) adapters, and `IUtcOnlySystemAdapter`/`IUtcOnlyRuntime`/
+`IUtcOnlyClock` (or `IUtcOnlyDeterministicAdapter`) for UTC-only ones.
 
-This is a real, user-facing arity difference (a full plugin's
+This is a real, user-facing arity difference (a full adapter's
 `createSystemRuntime(localTimezone)` requires a timezone argument a
-UTC-only plugin's equivalent doesn't take), and it isn't reliably
+UTC-only adapter's equivalent doesn't take), and it isn't reliably
 distinguishable by a boolean check TypeScript can narrow through — so each
-plugin declares a literal-typed `readonly supportsLocalTime: true | false`
+adapter declares a literal-typed `readonly supportsLocalTime: true | false`
 discriminant instead.
 
-In practice this means: a UTC-only plugin's `ITimeProvider` simply has no
+In practice this means: a UTC-only adapter's `ITimeProvider` simply has no
 `localNow()`, `withTimezone()`, or `hostTimezone()` on its clock — those
 methods don't exist on the type, rather than throwing at runtime. See
-[Timezones & Local Time](/guide/timezones) for which plugins support which.
+[Timezones & Local Time](/guide/timezones) for which adapters support which.
 
-## Addons extend the runtime, plugins don't
+## Addons extend the runtime, adapters don't
 
 `.use(addon)`, available on either entry point's builder before `.create()`
 (or before picking a deterministic strategy), extends the resulting
-Time-Provider with an extra property beyond `clock`/`converter`/`scheduler`/
+`@solidora/time` with an extra property beyond `clock`/`converter`/`scheduler`/
 `timings` — e.g. `scheduler.animation` from
-[`@time-provider/addon-animation-frame`](/addons/). An addon that schedules
+[`@solidora/time-addon-animation-frame`](/addons/). An addon that schedules
 callbacks extends the `scheduler` facet rather than the root, so everything
-handing back an `IScheduledHandle` stays in one place. A plugin only ever
+handing back an `IScheduledHandle` stays in one place. An adapter only ever
 bridges a date library in; an addon adds new surface area to what
 `.create()` returns.
 
 Further reading: the repository's
-[ARCHITECTURE.md](https://github.com/jaenyf/time-provider/blob/main/ARCHITECTURE.md)
-goes deeper into the runtime/converter plumbing shared across plugins.
+[ARCHITECTURE.md](https://github.com/solidora/time-ts/blob/main/ARCHITECTURE.md)
+goes deeper into the runtime/converter plumbing shared across adapters.

@@ -1,0 +1,19 @@
+{
+  "name": "@solidora/time-adapter-moment-timezone",
+  "version": "0.1.0",
+  "exports": {
+    ".": "./src/index.ts",
+    "./deterministic": "./src/deterministic.ts"
+  },
+  "publish": {
+    "include": [
+      "src",
+      "LICENSE",
+      "README.md"
+    ]
+  },
+  "imports": {
+    "moment": "npm:moment@^2.11.1",
+    "moment-timezone": "npm:moment-timezone@^0.6.0"
+  }
+}

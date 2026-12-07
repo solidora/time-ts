@@ -5,7 +5,7 @@ import {
   type TimezoneDefinition,
   asap,
   type IMoveOptions,
-} from "@time-provider/core";
+} from "@solidora/time";
 import { testTimers } from "./helpers/testTimers.ts";
 import { testMicrotasks } from "./helpers/testMicrotasks.ts";
 import { testConverter } from "./helpers/testConverter.ts";
@@ -19,14 +19,14 @@ import {
 } from "./helpers/testHelpers.ts";
 import type {
   EpochMilliseconds,
-  IDeterministicPlugin,
-  IUtcOnlyDeterministicPlugin,
-} from "@time-provider/core/deterministic";
+  IDeterministicAdapter,
+  IUtcOnlyDeterministicAdapter,
+} from "@solidora/time/deterministic";
 import { testAddonCronSequential } from "./helpers/testCron.ts";
 import { testRuntime } from "./helpers/testRuntime.ts";
 
 export function testSequentialRuntime<TDate>(
-  plugin: IDeterministicPlugin<TDate> | IUtcOnlyDeterministicPlugin<TDate>,
+  adapter: IDeterministicAdapter<TDate> | IUtcOnlyDeterministicAdapter<TDate>,
   parseTimeToUtc: (initialValue: string | number | TDate) => TDate,
   parseTimeToLocal: (initialValue: string | number | TDate) => TDate,
 ): void {
@@ -37,9 +37,9 @@ export function testSequentialRuntime<TDate>(
       as?: IMoveOptions["as"];
     }[],
   ) =>
-    plugin.supportsLocalTime
-      ? plugin.createSequentialRuntime(timezone, sequentialMoves)
-      : plugin.createSequentialRuntime(sequentialMoves);
+    adapter.supportsLocalTime
+      ? adapter.createSequentialRuntime(timezone, sequentialMoves)
+      : adapter.createSequentialRuntime(sequentialMoves);
 
   const createSUT = () =>
     createSequentialRuntime("Pacific/Kiritimati", [
@@ -59,7 +59,7 @@ export function testSequentialRuntime<TDate>(
   describe("sequential", () => {
     testTimestampNow(createSUT);
     testTimestampNowMatchesLastRead(createSUT);
-    describe.skipIf(!plugin.supportsLocalTime)("localNow", () => {
+    describe.skipIf(!adapter.supportsLocalTime)("localNow", () => {
       test("doesn't throw", () => {
         const sut = createSUT();
         expect(() => (sut.clock as IClock<TDate>).localNow()).not.toThrow();
@@ -106,7 +106,7 @@ export function testSequentialRuntime<TDate>(
       });
     });
 
-    testWithTimezone<TDate>(plugin.supportsLocalTime, createSUT);
+    testWithTimezone<TDate>(adapter.supportsLocalTime, createSUT);
 
     describe("utcNow", () => {
       test("doesn't throw", () => {
@@ -141,7 +141,7 @@ export function testSequentialRuntime<TDate>(
 
     describe("converter", () => {
       testConverter(
-        plugin.supportsLocalTime,
+        adapter.supportsLocalTime,
         () => createSUT().converter,
         parseTimeToUtc,
         parseTimeToLocal,
@@ -163,7 +163,7 @@ export function testSequentialRuntime<TDate>(
             sut.clock.utcNow();
             expect(callbackCalled).toBe(true);
           });
-          test.skipIf(!plugin.supportsLocalTime).each([2, 20, 100])(
+          test.skipIf(!adapter.supportsLocalTime).each([2, 20, 100])(
             "executes next callbacks when time advance with localNow",
             (futureDelay: number) => {
               const sut = createSequentialRuntime("Pacific/Kiritimati", [
@@ -182,7 +182,7 @@ export function testSequentialRuntime<TDate>(
               expect(callbackBCalled).toBe(true);
             },
           );
-          test.skipIf(!plugin.supportsLocalTime).each([1, 20, 100])(
+          test.skipIf(!adapter.supportsLocalTime).each([1, 20, 100])(
             "ignore future callbacks when time advance with localNow",
             (futureDelay: number) => {
               const sut = createSequentialRuntime("Pacific/Kiritimati", [
@@ -201,7 +201,7 @@ export function testSequentialRuntime<TDate>(
               expect(callbackBCalled).toBe(false);
             },
           );
-          test.skipIf(!plugin.supportsLocalTime).each([1, 20, 100])(
+          test.skipIf(!adapter.supportsLocalTime).each([1, 20, 100])(
             "ignore cleared callbacks when time advance with localNow",
             (futureDelay: number) => {
               const sut = createSequentialRuntime("Pacific/Kiritimati", [
@@ -306,7 +306,7 @@ export function testSequentialRuntime<TDate>(
             sut.clock.utcNow();
             expect(callbackCalled).toBe(true);
           });
-          test.skipIf(!plugin.supportsLocalTime).each([2, 20, 100])(
+          test.skipIf(!adapter.supportsLocalTime).each([2, 20, 100])(
             "executes next callbacks when time advance with localNow",
             (futureDelay: number) => {
               const sut = createSequentialRuntime("Pacific/Kiritimati", [
@@ -325,7 +325,7 @@ export function testSequentialRuntime<TDate>(
               expect(callbackBCalled).toBe(true);
             },
           );
-          test.skipIf(!plugin.supportsLocalTime).each([1, 20, 100])(
+          test.skipIf(!adapter.supportsLocalTime).each([1, 20, 100])(
             "ignore future callbacks when time advance with localNow",
             (futureDelay: number) => {
               const sut = createSequentialRuntime("Pacific/Kiritimati", [
@@ -344,7 +344,7 @@ export function testSequentialRuntime<TDate>(
               expect(callbackBCalled).toBe(false);
             },
           );
-          test.skipIf(!plugin.supportsLocalTime).each([1, 20, 100])(
+          test.skipIf(!adapter.supportsLocalTime).each([1, 20, 100])(
             "ignore cleared callbacks when time advance with localNow",
             (futureDelay: number) => {
               const sut = createSequentialRuntime("Pacific/Kiritimati", [
@@ -364,7 +364,7 @@ export function testSequentialRuntime<TDate>(
               expect(callbackBCalled).toBe(false);
             },
           );
-          test.skipIf(!plugin.supportsLocalTime).each([2, 20, 100])(
+          test.skipIf(!adapter.supportsLocalTime).each([2, 20, 100])(
             "run next interval callbacks if delay has elapsed with localNow",
             (futureDelay: number) => {
               const sut = createSequentialRuntime("Pacific/Kiritimati", [
@@ -385,7 +385,7 @@ export function testSequentialRuntime<TDate>(
               expect(callbackBCalled).toBe(true);
             },
           );
-          test.skipIf(!plugin.supportsLocalTime).each([2, 20, 100])(
+          test.skipIf(!adapter.supportsLocalTime).each([2, 20, 100])(
             "ignore next interval callbacks if delay has not elapsed with localNow",
             (futureDelay: number) => {
               const sut = createSequentialRuntime("Pacific/Kiritimati", [
@@ -506,7 +506,7 @@ export function testSequentialRuntime<TDate>(
               expect(callbackBCalled).toBe(false);
             },
           );
-          test.skipIf(!plugin.supportsLocalTime).each([3, 30, 300])(
+          test.skipIf(!adapter.supportsLocalTime).each([3, 30, 300])(
             "runs callbacks multiple times if time advance consequently with localNow",
             (expectedRetries: number) => {
               const sut = createSequentialRuntime("Pacific/Kiritimati", [
@@ -539,7 +539,7 @@ export function testSequentialRuntime<TDate>(
             },
           );
           describe("issue#104", () => {
-            test.skipIf(!plugin.supportsLocalTime)(
+            test.skipIf(!adapter.supportsLocalTime)(
               "scatter callbacks run in a timely fashion instead of running them multiple time individually (localNow)",
               () => {
                 const sut = createSUT();
@@ -570,7 +570,7 @@ export function testSequentialRuntime<TDate>(
             });
           });
           describe("issue#105", () => {
-            test.skipIf(!plugin.supportsLocalTime)(
+            test.skipIf(!adapter.supportsLocalTime)(
               "does not invoke interval B if interval A cancels it during the same time advance (localNow)",
               () => {
                 const sut = createSUT();
@@ -596,7 +596,7 @@ export function testSequentialRuntime<TDate>(
               expect(callbackBCallCount).toBe(0);
             });
           });
-          test.skipIf(!plugin.supportsLocalTime)(
+          test.skipIf(!adapter.supportsLocalTime)(
             "passing another runtime's handle does not cancel this runtime's timeout (localNow)",
             () => {
               const sut = createSUT();
@@ -630,7 +630,7 @@ export function testSequentialRuntime<TDate>(
             sut.utcNow();
             expect(order.join(",")).toBe("B,A,B,B,A");
           });
-          test.skipIf(!plugin.supportsLocalTime)(
+          test.skipIf(!adapter.supportsLocalTime)(
             "does not corrupt heap ordering when a short-delay interval is registered while another is pending (localNow)",
             () => {
               const sut = createSUT();
@@ -661,7 +661,7 @@ export function testSequentialRuntime<TDate>(
             sut.utcNow();
             expect(fireCount).toBe(1);
           });
-          test.skipIf(!plugin.supportsLocalTime)(
+          test.skipIf(!adapter.supportsLocalTime)(
             "does not double-fire when the callback reentrantly advances time itself (localNow)",
             () => {
               const sut = createSequentialRuntime("Pacific/Kiritimati", [
@@ -699,7 +699,7 @@ export function testSequentialRuntime<TDate>(
             sut.utcNow();
             expect(order.join(",")).toBe("A,B,A,B,A,B,A,B,A,B,A,B");
           });
-          test.skipIf(!plugin.supportsLocalTime)(
+          test.skipIf(!adapter.supportsLocalTime)(
             "keeps correct tie-break order across a reentrant time advance from within a callback (localNow)",
             () => {
               const sut = createSUT();
@@ -737,7 +737,7 @@ export function testSequentialRuntime<TDate>(
             sut.utcNow();
             expect(callCount).toBe(2);
           });
-          test.skipIf(!plugin.supportsLocalTime)(
+          test.skipIf(!adapter.supportsLocalTime)(
             "passing another runtime's handle does not cancel this runtime's interval (localNow)",
             () => {
               const sut = createSequentialRuntime("Pacific/Kiritimati", [
@@ -807,7 +807,7 @@ export function testSequentialRuntime<TDate>(
             sut.utcNow();
             expect(order).toEqual(["1", "2", "3", "4", "5", "60"]);
           });
-          test.skipIf(!plugin.supportsLocalTime)(
+          test.skipIf(!adapter.supportsLocalTime)(
             "clearing a non-root, non-last heap entry sifts the replacement up when it belongs higher (localNow)",
             () => {
               const sut = createSequentialRuntime("Pacific/Kiritimati", [
@@ -835,7 +835,7 @@ export function testSequentialRuntime<TDate>(
     describe("moves", () => {
       const t0 = Date.parse("2026-01-01T00:00:00.000Z");
       const build = (...times: [number, { as?: "flow" | "sleep" | "snap" }?][]) => {
-        let builder = getDeterministicBuilderFor(plugin).asSequential();
+        let builder = getDeterministicBuilderFor(adapter).asSequential();
         for (const [time, options] of times) builder = builder.withSequentialTime(time, options);
         return builder.create();
       };
@@ -901,7 +901,7 @@ export function testSequentialRuntime<TDate>(
     describe("withTimePausedFromDepth", () => {
       const t0 = Date.parse("2026-01-01T00:00:00.000Z");
       const readInCallback = (timePausedFromDepth?: number) => {
-        let builder = getDeterministicBuilderFor(plugin)
+        let builder = getDeterministicBuilderFor(adapter)
           .asSequential()
           .withSequentialTime(t0)
           .withSequentialTime(t0 + 10)
@@ -939,7 +939,7 @@ export function testSequentialRuntime<TDate>(
         "withTimePausedFromDepth(%s) throws",
         (depth) => {
           expect(() =>
-            getDeterministicBuilderFor(plugin).asSequential().withTimePausedFromDepth(depth),
+            getDeterministicBuilderFor(adapter).asSequential().withTimePausedFromDepth(depth),
           ).toThrow(`Invalid withTimePausedFromDepth depth: ${depth}`);
         },
       );
@@ -973,7 +973,7 @@ export function testSequentialRuntime<TDate>(
     });
 
     describe("addon-cron", () => {
-      testAddonCronSequential(() => getDeterministicBuilderFor(plugin));
+      testAddonCronSequential(() => getDeterministicBuilderFor(adapter));
     });
   });
 }

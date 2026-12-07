@@ -9,7 +9,7 @@ import {
   asapMilliseconds,
   type IRuntime,
   type IDurationSpec,
-} from "@time-provider/core";
+} from "@solidora/time";
 import { EtaTrackBuilder } from "../src/eta-tracker.ts";
 import type {
   IEtaDurationSnapshot,

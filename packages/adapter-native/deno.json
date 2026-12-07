@@ -1,0 +1,15 @@
+{
+  "name": "@solidora/time-adapter-native",
+  "version": "0.1.0",
+  "exports": {
+    ".": "./src/index.ts",
+    "./deterministic": "./src/deterministic.ts"
+  },
+  "publish": {
+    "include": [
+      "src",
+      "LICENSE",
+      "README.md"
+    ]
+  }
+}

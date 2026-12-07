@@ -1,4 +1,4 @@
-import { AddonBuilderBase, type IAddonBuilder, type ISystemAddon } from "@time-provider/core";
+import { AddonBuilderBase, type IAddonBuilder, type ISystemAddon } from "@solidora/time";
 import { SystemAnimationFrameScheduler } from "./system-animation-frame-scheduler.ts";
 import type { WithAnimationFrameApi } from "./types.ts";
 
@@ -13,7 +13,7 @@ class SystemAnimationFrameAddonBuilder<TDate> extends AddonBuilderBase<
   }
 }
 
-/** System Time-Provider animation-frame addon builder.
+/** System @solidora/time animation-frame addon builder.
  * @param typeHint Infers `TDate`; unused.
  */
 export function addon<TDate>(typeHint?: TDate): IAddonBuilder<SystemAnimationFrameAddon<TDate>> {

@@ -1,4 +1,4 @@
-import type { IConverter, IUtcOnlyConverter } from "@time-provider/core";
+import type { IConverter, IUtcOnlyConverter } from "@solidora/time";
 import { describe, expect, test } from "vite-plus/test";
 
 export function testConverter<TDate>(
@@ -10,7 +10,7 @@ export function testConverter<TDate>(
   /*
     `roundtrip` stands in for a TDate sample in each `test.each` case list. The sample must
     be resolved lazily, inside the test body, rather than eagerly while building the case list.
-    Otherwise a broken plugin (or a mutant) throwing there would crash the whole describe
+    Otherwise a broken adapter (or a mutant) throwing there would crash the whole describe
     block during collection, silently skipping every case instead of failing just the one test.
    */
   const roundtrip = Symbol("roundtrip");

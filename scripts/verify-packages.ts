@@ -31,7 +31,7 @@
 //   6. the manifest version and the package.json version agree;
 //   7. a publishable package isn't marked private and has the `release`
 //      script the publish job runs;
-//   8. each plugin's and addon's `@time-provider/core` peer range admits the
+//   8. each adapter's and addon's `@solidora/time` peer range admits the
 //      core version in this repo, or the next major ahead of a breaking release;
 //   9. no publishable package declares runtime dependencies, which is what
 //      lets SECURITY.md say a vulnerability in this repo's tooling cannot
@@ -71,7 +71,7 @@ const FORBIDDEN: ReadonlyArray<{ pattern: RegExp; reason: string }> = [
   { pattern: /(^|\/)vite\.config\./, reason: "build config" },
 ];
 
-/** Peer date libraries a plugin imports, linked into the staging tree from this repo. */
+/** Peer date libraries an adapter imports, linked into the staging tree from this repo. */
 const PEER_SEARCH_ROOTS = [
   "node_modules",
   "packages/test/node_modules",
@@ -147,7 +147,23 @@ function checkReleaseConfig(configured: string[], manifest: Record<string, strin
   checkHotfixConfig(inConfig);
 }
 
+/**
+ * Packages whose config sets `initial-version`: until their first release, release-please
+ * reads the missing manifest entry as "never released" and starts them at that version.
+ */
+function awaitingFirstRelease(): Set<string> {
+  const config = readJson<{ packages: Record<string, { "initial-version"?: string }> }>(
+    "release-please-config.json",
+  );
+  return new Set(
+    Object.entries(config.packages)
+      .filter(([, options]) => options["initial-version"] !== undefined)
+      .map(([dir]) => dir),
+  );
+}
+
 function checkPublishablePackages(inConfig: Set<string>, inManifest: Set<string>): void {
+  const firstRelease = awaitingFirstRelease();
   for (const dir of workspacePackageDirs()) {
     const pkg = readPackageJson(join(ROOT, dir));
     if (pkg.private === true) continue;
@@ -156,7 +172,7 @@ function checkPublishablePackages(inConfig: Set<string>, inManifest: Set<string>
         pkg.name,
         "is publishable but missing from release-please-config.json, so it never ships",
       );
-    } else if (!inManifest.has(dir)) {
+    } else if (!inManifest.has(dir) && !firstRelease.has(dir)) {
       fail(
         pkg.name,
         "is in release-please-config.json but missing from .release-please-manifest.json",
@@ -281,7 +297,7 @@ function checkNoRuntimeDependencies(pkg: PackageJson): void {
 
 /** AGENTS.md asks for this range to track the core version; nothing enforced it. */
 function checkCorePeerRange(pkg: PackageJson, coreVersion: string): void {
-  const range = pkg.peerDependencies?.["@time-provider/core"];
+  const range = pkg.peerDependencies?.["@solidora/time"];
   if (range === undefined) return;
 
   // Ahead of a release the ranges already point at the next minor or major while core's own
@@ -391,7 +407,7 @@ function linkPeers(pkgs: PackageJson[], stagingModules: string): void {
   const needed = new Set<string>();
   for (const pkg of pkgs) {
     for (const peer of Object.keys(pkg.peerDependencies ?? {})) {
-      if (!peer.startsWith("@time-provider/")) needed.add(peer);
+      if (peer !== "@solidora/time" && !peer.startsWith("@solidora/time-")) needed.add(peer);
     }
   }
 

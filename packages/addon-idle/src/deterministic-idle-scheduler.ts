@@ -1,5 +1,5 @@
-import { AddonBase, ScheduledHandleKind, type IScheduledHandle } from "@time-provider/core";
-import type { IDeterministicAddon, IDeterministicRuntime } from "@time-provider/core/deterministic";
+import { AddonBase, ScheduledHandleKind, type IScheduledHandle } from "@solidora/time";
+import type { IDeterministicAddon, IDeterministicRuntime } from "@solidora/time/deterministic";
 import type { IDeterministicIdleApi, IIdleDeadline, IIdleRequestOptions } from "./types.ts";
 import { applyIdleApi } from "./idle-api.ts";
 

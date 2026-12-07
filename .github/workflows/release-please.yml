@@ -10,7 +10,7 @@ on:
       paths:
         description: >-
           JSON array of package paths to run post-release-updates/publish for, e.g.
-          ["packages/core","packages/plugin-dayjs"]. Use this to rescue an already-tagged
+          ["packages/core","packages/adapter-dayjs"]. Use this to rescue an already-tagged
           release whose automation failed partway (release-please won't re-flag a release
           it already created, so a plain push won't retrigger these jobs on its own).
         required: true
@@ -139,7 +139,7 @@ jobs:
           cache-toolchain: true
           cache-save: false
           registry-url: "https://registry.npmjs.org"
-          scope: "@time-provider"
+          scope: "@solidora"
           cache: false
           run-install: false
 
@@ -176,7 +176,7 @@ jobs:
           cache-toolchain: true
           cache-save: false
           registry-url: "https://registry.npmjs.org"
-          scope: "@time-provider"
+          scope: "@solidora"
           cache: false
           run-install: false
 
@@ -188,7 +188,11 @@ jobs:
 
       - name: Publish ${{ matrix.path }}
         working-directory: ${{ matrix.path }}
-        run: vp run release
+        # The root config caches package.json scripts, and a cached command only receives an
+        # allowlisted environment: GITHUB_ACTIONS and ACTIONS_ID_TOKEN_REQUEST_* are dropped, so
+        # deno can't publish tokenlessly. --no-cache passes the full environment, and also rules
+        # out replaying a cached publish that never reaches the registries.
+        run: vp run --no-cache release
 
   publish:
     needs: [release, post-release-updates, resolve-publish-targets, publish-dry-run, publish-core]

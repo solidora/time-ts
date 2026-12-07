@@ -1,9 +1,4 @@
-import {
-  AddonHelper,
-  type IAddon,
-  type IRuntime,
-  type IScheduledHandle,
-} from "@time-provider/core";
+import { AddonHelper, type IAddon, type IRuntime, type IScheduledHandle } from "@solidora/time";
 import type { IAnimationFrameScheduler } from "./types.ts";
 
 export function applyAnimationFrameApi<TDate>(

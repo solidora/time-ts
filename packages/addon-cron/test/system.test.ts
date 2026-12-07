@@ -8,7 +8,7 @@ import {
   toInstant,
   type IDurationSpec,
   type IAddon,
-} from "@time-provider/core";
+} from "@solidora/time";
 import { addon as addonBuilderFactory } from "../src/index.ts";
 import { CronScheduler } from "../src/cron-scheduler.ts";
 import { computeNextOccurrence, parseCronExpression } from "../src/cron-parser.ts";
@@ -27,7 +27,7 @@ const defaultCalendarScheme = new DefaultCalendarScheme(identityConverter);
 /*
  * applyToRuntime only touches what it's documented to (define `.cron`, read `.clock` and
  * `.scheduler.timers`), so a minimal object satisfies it for a focused unit test without needing a real
- * plugin/runtime - the cast is safe because these tests never exercise anything else on the fake
+ * adapter/runtime - the cast is safe because these tests never exercise anything else on the fake
  * runtime.
  */
 function fakeSystemRuntime(

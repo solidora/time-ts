@@ -1,5 +1,5 @@
 {
-  "name": "time-provider",
+  "name": "time-ts",
   "private": true,
   "workspaces": [
     "packages/*",
@@ -8,7 +8,7 @@
   ],
   "type": "module",
   "scripts": {
-    "ready": "vp run build && vp run check && vp run verify-packages && vp run test --coverage && vp run fallow && vp run @time-provider/benchmark#bench:gate && vp run mutation",
+    "ready": "vp run build && vp run check && vp run verify-packages && vp run test --coverage && vp run fallow && vp run @solidora/time-benchmark#bench:gate && vp run mutation",
     "dev": "vp run website#dev",
     "prepare": "vp config",
     "build": "vp run -r build",

@@ -7,57 +7,57 @@ import { testTimeProvider } from "./testTimeProvider.ts";
 import { testRuntimeBuilders } from "./testRuntimeBuilders.ts";
 import { testCalendarSchemeDst } from "./helpers/testCalendarSchemeDst.ts";
 import { getBuilderFor, getDeterministicBuilderFor } from "./helpers/testHelpers.ts";
-import type { ISystemPlugin, IUtcOnlySystemPlugin } from "@time-provider/core";
+import type { ISystemAdapter, IUtcOnlySystemAdapter } from "@solidora/time";
 import type {
-  IDeterministicPlugin,
-  IUtcOnlyDeterministicPlugin,
-} from "@time-provider/core/deterministic";
+  IDeterministicAdapter,
+  IUtcOnlyDeterministicAdapter,
+} from "@solidora/time/deterministic";
 
 export function testAll<TDate>(
-  systemPlugin: ISystemPlugin<TDate> | IUtcOnlySystemPlugin<TDate>,
-  deterministicPlugin: IDeterministicPlugin<TDate> | IUtcOnlyDeterministicPlugin<TDate>,
+  systemAdapter: ISystemAdapter<TDate> | IUtcOnlySystemAdapter<TDate>,
+  deterministicAdapter: IDeterministicAdapter<TDate> | IUtcOnlyDeterministicAdapter<TDate>,
 ): void {
   const throwInvalidOperation = function () {
     throw new Error("Invalid operation");
   };
 
   const parseTimeToUtc = (initialValue: number | string | TDate) =>
-    systemPlugin.supportsLocalTime
-      ? systemPlugin.createSystemRuntime("Pacific/Kiritimati").convertToUtc(initialValue)
-      : systemPlugin.createSystemRuntime().convertToUtc(initialValue);
+    systemAdapter.supportsLocalTime
+      ? systemAdapter.createSystemRuntime("Pacific/Kiritimati").convertToUtc(initialValue)
+      : systemAdapter.createSystemRuntime().convertToUtc(initialValue);
   const parseTimeToLocal = (initialValue: number | string | TDate) =>
-    systemPlugin.supportsLocalTime
-      ? systemPlugin.createSystemRuntime("Pacific/Kiritimati").convertToLocal(initialValue)
+    systemAdapter.supportsLocalTime
+      ? systemAdapter.createSystemRuntime("Pacific/Kiritimati").convertToLocal(initialValue)
       : throwInvalidOperation();
 
   describe("Runtimes", () => {
-    testSystemRuntime(systemPlugin, parseTimeToUtc, parseTimeToLocal);
-    testFixedRuntime(deterministicPlugin, parseTimeToUtc, parseTimeToLocal);
-    testManualRuntime(deterministicPlugin, parseTimeToUtc, parseTimeToLocal);
-    testSequentialRuntime(deterministicPlugin, parseTimeToUtc, parseTimeToLocal);
+    testSystemRuntime(systemAdapter, parseTimeToUtc, parseTimeToLocal);
+    testFixedRuntime(deterministicAdapter, parseTimeToUtc, parseTimeToLocal);
+    testManualRuntime(deterministicAdapter, parseTimeToUtc, parseTimeToLocal);
+    testSequentialRuntime(deterministicAdapter, parseTimeToUtc, parseTimeToLocal);
   });
 
   describe("Calendar", () => {
-    testCalendarSchemeDst(systemPlugin.supportsLocalTime, () =>
-      systemPlugin.supportsLocalTime
-        ? systemPlugin.createSystemRuntime("Europe/Paris").calendarScheme
+    testCalendarSchemeDst(systemAdapter.supportsLocalTime, () =>
+      systemAdapter.supportsLocalTime
+        ? systemAdapter.createSystemRuntime("Europe/Paris").calendarScheme
         : throwInvalidOperation(),
     );
   });
 
   describe("RuntimeBuilders", () => {
-    testRuntimeBuilders(systemPlugin, deterministicPlugin);
+    testRuntimeBuilders(systemAdapter, deterministicAdapter);
   });
 
   describe("TimeProviders", () => {
     describe("system", () => {
-      testTimeProvider(() => getBuilderFor(systemPlugin).create());
+      testTimeProvider(() => getBuilderFor(systemAdapter).create());
     });
 
     describe("fixed", () => {
       testTimeProvider(
         () =>
-          getDeterministicBuilderFor(deterministicPlugin)
+          getDeterministicBuilderFor(deterministicAdapter)
             .asFixed()
             .withFixedTime("2026-01-01T00:00:00.000Z")
             .create(),
@@ -68,7 +68,7 @@ export function testAll<TDate>(
     describe("manual", () => {
       testTimeProvider(
         () =>
-          getDeterministicBuilderFor(deterministicPlugin)
+          getDeterministicBuilderFor(deterministicAdapter)
             .asManual()
             .withInitialTime("2026-01-01T00:00:00.000Z")
             .create(),
@@ -79,7 +79,7 @@ export function testAll<TDate>(
     describe("sequential", () => {
       testTimeProvider(
         () =>
-          getDeterministicBuilderFor(deterministicPlugin)
+          getDeterministicBuilderFor(deterministicAdapter)
             .asSequential()
             .withSequentialTime("2026-01-01T00:00:00.000Z")
             .create(),

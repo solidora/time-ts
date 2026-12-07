@@ -45,7 +45,7 @@ function versionsLine(): string {
   const version = (name: string) => `${name} ${require(`${name}/package.json`).version}`;
   return [
     `Benchmarked with: Node ${process.version}`,
-    version("@time-provider/core"),
+    version("@solidora/time"),
     version("@sinonjs/fake-timers"),
     version("@jest/fake-timers"),
   ].join(" · ");
@@ -56,7 +56,7 @@ function formatEntry(previous: Map<string, PreviousScenario>): string {
   const timestamp = new Date().toISOString();
   const commitRef = currentCommitRef();
 
-  const commitLink = `([${commitRef}](https://github.com/jaenyf/time-provider/commit/${commitRef}))`;
+  const commitLink = `([${commitRef}](https://github.com/solidora/time-ts/commit/${commitRef}))`;
   const lines: string[] = [`## ${timestamp} - ${commitLink}`, "", versionsLine(), ""];
 
   for (const [scenario, byAdapter] of byScenario) {
@@ -119,7 +119,7 @@ function upsertEntry(existingContent: string | undefined, newEntry: string): str
   const intro = [
     "# Benchmark History",
     "",
-    "Auto-generated and triggered by [last release](https://github.com/jaenyf/time-provider/actions/workflows/release-please.yml).  ",
+    "Auto-generated and triggered by [last release](https://github.com/solidora/time-ts/actions/workflows/release-please.yml).  ",
   ].join("\n");
   return `${intro}\n${START_MARKER}\n\n${newEntry}\n${END_MARKER}\n`;
 }

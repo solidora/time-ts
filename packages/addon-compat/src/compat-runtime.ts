@@ -4,7 +4,7 @@ import {
   type IClock,
   type IRuntime,
   type IScheduledHandle,
-} from "@time-provider/core";
+} from "@solidora/time";
 import type { ICompatApi, ICompatPerformance, IPerformanceEntry } from "./types.ts";
 
 // A class: a getter in an object literal makes every runtime survive into the old generation.

@@ -7,7 +7,7 @@ import type {
   ITimingMeasure,
   ITimingMeasureOptions,
   MonotonicMilliseconds,
-} from "@time-provider/core";
+} from "@solidora/time";
 
 /** The kind of a {@link IPerformanceEntry}. */
 export type PerformanceEntryType =
@@ -31,13 +31,13 @@ export interface IPerformanceEntry {
   toJSON(): unknown;
 }
 
-/** Adds `compat` to a composed Time-Provider. */
+/** Adds `compat` to a composed time provider. */
 export type WithCompatApi<TDate> = {
   /** Compatibility API facade. */
   compat: ICompatApi<TDate>;
 };
 
-/** Native-shaped `performance` members backed by the Time-Provider clock and timings. */
+/** Native-shaped `performance` members backed by the time provider clock and timings. */
 export interface ICompatPerformance {
   /** Returns milliseconds relative to {@link ICompatPerformance.timeOrigin}. */
   now(): MonotonicMilliseconds;
@@ -72,7 +72,7 @@ export interface ICompatPerformance {
 }
 
 /**
- * Compatibility API backed by the Time-Provider clock, timings and timers.
+ * Compatibility API backed by the time provider clock, timings and timers.
  */
 // Kept generic over TDate for symmetry with WithCompatApi<TDate>, even though no member here
 // happens to reference it.

@@ -1,10 +1,10 @@
 import { expect, test, describe } from "vite-plus/test";
 import {
   DEFAULT_MOVE_UNTIL_TIMERS_LIMIT,
-  type IDeterministicPlugin,
+  type IDeterministicAdapter,
   type IDeterministicRuntime,
-  type IUtcOnlyDeterministicPlugin,
-} from "@time-provider/core/deterministic";
+  type IUtcOnlyDeterministicAdapter,
+} from "@solidora/time/deterministic";
 import { testTimers } from "./helpers/testTimers.ts";
 import { testMicrotasks } from "./helpers/testMicrotasks.ts";
 import { testConverter } from "./helpers/testConverter.ts";
@@ -25,13 +25,13 @@ import {
   ScheduledHandleKind,
   type IScheduledHandle,
   type TimezoneDefinition,
-} from "@time-provider/core";
+} from "@solidora/time";
 import { testAddonCronManual } from "./helpers/testCron.ts";
 import { testAddonEtaManual } from "./helpers/testEta.ts";
 import { testRuntime } from "./helpers/testRuntime.ts";
 
 export function testManualRuntime<TDate>(
-  plugin: IDeterministicPlugin<TDate> | IUtcOnlyDeterministicPlugin<TDate>,
+  adapter: IDeterministicAdapter<TDate> | IUtcOnlyDeterministicAdapter<TDate>,
   parseTimeToUtc: (initialValue: string | number | TDate) => TDate,
   parseTimeToLocal: (initialValue: string | number | TDate) => TDate,
 ): void {
@@ -39,9 +39,9 @@ export function testManualRuntime<TDate>(
     timezone: TimezoneDefinition,
     initialTime: string | number | TDate,
   ) =>
-    plugin.supportsLocalTime
-      ? plugin.createManualRuntime(timezone, initialTime, DEFAULT_MOVE_UNTIL_TIMERS_LIMIT)
-      : plugin.createManualRuntime(initialTime, DEFAULT_MOVE_UNTIL_TIMERS_LIMIT);
+    adapter.supportsLocalTime
+      ? adapter.createManualRuntime(timezone, initialTime, DEFAULT_MOVE_UNTIL_TIMERS_LIMIT)
+      : adapter.createManualRuntime(initialTime, DEFAULT_MOVE_UNTIL_TIMERS_LIMIT);
 
   const createSUT = () => createManualRuntime("Pacific/Kiritimati", "2026-01-01T00:00:00.000Z");
 
@@ -62,17 +62,17 @@ export function testManualRuntime<TDate>(
       );
     });
 
-    testLocalNow(plugin.supportsLocalTime, createSUT, () =>
+    testLocalNow(adapter.supportsLocalTime, createSUT, () =>
       parseTimeToLocal("2026-01-01T14:00+14:00"),
     );
-    testWithTimezone<TDate>(plugin.supportsLocalTime, createSUT);
+    testWithTimezone<TDate>(adapter.supportsLocalTime, createSUT);
     testUtcNow(createSUT, () => parseTimeToUtc("2026-01-01T00:00:00.000Z"));
     testTimestampNow(createSUT);
     testTimestampNowMatchesLastRead(createSUT);
 
     describe("converter", () => {
       testConverter(
-        plugin.supportsLocalTime,
+        adapter.supportsLocalTime,
         () => createSUT().converter,
         parseTimeToUtc,
         parseTimeToLocal,
@@ -539,7 +539,7 @@ export function testManualRuntime<TDate>(
       );
 
       test("withMoveUntilTimersLimit sets the moveUntil limit", () => {
-        const sut = getDeterministicBuilderFor(plugin)
+        const sut = getDeterministicBuilderFor(adapter)
           .asManual()
           .withInitialTime(t0)
           .withMoveUntilTimersLimit(3)
@@ -550,7 +550,7 @@ export function testManualRuntime<TDate>(
       });
 
       test("moveUntil counts neither cancelled timers nor tagged entries toward the limit", () => {
-        const sut = getDeterministicBuilderFor(plugin)
+        const sut = getDeterministicBuilderFor(adapter)
           .asManual()
           .withInitialTime(t0)
           .withMoveUntilTimersLimit(2)
@@ -567,7 +567,7 @@ export function testManualRuntime<TDate>(
         [3, 10, true],
         [4, 20, false],
       ])("moveUntil counts timers due together one by one (limit %s)", (limit, at, throws) => {
-        const sut = getDeterministicBuilderFor(plugin)
+        const sut = getDeterministicBuilderFor(adapter)
           .asManual()
           .withInitialTime(t0)
           .withMoveUntilTimersLimit(limit)
@@ -582,7 +582,7 @@ export function testManualRuntime<TDate>(
 
       test.each([0, -1, 1.5, Number.NaN])("withMoveUntilTimersLimit(%s) throws", (limit) => {
         expect(() =>
-          getDeterministicBuilderFor(plugin).asManual().withMoveUntilTimersLimit(limit),
+          getDeterministicBuilderFor(adapter).asManual().withMoveUntilTimersLimit(limit),
         ).toThrow(`Invalid moveUntil timers limit: ${limit}`);
       });
 
@@ -1178,11 +1178,11 @@ export function testManualRuntime<TDate>(
     });
 
     describe("addon-cron", () => {
-      testAddonCronManual(() => getDeterministicBuilderFor(plugin));
+      testAddonCronManual(() => getDeterministicBuilderFor(adapter));
     });
 
     describe("addon-eta", () => {
-      testAddonEtaManual(() => getDeterministicBuilderFor(plugin));
+      testAddonEtaManual(() => getDeterministicBuilderFor(adapter));
     });
   });
 }

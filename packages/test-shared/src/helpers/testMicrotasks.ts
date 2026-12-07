@@ -1,6 +1,6 @@
 import { expect, test, describe } from "vite-plus/test";
-import type { ITimers } from "@time-provider/core";
-import type { IDeterministicMicrotasks } from "@time-provider/core/deterministic";
+import type { ITimers } from "@solidora/time";
+import type { IDeterministicMicrotasks } from "@solidora/time/deterministic";
 
 export function testMicrotasks(
   createSUT: () => IDeterministicMicrotasks & Pick<ITimers, "once"> & { dispose(): void },

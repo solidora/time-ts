@@ -1,4 +1,4 @@
-import type { IScheduledHandle } from "@time-provider/core";
+import type { IScheduledHandle } from "@solidora/time";
 
 /** Passed to an idle callback, like the native `IdleDeadline`. */
 export interface IIdleDeadline {

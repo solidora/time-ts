@@ -7,9 +7,9 @@ body:
     attributes:
       label: Related package
       options:
-        - "@time-provider/core"
-        - An existing plugin
-        - A new plugin/adapter
+        - "@solidora/time"
+        - An existing adapter
+        - A new adapter/adapter
         - An existing addon
         - A new addon
         - Not sure / repo-wide

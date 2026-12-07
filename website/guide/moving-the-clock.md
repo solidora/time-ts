@@ -89,7 +89,7 @@ until none is left, including the ones those timers schedule. It takes
 always ends that way. Set another limit on the builder:
 
 ```ts
-createTimeProvider.for(plugin).asManual().withMoveUntilTimersLimit(50).create();
+createTimeProvider.for(adapter).asManual().withMoveUntilTimersLimit(50).create();
 ```
 
 Animation frames and idle callbacks are not timers here. The queries above and
@@ -99,7 +99,7 @@ them, and `scheduler.microtasks.pendingCount` counts queued microtasks.
 
 ::: tip Coming from Vitest or sinon fake timers
 
-| Fake timers                                     | Time-Provider                                   |
+| Fake timers                                     | `@solidora/time`                                |
 | ----------------------------------------------- | ----------------------------------------------- |
 | `vi.advanceTimersByTime(ms)`, `clock.tick(ms)`  | `moveBy({ milliseconds: ms })`                  |
 | `clock.jump(ms)`                                | `moveBy({ milliseconds: ms }, { as: "sleep" })` |
@@ -121,7 +121,7 @@ next instant. A backward instant is a snap and a forward one a flow, unless
 
 ```ts
 createTimeProvider
-  .for(plugin)
+  .for(adapter)
   .asSequential()
   .withSequentialTime("2026-01-01T09:00:00.000Z")
   .withSequentialTime("2026-01-01T17:00:00.000Z", { as: "sleep" })

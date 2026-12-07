@@ -1,22 +1,22 @@
 ---
 layout: home
-title: Time-Provider — Time is a dependency
+title: "@solidora/time — Time is a dependency"
 titleTemplate: false
 hero:
-  name: Time-Provider
+  name: "@solidora/time"
   text: Time is a dependency.
   tagline: Solid clock. Own time. Better tests.
   image:
     light: /logo-with-line-light.svg
     dark: /logo-with-line-dark.svg
-    alt: Time-Provider
+    alt: "@solidora/time"
   actions:
     - theme: brand
       text: NPM
-      link: https://www.npmjs.com/package/@time-provider/core
+      link: https://www.npmjs.com/package/@solidora/time
     - theme: brand
       text: JSR
-      link: https://jsr.io/@time-provider/core
+      link: https://jsr.io/@solidora/time
     - theme: sponsor
       text: Open Playground
       link: /playground
@@ -25,14 +25,14 @@ hero:
       link: /guide/
     - theme: alt
       text: GitHub
-      link: https://github.com/jaenyf/time-provider
+      link: https://github.com/solidora/time-ts
 features:
   - title: Tree-shakable
     link: guide/mental-model#two-entry-points-on-purpose
     details: Your deterministic code is not bundled in production.
   - title: Zero runtime dependencies
     link: guide/#zero-runtime-dependencies
-    details: Core library ships nothing into your dependency tree and each plugin depends only on core and its own date library.
+    details: Core library ships nothing into your dependency tree and each adapter depends only on core and its own date library.
   - title: DI-friendly
     link: dependency-injection/
     details: Plain object scoped per call site. No process-wide patch, no restore/cleanup step.
@@ -43,7 +43,7 @@ features:
     link: guide/timers/
     details: Driven by the clock strategy, not the real event loop.
   - title: Bring your own date library
-    link: plugins/
+    link: adapters/
     details: Multiple adapters available (Temporal, Day.js, Luxon, Moment.js, native Date, etc.).
   - title: Timezone support for local time
     link: guide/timezones/
@@ -53,7 +53,7 @@ features:
     details: System, Fixed, Manual, Sequential.
   - title: Extensible via addons
     link: addons/
-    details: Composes extra facades onto a Time-Provider.
+    details: Composes extra facades onto a time provider.
 ---
 
 <HomeShowcase />

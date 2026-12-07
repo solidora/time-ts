@@ -1,5 +1,5 @@
 {
-  "name": "@time-provider/test-treeshake",
+  "name": "@solidora/time-test-treeshake",
   "private": true,
   "description": "Library treeshake tests",
   "type": "module",
@@ -8,18 +8,18 @@
     "check": "vp check"
   },
   "devDependencies": {
-    "@time-provider/addon-animation-frame": "workspace:*",
-    "@time-provider/addon-compat": "workspace:*",
-    "@time-provider/addon-cron": "workspace:*",
-    "@time-provider/addon-eta": "workspace:*",
-    "@time-provider/addon-idle": "workspace:*",
-    "@time-provider/core": "workspace:*",
-    "@time-provider/plugin-dayjs": "workspace:*",
-    "@time-provider/plugin-luxon": "workspace:*",
-    "@time-provider/plugin-moment": "workspace:*",
-    "@time-provider/plugin-moment-timezone": "workspace:*",
-    "@time-provider/plugin-native": "workspace:*",
-    "@time-provider/plugin-temporal": "workspace:*",
+    "@solidora/time": "workspace:*",
+    "@solidora/time-adapter-dayjs": "workspace:*",
+    "@solidora/time-adapter-luxon": "workspace:*",
+    "@solidora/time-adapter-moment": "workspace:*",
+    "@solidora/time-adapter-moment-timezone": "workspace:*",
+    "@solidora/time-adapter-native": "workspace:*",
+    "@solidora/time-adapter-temporal": "workspace:*",
+    "@solidora/time-addon-animation-frame": "workspace:*",
+    "@solidora/time-addon-compat": "workspace:*",
+    "@solidora/time-addon-cron": "workspace:*",
+    "@solidora/time-addon-eta": "workspace:*",
+    "@solidora/time-addon-idle": "workspace:*",
     "vite-plus": "catalog:"
   }
 }

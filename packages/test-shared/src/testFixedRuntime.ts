@@ -1,8 +1,8 @@
-import { type TimezoneDefinition } from "@time-provider/core";
+import { type TimezoneDefinition } from "@solidora/time";
 import type {
-  IDeterministicPlugin,
-  IUtcOnlyDeterministicPlugin,
-} from "@time-provider/core/deterministic";
+  IDeterministicAdapter,
+  IUtcOnlyDeterministicAdapter,
+} from "@solidora/time/deterministic";
 import { describe, test, expect } from "vite-plus/test";
 import {
   testConstructorArgs,
@@ -21,14 +21,14 @@ import { testMonotonicClock, testTimings } from "./helpers/testTimings.ts";
 import { testAddonCronFixed } from "./helpers/testCron.ts";
 
 export function testFixedRuntime<TDate>(
-  plugin: IDeterministicPlugin<TDate> | IUtcOnlyDeterministicPlugin<TDate>,
+  adapter: IDeterministicAdapter<TDate> | IUtcOnlyDeterministicAdapter<TDate>,
   parseTimeToUtc: (initialValue: string | number | TDate) => TDate,
   parseTimeToLocal: (initialValue: string | number | TDate) => TDate,
 ): void {
   const createFixedRuntime = (timezone: TimezoneDefinition, initialTime: string | number | TDate) =>
-    plugin.supportsLocalTime
-      ? plugin.createFixedRuntime(timezone, initialTime)
-      : plugin.createFixedRuntime(initialTime);
+    adapter.supportsLocalTime
+      ? adapter.createFixedRuntime(timezone, initialTime)
+      : adapter.createFixedRuntime(initialTime);
 
   const createSUT = () => createFixedRuntime("Pacific/Kiritimati", "2026-01-01T00:00:00.000Z");
 
@@ -41,17 +41,17 @@ export function testFixedRuntime<TDate>(
 
   describe("fixed", () => {
     testRuntime(createSUT);
-    testLocalNow(plugin.supportsLocalTime, createSUT, () =>
+    testLocalNow(adapter.supportsLocalTime, createSUT, () =>
       parseTimeToLocal("2026-01-01T14:00+14:00"),
     );
-    testWithTimezone<TDate>(plugin.supportsLocalTime, createSUT);
+    testWithTimezone<TDate>(adapter.supportsLocalTime, createSUT);
     testUtcNow(createSUT, () => parseTimeToUtc("2026-01-01T00:00:00.000Z"));
     testTimestampNow(createSUT);
     testTimestampNowMatchesLastRead(createSUT);
 
     describe("converter", () => {
       testConverter(
-        plugin.supportsLocalTime,
+        adapter.supportsLocalTime,
         () => createSUT().converter,
         parseTimeToUtc,
         parseTimeToLocal,
@@ -61,7 +61,7 @@ export function testFixedRuntime<TDate>(
     describe("timers", () => {
       testTimers(() => createSUT().scheduler.timers, true);
       describe("issue#57", () => {
-        //see: https://github.com/jaenyf/time-provider/issues/57
+        //see: https://github.com/solidora/time-ts/issues/57
         test.each([0, -1, -100])(
           "a zero-or-negative-delay timeout should not fire",
           (delay: number) => {
@@ -116,7 +116,7 @@ export function testFixedRuntime<TDate>(
     });
 
     describe("addon-cron", () => {
-      testAddonCronFixed(() => getDeterministicBuilderFor(plugin));
+      testAddonCronFixed(() => getDeterministicBuilderFor(adapter));
     });
   });
 }

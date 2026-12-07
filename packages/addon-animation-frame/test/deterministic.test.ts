@@ -1,11 +1,6 @@
 import { describe, expect, test } from "vite-plus/test";
-import {
-  toDuration,
-  type IScheduledHandle,
-  type IAddon,
-  type IDurationSpec,
-} from "@time-provider/core";
-import type { IDeterministicRuntime } from "@time-provider/core/deterministic";
+import { toDuration, type IScheduledHandle, type IAddon, type IDurationSpec } from "@solidora/time";
+import type { IDeterministicRuntime } from "@solidora/time/deterministic";
 import { addon as addonBuilderFactory, type WithAnimationFrameApi } from "../src/deterministic.ts";
 import { DeterministicAnimationFrameScheduler } from "../src/deterministic-animation-frame-scheduler.ts";
 
@@ -24,7 +19,7 @@ type AnimationFacade = {
 /*
  * applyToRuntime only touches what it's documented to (define `.animation`,
  * call the runtime's specific()/countSpecific()), so a minimal object satisfies it for a focused unit test
- * without needing a real plugin/runtime - the cast is safe because these tests
+ * without needing a real adapter/runtime - the cast is safe because these tests
  * never exercise anything else on the fake runtime.
  */
 function fakeDeterministicRuntime(): {

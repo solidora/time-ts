@@ -1,9 +1,9 @@
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { createTimeProvider } from "@time-provider/core";
-import { plugin } from "@time-provider/plugin-native";
-import { addon as etaAddon, type IEtaProgressSnapshot } from "@time-provider/addon-eta";
+import { createTimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-native";
+import { addon as etaAddon, type IEtaProgressSnapshot } from "@solidora/time-addon-eta";
 import { args } from "./shared/args.ts";
 import { PROGRESS_LOG } from "./shared/aggregate.ts";
 import {
@@ -85,7 +85,7 @@ function leftByScenario(
 
 /**
  * Runs the suite `totalPasses` times, only the tests whose name matches `testNamePattern` if given
- * (skipping the files with none), estimating the time left with Time-Provider's ETA addon.
+ * (skipping the files with none), estimating the time left with @solidora/time's ETA addon.
  */
 export async function runAllPasses(totalPasses: number, testNamePattern?: string): Promise<void> {
   rmSync(resultsDirectory, { recursive: true, force: true });
@@ -99,7 +99,7 @@ export async function runAllPasses(totalPasses: number, testNamePattern?: string
       sum + scenarios.filter(({ name }) => pattern?.test(name) ?? true).length,
     0,
   );
-  const timeProvider = createTimeProvider.for(plugin).use(etaAddon).create();
+  const timeProvider = createTimeProvider.for(adapter).use(etaAddon).create();
   let estimate: IEtaProgressSnapshot | undefined;
   const tracker = timeProvider.eta
     .estimate()

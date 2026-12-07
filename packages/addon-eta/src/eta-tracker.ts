@@ -5,7 +5,7 @@ import {
   epochArithmetic,
   type IClock,
   type IRuntime,
-} from "@time-provider/core";
+} from "@solidora/time";
 import { createRateEstimator, type IRateEstimator } from "./rate-estimator.ts";
 import { EtaDurationSnapshot, StagedEtaProgressSnapshot } from "./eta-snapshot.ts";
 import type {

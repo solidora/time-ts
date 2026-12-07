@@ -1,6 +1,6 @@
 {
-  "name": "@time-provider/core",
-  "version": "4.3.0",
+  "name": "@solidora/time",
+  "version": "0.1.0",
   "private": false,
   "description": "Solid clock. Own time. Better tests.",
   "keywords": [
@@ -33,15 +33,15 @@
     "user-timing",
     "utc-time"
   ],
-  "homepage": "https://jaenyf.github.io/time-provider/",
+  "homepage": "https://solidora.github.io/time-ts/",
   "bugs": {
-    "url": "https://github.com/jaenyf/time-provider/issues"
+    "url": "https://github.com/solidora/time-ts/issues"
   },
   "license": "MIT",
   "author": "jaenyf",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jaenyf/time-provider.git"
+    "url": "git+https://github.com/solidora/time-ts.git"
   },
   "files": [
     "dist"

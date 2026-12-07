@@ -1,0 +1,19 @@
+{
+  "name": "@solidora/time-adapter-luxon",
+  "version": "0.1.0",
+  "exports": {
+    ".": "./src/index.ts",
+    "./deterministic": "./src/deterministic.ts"
+  },
+  "publish": {
+    "include": [
+      "src",
+      "LICENSE",
+      "README.md"
+    ]
+  },
+  "imports": {
+    "luxon": "npm:luxon@^3.0.0",
+    "@types/luxon": "npm:@types/luxon@^3.0.0"
+  }
+}

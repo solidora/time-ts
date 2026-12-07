@@ -1,19 +1,19 @@
 import { describe, expect, test } from "vite-plus/test";
 import "./polyfills.ts";
 import type {
-  ISystemPlugin,
+  ISystemAdapter,
   ITimeProvider,
-  IUtcOnlySystemPlugin,
+  IUtcOnlySystemAdapter,
   IUtcOnlyTimeProvider,
 } from "../../core/dist/index.d.mts";
 import { asap, createTimeProvider as createSystemTimeProvider } from "../../core/dist/index.mjs";
 import {
   createTimeProvider as createDeterministicTimeProvider,
-  type IDeterministicPlugin,
+  type IDeterministicAdapter,
   type IDeterministicTimeProvider,
   type IManualTimeProvider,
   type IUtcOnlyManualTimeProvider,
-  type IUtcOnlyDeterministicPlugin,
+  type IUtcOnlyDeterministicAdapter,
   type IUtcOnlyDeterministicTimeProvider,
 } from "../../core/dist/deterministic.mjs";
 import type { WithEtaApi } from "../../addon-eta/dist/index.d.mts";
@@ -36,14 +36,14 @@ import { addon as deterministicIdle } from "../../addon-idle/dist/deterministic.
 
 export class E2eHelper {
   static e2eTests<TDate>(
-    systemPlugin: ISystemPlugin<TDate>,
-    deterministicPlugin: IDeterministicPlugin<TDate>,
+    systemAdapter: ISystemAdapter<TDate>,
+    deterministicAdapter: IDeterministicAdapter<TDate>,
     underlyingISOString: () => string,
     underlyingStringifier: (time: TDate) => string,
     underlyingToMs: (time: TDate) => number,
   ): void {
     const systemBuilder = createSystemTimeProvider
-      .for(systemPlugin)
+      .for(systemAdapter)
       // compat first: the animation and idle addons add their native-shaped aliases to its
       // facade, which has to already be there when they are applied.
       .use(systemCompat)
@@ -53,7 +53,7 @@ export class E2eHelper {
       .use(systemIdle);
 
     const deterministicBuilder = createDeterministicTimeProvider
-      .for(deterministicPlugin)
+      .for(deterministicAdapter)
       .use(deterministicCompat)
       .use(deterministicAfapi)
       .withHostFramesRate(50)
@@ -102,14 +102,14 @@ export class E2eHelper {
   }
 
   static e2eUtcOnlyTests<TDate>(
-    systemPlugin: IUtcOnlySystemPlugin<TDate>,
-    deterministicPlugin: IUtcOnlyDeterministicPlugin<TDate>,
+    systemAdapter: IUtcOnlySystemAdapter<TDate>,
+    deterministicAdapter: IUtcOnlyDeterministicAdapter<TDate>,
     underlyingISOString: () => string,
     underlyingStringifier: (time: TDate) => string,
     underlyingToMs: (time: TDate) => number,
   ): void {
     const systemBuilder = createSystemTimeProvider
-      .for(systemPlugin)
+      .for(systemAdapter)
       // compat first: the animation and idle addons add their native-shaped aliases to its
       // facade, which has to already be there when they are applied.
       .use(systemCompat)
@@ -119,7 +119,7 @@ export class E2eHelper {
       .use(systemIdle);
 
     const deterministicBuilder = createDeterministicTimeProvider
-      .for(deterministicPlugin)
+      .for(deterministicAdapter)
       .use(deterministicCompat)
       .use(deterministicAfapi)
       .withHostFramesRate(50)

@@ -1,8 +1,8 @@
 <template>
   <div class="pg-field">
-    <label for="pg-plugin">Plugin</label>
-    <select id="pg-plugin" v-model="selectedPluginKey">
-      <option v-for="p in pluginOptions" :key="p.key" :value="p.key">{{ p.label }}</option>
+    <label for="pg-adapter">Adapter</label>
+    <select id="pg-adapter" v-model="selectedAdapterKey">
+      <option v-for="p in adapterOptions" :key="p.key" :value="p.key">{{ p.label }}</option>
     </select>
     <span class="pg-hint">{{
       supportsLocalTime ? "Supports real local time" : "UTC-only adapter"
@@ -97,9 +97,9 @@ const {
   enabledAddons,
   fixedTime,
   initialTime,
-  pluginOptions,
+  adapterOptions,
   removeSequentialTime,
-  selectedPluginKey,
+  selectedAdapterKey,
   selectedStrategy,
   sequentialTimes,
   strategies,

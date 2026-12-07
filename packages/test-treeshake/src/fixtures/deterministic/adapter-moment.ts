@@ -1,0 +1,14 @@
+import { createTimeProvider } from "../../../../core/dist/deterministic.mjs";
+import { adapter } from "../../../../adapter-moment/dist/deterministic.mjs";
+
+const builder = createTimeProvider.for(adapter);
+
+const fixed = builder.asFixed().create();
+console.log(fixed.clock.utcNow());
+
+const manual = builder.asManual().create();
+console.log(manual.clock.utcNow());
+manual.clock.moveBy({ seconds: 1 });
+
+const sequential = builder.asSequential().create();
+console.log(sequential.clock.utcNow());

@@ -280,7 +280,7 @@ export interface CalendarSchemeFields {
 /** The calendar fields accepted by {@link ICalendarScheme.compose}. */
 export type ComposableCalendarSchemeFields = Omit<CalendarSchemeFields, "weekday">;
 
-/** Adapts a plugin calendar to calendar-consuming code. */
+/** Adapts an adapter calendar to calendar-consuming code. */
 export interface ICalendarScheme<
   TDate,
   TMonthName extends string = DefaultCalendarSchemeMonthName,
@@ -519,7 +519,7 @@ interface IWithDeterministicScheduler {
 // Runtime
 // ---------------------------------------------------------------------------
 
-/** Handles Runtime time conversions; used by plugins. */
+/** Handles Runtime time conversions; used by adapters. */
 export interface ITimeConverter<TDate> {
   /** Converts `time` to epoch milliseconds. */
   convertToTimestamp(time: string | EpochMilliseconds | number | TDate): EpochMilliseconds;
@@ -530,7 +530,7 @@ export interface ITimeConverter<TDate> {
   /** Converts `time` to local `TDate`. */
   convertToLocalDate(timezone: TimezoneDefinition, time: string | EpochMilliseconds | TDate): TDate;
 
-  /** This plugin's {@link ICalendarScheme}, when provided. */
+  /** This adapter's {@link ICalendarScheme}, when provided. */
   readonly calendarScheme?: ICalendarScheme<TDate>;
 }
 
@@ -690,7 +690,7 @@ export interface IUtcOnlyManualRuntime<TDate>
 // Time provider facades
 // ---------------------------------------------------------------------------
 
-/** Public facade of a timezone-aware Time-Provider. */
+/** Public facade of a timezone-aware time provider. */
 export interface ITimeProvider<TDate>
   extends
     IDisposable,
@@ -700,7 +700,7 @@ export interface ITimeProvider<TDate>
     IWithConverter<IConverter<TDate>>,
     IWithTimings {}
 
-/** Public facade of a deterministic timezone-aware Time-Provider. */
+/** Public facade of a deterministic timezone-aware time provider. */
 export interface IDeterministicTimeProvider<TDate>
   extends
     IDisposable,
@@ -710,7 +710,7 @@ export interface IDeterministicTimeProvider<TDate>
     IWithConverter<IConverter<TDate>>,
     IWithTimings {}
 
-/** Public facade of a UTC-only Time-Provider. */
+/** Public facade of a UTC-only time provider. */
 export interface IUtcOnlyTimeProvider<TDate>
   extends
     IDisposable,
@@ -720,7 +720,7 @@ export interface IUtcOnlyTimeProvider<TDate>
     IWithConverter<IUtcOnlyConverter<TDate>>,
     IWithTimings {}
 
-/** Public facade of a deterministic UTC-only Time-Provider. */
+/** Public facade of a deterministic UTC-only time provider. */
 export interface IUtcOnlyDeterministicTimeProvider<TDate>
   extends
     IDisposable,
@@ -730,7 +730,7 @@ export interface IUtcOnlyDeterministicTimeProvider<TDate>
     IWithConverter<IUtcOnlyConverter<TDate>>,
     IWithTimings {}
 
-/** Public facade of a manual timezone-aware Time-Provider. */
+/** Public facade of a manual timezone-aware time provider. */
 export interface IManualTimeProvider<TDate>
   extends
     IDisposable,
@@ -740,7 +740,7 @@ export interface IManualTimeProvider<TDate>
     IWithConverter<IConverter<TDate>>,
     IWithTimings {}
 
-/** Public facade of a manual UTC-only Time-Provider. */
+/** Public facade of a manual UTC-only time provider. */
 export interface IUtcOnlyManualTimeProvider<TDate>
   extends
     IDisposable,
@@ -751,32 +751,32 @@ export interface IUtcOnlyManualTimeProvider<TDate>
     IWithTimings {}
 //#endregion
 
-//#region Plugins
+//#region Adapters
 // ---------------------------------------------------------------------------
-// Plugins
+// Adapters
 // ---------------------------------------------------------------------------
 
-/** A plugin producing system runtimes with a timezone-aware date library. */
-export interface ISystemPlugin<TDate> {
-  /** Whether the plugin supports timezones and local time. */
+/** An adapter producing system runtimes with a timezone-aware date library. */
+export interface ISystemAdapter<TDate> {
+  /** Whether the adapter supports timezones and local time. */
   readonly supportsLocalTime: true;
 
   /** Creates a system-time runtime. */
   createSystemRuntime(localTimezone: TimezoneDefinition): IRuntime<TDate>;
 }
 
-/** A plugin producing UTC-only system runtimes. */
-export interface IUtcOnlySystemPlugin<TDate> {
-  /** Whether the plugin supports timezones and local time. */
+/** An adapter producing UTC-only system runtimes. */
+export interface IUtcOnlySystemAdapter<TDate> {
+  /** Whether the adapter supports timezones and local time. */
   readonly supportsLocalTime: false;
 
   /** Creates a UTC-only system-time runtime. */
   createSystemRuntime(): IUtcOnlyRuntime<TDate>;
 }
 
-/** A plugin producing deterministic timezone-aware runtimes. */
-export interface IDeterministicPlugin<TDate> {
-  /** Whether the plugin supports timezones and local time. */
+/** An adapter producing deterministic timezone-aware runtimes. */
+export interface IDeterministicAdapter<TDate> {
+  /** Whether the adapter supports timezones and local time. */
   readonly supportsLocalTime: true;
 
   /** Creates a manual-time runtime. */
@@ -807,9 +807,9 @@ export interface IDeterministicPlugin<TDate> {
   ): IDeterministicRuntime<TDate>;
 }
 
-/** A plugin producing deterministic UTC-only runtimes. */
-export interface IUtcOnlyDeterministicPlugin<TDate> {
-  /** Whether the plugin supports timezones and local time. */
+/** An adapter producing deterministic UTC-only runtimes. */
+export interface IUtcOnlyDeterministicAdapter<TDate> {
+  /** Whether the adapter supports timezones and local time. */
   readonly supportsLocalTime: false;
 
   /** Creates a manual-time runtime. */

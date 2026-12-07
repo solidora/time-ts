@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
-import type { ITimeProvider, IUtcOnlyTimeProvider } from "@time-provider/core";
+import type { ITimeProvider, IUtcOnlyTimeProvider } from "@solidora/time";
 import { testCreatedValue } from "./helpers/testHelpers.ts";
 
 export function testTimeProvider<TDate>(
