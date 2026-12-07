@@ -4,39 +4,131 @@
 
 <!-- aggregate-changelog:start -->
 
+## 2026-12-07
+
+### @solidora/time 0.1.0
+
+### ⚠ BREAKING CHANGES
+
+* the `plugin` export and the *Plugin types are renamed to `adapter` and *Adapter.
+
+### Miscellaneous Chores
+
+* move to the solidora org as @solidora/time ([#220](https://github.com/solidora/time-ts/issues/220)) ([88ed43d](https://github.com/solidora/time-ts/commit/88ed43d9b6adda7d0485921c76e03aa3bfe3c63b))
+
+### @solidora/time-adapter-dayjs 0.1.0
+
+### ⚠ BREAKING CHANGES
+
+* the `plugin` export and the *Plugin types are renamed to `adapter` and *Adapter.
+
+### Miscellaneous Chores
+
+* move to the solidora org as @solidora/time ([#220](https://github.com/solidora/time-ts/issues/220)) ([88ed43d](https://github.com/solidora/time-ts/commit/88ed43d9b6adda7d0485921c76e03aa3bfe3c63b))
+
+### @solidora/time-adapter-luxon 0.1.0
+
+### ⚠ BREAKING CHANGES
+
+* the `plugin` export and the *Plugin types are renamed to `adapter` and *Adapter.
+
+### Miscellaneous Chores
+
+* move to the solidora org as @solidora/time ([#220](https://github.com/solidora/time-ts/issues/220)) ([88ed43d](https://github.com/solidora/time-ts/commit/88ed43d9b6adda7d0485921c76e03aa3bfe3c63b))
+
+### @solidora/time-adapter-moment 0.1.0
+
+### ⚠ BREAKING CHANGES
+
+* the `plugin` export and the *Plugin types are renamed to `adapter` and *Adapter.
+
+### Miscellaneous Chores
+
+* move to the solidora org as @solidora/time ([#220](https://github.com/solidora/time-ts/issues/220)) ([88ed43d](https://github.com/solidora/time-ts/commit/88ed43d9b6adda7d0485921c76e03aa3bfe3c63b))
+
+### @solidora/time-adapter-moment-timezone 0.1.0
+
+### ⚠ BREAKING CHANGES
+
+* the `plugin` export and the *Plugin types are renamed to `adapter` and *Adapter.
+
+### Miscellaneous Chores
+
+* move to the solidora org as @solidora/time ([#220](https://github.com/solidora/time-ts/issues/220)) ([88ed43d](https://github.com/solidora/time-ts/commit/88ed43d9b6adda7d0485921c76e03aa3bfe3c63b))
+
+### @solidora/time-adapter-native 0.1.0
+
+### ⚠ BREAKING CHANGES
+
+* the `plugin` export and the *Plugin types are renamed to `adapter` and *Adapter.
+
+### Miscellaneous Chores
+
+* move to the solidora org as @solidora/time ([#220](https://github.com/solidora/time-ts/issues/220)) ([88ed43d](https://github.com/solidora/time-ts/commit/88ed43d9b6adda7d0485921c76e03aa3bfe3c63b))
+
+### @solidora/time-adapter-temporal 0.1.0
+
+### ⚠ BREAKING CHANGES
+
+* the `plugin` export and the *Plugin types are renamed to `adapter` and *Adapter.
+
+### Miscellaneous Chores
+
+* move to the solidora org as @solidora/time ([#220](https://github.com/solidora/time-ts/issues/220)) ([88ed43d](https://github.com/solidora/time-ts/commit/88ed43d9b6adda7d0485921c76e03aa3bfe3c63b))
+
+### @solidora/time-addon-animation-frame 0.1.0
+
+### ⚠ BREAKING CHANGES
+
+* the `plugin` export and the *Plugin types are renamed to `adapter` and *Adapter.
+
+### Miscellaneous Chores
+
+* move to the solidora org as @solidora/time ([#220](https://github.com/solidora/time-ts/issues/220)) ([88ed43d](https://github.com/solidora/time-ts/commit/88ed43d9b6adda7d0485921c76e03aa3bfe3c63b))
+
+### @solidora/time-addon-compat 0.1.0
+
+### ⚠ BREAKING CHANGES
+
+* the `plugin` export and the *Plugin types are renamed to `adapter` and *Adapter.
+
+### Miscellaneous Chores
+
+* move to the solidora org as @solidora/time ([#220](https://github.com/solidora/time-ts/issues/220)) ([88ed43d](https://github.com/solidora/time-ts/commit/88ed43d9b6adda7d0485921c76e03aa3bfe3c63b))
+
+### @solidora/time-addon-cron 0.1.0
+
+### ⚠ BREAKING CHANGES
+
+* the `plugin` export and the *Plugin types are renamed to `adapter` and *Adapter.
+
+### Miscellaneous Chores
+
+* move to the solidora org as @solidora/time ([#220](https://github.com/solidora/time-ts/issues/220)) ([88ed43d](https://github.com/solidora/time-ts/commit/88ed43d9b6adda7d0485921c76e03aa3bfe3c63b))
+
+### @solidora/time-addon-eta 0.1.0
+
+### ⚠ BREAKING CHANGES
+
+* the `plugin` export and the *Plugin types are renamed to `adapter` and *Adapter.
+
+### Miscellaneous Chores
+
+* move to the solidora org as @solidora/time ([#220](https://github.com/solidora/time-ts/issues/220)) ([88ed43d](https://github.com/solidora/time-ts/commit/88ed43d9b6adda7d0485921c76e03aa3bfe3c63b))
+
+### @solidora/time-addon-idle 0.1.0
+
+### ⚠ BREAKING CHANGES
+
+* the `plugin` export and the *Plugin types are renamed to `adapter` and *Adapter.
+
+### Miscellaneous Chores
+
+* move to the solidora org as @solidora/time ([#220](https://github.com/solidora/time-ts/issues/220)) ([88ed43d](https://github.com/solidora/time-ts/commit/88ed43d9b6adda7d0485921c76e03aa3bfe3c63b))
+
 ## 2026-11-29
 
-### @time-provider/addon-animation-frame 0.6.2
-
-### Bug Fixes
-
-* add minimum requirements to package README ([#208](https://github.com/solidora/time-ts/issues/208)) ([f060817](https://github.com/solidora/time-ts/commit/f060817a7b69bbfcff0d9cd4e709d32d94ae7fb3))
-
-### @time-provider/addon-compat 0.3.4
-
-### Bug Fixes
-
-* add minimum requirements to package README ([#208](https://github.com/solidora/time-ts/issues/208)) ([f060817](https://github.com/solidora/time-ts/commit/f060817a7b69bbfcff0d9cd4e709d32d94ae7fb3))
-
-### @time-provider/addon-cron 0.6.1
-
-### Bug Fixes
-
-* add minimum requirements to package README ([#208](https://github.com/solidora/time-ts/issues/208)) ([f060817](https://github.com/solidora/time-ts/commit/f060817a7b69bbfcff0d9cd4e709d32d94ae7fb3))
-
-### @time-provider/addon-eta 0.5.1
-
-### Bug Fixes
-
-* add minimum requirements to package README ([#208](https://github.com/solidora/time-ts/issues/208)) ([f060817](https://github.com/solidora/time-ts/commit/f060817a7b69bbfcff0d9cd4e709d32d94ae7fb3))
-
-### @time-provider/addon-idle 0.3.2
-
-### Bug Fixes
-
-* add minimum requirements to package README ([#208](https://github.com/solidora/time-ts/issues/208)) ([f060817](https://github.com/solidora/time-ts/commit/f060817a7b69bbfcff0d9cd4e709d32d94ae7fb3))
-
-### @time-provider/core 4.3.0
+### @solidora/time 4.3.0
 
 ### Features
 
@@ -60,7 +152,7 @@
 * **core:** skip non-due children when counting due timers ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
 * **core:** skip the drain call when nothing is due after scheduling ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
 
-### @time-provider/plugin-dayjs 0.8.0
+### @solidora/time-adapter-dayjs 0.8.0
 
 ### Features
 
@@ -83,7 +175,7 @@
 * **core:** skip non-due children when counting due timers ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
 * **core:** skip the drain call when nothing is due after scheduling ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
 
-### @time-provider/plugin-luxon 0.9.0
+### @solidora/time-adapter-luxon 0.9.0
 
 ### Features
 
@@ -105,30 +197,7 @@
 * **core:** skip non-due children when counting due timers ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
 * **core:** skip the drain call when nothing is due after scheduling ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
 
-### @time-provider/plugin-moment 0.8.0
-
-### Features
-
-* **core,plugins:** add withTimePausedFromDepth to pause time inside callbacks ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
-
-
-### Bug Fixes
-
-* add minimum requirements to package README ([#208](https://github.com/solidora/time-ts/issues/208)) ([f060817](https://github.com/solidora/time-ts/commit/f060817a7b69bbfcff0d9cd4e709d32d94ae7fb3))
-* **core:** stop clock reads inside callbacks from catching up timers during a sleep move ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
-* **core:** stop nested timer drains from overflowing the stack ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
-* **plugin-moment, plugin-moment-timezone:** named type imports in public types ([#206](https://github.com/solidora/time-ts/issues/206)) ([0538016](https://github.com/solidora/time-ts/commit/0538016c739cdec6e292d0cf2541324eeea8a189))
-
-
-### Performance Improvements
-
-* **core:** declare DueEntry fields instead of initializing them ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
-* **core:** give the microtasks facade its own queue and drain ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
-* **core:** sift re-armed entries top-down, popped roots bottom-up ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
-* **core:** skip non-due children when counting due timers ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
-* **core:** skip the drain call when nothing is due after scheduling ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
-
-### @time-provider/plugin-moment-timezone 0.7.0
+### @solidora/time-adapter-moment 0.8.0
 
 ### Features
 
@@ -151,7 +220,30 @@
 * **core:** skip non-due children when counting due timers ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
 * **core:** skip the drain call when nothing is due after scheduling ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
 
-### @time-provider/plugin-native 0.8.0
+### @solidora/time-adapter-moment-timezone 0.7.0
+
+### Features
+
+* **core,plugins:** add withTimePausedFromDepth to pause time inside callbacks ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
+
+
+### Bug Fixes
+
+* add minimum requirements to package README ([#208](https://github.com/solidora/time-ts/issues/208)) ([f060817](https://github.com/solidora/time-ts/commit/f060817a7b69bbfcff0d9cd4e709d32d94ae7fb3))
+* **core:** stop clock reads inside callbacks from catching up timers during a sleep move ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
+* **core:** stop nested timer drains from overflowing the stack ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
+* **plugin-moment, plugin-moment-timezone:** named type imports in public types ([#206](https://github.com/solidora/time-ts/issues/206)) ([0538016](https://github.com/solidora/time-ts/commit/0538016c739cdec6e292d0cf2541324eeea8a189))
+
+
+### Performance Improvements
+
+* **core:** declare DueEntry fields instead of initializing them ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
+* **core:** give the microtasks facade its own queue and drain ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
+* **core:** sift re-armed entries top-down, popped roots bottom-up ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
+* **core:** skip non-due children when counting due timers ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
+* **core:** skip the drain call when nothing is due after scheduling ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
+
+### @solidora/time-adapter-native 0.8.0
 
 ### Features
 
@@ -173,7 +265,7 @@
 * **core:** skip non-due children when counting due timers ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
 * **core:** skip the drain call when nothing is due after scheduling ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
 
-### @time-provider/plugin-temporal 0.8.0
+### @solidora/time-adapter-temporal 0.8.0
 
 ### Features
 
@@ -195,21 +287,51 @@
 * **core:** skip non-due children when counting due timers ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
 * **core:** skip the drain call when nothing is due after scheduling ([e4a8ac5](https://github.com/solidora/time-ts/commit/e4a8ac5f4e62df098f67d6f4f68203222613cea9))
 
+### @solidora/time-addon-animation-frame 0.6.2
+
+### Bug Fixes
+
+* add minimum requirements to package README ([#208](https://github.com/solidora/time-ts/issues/208)) ([f060817](https://github.com/solidora/time-ts/commit/f060817a7b69bbfcff0d9cd4e709d32d94ae7fb3))
+
+### @solidora/time-addon-compat 0.3.4
+
+### Bug Fixes
+
+* add minimum requirements to package README ([#208](https://github.com/solidora/time-ts/issues/208)) ([f060817](https://github.com/solidora/time-ts/commit/f060817a7b69bbfcff0d9cd4e709d32d94ae7fb3))
+
+### @solidora/time-addon-cron 0.6.1
+
+### Bug Fixes
+
+* add minimum requirements to package README ([#208](https://github.com/solidora/time-ts/issues/208)) ([f060817](https://github.com/solidora/time-ts/commit/f060817a7b69bbfcff0d9cd4e709d32d94ae7fb3))
+
+### @solidora/time-addon-eta 0.5.1
+
+### Bug Fixes
+
+* add minimum requirements to package README ([#208](https://github.com/solidora/time-ts/issues/208)) ([f060817](https://github.com/solidora/time-ts/commit/f060817a7b69bbfcff0d9cd4e709d32d94ae7fb3))
+
+### @solidora/time-addon-idle 0.3.2
+
+### Bug Fixes
+
+* add minimum requirements to package README ([#208](https://github.com/solidora/time-ts/issues/208)) ([f060817](https://github.com/solidora/time-ts/commit/f060817a7b69bbfcff0d9cd4e709d32d94ae7fb3))
+
 ## 2026-11-16
 
-### @time-provider/addon-cron 0.6.0
+### @solidora/time 4.2.0
 
 ### Features
 
 * **crap-score:** introduce code quality crap score threshold ([#191](https://github.com/solidora/time-ts/issues/191)) ([9ac078a](https://github.com/solidora/time-ts/commit/9ac078aa1178344d007299b27a5b2244112d834e))
 
-### @time-provider/core 4.2.0
+### @solidora/time-adapter-luxon 0.8.0
 
 ### Features
 
 * **crap-score:** introduce code quality crap score threshold ([#191](https://github.com/solidora/time-ts/issues/191)) ([9ac078a](https://github.com/solidora/time-ts/commit/9ac078aa1178344d007299b27a5b2244112d834e))
 
-### @time-provider/plugin-luxon 0.8.0
+### @solidora/time-addon-cron 0.6.0
 
 ### Features
 
@@ -217,7 +339,49 @@
 
 ## 2026-10-29
 
-### @time-provider/addon-animation-frame 0.6.1
+### @solidora/time 4.1.1
+
+### Performance Improvements
+
+* **core,plugins,addons:** improve overall performances ([#187](https://github.com/solidora/time-ts/issues/187)) ([515897b](https://github.com/solidora/time-ts/commit/515897b90571e8f80dd41fbb10e56be8c298866e))
+
+### @solidora/time-adapter-dayjs 0.7.1
+
+### Performance Improvements
+
+* **core,plugins,addons:** improve overall performances ([#187](https://github.com/solidora/time-ts/issues/187)) ([515897b](https://github.com/solidora/time-ts/commit/515897b90571e8f80dd41fbb10e56be8c298866e))
+
+### @solidora/time-adapter-luxon 0.7.1
+
+### Performance Improvements
+
+* **core,plugins,addons:** improve overall performances ([#187](https://github.com/solidora/time-ts/issues/187)) ([515897b](https://github.com/solidora/time-ts/commit/515897b90571e8f80dd41fbb10e56be8c298866e))
+
+### @solidora/time-adapter-moment 0.7.1
+
+### Performance Improvements
+
+* **core,plugins,addons:** improve overall performances ([#187](https://github.com/solidora/time-ts/issues/187)) ([515897b](https://github.com/solidora/time-ts/commit/515897b90571e8f80dd41fbb10e56be8c298866e))
+
+### @solidora/time-adapter-moment-timezone 0.6.1
+
+### Performance Improvements
+
+* **core,plugins,addons:** improve overall performances ([#187](https://github.com/solidora/time-ts/issues/187)) ([515897b](https://github.com/solidora/time-ts/commit/515897b90571e8f80dd41fbb10e56be8c298866e))
+
+### @solidora/time-adapter-native 0.7.1
+
+### Performance Improvements
+
+* **core,plugins,addons:** improve overall performances ([#187](https://github.com/solidora/time-ts/issues/187)) ([515897b](https://github.com/solidora/time-ts/commit/515897b90571e8f80dd41fbb10e56be8c298866e))
+
+### @solidora/time-adapter-temporal 0.7.1
+
+### Performance Improvements
+
+* **core,plugins,addons:** improve overall performances ([#187](https://github.com/solidora/time-ts/issues/187)) ([515897b](https://github.com/solidora/time-ts/commit/515897b90571e8f80dd41fbb10e56be8c298866e))
+
+### @solidora/time-addon-animation-frame 0.6.1
 
 ### Bug Fixes
 
@@ -228,60 +392,18 @@
 
 * **core,plugins,addons:** improve overall performances ([#187](https://github.com/solidora/time-ts/issues/187)) ([515897b](https://github.com/solidora/time-ts/commit/515897b90571e8f80dd41fbb10e56be8c298866e))
 
-### @time-provider/addon-compat 0.3.3
+### @solidora/time-addon-compat 0.3.3
 
 ### Performance Improvements
 
 * **core,plugins,addons:** improve overall performances ([#187](https://github.com/solidora/time-ts/issues/187)) ([515897b](https://github.com/solidora/time-ts/commit/515897b90571e8f80dd41fbb10e56be8c298866e))
 
-### @time-provider/addon-idle 0.3.1
+### @solidora/time-addon-idle 0.3.1
 
 ### Bug Fixes
 
 * **addon-idle,addon-animation-frame:** type With*Api from /deterministic as deterministic ([3123515](https://github.com/solidora/time-ts/commit/31235158d8e0a36fe858745c17972eb39b271ba4)), closes [#184](https://github.com/solidora/time-ts/issues/184)
 
-
-### Performance Improvements
-
-* **core,plugins,addons:** improve overall performances ([#187](https://github.com/solidora/time-ts/issues/187)) ([515897b](https://github.com/solidora/time-ts/commit/515897b90571e8f80dd41fbb10e56be8c298866e))
-
-### @time-provider/core 4.1.1
-
-### Performance Improvements
-
-* **core,plugins,addons:** improve overall performances ([#187](https://github.com/solidora/time-ts/issues/187)) ([515897b](https://github.com/solidora/time-ts/commit/515897b90571e8f80dd41fbb10e56be8c298866e))
-
-### @time-provider/plugin-dayjs 0.7.1
-
-### Performance Improvements
-
-* **core,plugins,addons:** improve overall performances ([#187](https://github.com/solidora/time-ts/issues/187)) ([515897b](https://github.com/solidora/time-ts/commit/515897b90571e8f80dd41fbb10e56be8c298866e))
-
-### @time-provider/plugin-luxon 0.7.1
-
-### Performance Improvements
-
-* **core,plugins,addons:** improve overall performances ([#187](https://github.com/solidora/time-ts/issues/187)) ([515897b](https://github.com/solidora/time-ts/commit/515897b90571e8f80dd41fbb10e56be8c298866e))
-
-### @time-provider/plugin-moment 0.7.1
-
-### Performance Improvements
-
-* **core,plugins,addons:** improve overall performances ([#187](https://github.com/solidora/time-ts/issues/187)) ([515897b](https://github.com/solidora/time-ts/commit/515897b90571e8f80dd41fbb10e56be8c298866e))
-
-### @time-provider/plugin-moment-timezone 0.6.1
-
-### Performance Improvements
-
-* **core,plugins,addons:** improve overall performances ([#187](https://github.com/solidora/time-ts/issues/187)) ([515897b](https://github.com/solidora/time-ts/commit/515897b90571e8f80dd41fbb10e56be8c298866e))
-
-### @time-provider/plugin-native 0.7.1
-
-### Performance Improvements
-
-* **core,plugins,addons:** improve overall performances ([#187](https://github.com/solidora/time-ts/issues/187)) ([515897b](https://github.com/solidora/time-ts/commit/515897b90571e8f80dd41fbb10e56be8c298866e))
-
-### @time-provider/plugin-temporal 0.7.1
 
 ### Performance Improvements
 
@@ -289,7 +411,79 @@
 
 ## 2026-09-28
 
-### @time-provider/addon-animation-frame 0.6.0
+### @solidora/time 4.1.0
+
+### Features
+
+* clock move ([#181](https://github.com/solidora/time-ts/issues/181)) ([e29376b](https://github.com/solidora/time-ts/commit/e29376be7a42271d3e15fa9261605a50610c2605))
+
+### @solidora/time-adapter-dayjs 0.7.0
+
+### Features
+
+* clock move ([#181](https://github.com/solidora/time-ts/issues/181)) ([e29376b](https://github.com/solidora/time-ts/commit/e29376be7a42271d3e15fa9261605a50610c2605))
+
+
+### Bug Fixes
+
+* require core 4.1.0 where the clock move APIs are used ([b46c315](https://github.com/solidora/time-ts/commit/b46c315557b1ce514063e446d744be33903e93d2))
+
+### @solidora/time-adapter-luxon 0.7.0
+
+### Features
+
+* clock move ([#181](https://github.com/solidora/time-ts/issues/181)) ([e29376b](https://github.com/solidora/time-ts/commit/e29376be7a42271d3e15fa9261605a50610c2605))
+
+
+### Bug Fixes
+
+* require core 4.1.0 where the clock move APIs are used ([b46c315](https://github.com/solidora/time-ts/commit/b46c315557b1ce514063e446d744be33903e93d2))
+
+### @solidora/time-adapter-moment 0.7.0
+
+### Features
+
+* clock move ([#181](https://github.com/solidora/time-ts/issues/181)) ([e29376b](https://github.com/solidora/time-ts/commit/e29376be7a42271d3e15fa9261605a50610c2605))
+
+
+### Bug Fixes
+
+* require core 4.1.0 where the clock move APIs are used ([b46c315](https://github.com/solidora/time-ts/commit/b46c315557b1ce514063e446d744be33903e93d2))
+
+### @solidora/time-adapter-moment-timezone 0.6.0
+
+### Features
+
+* clock move ([#181](https://github.com/solidora/time-ts/issues/181)) ([e29376b](https://github.com/solidora/time-ts/commit/e29376be7a42271d3e15fa9261605a50610c2605))
+
+
+### Bug Fixes
+
+* require core 4.1.0 where the clock move APIs are used ([b46c315](https://github.com/solidora/time-ts/commit/b46c315557b1ce514063e446d744be33903e93d2))
+
+### @solidora/time-adapter-native 0.7.0
+
+### Features
+
+* clock move ([#181](https://github.com/solidora/time-ts/issues/181)) ([e29376b](https://github.com/solidora/time-ts/commit/e29376be7a42271d3e15fa9261605a50610c2605))
+
+
+### Bug Fixes
+
+* require core 4.1.0 where the clock move APIs are used ([b46c315](https://github.com/solidora/time-ts/commit/b46c315557b1ce514063e446d744be33903e93d2))
+
+### @solidora/time-adapter-temporal 0.7.0
+
+### Features
+
+* clock move ([#181](https://github.com/solidora/time-ts/issues/181)) ([e29376b](https://github.com/solidora/time-ts/commit/e29376be7a42271d3e15fa9261605a50610c2605))
+
+
+### Bug Fixes
+
+* require core 4.1.0 where the clock move APIs are used ([b46c315](https://github.com/solidora/time-ts/commit/b46c315557b1ce514063e446d744be33903e93d2))
+
+### @solidora/time-addon-animation-frame 0.6.0
 
 ### Features
 
@@ -301,25 +495,25 @@
 * **addon-compat:** match the native call shapes on compat ([8e20837](https://github.com/solidora/time-ts/commit/8e2083733a8f6f7cfe56c6249bbd15098b675366)), closes [#183](https://github.com/solidora/time-ts/issues/183)
 * require core 4.1.0 where the clock move APIs are used ([b46c315](https://github.com/solidora/time-ts/commit/b46c315557b1ce514063e446d744be33903e93d2))
 
-### @time-provider/addon-compat 0.3.2
+### @solidora/time-addon-compat 0.3.2
 
 ### Bug Fixes
 
 * **addon-compat:** match the native call shapes on compat ([8e20837](https://github.com/solidora/time-ts/commit/8e2083733a8f6f7cfe56c6249bbd15098b675366)), closes [#183](https://github.com/solidora/time-ts/issues/183)
 
-### @time-provider/addon-cron 0.5.0
+### @solidora/time-addon-cron 0.5.0
 
 ### Features
 
 * clock move ([#181](https://github.com/solidora/time-ts/issues/181)) ([e29376b](https://github.com/solidora/time-ts/commit/e29376be7a42271d3e15fa9261605a50610c2605))
 
-### @time-provider/addon-eta 0.5.0
+### @solidora/time-addon-eta 0.5.0
 
 ### Features
 
 * clock move ([#181](https://github.com/solidora/time-ts/issues/181)) ([e29376b](https://github.com/solidora/time-ts/commit/e29376be7a42271d3e15fa9261605a50610c2605))
 
-### @time-provider/addon-idle 0.3.0
+### @solidora/time-addon-idle 0.3.0
 
 ### Features
 
@@ -329,149 +523,77 @@
 ### Bug Fixes
 
 * **addon-compat:** match the native call shapes on compat ([8e20837](https://github.com/solidora/time-ts/commit/8e2083733a8f6f7cfe56c6249bbd15098b675366)), closes [#183](https://github.com/solidora/time-ts/issues/183)
-* require core 4.1.0 where the clock move APIs are used ([b46c315](https://github.com/solidora/time-ts/commit/b46c315557b1ce514063e446d744be33903e93d2))
-
-### @time-provider/core 4.1.0
-
-### Features
-
-* clock move ([#181](https://github.com/solidora/time-ts/issues/181)) ([e29376b](https://github.com/solidora/time-ts/commit/e29376be7a42271d3e15fa9261605a50610c2605))
-
-### @time-provider/plugin-dayjs 0.7.0
-
-### Features
-
-* clock move ([#181](https://github.com/solidora/time-ts/issues/181)) ([e29376b](https://github.com/solidora/time-ts/commit/e29376be7a42271d3e15fa9261605a50610c2605))
-
-
-### Bug Fixes
-
-* require core 4.1.0 where the clock move APIs are used ([b46c315](https://github.com/solidora/time-ts/commit/b46c315557b1ce514063e446d744be33903e93d2))
-
-### @time-provider/plugin-luxon 0.7.0
-
-### Features
-
-* clock move ([#181](https://github.com/solidora/time-ts/issues/181)) ([e29376b](https://github.com/solidora/time-ts/commit/e29376be7a42271d3e15fa9261605a50610c2605))
-
-
-### Bug Fixes
-
-* require core 4.1.0 where the clock move APIs are used ([b46c315](https://github.com/solidora/time-ts/commit/b46c315557b1ce514063e446d744be33903e93d2))
-
-### @time-provider/plugin-moment 0.7.0
-
-### Features
-
-* clock move ([#181](https://github.com/solidora/time-ts/issues/181)) ([e29376b](https://github.com/solidora/time-ts/commit/e29376be7a42271d3e15fa9261605a50610c2605))
-
-
-### Bug Fixes
-
-* require core 4.1.0 where the clock move APIs are used ([b46c315](https://github.com/solidora/time-ts/commit/b46c315557b1ce514063e446d744be33903e93d2))
-
-### @time-provider/plugin-moment-timezone 0.6.0
-
-### Features
-
-* clock move ([#181](https://github.com/solidora/time-ts/issues/181)) ([e29376b](https://github.com/solidora/time-ts/commit/e29376be7a42271d3e15fa9261605a50610c2605))
-
-
-### Bug Fixes
-
-* require core 4.1.0 where the clock move APIs are used ([b46c315](https://github.com/solidora/time-ts/commit/b46c315557b1ce514063e446d744be33903e93d2))
-
-### @time-provider/plugin-native 0.7.0
-
-### Features
-
-* clock move ([#181](https://github.com/solidora/time-ts/issues/181)) ([e29376b](https://github.com/solidora/time-ts/commit/e29376be7a42271d3e15fa9261605a50610c2605))
-
-
-### Bug Fixes
-
-* require core 4.1.0 where the clock move APIs are used ([b46c315](https://github.com/solidora/time-ts/commit/b46c315557b1ce514063e446d744be33903e93d2))
-
-### @time-provider/plugin-temporal 0.7.0
-
-### Features
-
-* clock move ([#181](https://github.com/solidora/time-ts/issues/181)) ([e29376b](https://github.com/solidora/time-ts/commit/e29376be7a42271d3e15fa9261605a50610c2605))
-
-
-### Bug Fixes
-
 * require core 4.1.0 where the clock move APIs are used ([b46c315](https://github.com/solidora/time-ts/commit/b46c315557b1ce514063e446d744be33903e93d2))
 
 ## 2026-09-26
 
-### @time-provider/addon-animation-frame 0.5.1
+### @solidora/time 4.0.1
 
 ### Bug Fixes
 
 * **docs:** reduce amount jsdoc to reduce packages sizes ([22a03d4](https://github.com/solidora/time-ts/commit/22a03d4d6672b63a56d6c69209d3efdb328124bd))
 
-### @time-provider/addon-compat 0.3.1
+### @solidora/time-adapter-dayjs 0.6.1
 
 ### Bug Fixes
 
 * **docs:** reduce amount jsdoc to reduce packages sizes ([22a03d4](https://github.com/solidora/time-ts/commit/22a03d4d6672b63a56d6c69209d3efdb328124bd))
 
-### @time-provider/addon-cron 0.4.1
+### @solidora/time-adapter-luxon 0.6.1
 
 ### Bug Fixes
 
 * **docs:** reduce amount jsdoc to reduce packages sizes ([22a03d4](https://github.com/solidora/time-ts/commit/22a03d4d6672b63a56d6c69209d3efdb328124bd))
 
-### @time-provider/addon-eta 0.4.1
+### @solidora/time-adapter-moment 0.6.1
 
 ### Bug Fixes
 
 * **docs:** reduce amount jsdoc to reduce packages sizes ([22a03d4](https://github.com/solidora/time-ts/commit/22a03d4d6672b63a56d6c69209d3efdb328124bd))
 
-### @time-provider/addon-idle 0.2.1
+### @solidora/time-adapter-moment-timezone 0.5.1
 
 ### Bug Fixes
 
 * **docs:** reduce amount jsdoc to reduce packages sizes ([22a03d4](https://github.com/solidora/time-ts/commit/22a03d4d6672b63a56d6c69209d3efdb328124bd))
 
-### @time-provider/core 4.0.1
+### @solidora/time-adapter-native 0.6.1
 
 ### Bug Fixes
 
 * **docs:** reduce amount jsdoc to reduce packages sizes ([22a03d4](https://github.com/solidora/time-ts/commit/22a03d4d6672b63a56d6c69209d3efdb328124bd))
 
-### @time-provider/plugin-dayjs 0.6.1
+### @solidora/time-adapter-temporal 0.6.1
 
 ### Bug Fixes
 
 * **docs:** reduce amount jsdoc to reduce packages sizes ([22a03d4](https://github.com/solidora/time-ts/commit/22a03d4d6672b63a56d6c69209d3efdb328124bd))
 
-### @time-provider/plugin-luxon 0.6.1
+### @solidora/time-addon-animation-frame 0.5.1
 
 ### Bug Fixes
 
 * **docs:** reduce amount jsdoc to reduce packages sizes ([22a03d4](https://github.com/solidora/time-ts/commit/22a03d4d6672b63a56d6c69209d3efdb328124bd))
 
-### @time-provider/plugin-moment 0.6.1
+### @solidora/time-addon-compat 0.3.1
 
 ### Bug Fixes
 
 * **docs:** reduce amount jsdoc to reduce packages sizes ([22a03d4](https://github.com/solidora/time-ts/commit/22a03d4d6672b63a56d6c69209d3efdb328124bd))
 
-### @time-provider/plugin-moment-timezone 0.5.1
+### @solidora/time-addon-cron 0.4.1
 
 ### Bug Fixes
 
 * **docs:** reduce amount jsdoc to reduce packages sizes ([22a03d4](https://github.com/solidora/time-ts/commit/22a03d4d6672b63a56d6c69209d3efdb328124bd))
 
-### @time-provider/plugin-native 0.6.1
+### @solidora/time-addon-eta 0.4.1
 
 ### Bug Fixes
 
 * **docs:** reduce amount jsdoc to reduce packages sizes ([22a03d4](https://github.com/solidora/time-ts/commit/22a03d4d6672b63a56d6c69209d3efdb328124bd))
 
-### @time-provider/plugin-temporal 0.6.1
+### @solidora/time-addon-idle 0.2.1
 
 ### Bug Fixes
 
@@ -479,81 +601,7 @@
 
 ## 2026-09-24
 
-### @time-provider/addon-animation-frame 0.5.0
-
-### Features
-
-* dry-run and publish every package to both npm and JSR ([a937b71](https://github.com/solidora/time-ts/commit/a937b71a618690a46147ce853d18aae10490aec3))
-* publish a CommonJS build next to the ESM one ([c114f25](https://github.com/solidora/time-ts/commit/c114f25b9cef138771b3de568e4ee3e0c64dc397))
-
-
-### Bug Fixes
-
-* accept node 18.18 in every published package's engines ([6927c1f](https://github.com/solidora/time-ts/commit/6927c1f80daa5a66793f034dc1fff8f763767412))
-* ship the MIT notice with every published package ([206ecd4](https://github.com/solidora/time-ts/commit/206ecd4589a3c66a7ffc04f11a4f449701c17346))
-
-### @time-provider/addon-compat 0.3.0
-
-### ⚠ BREAKING CHANGES
-
-* move performance to timings and monotonic clock ([#174](https://github.com/solidora/time-ts/issues/174))
-
-### Features
-
-* dry-run and publish every package to both npm and JSR ([a937b71](https://github.com/solidora/time-ts/commit/a937b71a618690a46147ce853d18aae10490aec3))
-* publish a CommonJS build next to the ESM one ([c114f25](https://github.com/solidora/time-ts/commit/c114f25b9cef138771b3de568e4ee3e0c64dc397))
-
-
-### Bug Fixes
-
-* accept node 18.18 in every published package's engines ([6927c1f](https://github.com/solidora/time-ts/commit/6927c1f80daa5a66793f034dc1fff8f763767412))
-* ship the MIT notice with every published package ([206ecd4](https://github.com/solidora/time-ts/commit/206ecd4589a3c66a7ffc04f11a4f449701c17346))
-
-
-### Code Refactoring
-
-* move performance to timings and monotonic clock ([#174](https://github.com/solidora/time-ts/issues/174)) ([04fc567](https://github.com/solidora/time-ts/commit/04fc567f6584be028aa60a806e272730f4097560))
-
-### @time-provider/addon-cron 0.4.0
-
-### Features
-
-* dry-run and publish every package to both npm and JSR ([a937b71](https://github.com/solidora/time-ts/commit/a937b71a618690a46147ce853d18aae10490aec3))
-* publish a CommonJS build next to the ESM one ([c114f25](https://github.com/solidora/time-ts/commit/c114f25b9cef138771b3de568e4ee3e0c64dc397))
-
-
-### Bug Fixes
-
-* accept node 18.18 in every published package's engines ([6927c1f](https://github.com/solidora/time-ts/commit/6927c1f80daa5a66793f034dc1fff8f763767412))
-* ship the MIT notice with every published package ([206ecd4](https://github.com/solidora/time-ts/commit/206ecd4589a3c66a7ffc04f11a4f449701c17346))
-
-### @time-provider/addon-eta 0.4.0
-
-### Features
-
-* dry-run and publish every package to both npm and JSR ([a937b71](https://github.com/solidora/time-ts/commit/a937b71a618690a46147ce853d18aae10490aec3))
-* publish a CommonJS build next to the ESM one ([c114f25](https://github.com/solidora/time-ts/commit/c114f25b9cef138771b3de568e4ee3e0c64dc397))
-
-
-### Bug Fixes
-
-* accept node 18.18 in every published package's engines ([6927c1f](https://github.com/solidora/time-ts/commit/6927c1f80daa5a66793f034dc1fff8f763767412))
-* ship the MIT notice with every published package ([206ecd4](https://github.com/solidora/time-ts/commit/206ecd4589a3c66a7ffc04f11a4f449701c17346))
-
-### @time-provider/addon-idle 0.2.0
-
-### Features
-
-* dry-run and publish every package to both npm and JSR ([a937b71](https://github.com/solidora/time-ts/commit/a937b71a618690a46147ce853d18aae10490aec3))
-* publish a CommonJS build next to the ESM one ([c114f25](https://github.com/solidora/time-ts/commit/c114f25b9cef138771b3de568e4ee3e0c64dc397))
-
-
-### Bug Fixes
-
-* accept node 18.18 in every published package's engines ([6927c1f](https://github.com/solidora/time-ts/commit/6927c1f80daa5a66793f034dc1fff8f763767412))
-* ship the MIT notice with every published package ([206ecd4](https://github.com/solidora/time-ts/commit/206ecd4589a3c66a7ffc04f11a4f449701c17346))
-
-### @time-provider/core 4.0.0
+### @solidora/time 4.0.0
 
 ### ⚠ BREAKING CHANGES
 
@@ -576,7 +624,7 @@
 
 * move performance to timings and monotonic clock ([#174](https://github.com/solidora/time-ts/issues/174)) ([04fc567](https://github.com/solidora/time-ts/commit/04fc567f6584be028aa60a806e272730f4097560))
 
-### @time-provider/plugin-dayjs 0.6.0
+### @solidora/time-adapter-dayjs 0.6.0
 
 ### Features
 
@@ -590,7 +638,7 @@
 * ship the MIT notice with every published package ([206ecd4](https://github.com/solidora/time-ts/commit/206ecd4589a3c66a7ffc04f11a4f449701c17346))
 * widen the date-library peer ranges to the oldest versions that pass ([51afc4e](https://github.com/solidora/time-ts/commit/51afc4ea32671b767b27d8f734952f61c828770b))
 
-### @time-provider/plugin-luxon 0.6.0
+### @solidora/time-adapter-luxon 0.6.0
 
 ### Features
 
@@ -605,7 +653,7 @@
 * ship the MIT notice with every published package ([206ecd4](https://github.com/solidora/time-ts/commit/206ecd4589a3c66a7ffc04f11a4f449701c17346))
 * widen the date-library peer ranges to the oldest versions that pass ([51afc4e](https://github.com/solidora/time-ts/commit/51afc4ea32671b767b27d8f734952f61c828770b))
 
-### @time-provider/plugin-moment 0.6.0
+### @solidora/time-adapter-moment 0.6.0
 
 ### Features
 
@@ -619,7 +667,7 @@
 * ship the MIT notice with every published package ([206ecd4](https://github.com/solidora/time-ts/commit/206ecd4589a3c66a7ffc04f11a4f449701c17346))
 * widen the date-library peer ranges to the oldest versions that pass ([51afc4e](https://github.com/solidora/time-ts/commit/51afc4ea32671b767b27d8f734952f61c828770b))
 
-### @time-provider/plugin-moment-timezone 0.5.0
+### @solidora/time-adapter-moment-timezone 0.5.0
 
 ### Features
 
@@ -633,7 +681,7 @@
 * ship the MIT notice with every published package ([206ecd4](https://github.com/solidora/time-ts/commit/206ecd4589a3c66a7ffc04f11a4f449701c17346))
 * widen the date-library peer ranges to the oldest versions that pass ([51afc4e](https://github.com/solidora/time-ts/commit/51afc4ea32671b767b27d8f734952f61c828770b))
 
-### @time-provider/plugin-native 0.6.0
+### @solidora/time-adapter-native 0.6.0
 
 ### Features
 
@@ -646,7 +694,81 @@
 * accept node 18.18 in every published package's engines ([6927c1f](https://github.com/solidora/time-ts/commit/6927c1f80daa5a66793f034dc1fff8f763767412))
 * ship the MIT notice with every published package ([206ecd4](https://github.com/solidora/time-ts/commit/206ecd4589a3c66a7ffc04f11a4f449701c17346))
 
-### @time-provider/plugin-temporal 0.6.0
+### @solidora/time-adapter-temporal 0.6.0
+
+### Features
+
+* dry-run and publish every package to both npm and JSR ([a937b71](https://github.com/solidora/time-ts/commit/a937b71a618690a46147ce853d18aae10490aec3))
+* publish a CommonJS build next to the ESM one ([c114f25](https://github.com/solidora/time-ts/commit/c114f25b9cef138771b3de568e4ee3e0c64dc397))
+
+
+### Bug Fixes
+
+* accept node 18.18 in every published package's engines ([6927c1f](https://github.com/solidora/time-ts/commit/6927c1f80daa5a66793f034dc1fff8f763767412))
+* ship the MIT notice with every published package ([206ecd4](https://github.com/solidora/time-ts/commit/206ecd4589a3c66a7ffc04f11a4f449701c17346))
+
+### @solidora/time-addon-animation-frame 0.5.0
+
+### Features
+
+* dry-run and publish every package to both npm and JSR ([a937b71](https://github.com/solidora/time-ts/commit/a937b71a618690a46147ce853d18aae10490aec3))
+* publish a CommonJS build next to the ESM one ([c114f25](https://github.com/solidora/time-ts/commit/c114f25b9cef138771b3de568e4ee3e0c64dc397))
+
+
+### Bug Fixes
+
+* accept node 18.18 in every published package's engines ([6927c1f](https://github.com/solidora/time-ts/commit/6927c1f80daa5a66793f034dc1fff8f763767412))
+* ship the MIT notice with every published package ([206ecd4](https://github.com/solidora/time-ts/commit/206ecd4589a3c66a7ffc04f11a4f449701c17346))
+
+### @solidora/time-addon-compat 0.3.0
+
+### ⚠ BREAKING CHANGES
+
+* move performance to timings and monotonic clock ([#174](https://github.com/solidora/time-ts/issues/174))
+
+### Features
+
+* dry-run and publish every package to both npm and JSR ([a937b71](https://github.com/solidora/time-ts/commit/a937b71a618690a46147ce853d18aae10490aec3))
+* publish a CommonJS build next to the ESM one ([c114f25](https://github.com/solidora/time-ts/commit/c114f25b9cef138771b3de568e4ee3e0c64dc397))
+
+
+### Bug Fixes
+
+* accept node 18.18 in every published package's engines ([6927c1f](https://github.com/solidora/time-ts/commit/6927c1f80daa5a66793f034dc1fff8f763767412))
+* ship the MIT notice with every published package ([206ecd4](https://github.com/solidora/time-ts/commit/206ecd4589a3c66a7ffc04f11a4f449701c17346))
+
+
+### Code Refactoring
+
+* move performance to timings and monotonic clock ([#174](https://github.com/solidora/time-ts/issues/174)) ([04fc567](https://github.com/solidora/time-ts/commit/04fc567f6584be028aa60a806e272730f4097560))
+
+### @solidora/time-addon-cron 0.4.0
+
+### Features
+
+* dry-run and publish every package to both npm and JSR ([a937b71](https://github.com/solidora/time-ts/commit/a937b71a618690a46147ce853d18aae10490aec3))
+* publish a CommonJS build next to the ESM one ([c114f25](https://github.com/solidora/time-ts/commit/c114f25b9cef138771b3de568e4ee3e0c64dc397))
+
+
+### Bug Fixes
+
+* accept node 18.18 in every published package's engines ([6927c1f](https://github.com/solidora/time-ts/commit/6927c1f80daa5a66793f034dc1fff8f763767412))
+* ship the MIT notice with every published package ([206ecd4](https://github.com/solidora/time-ts/commit/206ecd4589a3c66a7ffc04f11a4f449701c17346))
+
+### @solidora/time-addon-eta 0.4.0
+
+### Features
+
+* dry-run and publish every package to both npm and JSR ([a937b71](https://github.com/solidora/time-ts/commit/a937b71a618690a46147ce853d18aae10490aec3))
+* publish a CommonJS build next to the ESM one ([c114f25](https://github.com/solidora/time-ts/commit/c114f25b9cef138771b3de568e4ee3e0c64dc397))
+
+
+### Bug Fixes
+
+* accept node 18.18 in every published package's engines ([6927c1f](https://github.com/solidora/time-ts/commit/6927c1f80daa5a66793f034dc1fff8f763767412))
+* ship the MIT notice with every published package ([206ecd4](https://github.com/solidora/time-ts/commit/206ecd4589a3c66a7ffc04f11a4f449701c17346))
+
+### @solidora/time-addon-idle 0.2.0
 
 ### Features
 
@@ -661,48 +783,7 @@
 
 ## 2026-09-22
 
-### @time-provider/addon-animation-frame 0.4.1
-
-### Bug Fixes
-
-* **core:** throw on a disposed runtime ([cd8311e](https://github.com/solidora/time-ts/commit/cd8311e018a058a18e678b1360bc03383ef6c712))
-* correct the npm keywords and the moment-timezone description ([1befcbe](https://github.com/solidora/time-ts/commit/1befcbec2e65577f819bdf4af761be0129b9c2fc))
-* declare node &gt;=20.4.0 in every published package's engines ([58ad7e7](https://github.com/solidora/time-ts/commit/58ad7e7ab8b60abc123c937a7de8cb32038e5682))
-* review implementation ([#172](https://github.com/solidora/time-ts/issues/172)) ([10ed757](https://github.com/solidora/time-ts/commit/10ed7571a2ebd4395e2733705fe29898f9f15dc1))
-
-### @time-provider/addon-compat 0.2.1
-
-### Bug Fixes
-
-* correct the npm keywords and the moment-timezone description ([1befcbe](https://github.com/solidora/time-ts/commit/1befcbec2e65577f819bdf4af761be0129b9c2fc))
-* declare node &gt;=20.4.0 in every published package's engines ([58ad7e7](https://github.com/solidora/time-ts/commit/58ad7e7ab8b60abc123c937a7de8cb32038e5682))
-* point every package's readme badges at its own package ([fddacae](https://github.com/solidora/time-ts/commit/fddacae809f6f6d973327be72e96f92a52bd7e23))
-* review implementation ([#172](https://github.com/solidora/time-ts/issues/172)) ([10ed757](https://github.com/solidora/time-ts/commit/10ed7571a2ebd4395e2733705fe29898f9f15dc1))
-
-### @time-provider/addon-cron 0.3.1
-
-### Bug Fixes
-
-* declare node &gt;=20.4.0 in every published package's engines ([58ad7e7](https://github.com/solidora/time-ts/commit/58ad7e7ab8b60abc123c937a7de8cb32038e5682))
-* review implementation ([#172](https://github.com/solidora/time-ts/issues/172)) ([10ed757](https://github.com/solidora/time-ts/commit/10ed7571a2ebd4395e2733705fe29898f9f15dc1))
-
-### @time-provider/addon-eta 0.3.1
-
-### Bug Fixes
-
-* declare node &gt;=20.4.0 in every published package's engines ([58ad7e7](https://github.com/solidora/time-ts/commit/58ad7e7ab8b60abc123c937a7de8cb32038e5682))
-* review implementation ([#172](https://github.com/solidora/time-ts/issues/172)) ([10ed757](https://github.com/solidora/time-ts/commit/10ed7571a2ebd4395e2733705fe29898f9f15dc1))
-
-### @time-provider/addon-idle 0.1.1
-
-### Bug Fixes
-
-* **core:** throw on a disposed runtime ([cd8311e](https://github.com/solidora/time-ts/commit/cd8311e018a058a18e678b1360bc03383ef6c712))
-* correct the npm keywords and the moment-timezone description ([1befcbe](https://github.com/solidora/time-ts/commit/1befcbec2e65577f819bdf4af761be0129b9c2fc))
-* declare node &gt;=20.4.0 in every published package's engines ([58ad7e7](https://github.com/solidora/time-ts/commit/58ad7e7ab8b60abc123c937a7de8cb32038e5682))
-* review implementation ([#172](https://github.com/solidora/time-ts/issues/172)) ([10ed757](https://github.com/solidora/time-ts/commit/10ed7571a2ebd4395e2733705fe29898f9f15dc1))
-
-### @time-provider/core 3.0.1
+### @solidora/time 3.0.1
 
 ### Bug Fixes
 
@@ -711,7 +792,7 @@
 * declare node &gt;=20.4.0 in every published package's engines ([58ad7e7](https://github.com/solidora/time-ts/commit/58ad7e7ab8b60abc123c937a7de8cb32038e5682))
 * review implementation ([#172](https://github.com/solidora/time-ts/issues/172)) ([10ed757](https://github.com/solidora/time-ts/commit/10ed7571a2ebd4395e2733705fe29898f9f15dc1))
 
-### @time-provider/plugin-dayjs 0.5.2
+### @solidora/time-adapter-dayjs 0.5.2
 
 ### Bug Fixes
 
@@ -720,7 +801,7 @@
 * point every package's readme badges at its own package ([fddacae](https://github.com/solidora/time-ts/commit/fddacae809f6f6d973327be72e96f92a52bd7e23))
 * review implementation ([#172](https://github.com/solidora/time-ts/issues/172)) ([10ed757](https://github.com/solidora/time-ts/commit/10ed7571a2ebd4395e2733705fe29898f9f15dc1))
 
-### @time-provider/plugin-luxon 0.5.2
+### @solidora/time-adapter-luxon 0.5.2
 
 ### Bug Fixes
 
@@ -729,7 +810,7 @@
 * point every package's readme badges at its own package ([fddacae](https://github.com/solidora/time-ts/commit/fddacae809f6f6d973327be72e96f92a52bd7e23))
 * review implementation ([#172](https://github.com/solidora/time-ts/issues/172)) ([10ed757](https://github.com/solidora/time-ts/commit/10ed7571a2ebd4395e2733705fe29898f9f15dc1))
 
-### @time-provider/plugin-moment 0.5.2
+### @solidora/time-adapter-moment 0.5.2
 
 ### Bug Fixes
 
@@ -738,7 +819,7 @@
 * point every package's readme badges at its own package ([fddacae](https://github.com/solidora/time-ts/commit/fddacae809f6f6d973327be72e96f92a52bd7e23))
 * review implementation ([#172](https://github.com/solidora/time-ts/issues/172)) ([10ed757](https://github.com/solidora/time-ts/commit/10ed7571a2ebd4395e2733705fe29898f9f15dc1))
 
-### @time-provider/plugin-moment-timezone 0.4.2
+### @solidora/time-adapter-moment-timezone 0.4.2
 
 ### Bug Fixes
 
@@ -747,7 +828,7 @@
 * point every package's readme badges at its own package ([fddacae](https://github.com/solidora/time-ts/commit/fddacae809f6f6d973327be72e96f92a52bd7e23))
 * review implementation ([#172](https://github.com/solidora/time-ts/issues/172)) ([10ed757](https://github.com/solidora/time-ts/commit/10ed7571a2ebd4395e2733705fe29898f9f15dc1))
 
-### @time-provider/plugin-native 0.5.2
+### @solidora/time-adapter-native 0.5.2
 
 ### Bug Fixes
 
@@ -756,123 +837,59 @@
 * point every package's readme badges at its own package ([fddacae](https://github.com/solidora/time-ts/commit/fddacae809f6f6d973327be72e96f92a52bd7e23))
 * review implementation ([#172](https://github.com/solidora/time-ts/issues/172)) ([10ed757](https://github.com/solidora/time-ts/commit/10ed7571a2ebd4395e2733705fe29898f9f15dc1))
 
-### @time-provider/plugin-temporal 0.5.2
+### @solidora/time-adapter-temporal 0.5.2
 
 ### Bug Fixes
 
 * correct the npm keywords and the moment-timezone description ([1befcbe](https://github.com/solidora/time-ts/commit/1befcbec2e65577f819bdf4af761be0129b9c2fc))
 * declare node &gt;=20.4.0 in every published package's engines ([58ad7e7](https://github.com/solidora/time-ts/commit/58ad7e7ab8b60abc123c937a7de8cb32038e5682))
 * point every package's readme badges at its own package ([fddacae](https://github.com/solidora/time-ts/commit/fddacae809f6f6d973327be72e96f92a52bd7e23))
+* review implementation ([#172](https://github.com/solidora/time-ts/issues/172)) ([10ed757](https://github.com/solidora/time-ts/commit/10ed7571a2ebd4395e2733705fe29898f9f15dc1))
+
+### @solidora/time-addon-animation-frame 0.4.1
+
+### Bug Fixes
+
+* **core:** throw on a disposed runtime ([cd8311e](https://github.com/solidora/time-ts/commit/cd8311e018a058a18e678b1360bc03383ef6c712))
+* correct the npm keywords and the moment-timezone description ([1befcbe](https://github.com/solidora/time-ts/commit/1befcbec2e65577f819bdf4af761be0129b9c2fc))
+* declare node &gt;=20.4.0 in every published package's engines ([58ad7e7](https://github.com/solidora/time-ts/commit/58ad7e7ab8b60abc123c937a7de8cb32038e5682))
+* review implementation ([#172](https://github.com/solidora/time-ts/issues/172)) ([10ed757](https://github.com/solidora/time-ts/commit/10ed7571a2ebd4395e2733705fe29898f9f15dc1))
+
+### @solidora/time-addon-compat 0.2.1
+
+### Bug Fixes
+
+* correct the npm keywords and the moment-timezone description ([1befcbe](https://github.com/solidora/time-ts/commit/1befcbec2e65577f819bdf4af761be0129b9c2fc))
+* declare node &gt;=20.4.0 in every published package's engines ([58ad7e7](https://github.com/solidora/time-ts/commit/58ad7e7ab8b60abc123c937a7de8cb32038e5682))
+* point every package's readme badges at its own package ([fddacae](https://github.com/solidora/time-ts/commit/fddacae809f6f6d973327be72e96f92a52bd7e23))
+* review implementation ([#172](https://github.com/solidora/time-ts/issues/172)) ([10ed757](https://github.com/solidora/time-ts/commit/10ed7571a2ebd4395e2733705fe29898f9f15dc1))
+
+### @solidora/time-addon-cron 0.3.1
+
+### Bug Fixes
+
+* declare node &gt;=20.4.0 in every published package's engines ([58ad7e7](https://github.com/solidora/time-ts/commit/58ad7e7ab8b60abc123c937a7de8cb32038e5682))
+* review implementation ([#172](https://github.com/solidora/time-ts/issues/172)) ([10ed757](https://github.com/solidora/time-ts/commit/10ed7571a2ebd4395e2733705fe29898f9f15dc1))
+
+### @solidora/time-addon-eta 0.3.1
+
+### Bug Fixes
+
+* declare node &gt;=20.4.0 in every published package's engines ([58ad7e7](https://github.com/solidora/time-ts/commit/58ad7e7ab8b60abc123c937a7de8cb32038e5682))
+* review implementation ([#172](https://github.com/solidora/time-ts/issues/172)) ([10ed757](https://github.com/solidora/time-ts/commit/10ed7571a2ebd4395e2733705fe29898f9f15dc1))
+
+### @solidora/time-addon-idle 0.1.1
+
+### Bug Fixes
+
+* **core:** throw on a disposed runtime ([cd8311e](https://github.com/solidora/time-ts/commit/cd8311e018a058a18e678b1360bc03383ef6c712))
+* correct the npm keywords and the moment-timezone description ([1befcbe](https://github.com/solidora/time-ts/commit/1befcbec2e65577f819bdf4af761be0129b9c2fc))
+* declare node &gt;=20.4.0 in every published package's engines ([58ad7e7](https://github.com/solidora/time-ts/commit/58ad7e7ab8b60abc123c937a7de8cb32038e5682))
 * review implementation ([#172](https://github.com/solidora/time-ts/issues/172)) ([10ed757](https://github.com/solidora/time-ts/commit/10ed7571a2ebd4395e2733705fe29898f9f15dc1))
 
 ## 2026-09-20
 
-### @time-provider/addon-animation-frame 0.4.0
-
-### ⚠ BREAKING CHANGES
-
-* reshape api ([#170](https://github.com/solidora/time-ts/issues/170))
-
-### Features
-
-* idle callbacks ([#165](https://github.com/solidora/time-ts/issues/165)) ([f50df4f](https://github.com/solidora/time-ts/commit/f50df4f8cb52370d14e5bc11ea35e1f96131e87e))
-
-
-### Bug Fixes
-
-* bind an addon-builder's chain methods to the chain that used it ([ef5f7d4](https://github.com/solidora/time-ts/commit/ef5f7d47e016f9564f29cf6ca06c43064619e604))
-* require @time-provider/core ^2.0.0 in plugin and addon peer ranges ([94e07e7](https://github.com/solidora/time-ts/commit/94e07e7c3ebf003244ed34181a4a565ad0f67043))
-* require @time-provider/core ^3.0.0 in plugin and addon peer ranges ([cc560c8](https://github.com/solidora/time-ts/commit/cc560c8a66c31c02b2687a4c4fc6c579620c0a0b))
-
-
-### Code Refactoring
-
-* reshape api ([#170](https://github.com/solidora/time-ts/issues/170)) ([2c62f61](https://github.com/solidora/time-ts/commit/2c62f61a27c298513ce201f4875c90b42691f642))
-
-### @time-provider/addon-compat 0.2.0
-
-### ⚠ BREAKING CHANGES
-
-* reshape api ([#170](https://github.com/solidora/time-ts/issues/170))
-
-### Features
-
-* idle callbacks ([#165](https://github.com/solidora/time-ts/issues/165)) ([f50df4f](https://github.com/solidora/time-ts/commit/f50df4f8cb52370d14e5bc11ea35e1f96131e87e))
-
-
-### Bug Fixes
-
-* require @time-provider/core ^3.0.0 in plugin and addon peer ranges ([cc560c8](https://github.com/solidora/time-ts/commit/cc560c8a66c31c02b2687a4c4fc6c579620c0a0b))
-
-
-### Code Refactoring
-
-* reshape api ([#170](https://github.com/solidora/time-ts/issues/170)) ([2c62f61](https://github.com/solidora/time-ts/commit/2c62f61a27c298513ce201f4875c90b42691f642))
-
-### @time-provider/addon-cron 0.3.0
-
-### ⚠ BREAKING CHANGES
-
-* reshape api ([#170](https://github.com/solidora/time-ts/issues/170))
-
-### Features
-
-* idle callbacks ([#165](https://github.com/solidora/time-ts/issues/165)) ([f50df4f](https://github.com/solidora/time-ts/commit/f50df4f8cb52370d14e5bc11ea35e1f96131e87e))
-
-
-### Bug Fixes
-
-* require @time-provider/core ^2.0.0 in plugin and addon peer ranges ([94e07e7](https://github.com/solidora/time-ts/commit/94e07e7c3ebf003244ed34181a4a565ad0f67043))
-* require @time-provider/core ^3.0.0 in plugin and addon peer ranges ([cc560c8](https://github.com/solidora/time-ts/commit/cc560c8a66c31c02b2687a4c4fc6c579620c0a0b))
-
-
-### Code Refactoring
-
-* reshape api ([#170](https://github.com/solidora/time-ts/issues/170)) ([2c62f61](https://github.com/solidora/time-ts/commit/2c62f61a27c298513ce201f4875c90b42691f642))
-
-### @time-provider/addon-eta 0.3.0
-
-### ⚠ BREAKING CHANGES
-
-* reshape api ([#170](https://github.com/solidora/time-ts/issues/170))
-
-### Features
-
-* idle callbacks ([#165](https://github.com/solidora/time-ts/issues/165)) ([f50df4f](https://github.com/solidora/time-ts/commit/f50df4f8cb52370d14e5bc11ea35e1f96131e87e))
-
-
-### Bug Fixes
-
-* require @time-provider/core ^2.0.0 in plugin and addon peer ranges ([94e07e7](https://github.com/solidora/time-ts/commit/94e07e7c3ebf003244ed34181a4a565ad0f67043))
-* require @time-provider/core ^3.0.0 in plugin and addon peer ranges ([cc560c8](https://github.com/solidora/time-ts/commit/cc560c8a66c31c02b2687a4c4fc6c579620c0a0b))
-
-
-### Code Refactoring
-
-* reshape api ([#170](https://github.com/solidora/time-ts/issues/170)) ([2c62f61](https://github.com/solidora/time-ts/commit/2c62f61a27c298513ce201f4875c90b42691f642))
-
-### @time-provider/addon-idle 0.1.0
-
-### ⚠ BREAKING CHANGES
-
-* reshape api ([#170](https://github.com/solidora/time-ts/issues/170))
-
-### Features
-
-* idle callbacks ([#165](https://github.com/solidora/time-ts/issues/165)) ([f50df4f](https://github.com/solidora/time-ts/commit/f50df4f8cb52370d14e5bc11ea35e1f96131e87e))
-
-
-### Bug Fixes
-
-* **addon-idle:** register the package for release and document it ([787d41a](https://github.com/solidora/time-ts/commit/787d41a329e97fc83be09471b1403a54fd6155d6))
-* require @time-provider/core ^3.0.0 in plugin and addon peer ranges ([cc560c8](https://github.com/solidora/time-ts/commit/cc560c8a66c31c02b2687a4c4fc6c579620c0a0b))
-
-
-### Code Refactoring
-
-* reshape api ([#170](https://github.com/solidora/time-ts/issues/170)) ([2c62f61](https://github.com/solidora/time-ts/commit/2c62f61a27c298513ce201f4875c90b42691f642))
-
-### @time-provider/core 3.0.0
+### @solidora/time 3.0.0
 
 ### ⚠ BREAKING CHANGES
 
@@ -895,100 +912,156 @@
 
 * reshape api ([#170](https://github.com/solidora/time-ts/issues/170)) ([2c62f61](https://github.com/solidora/time-ts/commit/2c62f61a27c298513ce201f4875c90b42691f642))
 
-### @time-provider/plugin-dayjs 0.5.1
+### @solidora/time-adapter-dayjs 0.5.1
 
 ### Bug Fixes
 
 * require @time-provider/core ^2.0.0 in plugin and addon peer ranges ([94e07e7](https://github.com/solidora/time-ts/commit/94e07e7c3ebf003244ed34181a4a565ad0f67043))
 * require @time-provider/core ^3.0.0 in plugin and addon peer ranges ([cc560c8](https://github.com/solidora/time-ts/commit/cc560c8a66c31c02b2687a4c4fc6c579620c0a0b))
 
-### @time-provider/plugin-luxon 0.5.1
+### @solidora/time-adapter-luxon 0.5.1
 
 ### Bug Fixes
 
 * require @time-provider/core ^2.0.0 in plugin and addon peer ranges ([94e07e7](https://github.com/solidora/time-ts/commit/94e07e7c3ebf003244ed34181a4a565ad0f67043))
 * require @time-provider/core ^3.0.0 in plugin and addon peer ranges ([cc560c8](https://github.com/solidora/time-ts/commit/cc560c8a66c31c02b2687a4c4fc6c579620c0a0b))
 
-### @time-provider/plugin-moment 0.5.1
+### @solidora/time-adapter-moment 0.5.1
 
 ### Bug Fixes
 
 * require @time-provider/core ^2.0.0 in plugin and addon peer ranges ([94e07e7](https://github.com/solidora/time-ts/commit/94e07e7c3ebf003244ed34181a4a565ad0f67043))
 * require @time-provider/core ^3.0.0 in plugin and addon peer ranges ([cc560c8](https://github.com/solidora/time-ts/commit/cc560c8a66c31c02b2687a4c4fc6c579620c0a0b))
 
-### @time-provider/plugin-moment-timezone 0.4.1
+### @solidora/time-adapter-moment-timezone 0.4.1
 
 ### Bug Fixes
 
 * require @time-provider/core ^2.0.0 in plugin and addon peer ranges ([94e07e7](https://github.com/solidora/time-ts/commit/94e07e7c3ebf003244ed34181a4a565ad0f67043))
 * require @time-provider/core ^3.0.0 in plugin and addon peer ranges ([cc560c8](https://github.com/solidora/time-ts/commit/cc560c8a66c31c02b2687a4c4fc6c579620c0a0b))
 
-### @time-provider/plugin-native 0.5.1
+### @solidora/time-adapter-native 0.5.1
 
 ### Bug Fixes
 
 * require @time-provider/core ^2.0.0 in plugin and addon peer ranges ([94e07e7](https://github.com/solidora/time-ts/commit/94e07e7c3ebf003244ed34181a4a565ad0f67043))
 * require @time-provider/core ^3.0.0 in plugin and addon peer ranges ([cc560c8](https://github.com/solidora/time-ts/commit/cc560c8a66c31c02b2687a4c4fc6c579620c0a0b))
 
-### @time-provider/plugin-temporal 0.5.1
+### @solidora/time-adapter-temporal 0.5.1
 
 ### Bug Fixes
 
 * require @time-provider/core ^2.0.0 in plugin and addon peer ranges ([94e07e7](https://github.com/solidora/time-ts/commit/94e07e7c3ebf003244ed34181a4a565ad0f67043))
 * require @time-provider/core ^3.0.0 in plugin and addon peer ranges ([cc560c8](https://github.com/solidora/time-ts/commit/cc560c8a66c31c02b2687a4c4fc6c579620c0a0b))
+
+### @solidora/time-addon-animation-frame 0.4.0
+
+### ⚠ BREAKING CHANGES
+
+* reshape api ([#170](https://github.com/solidora/time-ts/issues/170))
+
+### Features
+
+* idle callbacks ([#165](https://github.com/solidora/time-ts/issues/165)) ([f50df4f](https://github.com/solidora/time-ts/commit/f50df4f8cb52370d14e5bc11ea35e1f96131e87e))
+
+
+### Bug Fixes
+
+* bind an addon-builder's chain methods to the chain that used it ([ef5f7d4](https://github.com/solidora/time-ts/commit/ef5f7d47e016f9564f29cf6ca06c43064619e604))
+* require @time-provider/core ^2.0.0 in plugin and addon peer ranges ([94e07e7](https://github.com/solidora/time-ts/commit/94e07e7c3ebf003244ed34181a4a565ad0f67043))
+* require @time-provider/core ^3.0.0 in plugin and addon peer ranges ([cc560c8](https://github.com/solidora/time-ts/commit/cc560c8a66c31c02b2687a4c4fc6c579620c0a0b))
+
+
+### Code Refactoring
+
+* reshape api ([#170](https://github.com/solidora/time-ts/issues/170)) ([2c62f61](https://github.com/solidora/time-ts/commit/2c62f61a27c298513ce201f4875c90b42691f642))
+
+### @solidora/time-addon-compat 0.2.0
+
+### ⚠ BREAKING CHANGES
+
+* reshape api ([#170](https://github.com/solidora/time-ts/issues/170))
+
+### Features
+
+* idle callbacks ([#165](https://github.com/solidora/time-ts/issues/165)) ([f50df4f](https://github.com/solidora/time-ts/commit/f50df4f8cb52370d14e5bc11ea35e1f96131e87e))
+
+
+### Bug Fixes
+
+* require @time-provider/core ^3.0.0 in plugin and addon peer ranges ([cc560c8](https://github.com/solidora/time-ts/commit/cc560c8a66c31c02b2687a4c4fc6c579620c0a0b))
+
+
+### Code Refactoring
+
+* reshape api ([#170](https://github.com/solidora/time-ts/issues/170)) ([2c62f61](https://github.com/solidora/time-ts/commit/2c62f61a27c298513ce201f4875c90b42691f642))
+
+### @solidora/time-addon-cron 0.3.0
+
+### ⚠ BREAKING CHANGES
+
+* reshape api ([#170](https://github.com/solidora/time-ts/issues/170))
+
+### Features
+
+* idle callbacks ([#165](https://github.com/solidora/time-ts/issues/165)) ([f50df4f](https://github.com/solidora/time-ts/commit/f50df4f8cb52370d14e5bc11ea35e1f96131e87e))
+
+
+### Bug Fixes
+
+* require @time-provider/core ^2.0.0 in plugin and addon peer ranges ([94e07e7](https://github.com/solidora/time-ts/commit/94e07e7c3ebf003244ed34181a4a565ad0f67043))
+* require @time-provider/core ^3.0.0 in plugin and addon peer ranges ([cc560c8](https://github.com/solidora/time-ts/commit/cc560c8a66c31c02b2687a4c4fc6c579620c0a0b))
+
+
+### Code Refactoring
+
+* reshape api ([#170](https://github.com/solidora/time-ts/issues/170)) ([2c62f61](https://github.com/solidora/time-ts/commit/2c62f61a27c298513ce201f4875c90b42691f642))
+
+### @solidora/time-addon-eta 0.3.0
+
+### ⚠ BREAKING CHANGES
+
+* reshape api ([#170](https://github.com/solidora/time-ts/issues/170))
+
+### Features
+
+* idle callbacks ([#165](https://github.com/solidora/time-ts/issues/165)) ([f50df4f](https://github.com/solidora/time-ts/commit/f50df4f8cb52370d14e5bc11ea35e1f96131e87e))
+
+
+### Bug Fixes
+
+* require @time-provider/core ^2.0.0 in plugin and addon peer ranges ([94e07e7](https://github.com/solidora/time-ts/commit/94e07e7c3ebf003244ed34181a4a565ad0f67043))
+* require @time-provider/core ^3.0.0 in plugin and addon peer ranges ([cc560c8](https://github.com/solidora/time-ts/commit/cc560c8a66c31c02b2687a4c4fc6c579620c0a0b))
+
+
+### Code Refactoring
+
+* reshape api ([#170](https://github.com/solidora/time-ts/issues/170)) ([2c62f61](https://github.com/solidora/time-ts/commit/2c62f61a27c298513ce201f4875c90b42691f642))
+
+### @solidora/time-addon-idle 0.1.0
+
+### ⚠ BREAKING CHANGES
+
+* reshape api ([#170](https://github.com/solidora/time-ts/issues/170))
+
+### Features
+
+* idle callbacks ([#165](https://github.com/solidora/time-ts/issues/165)) ([f50df4f](https://github.com/solidora/time-ts/commit/f50df4f8cb52370d14e5bc11ea35e1f96131e87e))
+
+
+### Bug Fixes
+
+* **addon-idle:** register the package for release and document it ([787d41a](https://github.com/solidora/time-ts/commit/787d41a329e97fc83be09471b1403a54fd6155d6))
+* require @time-provider/core ^3.0.0 in plugin and addon peer ranges ([cc560c8](https://github.com/solidora/time-ts/commit/cc560c8a66c31c02b2687a4c4fc6c579620c0a0b))
+
+
+### Code Refactoring
+
+* reshape api ([#170](https://github.com/solidora/time-ts/issues/170)) ([2c62f61](https://github.com/solidora/time-ts/commit/2c62f61a27c298513ce201f4875c90b42691f642))
 
 ## 2026-09-14
 
-### @time-provider/addon-animation-frame 0.3.0
-
-### ⚠ BREAKING CHANGES
-
-* rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150))
-
-### Features
-
-* makes runtimes, timer handles and addons disposable or abortable ([#152](https://github.com/solidora/time-ts/issues/152)) ([2ead7d7](https://github.com/solidora/time-ts/commit/2ead7d74e4abbf8504b12990b20663b413c752c2))
-* rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150)) ([fe68409](https://github.com/solidora/time-ts/commit/fe684096744f7fceddd4d5e58167a16841fad068))
-
-
-### Bug Fixes
-
-* **core:** issue[#147](https://github.com/solidora/time-ts/issues/147) ([#149](https://github.com/solidora/time-ts/issues/149)) ([47a2c0a](https://github.com/solidora/time-ts/commit/47a2c0a260f35a879dde3185a7f6daa2ded96512))
-
-### @time-provider/addon-compat 0.1.0
-
-### ⚠ BREAKING CHANGES
-
-* rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150))
-
-### Features
-
-* makes runtimes, timer handles and addons disposable or abortable ([#152](https://github.com/solidora/time-ts/issues/152)) ([2ead7d7](https://github.com/solidora/time-ts/commit/2ead7d74e4abbf8504b12990b20663b413c752c2))
-* rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150)) ([fe68409](https://github.com/solidora/time-ts/commit/fe684096744f7fceddd4d5e58167a16841fad068))
-
-### @time-provider/addon-cron 0.2.0
-
-### ⚠ BREAKING CHANGES
-
-* rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150))
-
-### Features
-
-* makes runtimes, timer handles and addons disposable or abortable ([#152](https://github.com/solidora/time-ts/issues/152)) ([2ead7d7](https://github.com/solidora/time-ts/commit/2ead7d74e4abbf8504b12990b20663b413c752c2))
-* rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150)) ([fe68409](https://github.com/solidora/time-ts/commit/fe684096744f7fceddd4d5e58167a16841fad068))
-
-### @time-provider/addon-eta 0.2.0
-
-### ⚠ BREAKING CHANGES
-
-* rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150))
-
-### Features
-
-* makes runtimes, timer handles and addons disposable or abortable ([#152](https://github.com/solidora/time-ts/issues/152)) ([2ead7d7](https://github.com/solidora/time-ts/commit/2ead7d74e4abbf8504b12990b20663b413c752c2))
-* rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150)) ([fe68409](https://github.com/solidora/time-ts/commit/fe684096744f7fceddd4d5e58167a16841fad068))
-
-### @time-provider/core 2.0.0
+### @solidora/time 2.0.0
 
 ### ⚠ BREAKING CHANGES
 
@@ -1011,7 +1084,7 @@
 
 * restore part of previous performances ([#162](https://github.com/solidora/time-ts/issues/162)) ([3a96c37](https://github.com/solidora/time-ts/commit/3a96c375fab84e73b58e94466b46a74891820d43))
 
-### @time-provider/plugin-dayjs 0.5.0
+### @solidora/time-adapter-dayjs 0.5.0
 
 ### ⚠ BREAKING CHANGES
 
@@ -1021,7 +1094,7 @@
 
 * rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150)) ([fe68409](https://github.com/solidora/time-ts/commit/fe684096744f7fceddd4d5e58167a16841fad068))
 
-### @time-provider/plugin-luxon 0.5.0
+### @solidora/time-adapter-luxon 0.5.0
 
 ### ⚠ BREAKING CHANGES
 
@@ -1031,7 +1104,7 @@
 
 * rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150)) ([fe68409](https://github.com/solidora/time-ts/commit/fe684096744f7fceddd4d5e58167a16841fad068))
 
-### @time-provider/plugin-moment 0.5.0
+### @solidora/time-adapter-moment 0.5.0
 
 ### ⚠ BREAKING CHANGES
 
@@ -1041,7 +1114,7 @@
 
 * rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150)) ([fe68409](https://github.com/solidora/time-ts/commit/fe684096744f7fceddd4d5e58167a16841fad068))
 
-### @time-provider/plugin-moment-timezone 0.4.0
+### @solidora/time-adapter-moment-timezone 0.4.0
 
 ### ⚠ BREAKING CHANGES
 
@@ -1051,7 +1124,7 @@
 
 * rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150)) ([fe68409](https://github.com/solidora/time-ts/commit/fe684096744f7fceddd4d5e58167a16841fad068))
 
-### @time-provider/plugin-native 0.5.0
+### @solidora/time-adapter-native 0.5.0
 
 ### ⚠ BREAKING CHANGES
 
@@ -1066,7 +1139,7 @@
 
 * **core:** issue [#144](https://github.com/solidora/time-ts/issues/144) ([#145](https://github.com/solidora/time-ts/issues/145)) ([b1f9b0e](https://github.com/solidora/time-ts/commit/b1f9b0e4ff12ae0b156d9672fb4a3ad7932dcdfe))
 
-### @time-provider/plugin-temporal 0.5.0
+### @solidora/time-adapter-temporal 0.5.0
 
 ### ⚠ BREAKING CHANGES
 
@@ -1076,36 +1149,58 @@
 
 * rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150)) ([fe68409](https://github.com/solidora/time-ts/commit/fe684096744f7fceddd4d5e58167a16841fad068))
 
-## 2026-08-10
+### @solidora/time-addon-animation-frame 0.3.0
 
-### @time-provider/addon-animation-frame 0.2.0
+### ⚠ BREAKING CHANGES
+
+* rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150))
 
 ### Features
 
-* add setRecurring / clearRecurring to IScheduler ([#133](https://github.com/solidora/time-ts/issues/133)) ([564edb8](https://github.com/solidora/time-ts/commit/564edb8a2cf29c161fa4749f60ba3e827779b63a))
-* **core:** export the manual Time-Provider types and addon facade shapes ([30a6290](https://github.com/solidora/time-ts/commit/30a629093e6b280806afb20ba6e472103a09378d))
+* makes runtimes, timer handles and addons disposable or abortable ([#152](https://github.com/solidora/time-ts/issues/152)) ([2ead7d7](https://github.com/solidora/time-ts/commit/2ead7d74e4abbf8504b12990b20663b413c752c2))
+* rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150)) ([fe68409](https://github.com/solidora/time-ts/commit/fe684096744f7fceddd4d5e58167a16841fad068))
 
 
 ### Bug Fixes
 
-* **plugins:** bump peered dependencies to core to its next version ([b5cc641](https://github.com/solidora/time-ts/commit/b5cc641901d0b9a8d7660b849d1026dd23991a87))
-* **release:** use real semver versioning instead of always-bump-minor ([#131](https://github.com/solidora/time-ts/issues/131)) ([5130ec8](https://github.com/solidora/time-ts/commit/5130ec886909502640a428cabd08da4effd82f0c))
+* **core:** issue[#147](https://github.com/solidora/time-ts/issues/147) ([#149](https://github.com/solidora/time-ts/issues/149)) ([47a2c0a](https://github.com/solidora/time-ts/commit/47a2c0a260f35a879dde3185a7f6daa2ded96512))
 
-### @time-provider/addon-cron 0.1.0
+### @solidora/time-addon-compat 0.1.0
 
-### Features
+### ⚠ BREAKING CHANGES
 
-* **addon-cron:** add cron scheduling addon ([#139](https://github.com/solidora/time-ts/issues/139)) ([7abca3b](https://github.com/solidora/time-ts/commit/7abca3b9d00ce15c7d4258aecfb4bdca586a6895))
-* **core:** export the manual Time-Provider types and addon facade shapes ([30a6290](https://github.com/solidora/time-ts/commit/30a629093e6b280806afb20ba6e472103a09378d))
-
-### @time-provider/addon-eta 0.1.0
+* rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150))
 
 ### Features
 
-* **addon-eta:** add eta addon ([#140](https://github.com/solidora/time-ts/issues/140)) ([78967c2](https://github.com/solidora/time-ts/commit/78967c20a76eb811f327d6517e551738cad4b375))
-* **core:** export the manual Time-Provider types and addon facade shapes ([30a6290](https://github.com/solidora/time-ts/commit/30a629093e6b280806afb20ba6e472103a09378d))
+* makes runtimes, timer handles and addons disposable or abortable ([#152](https://github.com/solidora/time-ts/issues/152)) ([2ead7d7](https://github.com/solidora/time-ts/commit/2ead7d74e4abbf8504b12990b20663b413c752c2))
+* rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150)) ([fe68409](https://github.com/solidora/time-ts/commit/fe684096744f7fceddd4d5e58167a16841fad068))
 
-### @time-provider/core 1.4.0
+### @solidora/time-addon-cron 0.2.0
+
+### ⚠ BREAKING CHANGES
+
+* rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150))
+
+### Features
+
+* makes runtimes, timer handles and addons disposable or abortable ([#152](https://github.com/solidora/time-ts/issues/152)) ([2ead7d7](https://github.com/solidora/time-ts/commit/2ead7d74e4abbf8504b12990b20663b413c752c2))
+* rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150)) ([fe68409](https://github.com/solidora/time-ts/commit/fe684096744f7fceddd4d5e58167a16841fad068))
+
+### @solidora/time-addon-eta 0.2.0
+
+### ⚠ BREAKING CHANGES
+
+* rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150))
+
+### Features
+
+* makes runtimes, timer handles and addons disposable or abortable ([#152](https://github.com/solidora/time-ts/issues/152)) ([2ead7d7](https://github.com/solidora/time-ts/commit/2ead7d74e4abbf8504b12990b20663b413c752c2))
+* rewrite main timers api (once, every, recurring, wait) and add compat addon ([#150](https://github.com/solidora/time-ts/issues/150)) ([fe68409](https://github.com/solidora/time-ts/commit/fe684096744f7fceddd4d5e58167a16841fad068))
+
+## 2026-08-10
+
+### @solidora/time 1.4.0
 
 ### Features
 
@@ -1126,7 +1221,7 @@
 
 * **runtime:** optimize deterministic runtime, minor-fix system runtime ([#134](https://github.com/solidora/time-ts/issues/134)) ([eec5987](https://github.com/solidora/time-ts/commit/eec5987b89e6727b3ac3b9015ab18fc425ae0c57))
 
-### @time-provider/plugin-dayjs 0.4.1
+### @solidora/time-adapter-dayjs 0.4.1
 
 ### Bug Fixes
 
@@ -1134,7 +1229,7 @@
 * **plugins:** bump peered dependencies to core to its next version ([b5cc641](https://github.com/solidora/time-ts/commit/b5cc641901d0b9a8d7660b849d1026dd23991a87))
 * **release:** use real semver versioning instead of always-bump-minor ([#131](https://github.com/solidora/time-ts/issues/131)) ([5130ec8](https://github.com/solidora/time-ts/commit/5130ec886909502640a428cabd08da4effd82f0c))
 
-### @time-provider/plugin-luxon 0.4.1
+### @solidora/time-adapter-luxon 0.4.1
 
 ### Bug Fixes
 
@@ -1142,7 +1237,7 @@
 * **plugins:** bump peered dependencies to core to its next version ([b5cc641](https://github.com/solidora/time-ts/commit/b5cc641901d0b9a8d7660b849d1026dd23991a87))
 * **release:** use real semver versioning instead of always-bump-minor ([#131](https://github.com/solidora/time-ts/issues/131)) ([5130ec8](https://github.com/solidora/time-ts/commit/5130ec886909502640a428cabd08da4effd82f0c))
 
-### @time-provider/plugin-moment 0.4.1
+### @solidora/time-adapter-moment 0.4.1
 
 ### Bug Fixes
 
@@ -1150,7 +1245,7 @@
 * **plugins:** bump peered dependencies to core to its next version ([b5cc641](https://github.com/solidora/time-ts/commit/b5cc641901d0b9a8d7660b849d1026dd23991a87))
 * **release:** use real semver versioning instead of always-bump-minor ([#131](https://github.com/solidora/time-ts/issues/131)) ([5130ec8](https://github.com/solidora/time-ts/commit/5130ec886909502640a428cabd08da4effd82f0c))
 
-### @time-provider/plugin-moment-timezone 0.3.0
+### @solidora/time-adapter-moment-timezone 0.3.0
 
 ### Features
 
@@ -1163,7 +1258,7 @@
 * **plugins:** bump peered dependencies to core to its next version ([b5cc641](https://github.com/solidora/time-ts/commit/b5cc641901d0b9a8d7660b849d1026dd23991a87))
 * **release:** use real semver versioning instead of always-bump-minor ([#131](https://github.com/solidora/time-ts/issues/131)) ([5130ec8](https://github.com/solidora/time-ts/commit/5130ec886909502640a428cabd08da4effd82f0c))
 
-### @time-provider/plugin-native 0.4.1
+### @solidora/time-adapter-native 0.4.1
 
 ### Bug Fixes
 
@@ -1171,22 +1266,43 @@
 * **plugins:** bump peered dependencies to core to its next version ([b5cc641](https://github.com/solidora/time-ts/commit/b5cc641901d0b9a8d7660b849d1026dd23991a87))
 * **release:** use real semver versioning instead of always-bump-minor ([#131](https://github.com/solidora/time-ts/issues/131)) ([5130ec8](https://github.com/solidora/time-ts/commit/5130ec886909502640a428cabd08da4effd82f0c))
 
-### @time-provider/plugin-temporal 0.4.1
+### @solidora/time-adapter-temporal 0.4.1
 
 ### Bug Fixes
 
 * **plugins:** bump peered dependencies to core to its next version ([b5cc641](https://github.com/solidora/time-ts/commit/b5cc641901d0b9a8d7660b849d1026dd23991a87))
 * **release:** use real semver versioning instead of always-bump-minor ([#131](https://github.com/solidora/time-ts/issues/131)) ([5130ec8](https://github.com/solidora/time-ts/commit/5130ec886909502640a428cabd08da4effd82f0c))
 
-## 2026-08-01
-
-### @time-provider/addon-animation-frame 0.1.0
+### @solidora/time-addon-animation-frame 0.2.0
 
 ### Features
 
-* animation-frame api addon ([#109](https://github.com/solidora/time-ts/issues/109)) ([efd5327](https://github.com/solidora/time-ts/commit/efd53279daff2b2144430fc6b532942ee5a32ed6))
+* add setRecurring / clearRecurring to IScheduler ([#133](https://github.com/solidora/time-ts/issues/133)) ([564edb8](https://github.com/solidora/time-ts/commit/564edb8a2cf29c161fa4749f60ba3e827779b63a))
+* **core:** export the manual Time-Provider types and addon facade shapes ([30a6290](https://github.com/solidora/time-ts/commit/30a629093e6b280806afb20ba6e472103a09378d))
 
-### @time-provider/core 1.3.0
+
+### Bug Fixes
+
+* **plugins:** bump peered dependencies to core to its next version ([b5cc641](https://github.com/solidora/time-ts/commit/b5cc641901d0b9a8d7660b849d1026dd23991a87))
+* **release:** use real semver versioning instead of always-bump-minor ([#131](https://github.com/solidora/time-ts/issues/131)) ([5130ec8](https://github.com/solidora/time-ts/commit/5130ec886909502640a428cabd08da4effd82f0c))
+
+### @solidora/time-addon-cron 0.1.0
+
+### Features
+
+* **addon-cron:** add cron scheduling addon ([#139](https://github.com/solidora/time-ts/issues/139)) ([7abca3b](https://github.com/solidora/time-ts/commit/7abca3b9d00ce15c7d4258aecfb4bdca586a6895))
+* **core:** export the manual Time-Provider types and addon facade shapes ([30a6290](https://github.com/solidora/time-ts/commit/30a629093e6b280806afb20ba6e472103a09378d))
+
+### @solidora/time-addon-eta 0.1.0
+
+### Features
+
+* **addon-eta:** add eta addon ([#140](https://github.com/solidora/time-ts/issues/140)) ([78967c2](https://github.com/solidora/time-ts/commit/78967c20a76eb811f327d6517e551738cad4b375))
+* **core:** export the manual Time-Provider types and addon facade shapes ([30a6290](https://github.com/solidora/time-ts/commit/30a629093e6b280806afb20ba6e472103a09378d))
+
+## 2026-08-01
+
+### @solidora/time 1.3.0
 
 ### Features
 
@@ -1198,45 +1314,51 @@
 
 * **deterministic runtime:** performances improvement ([#110](https://github.com/solidora/time-ts/issues/110)) ([f5e84b3](https://github.com/solidora/time-ts/commit/f5e84b384863fc31347fc8b94040bb1b2453a71e))
 
-### @time-provider/plugin-dayjs 0.4.0
+### @solidora/time-adapter-dayjs 0.4.0
 
 ### Features
 
 * performance api ([#108](https://github.com/solidora/time-ts/issues/108)) ([cde88b7](https://github.com/solidora/time-ts/commit/cde88b7147813df1a8d450e55125b60326392549))
 
-### @time-provider/plugin-luxon 0.4.0
+### @solidora/time-adapter-luxon 0.4.0
 
 ### Features
 
 * performance api ([#108](https://github.com/solidora/time-ts/issues/108)) ([cde88b7](https://github.com/solidora/time-ts/commit/cde88b7147813df1a8d450e55125b60326392549))
 
-### @time-provider/plugin-moment 0.4.0
+### @solidora/time-adapter-moment 0.4.0
 
 ### Features
 
 * performance api ([#108](https://github.com/solidora/time-ts/issues/108)) ([cde88b7](https://github.com/solidora/time-ts/commit/cde88b7147813df1a8d450e55125b60326392549))
 
-### @time-provider/plugin-moment-timezone 0.2.0
+### @solidora/time-adapter-moment-timezone 0.2.0
 
 ### Features
 
 * performance api ([#108](https://github.com/solidora/time-ts/issues/108)) ([cde88b7](https://github.com/solidora/time-ts/commit/cde88b7147813df1a8d450e55125b60326392549))
 
-### @time-provider/plugin-native 0.4.0
+### @solidora/time-adapter-native 0.4.0
 
 ### Features
 
 * performance api ([#108](https://github.com/solidora/time-ts/issues/108)) ([cde88b7](https://github.com/solidora/time-ts/commit/cde88b7147813df1a8d450e55125b60326392549))
 
-### @time-provider/plugin-temporal 0.4.0
+### @solidora/time-adapter-temporal 0.4.0
 
 ### Features
 
 * performance api ([#108](https://github.com/solidora/time-ts/issues/108)) ([cde88b7](https://github.com/solidora/time-ts/commit/cde88b7147813df1a8d450e55125b60326392549))
+
+### @solidora/time-addon-animation-frame 0.1.0
+
+### Features
+
+* animation-frame api addon ([#109](https://github.com/solidora/time-ts/issues/109)) ([efd5327](https://github.com/solidora/time-ts/commit/efd53279daff2b2144430fc6b532942ee5a32ed6))
 
 ## 2026-07-25
 
-### @time-provider/core 1.2.0
+### @solidora/time 1.2.0
 
 ### ⚠ BREAKING CHANGES
 
@@ -1266,7 +1388,7 @@
 
 * code quality ([#81](https://github.com/solidora/time-ts/issues/81)) ([fb969bd](https://github.com/solidora/time-ts/commit/fb969bd1a87a87a8f2ca01f84adfe265ef2c2ccd))
 
-### @time-provider/plugin-dayjs 0.3.0
+### @solidora/time-adapter-dayjs 0.3.0
 
 ### ⚠ BREAKING CHANGES
 
@@ -1284,7 +1406,7 @@
 
 * code quality ([#81](https://github.com/solidora/time-ts/issues/81)) ([fb969bd](https://github.com/solidora/time-ts/commit/fb969bd1a87a87a8f2ca01f84adfe265ef2c2ccd))
 
-### @time-provider/plugin-luxon 0.3.0
+### @solidora/time-adapter-luxon 0.3.0
 
 ### ⚠ BREAKING CHANGES
 
@@ -1303,7 +1425,7 @@
 
 * code quality ([#81](https://github.com/solidora/time-ts/issues/81)) ([fb969bd](https://github.com/solidora/time-ts/commit/fb969bd1a87a87a8f2ca01f84adfe265ef2c2ccd))
 
-### @time-provider/plugin-moment 0.3.0
+### @solidora/time-adapter-moment 0.3.0
 
 ### ⚠ BREAKING CHANGES
 
@@ -1321,7 +1443,7 @@
 
 * code quality ([#81](https://github.com/solidora/time-ts/issues/81)) ([fb969bd](https://github.com/solidora/time-ts/commit/fb969bd1a87a87a8f2ca01f84adfe265ef2c2ccd))
 
-### @time-provider/plugin-moment-timezone 0.1.0
+### @solidora/time-adapter-moment-timezone 0.1.0
 
 ### ⚠ BREAKING CHANGES
 
@@ -1332,7 +1454,7 @@
 * expose host and local timezone ([#99](https://github.com/solidora/time-ts/issues/99)) ([743d237](https://github.com/solidora/time-ts/commit/743d2376591ca5835932f6b7786c49db9abed467))
 * make packages tree-shakable ([#103](https://github.com/solidora/time-ts/issues/103)) ([5e6ca60](https://github.com/solidora/time-ts/commit/5e6ca60c36663ea30fcdea07b9eb3c02e7cdb9f4))
 
-### @time-provider/plugin-native 0.3.0
+### @solidora/time-adapter-native 0.3.0
 
 ### ⚠ BREAKING CHANGES
 
@@ -1350,7 +1472,7 @@
 
 * code quality ([#81](https://github.com/solidora/time-ts/issues/81)) ([fb969bd](https://github.com/solidora/time-ts/commit/fb969bd1a87a87a8f2ca01f84adfe265ef2c2ccd))
 
-### @time-provider/plugin-temporal 0.3.0
+### @solidora/time-adapter-temporal 0.3.0
 
 ### ⚠ BREAKING CHANGES
 
@@ -1376,7 +1498,7 @@
 
 ## 2026-07-18
 
-### @time-provider/core 1.1.0
+### @solidora/time 1.1.0
 
 ### Bug Fixes
 
@@ -1385,42 +1507,42 @@
 * **core,plugins:** atomicity of manual advance ([#58](https://github.com/solidora/time-ts/issues/58)) ([2086dcd](https://github.com/solidora/time-ts/commit/2086dcd32ef7bd3d2ab7e105ee37314d3253507c)), closes [#56](https://github.com/solidora/time-ts/issues/56)
 * **core:** prevent some scheduled callbacks to run when time is fixed ([#59](https://github.com/solidora/time-ts/issues/59)) ([bf8236c](https://github.com/solidora/time-ts/commit/bf8236c7ab1da30d32466100e0f5e7684920577c)), closes [#57](https://github.com/solidora/time-ts/issues/57)
 
-### @time-provider/plugin-dayjs 0.2.0
+### @solidora/time-adapter-dayjs 0.2.0
 
 ### Bug Fixes
 
 * automation ([#60](https://github.com/solidora/time-ts/issues/60)) ([fd3a078](https://github.com/solidora/time-ts/commit/fd3a0789ef1b02ded435678f227263531c0c0b7a))
 * **core,plugins:** atomicity of manual advance ([#58](https://github.com/solidora/time-ts/issues/58)) ([2086dcd](https://github.com/solidora/time-ts/commit/2086dcd32ef7bd3d2ab7e105ee37314d3253507c)), closes [#56](https://github.com/solidora/time-ts/issues/56)
 
-### @time-provider/plugin-luxon 0.2.0
+### @solidora/time-adapter-luxon 0.2.0
 
 ### Bug Fixes
 
 * automation ([#60](https://github.com/solidora/time-ts/issues/60)) ([fd3a078](https://github.com/solidora/time-ts/commit/fd3a0789ef1b02ded435678f227263531c0c0b7a))
 * **core,plugins:** atomicity of manual advance ([#58](https://github.com/solidora/time-ts/issues/58)) ([2086dcd](https://github.com/solidora/time-ts/commit/2086dcd32ef7bd3d2ab7e105ee37314d3253507c)), closes [#56](https://github.com/solidora/time-ts/issues/56)
 
-### @time-provider/plugin-moment 0.2.0
+### @solidora/time-adapter-moment 0.2.0
 
 ### Bug Fixes
 
 * automation ([#60](https://github.com/solidora/time-ts/issues/60)) ([fd3a078](https://github.com/solidora/time-ts/commit/fd3a0789ef1b02ded435678f227263531c0c0b7a))
 * **core,plugins:** atomicity of manual advance ([#58](https://github.com/solidora/time-ts/issues/58)) ([2086dcd](https://github.com/solidora/time-ts/commit/2086dcd32ef7bd3d2ab7e105ee37314d3253507c)), closes [#56](https://github.com/solidora/time-ts/issues/56)
 
-### @time-provider/plugin-moment-timezone 0.2.0
+### @solidora/time-adapter-moment-timezone 0.2.0
 
 ### Bug Fixes
 
 * automation ([#60](https://github.com/solidora/time-ts/issues/60)) ([fd3a078](https://github.com/solidora/time-ts/commit/fd3a0789ef1b02ded435678f227263531c0c0b7a))
 * **core,plugins:** atomicity of manual advance ([#58](https://github.com/solidora/time-ts/issues/58)) ([2086dcd](https://github.com/solidora/time-ts/commit/2086dcd32ef7bd3d2ab7e105ee37314d3253507c)), closes [#56](https://github.com/solidora/time-ts/issues/56)
 
-### @time-provider/plugin-native 0.2.0
+### @solidora/time-adapter-native 0.2.0
 
 ### Bug Fixes
 
 * automation ([#60](https://github.com/solidora/time-ts/issues/60)) ([fd3a078](https://github.com/solidora/time-ts/commit/fd3a0789ef1b02ded435678f227263531c0c0b7a))
 * **core,plugins:** atomicity of manual advance ([#58](https://github.com/solidora/time-ts/issues/58)) ([2086dcd](https://github.com/solidora/time-ts/commit/2086dcd32ef7bd3d2ab7e105ee37314d3253507c)), closes [#56](https://github.com/solidora/time-ts/issues/56)
 
-### @time-provider/plugin-temporal 0.2.0
+### @solidora/time-adapter-temporal 0.2.0
 
 ### Bug Fixes
 
@@ -1429,49 +1551,49 @@
 
 ## 2026-07-16
 
-### @time-provider/core 1.0.1
+### @solidora/time 1.0.1
 
 ### Bug Fixes
 
 * add provenance flag when publishing to npm ([5cb1750](https://github.com/solidora/time-ts/commit/5cb175032cdbf48722a8e8f4dad5821d2303c4b7))
 * npm automated publishing ([de05af4](https://github.com/solidora/time-ts/commit/de05af4f6e5e9596b808130dcb0bec1b143cedaa))
 
-### @time-provider/plugin-dayjs 0.1.1
+### @solidora/time-adapter-dayjs 0.1.1
 
 ### Bug Fixes
 
 * add provenance flag when publishing to npm ([5cb1750](https://github.com/solidora/time-ts/commit/5cb175032cdbf48722a8e8f4dad5821d2303c4b7))
 * npm automated publishing ([de05af4](https://github.com/solidora/time-ts/commit/de05af4f6e5e9596b808130dcb0bec1b143cedaa))
 
-### @time-provider/plugin-luxon 0.1.1
+### @solidora/time-adapter-luxon 0.1.1
 
 ### Bug Fixes
 
 * add provenance flag when publishing to npm ([5cb1750](https://github.com/solidora/time-ts/commit/5cb175032cdbf48722a8e8f4dad5821d2303c4b7))
 * npm automated publishing ([de05af4](https://github.com/solidora/time-ts/commit/de05af4f6e5e9596b808130dcb0bec1b143cedaa))
 
-### @time-provider/plugin-moment 0.1.1
+### @solidora/time-adapter-moment 0.1.1
 
 ### Bug Fixes
 
 * add provenance flag when publishing to npm ([5cb1750](https://github.com/solidora/time-ts/commit/5cb175032cdbf48722a8e8f4dad5821d2303c4b7))
 * npm automated publishing ([de05af4](https://github.com/solidora/time-ts/commit/de05af4f6e5e9596b808130dcb0bec1b143cedaa))
 
-### @time-provider/plugin-moment-timezone 0.1.1
+### @solidora/time-adapter-moment-timezone 0.1.1
 
 ### Bug Fixes
 
 * add provenance flag when publishing to npm ([5cb1750](https://github.com/solidora/time-ts/commit/5cb175032cdbf48722a8e8f4dad5821d2303c4b7))
 * npm automated publishing ([de05af4](https://github.com/solidora/time-ts/commit/de05af4f6e5e9596b808130dcb0bec1b143cedaa))
 
-### @time-provider/plugin-native 0.1.1
+### @solidora/time-adapter-native 0.1.1
 
 ### Bug Fixes
 
 * add provenance flag when publishing to npm ([5cb1750](https://github.com/solidora/time-ts/commit/5cb175032cdbf48722a8e8f4dad5821d2303c4b7))
 * npm automated publishing ([de05af4](https://github.com/solidora/time-ts/commit/de05af4f6e5e9596b808130dcb0bec1b143cedaa))
 
-### @time-provider/plugin-temporal 0.1.1
+### @solidora/time-adapter-temporal 0.1.1
 
 ### Bug Fixes
 
@@ -1480,7 +1602,7 @@
 
 ## 2026-07-15
 
-### @time-provider/core 1.0.0
+### @solidora/time 1.0.0
 
 ### ⚠ BREAKING CHANGES
 
@@ -1500,37 +1622,37 @@
 
 * segregates concerns through interfaces ([#41](https://github.com/solidora/time-ts/issues/41)) ([7d1a448](https://github.com/solidora/time-ts/commit/7d1a448a6057a81abf00ee5c0780673b75a770d7))
 
-### @time-provider/plugin-dayjs 0.1.0
+### @solidora/time-adapter-dayjs 0.1.0
 
 ### Features
 
 * **scheduler:** add a scheduler ([#37](https://github.com/solidora/time-ts/issues/37)) ([1af6307](https://github.com/solidora/time-ts/commit/1af6307ba837d3707b42e8dbf42a4101dee66f05))
 
-### @time-provider/plugin-luxon 0.1.0
+### @solidora/time-adapter-luxon 0.1.0
 
 ### Features
 
 * **scheduler:** add a scheduler ([#37](https://github.com/solidora/time-ts/issues/37)) ([1af6307](https://github.com/solidora/time-ts/commit/1af6307ba837d3707b42e8dbf42a4101dee66f05))
 
-### @time-provider/plugin-moment 0.1.0
+### @solidora/time-adapter-moment 0.1.0
 
 ### Features
 
 * **scheduler:** add a scheduler ([#37](https://github.com/solidora/time-ts/issues/37)) ([1af6307](https://github.com/solidora/time-ts/commit/1af6307ba837d3707b42e8dbf42a4101dee66f05))
 
-### @time-provider/plugin-moment-timezone 0.1.0
+### @solidora/time-adapter-moment-timezone 0.1.0
 
 ### Features
 
 * **scheduler:** add a scheduler ([#37](https://github.com/solidora/time-ts/issues/37)) ([1af6307](https://github.com/solidora/time-ts/commit/1af6307ba837d3707b42e8dbf42a4101dee66f05))
 
-### @time-provider/plugin-native 0.1.0
+### @solidora/time-adapter-native 0.1.0
 
 ### Features
 
 * **scheduler:** add a scheduler ([#37](https://github.com/solidora/time-ts/issues/37)) ([1af6307](https://github.com/solidora/time-ts/commit/1af6307ba837d3707b42e8dbf42a4101dee66f05))
 
-### @time-provider/plugin-temporal 0.1.0
+### @solidora/time-adapter-temporal 0.1.0
 
 ### Features
 
