@@ -10,6 +10,8 @@ export default defineConfig({
       "**/CHANGELOG.md",
       "**/.vitepress/cache/**",
       "packages/*/deno.json",
+      // release-please rewrites its manifest in its own compact style.
+      ".release-please-manifest.json",
     ],
   },
   lint: {
