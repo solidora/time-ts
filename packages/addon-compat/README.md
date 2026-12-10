@@ -8,6 +8,7 @@
 [![CodeQL](https://img.shields.io/badge/CodeQL-enabled-blue?logo=github&cacheSeconds=43200)](https://github.com/solidora/time-ts)
 [![check](https://github.com/solidora/time-ts/actions/workflows/check.yml/badge.svg)](https://github.com/solidora/time-ts/actions/workflows/check.yml)
 [![codecov](https://codecov.io/gh/solidora/time-ts/graph/badge.svg)](https://codecov.io/gh/solidora/time-ts)
+[![CodSpeed](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://codspeed.io/solidora/time-ts)
 [![socket](https://badge.socket.dev/npm/package/@solidora/time-addon-compat/latest)](https://socket.dev/npm/package/@solidora/time-addon-compat)
 [![npm downloads](https://img.shields.io/npm/dm/@solidora/time-addon-compat?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-compat)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200](https://www.npmjs.com/package/@solidora/time-addon-compat?activeTab=dependencies)

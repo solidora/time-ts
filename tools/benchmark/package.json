@@ -7,9 +7,11 @@
     "bench:multi": "node bench/run-multi.ts passes:5",
     "bench:report": "node bench/shared/report.ts",
     "bench:changelog": "node bench/generate-benchmark-md.ts passes:5",
-    "bench:gate": "node bench/gate.ts percentThreshold:5 attemptsMaxPercentLoss:20 attemptsMaxFailingTests:5 attempts:2 passes:4"
+    "bench:gate": "node bench/gate.ts percentThreshold:5 attemptsMaxPercentLoss:20 attemptsMaxFailingTests:5 attempts:2 passes:4",
+    "bench:codspeed": "vp test bench --config codspeed/vite.config.ts"
   },
   "devDependencies": {
+    "@codspeed/vitest-plugin": "6.1.1",
     "@jest/fake-timers": "^30",
     "@sinonjs/fake-timers": "^15.5.0",
     "@solidora/time": "workspace:*",
