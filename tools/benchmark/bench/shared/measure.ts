@@ -130,6 +130,39 @@ async function prepareAdapters<T extends ITimerAdapter>(
 
 const guard = new GlobalGuard();
 
+/** Set by the CodSpeed runner (`codspeed run`, or CodSpeedHQ/action in CI). */
+const underCodSpeed = process.env.CODSPEED_ENV !== undefined;
+
+/**
+ * Hands each time provider adapter able to run `scenario` to CodSpeed, which measures the scenario
+ * alone: setup and teardown run in the per-iteration hooks. Competitors are left out, their code
+ * does not change with this repository's.
+ */
+async function benchOnCodSpeed(
+  bench: TestContext["bench"],
+  adapters: ITimerAdapter[],
+  scenario: Scenario,
+): Promise<void> {
+  for (const adapter of adapters) {
+    const supported = scenario.requires?.every((member) => adapter[member] !== undefined) ?? true;
+    if (!adapter.name.startsWith("time-provider") || !supported) continue;
+    const hooks = {
+      beforeEach: () => adapter.setup(),
+      afterEach: () => {
+        adapter.teardown();
+        guard.assertPristine(adapter.name);
+      },
+    };
+    // CodSpeed awaits the function only when it is declared async.
+    const run = scenario.async
+      ? async () => {
+          await scenario.run(adapter);
+        }
+      : () => scenario.run(adapter);
+    await bench(adapter.name, hooks, run).run();
+  }
+}
+
 const BLOCKS = 4;
 
 /**
@@ -165,6 +198,7 @@ export async function benchAdapters(
   adapters: ITimerAdapter[],
   scenario: Scenario,
 ): Promise<void> {
+  if (underCodSpeed && !baselineKit) return benchOnCodSpeed(bench, adapters, scenario);
   const finish = (adapter: ITimerAdapter, start: number, record: boolean) => {
     const elapsedMs = realNow() - start;
     adapter.teardown();

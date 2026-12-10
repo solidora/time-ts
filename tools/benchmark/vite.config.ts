@@ -1,6 +1,9 @@
+import codspeedPlugin from "@codspeed/vitest-plugin";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
+  // Only active under the CodSpeed runner: plain `vp test bench` runs are unchanged.
+  plugins: [codspeedPlugin()],
   test: {
     // measure.ts collects garbage between rows, so a row never pays for the previous one's.
     execArgv: ["--expose-gc"],
