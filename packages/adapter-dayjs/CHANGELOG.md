@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.0 (2026-12-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* the `plugin` export and the *Plugin types are renamed to `adapter` and *Adapter.
+
+### Miscellaneous Chores
+
+* move to the solidora org as @solidora/time ([#220](https://github.com/solidora/time-ts/issues/220)) ([88ed43d](https://github.com/solidora/time-ts/commit/88ed43d9b6adda7d0485921c76e03aa3bfe3c63b))
+
 ## [0.8.0](https://github.com/solidora/time-ts/compare/plugin-dayjs-v0.7.1...plugin-dayjs-v0.8.0) (2026-11-29)
 
 
