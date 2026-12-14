@@ -101,8 +101,8 @@
   "workspaces": {
     "settings": {
       "packages/test-e2e": {
-        // test-e2e imports @solidora/time dependencies by paths, directly from build output and also tests typescript 5.2 floor compatibility
-        "ignoreDependencies": ["@solidora/time", "@solidora/time-*", "typescript-5.2"]
+        // test-e2e imports @solidora/time dependencies by paths, directly from build output
+        "ignoreDependencies": ["@solidora/time", "@solidora/time-*"]
       },
       "packages/test-treeshake": {
         // test-treeshake imports @solidora/time dependencies by paths

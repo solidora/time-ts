@@ -110,10 +110,11 @@ from the repo root.
   doesn't catch a missing annotation, the package build (`vp pack`) fails on it.
 - **The published types are checked on the minimum TypeScript versions**
   listed in each README's "Minimum requirements". `packages/test-e2e`'s
-  `check` runs `check:ts-5.2`, which type-checks the e2e tests (ESM
+  `check:ts-floor` (part of `vp run ready`) type-checks the e2e tests (ESM
   `.d.mts`) and every built `.d.cts` (`node10`, no `esModuleInterop`) with
-  that compiler. When the floor moves, change the `typescript-5.x` alias,
-  its configs and script with the READMEs.
+  TypeScript 5.2, fetched on demand; CI runs the same configs through the
+  shared `typescript-floor` action. When the floor moves, change the
+  configs, that script and the action with the READMEs.
 - **`@solidora/time` has zero runtime dependencies**, each adapter
   depends only on `core` and the date library it adapts, and each addon
   depends only on `core`. Don't add a new runtime dependency without a strong
