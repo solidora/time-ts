@@ -2,8 +2,9 @@
 [![jsr](https://img.shields.io/jsr/v/@solidora/time-adapter-dayjs?cacheSeconds=43200)](https://jsr.io/@solidora/time-adapter-dayjs)
 [![jsr score](https://jsr.io/badges/@solidora/time-adapter-dayjs/score)](https://jsr.io/@solidora/time-adapter-dayjs/score)
 [![types](https://img.shields.io/npm/types/@solidora/time-adapter-dayjs?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-adapter-dayjs?activeTab=code)
-[![Node.js ^18.18 || >=20.4](https://img.shields.io/badge/node-%5E18.18%20%7C%7C%20%3E%3D20.4-blue?logo=node.js&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/package.json)
-[![Deno ~1.39.1 || >=1.43](https://img.shields.io/badge/deno-~1.39.1%20%7C%7C%20%3E%3D1.43-blue?logo=deno&logoColor=white&cacheSeconds=43200)](https://jsr.io/@solidora/time-adapter-dayjs)
+[![Node.js >=20.4](https://img.shields.io/badge/node-%3E%3D20.4-blue?logo=node.js&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/adapter-dayjs/package.json)
+[![Deno >=1.43](https://img.shields.io/badge/deno-%3E%3D1.43-blue?logo=deno&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/adapter-dayjs/package.json)
+[![Bun >=1.0.23](https://img.shields.io/badge/bun-%3E%3D1.0.23-blue?logo=bun&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/adapter-dayjs/package.json)
 [![module ESM + CJS](https://img.shields.io/badge/module-ESM%20%2B%20CJS-blue?logo=javascript&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/adapter-dayjs/package.json)
 [![CodeQL](https://img.shields.io/badge/CodeQL-enabled-blue?logo=github&cacheSeconds=43200)](https://github.com/solidora/time-ts)
 [![check](https://github.com/solidora/time-ts/actions/workflows/check.yml/badge.svg)](https://github.com/solidora/time-ts/actions/workflows/check.yml)
@@ -59,4 +60,4 @@ See [CHANGELOG.md](https://github.com/solidora/time-ts/blob/main/packages/adapte
 
 - TypeScript: 5.2 or later, with `esnext.disposable` (or `esnext`) in `lib`, or `@types/node`
 - JavaScript: ES2022, as ESM or CommonJS
-- Node.js: `^18.18.0 || >=20.4.0`, or Deno: `~1.39.1 || >=1.43`
+- Node.js: `>=20.4.0`, Deno: `>=1.43`, or Bun: `>=1.0.23`

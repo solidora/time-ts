@@ -88,6 +88,7 @@ export class E2eHelper {
       E2eHelper.testMicrotaskDrain(manual);
     }
     E2eHelper.testClockMoves(() => deterministicBuilder.asManual().create());
+    E2eHelper.testDisposal(() => deterministicBuilder.asManual().create());
 
     {
       using sequential = deterministicBuilder.asSequential().create();
@@ -155,6 +156,7 @@ export class E2eHelper {
     );
     E2eHelper.testMicrotaskDrain(manual);
     E2eHelper.testClockMoves(() => deterministicBuilder.asManual().create());
+    E2eHelper.testDisposal(() => deterministicBuilder.asManual().create());
 
     E2eHelper.testUtcOnlyTimeProvider(
       sequential,
@@ -341,6 +343,29 @@ export class E2eHelper {
         clock.moveBy({ seconds: 1 }, { as: "sleep" });
         expect([fired, scheduler.timers.pendingCount]).toEqual([1, 0]);
         expect([clock.timestampNow(), clock.monotonicNow()]).toEqual([3_602_000, 2000]);
+      });
+    });
+  }
+
+  private static testDisposal<TDate>(
+    create: () => IManualTimeProvider<TDate> | IUtcOnlyManualTimeProvider<TDate>,
+  ) {
+    describe("disposal", () => {
+      test("the runtime exposes Symbol.dispose", () => {
+        // The runtime floors (Node 20.4, Bun 1.0.23) are the first releases that have it: below
+        // them, providers key their disposal on an undefined symbol and `using` cannot find it.
+        expect(Symbol.dispose).toBeTypeOf("symbol");
+      });
+
+      test("leaving a using block disposes the provider", () => {
+        let scheduler: IManualTimeProvider<TDate>["scheduler"];
+        {
+          using timeProvider = create();
+          scheduler = timeProvider.scheduler;
+          scheduler.timers.once({ seconds: 1 }, () => {});
+          expect(scheduler.timers.pendingCount).toEqual(1);
+        }
+        expect(scheduler.timers.pendingCount).toEqual(0);
       });
     });
   }

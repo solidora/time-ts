@@ -302,7 +302,7 @@ function checkCorePeerRange(pkg: PackageJson, coreVersion: string): void {
 
   // Ahead of a release the ranges already point at the next minor or major while core's own
   // version still reads the old one, since release-please never bumps peer ranges. Running
-  // ahead is expected (as in workspace.test.ts); falling behind never is.
+  // ahead is expected (as in the shared workspace-conventions check); falling behind never is.
   const nextMajor = `${Number(coreVersion.split(".")[0]) + 1}.0.0`;
   const satisfied = satisfiesCaret(coreVersion, range);
   if (satisfied === undefined) {
