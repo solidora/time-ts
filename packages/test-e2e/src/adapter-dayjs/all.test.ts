@@ -1,6 +1,6 @@
 import { describe } from "vite-plus/test";
-import { adapter as systemAdapter } from "@solidora/time-adapter-dayjs";
-import { adapter as deterministicAdapter } from "@solidora/time-adapter-dayjs/deterministic";
+import { adapter as systemAdapter } from "../../../adapter-dayjs/dist/index.mjs";
+import { adapter as deterministicAdapter } from "../../../adapter-dayjs/dist/deterministic.mjs";
 import { E2eHelper } from "../e2e-helper.ts";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc.js";

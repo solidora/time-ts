@@ -1,6 +1,6 @@
 import { describe } from "vite-plus/test";
-import { adapter as systemAdapter } from "@solidora/time-adapter-moment";
-import { adapter as deterministicAdapter } from "@solidora/time-adapter-moment/deterministic";
+import { adapter as systemAdapter } from "../../../adapter-moment/dist/index.mjs";
+import { adapter as deterministicAdapter } from "../../../adapter-moment/dist/deterministic.mjs";
 import { E2eHelper } from "../e2e-helper.ts";
 import moment from "moment";
 

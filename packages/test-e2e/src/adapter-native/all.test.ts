@@ -1,6 +1,6 @@
 import { describe } from "vite-plus/test";
-import { adapter as systemAdapter } from "@solidora/time-adapter-native";
-import { adapter as deterministicAdapter } from "@solidora/time-adapter-native/deterministic";
+import { adapter as systemAdapter } from "../../../adapter-native/dist/index.mjs";
+import { adapter as deterministicAdapter } from "../../../adapter-native/dist/deterministic.mjs";
 import { E2eHelper } from "../e2e-helper.ts";
 
 describe("e2e native", () => {

@@ -5,8 +5,8 @@ import type {
   ITimeProvider,
   IUtcOnlySystemAdapter,
   IUtcOnlyTimeProvider,
-} from "@solidora/time";
-import { asap, createTimeProvider as createSystemTimeProvider } from "@solidora/time";
+} from "../../core/dist/index.d.mts";
+import { asap, createTimeProvider as createSystemTimeProvider } from "../../core/dist/index.mjs";
 import {
   createTimeProvider as createDeterministicTimeProvider,
   type IDeterministicAdapter,
@@ -15,24 +15,24 @@ import {
   type IUtcOnlyManualTimeProvider,
   type IUtcOnlyDeterministicAdapter,
   type IUtcOnlyDeterministicTimeProvider,
-} from "@solidora/time/deterministic";
-import type { WithEtaApi } from "@solidora/time-addon-eta";
-import type { WithCronApi } from "@solidora/time-addon-cron";
-import type { WithAnimationFrameApi } from "@solidora/time-addon-animation-frame";
-import type { WithIdleApi } from "@solidora/time-addon-idle";
-import { addon as systemAfapi } from "@solidora/time-addon-animation-frame";
-import { addon as deterministicAfapi } from "@solidora/time-addon-animation-frame/deterministic";
-import { addon as systemCompat } from "@solidora/time-addon-compat";
+} from "../../core/dist/deterministic.mjs";
+import type { WithEtaApi } from "../../addon-eta/dist/index.d.mts";
+import type { WithCronApi } from "../../addon-cron/dist/index.d.mts";
+import type { WithAnimationFrameApi } from "../../addon-animation-frame/dist/index.d.mts";
+import type { WithIdleApi } from "../../addon-idle/dist/index.d.mts";
+import { addon as systemAfapi } from "../../addon-animation-frame/dist/index.mjs";
+import { addon as deterministicAfapi } from "../../addon-animation-frame/dist/deterministic.mjs";
+import { addon as systemCompat } from "../../addon-compat/dist/index.mjs";
 import {
   addon as deterministicCompat,
   type WithCompatApi,
-} from "@solidora/time-addon-compat/deterministic";
-import { addon as systemCron } from "@solidora/time-addon-cron";
-import { addon as deterministicCron } from "@solidora/time-addon-cron/deterministic";
-import { addon as systemEta } from "@solidora/time-addon-eta";
-import { addon as deterministicEta } from "@solidora/time-addon-eta/deterministic";
-import { addon as systemIdle } from "@solidora/time-addon-idle";
-import { addon as deterministicIdle } from "@solidora/time-addon-idle/deterministic";
+} from "../../addon-compat/dist/deterministic.mjs";
+import { addon as systemCron } from "../../addon-cron/dist/index.mjs";
+import { addon as deterministicCron } from "../../addon-cron/dist/deterministic.mjs";
+import { addon as systemEta } from "../../addon-eta/dist/index.mjs";
+import { addon as deterministicEta } from "../../addon-eta/dist/deterministic.mjs";
+import { addon as systemIdle } from "../../addon-idle/dist/index.mjs";
+import { addon as deterministicIdle } from "../../addon-idle/dist/deterministic.mjs";
 
 export class E2eHelper {
   static e2eTests<TDate>(
