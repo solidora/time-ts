@@ -52,20 +52,25 @@ describe("workspace manifests", () => {
     });
   });
 
-  describe("node engines", () => {
+  describe("runtime engines", () => {
     const published = manifests.filter(([, manifest]) => manifest.private === false);
+    // Node and Bun need `Symbol.dispose`, which `using` relies on; Deno needs the release whose
+    // `deno check` handles the published types. The runtime floor CI job reads these floors.
+    const runtimes = ["node", "bun", "deno"] as const;
 
-    test.each(published)("%s states a node floor", (_packageName, manifest) => {
-      // Without it npm installs the package onto any Node at all, including the ones where
-      // `Symbol.dispose` is missing and `using` silently does nothing.
-      expect(manifest.engines?.node).toBeDefined();
-    });
+    describe.each(runtimes)("%s", (runtime) => {
+      test.each(published)(`%s states a ${runtime} floor`, (_packageName, manifest) => {
+        // Without it npm installs the package onto any Node at all, including the ones where
+        // `Symbol.dispose` is missing and `using` silently does nothing.
+        expect(manifest.engines?.[runtime]).toBeDefined();
+      });
 
-    test("every published package states the same floor", () => {
-      // Same reasoning as the peer ranges above: a floor raised in eleven packages and missed
-      // in the twelfth is the case worth catching, and comparing them to each other does it
-      // without hard-coding the value.
-      expect(new Set(published.map(([, manifest]) => manifest.engines.node)).size).toBe(1);
+      test("every published package states the same floor", () => {
+        // Same reasoning as the peer ranges above: a floor raised in eleven packages and missed
+        // in the twelfth is the case worth catching, and comparing them to each other does it
+        // without hard-coding the value.
+        expect(new Set(published.map(([, manifest]) => manifest.engines?.[runtime])).size).toBe(1);
+      });
     });
   });
 

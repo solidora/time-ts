@@ -1,11 +1,11 @@
 import { describe, expect, test } from "vite-plus/test";
-import { createTimeProvider } from "../../core/dist/deterministic.mjs";
-import { adapter } from "../../adapter-native/dist/deterministic.mjs";
-import { addon as addonAnimationFrame } from "../../addon-animation-frame/dist/deterministic.mjs";
-import { addon as addonCron } from "../../addon-cron/dist/deterministic.mjs";
-import { addon as addonCompat } from "../../addon-compat/dist/deterministic.mjs";
-import { addon as addonEta } from "../../addon-eta/dist/deterministic.mjs";
-import { addon as addonIdle } from "../../addon-idle/dist/deterministic.mjs";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "@solidora/time-adapter-native/deterministic";
+import { addon as addonAnimationFrame } from "@solidora/time-addon-animation-frame/deterministic";
+import { addon as addonCron } from "@solidora/time-addon-cron/deterministic";
+import { addon as addonCompat } from "@solidora/time-addon-compat/deterministic";
+import { addon as addonEta } from "@solidora/time-addon-eta/deterministic";
+import { addon as addonIdle } from "@solidora/time-addon-idle/deterministic";
 
 //other e2e tests (using e2e-helper) will be loaded by the test runner
 //this file is just a quick test playground, and avoid carying an empty file

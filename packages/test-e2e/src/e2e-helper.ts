@@ -5,8 +5,8 @@ import type {
   ITimeProvider,
   IUtcOnlySystemAdapter,
   IUtcOnlyTimeProvider,
-} from "../../core/dist/index.d.mts";
-import { asap, createTimeProvider as createSystemTimeProvider } from "../../core/dist/index.mjs";
+} from "@solidora/time";
+import { asap, createTimeProvider as createSystemTimeProvider } from "@solidora/time";
 import {
   createTimeProvider as createDeterministicTimeProvider,
   type IDeterministicAdapter,
@@ -15,24 +15,24 @@ import {
   type IUtcOnlyManualTimeProvider,
   type IUtcOnlyDeterministicAdapter,
   type IUtcOnlyDeterministicTimeProvider,
-} from "../../core/dist/deterministic.mjs";
-import type { WithEtaApi } from "../../addon-eta/dist/index.d.mts";
-import type { WithCronApi } from "../../addon-cron/dist/index.d.mts";
-import type { WithAnimationFrameApi } from "../../addon-animation-frame/dist/index.d.mts";
-import type { WithIdleApi } from "../../addon-idle/dist/index.d.mts";
-import { addon as systemAfapi } from "../../addon-animation-frame/dist/index.mjs";
-import { addon as deterministicAfapi } from "../../addon-animation-frame/dist/deterministic.mjs";
-import { addon as systemCompat } from "../../addon-compat/dist/index.mjs";
+} from "@solidora/time/deterministic";
+import type { WithEtaApi } from "@solidora/time-addon-eta";
+import type { WithCronApi } from "@solidora/time-addon-cron";
+import type { WithAnimationFrameApi } from "@solidora/time-addon-animation-frame";
+import type { WithIdleApi } from "@solidora/time-addon-idle";
+import { addon as systemAfapi } from "@solidora/time-addon-animation-frame";
+import { addon as deterministicAfapi } from "@solidora/time-addon-animation-frame/deterministic";
+import { addon as systemCompat } from "@solidora/time-addon-compat";
 import {
   addon as deterministicCompat,
   type WithCompatApi,
-} from "../../addon-compat/dist/deterministic.mjs";
-import { addon as systemCron } from "../../addon-cron/dist/index.mjs";
-import { addon as deterministicCron } from "../../addon-cron/dist/deterministic.mjs";
-import { addon as systemEta } from "../../addon-eta/dist/index.mjs";
-import { addon as deterministicEta } from "../../addon-eta/dist/deterministic.mjs";
-import { addon as systemIdle } from "../../addon-idle/dist/index.mjs";
-import { addon as deterministicIdle } from "../../addon-idle/dist/deterministic.mjs";
+} from "@solidora/time-addon-compat/deterministic";
+import { addon as systemCron } from "@solidora/time-addon-cron";
+import { addon as deterministicCron } from "@solidora/time-addon-cron/deterministic";
+import { addon as systemEta } from "@solidora/time-addon-eta";
+import { addon as deterministicEta } from "@solidora/time-addon-eta/deterministic";
+import { addon as systemIdle } from "@solidora/time-addon-idle";
+import { addon as deterministicIdle } from "@solidora/time-addon-idle/deterministic";
 
 export class E2eHelper {
   static e2eTests<TDate>(
@@ -88,6 +88,7 @@ export class E2eHelper {
       E2eHelper.testMicrotaskDrain(manual);
     }
     E2eHelper.testClockMoves(() => deterministicBuilder.asManual().create());
+    E2eHelper.testDisposal(() => deterministicBuilder.asManual().create());
 
     {
       using sequential = deterministicBuilder.asSequential().create();
@@ -155,6 +156,7 @@ export class E2eHelper {
     );
     E2eHelper.testMicrotaskDrain(manual);
     E2eHelper.testClockMoves(() => deterministicBuilder.asManual().create());
+    E2eHelper.testDisposal(() => deterministicBuilder.asManual().create());
 
     E2eHelper.testUtcOnlyTimeProvider(
       sequential,
@@ -341,6 +343,29 @@ export class E2eHelper {
         clock.moveBy({ seconds: 1 }, { as: "sleep" });
         expect([fired, scheduler.timers.pendingCount]).toEqual([1, 0]);
         expect([clock.timestampNow(), clock.monotonicNow()]).toEqual([3_602_000, 2000]);
+      });
+    });
+  }
+
+  private static testDisposal<TDate>(
+    create: () => IManualTimeProvider<TDate> | IUtcOnlyManualTimeProvider<TDate>,
+  ) {
+    describe("disposal", () => {
+      test("the runtime exposes Symbol.dispose", () => {
+        // The runtime floors (Node 20.4, Bun 1.0.23) are the first releases that have it: below
+        // them, providers key their disposal on an undefined symbol and `using` cannot find it.
+        expect(Symbol.dispose).toBeTypeOf("symbol");
+      });
+
+      test("leaving a using block disposes the provider", () => {
+        let scheduler: IManualTimeProvider<TDate>["scheduler"];
+        {
+          using timeProvider = create();
+          scheduler = timeProvider.scheduler;
+          scheduler.timers.once({ seconds: 1 }, () => {});
+          expect(scheduler.timers.pendingCount).toEqual(1);
+        }
+        expect(scheduler.timers.pendingCount).toEqual(0);
       });
     });
   }

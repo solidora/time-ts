@@ -26,15 +26,14 @@ date library? See [Addons](/addons/) — e.g.
 
 ## Requirements
 
-- Node.js `^18.18.0 || >= 20.4.0` (the releases exposing `Symbol.dispose`,
-  which `using` relies on), or any modern browser/bundler target.
-- Deno `~1.39.1 || >= 1.43` when installing from
-  [JSR](https://jsr.io/@solidora). 1.39.1 is the first release that
-  resolves JSR package exports, and `deno check --all` needs 1.43, which is
-  where an older Deno bug on branded types was fixed.
+- Node.js `>= 20.4.0`, the first release exposing `Symbol.dispose`, which
+  `using` relies on, or any modern browser/bundler target.
+- Bun `>= 1.0.23`, the first release exposing `Symbol.dispose`.
+- Deno `>= 1.43` when installing from [JSR](https://jsr.io/@solidora), the
+  first release whose `deno check` handles the published types.
 - TypeScript is optional. To use the types: 5.2 or later, with
   `esnext.disposable` (or `esnext`) in `lib`, or `@types/node`.
-  `@solidora/time-addon-cron` needs 5.4. `@solidora/time-adapter-temporal`
+  `@solidora/time-adapter-temporal`
   needs 6.0 with `esnext.temporal` in `lib`, or 5.2 with your own global
   `Temporal` types.
 - JavaScript: ES2022, as ESM or CommonJS.

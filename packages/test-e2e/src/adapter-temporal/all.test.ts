@@ -1,6 +1,6 @@
 import { describe } from "vite-plus/test";
-import { adapter as systemAdapter } from "../../../adapter-temporal/dist/index.mjs";
-import { adapter as deterministicAdapter } from "../../../adapter-temporal/dist/deterministic.mjs";
+import { adapter as systemAdapter } from "@solidora/time-adapter-temporal";
+import { adapter as deterministicAdapter } from "@solidora/time-adapter-temporal/deterministic";
 import { E2eHelper } from "../e2e-helper.ts";
 import { Temporal } from "@js-temporal/polyfill";
 
