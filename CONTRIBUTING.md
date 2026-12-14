@@ -78,9 +78,7 @@ from the repo root.
    `release`, `refactor` or `test` (see
    [conventionalbranch.org](https://conventionalbranch.org)). `ai` and
    `dependabot` are accepted too, but they belong to this repo's automated
-   contributors. This is enforced by `validate-branch-name` (configured in
-   the root `package.json`), both locally by the `pre-commit` hook
-   (`.vite-hooks/pre-commit`) and again in CI.
+   contributors. CI enforces this.
 3. Write or update tests for your changes. New code is expected to keep
    code coverage at 100% and have a CRAP score below 6; see [ARCHITECTURE.md](./ARCHITECTURE.md#testing) for
    how the test suites are organized.
@@ -89,8 +87,8 @@ from the repo root.
    vp run ready
    ```
 5. Commit using [Conventional Commits](https://www.conventionalcommits.org/)
-   (e.g. `feat(adapter-luxon): ...`, `fix(core): ...`). This is enforced by
-   commitlint, both as a local commit-msg hook and in CI, and the commit
+   (e.g. `feat(adapter-luxon): ...`, `fix(core): ...`). CI enforces this
+   with commitlint, and the commit
    history drives automated versioning and the changelog (see
    [Releasing](#releasing)).
 6. Open a pull request against `main`.

@@ -116,40 +116,6 @@ describe("workspace manifests", () => {
     });
   });
 
-  describe("branch types", () => {
-    const rootManifest = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8"));
-    const pattern = rootManifest["validate-branch-name"].pattern as string;
-    const types = pattern.match(/\(((?:[a-z]+\|)+[a-z]+)\)\//)![1].split("|");
-
-    // The list is written out in prose in three more places than the pattern itself, so a type
-    // added to the pattern alone leaves a contributor reading a list that turns their branch
-    // away. Each prose copy is read back as the set of bare lowercase words it quotes - in the
-    // block that mentions `validate-branch-name`, for the two docs - rather than by searching
-    // for each type, since a word like "test" occurs in that prose for other reasons.
-    const namedIn = (text: string) =>
-      new Set(
-        (text.match(/`[^`]+`/g) ?? [])
-          .flatMap((span) => span.slice(1, -1).split("|"))
-          .filter((word) => /^[a-z]+$/.test(word)),
-      );
-
-    const blockOf = (docFile: string) =>
-      readFileSync(join(repoRoot, docFile), "utf8")
-        .split("\n\n")
-        .find((block) => block.includes("validate-branch-name"))!;
-
-    test.each(["AGENTS.md", "CONTRIBUTING.md"])("%s lists every accepted type", (docFile) => {
-      const named = namedIn(blockOf(docFile));
-      expect(types.filter((type) => !named.has(type))).toEqual([]);
-    });
-
-    test("the error message lists every accepted type", () => {
-      const errorMsg = rootManifest["validate-branch-name"].errorMsg as string;
-      const named = new Set(errorMsg.match(/[a-z]+/g));
-      expect(types.filter((type) => !named.has(type))).toEqual([]);
-    });
-  });
-
   describe("release registration", () => {
     const releaseConfig = JSON.parse(
       readFileSync(join(repoRoot, "release-please-config.json"), "utf8"),

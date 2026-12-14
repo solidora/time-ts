@@ -57,11 +57,11 @@ type-check or run, since workspace packages resolve through their built
 
 - TypeScript, written as ESM. Each package's source lives in its own
   `packages/<name>/src/`, and is published as both an ESM and a CJS build.
-- Conventional Commits, enforced by commitlint (commit-msg hook + CI), driving
+- Conventional Commits, enforced by commitlint in CI, driving
   automated versioning and the changelog — e.g. `fix(core): ...`,
   `feat(adapter-luxon): ...`.
 - Branch names matching `<type>/<description>` (`ai|bugfix|chore|ci|dependabot|docs|feat|feature|fix|hotfix|perf|release|refactor|test`),
-  enforced by `validate-branch-name` in the pre-commit hook and CI.
+  enforced in CI.
 - Every bug fix needs a regression test. A change to an adapter's _runtime
   behavior_ belongs in the shared spec (`packages/test-shared`, run against
   every adapter) rather than a single adapter's test file, unless the behavior
@@ -103,11 +103,9 @@ and how the test suites are organized.
 
 ## Gotchas
 
-- The git hooks call their tools by name rather than through `vpx`:
-  `.vite-hooks/pre-commit` runs `vp staged` then `validate-branch-name`, and
-  `.vite-hooks/commit-msg` runs `commitlint --edit`. The hook runner puts the repo's
-  `node_modules/.bin` on PATH, so they resolve after `vp install` and do not need the
-  globally-installed toolchain.
+- Branch names and commit messages are checked only in CI, by the shared
+  `lint-commits.yml` workflow in solidora/_workflows, which owns the rules. The only
+  local hook is `.vite-hooks/pre-commit` (`vp staged`).
 - Each adapter's `peerDependencies["@solidora/time"]` range must be kept
   in sync with whatever `core` version the adapter actually requires.
 - Workflows tell a release apart through `.github/actions/release-context` only
