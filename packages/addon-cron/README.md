@@ -118,7 +118,7 @@ does - catch inside your own callback if a failing run shouldn't end the job.
 
 ## Minimum requirements
 
-- TypeScript: 5.4 or later, with `esnext.disposable` (or `esnext`) in `lib`, or `@types/node`
+- TypeScript: 5.2 or later, with `esnext.disposable` (or `esnext`) in `lib`, or `@types/node`
 - JavaScript: ES2022, as ESM or CommonJS
 - Node.js: `^18.18.0 || >=20.4.0`, or Deno: `~1.39.1 || >=1.43`
 

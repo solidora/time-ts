@@ -392,17 +392,23 @@ function parseSpecField(
 }
 
 /**
+ * Blocks inference from a position, like the built-in `NoInfer` of TypeScript 5.4, for 5.2 users.
+ * The indexed access stays deferred until `T` is known, so inference skips it.
+ */
+type NoInferName<T> = [T][T extends unknown ? 0 : never];
+
+/**
  * Parses a JSON cron spec; ranges and names come from `calendarScheme`.
  * @throws If a field is malformed or out of range.
  */
 export function parseCronSpec<TDate, TMonthName extends string, TWeekdayName extends string>(
   /*
-    NoInfer keeps the name types coming from `adapter` alone. Without it, a bad name in `spec`
+    NoInferName keeps the name types coming from `adapter` alone. Without it, a bad name in `spec`
     (e.g. a month name given to dayOfWeek) would widen the inferred type to include itself rather
     than being rejected against the calendar's own names - silently turning the compile-time
     field/name mismatch check into a no-op.
   */
-  spec: ICronSpec<NoInfer<TMonthName>, NoInfer<TWeekdayName>>,
+  spec: ICronSpec<NoInferName<TMonthName>, NoInferName<TWeekdayName>>,
   calendarScheme: ICalendarScheme<TDate, TMonthName, TWeekdayName>,
 ): ParsedCronExpression {
   return {
