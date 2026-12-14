@@ -80,95 +80,12 @@ jobs:
 
       - run: vp test --coverage
       - run: test -f coverage/lcov.info
-      - run: vp run fallow --ci
-
-      - name: Restore mutation results
-        if: env.RUN_MUTATION == 'true'
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: solidora/_workflows/actions/fallow-quality@ef0e8874ad66e4cd351c062e26a74a0160e0c74a # main, until v1.0.0 is tagged
         with:
-          path: |
-            .fallow/mutation/results.json
-            .fallow/mutation/dry-runs.json
-          key: fallow-mutation-${{ github.sha }}
-          restore-keys: fallow-mutation-
-
-      # Before any upload or bench step: fallow refuses a worktree with untracked files.
-      - if: env.RUN_MUTATION == 'true'
-        run: vp run mutation
-
-      # Only main writes the mutation cache: a pull_request cache is scoped to its merge ref,
-      # so nothing else could read it. Caches are immutable, hence one key per commit.
-      - name: Save mutation results
-        if: ${{ !cancelled() && env.RUN_MUTATION == 'true' && github.ref == 'refs/heads/main' }}
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            .fallow/mutation/results.json
-            .fallow/mutation/dry-runs.json
-          key: fallow-mutation-${{ github.sha }}
-
-      - name: Extract mutation score
-        id: extract-mutation-score
-        if: env.RUN_MUTATION == 'true'
-        run: |
-          node -e '
-            const r = JSON.parse(require("fs").readFileSync("reports/mutation/fallow.json", "utf8"));
-            const score = 100 * r.summary.score;
-            console.error(`Mutation score: ${score.toFixed(2)}%`);
-            console.error(`Counts: ${JSON.stringify(r.summary.counts)}`);
-            console.error(`Cache: ${JSON.stringify(r.cache)}`);
-            console.log(`score=${score.toFixed(2)}`);
-            console.log(`color=${score >= 80 ? "brightgreen" : score >= 60 ? "yellow" : "red"}`);
-          ' >> "$GITHUB_OUTPUT"
-
-      - name: Update mutation score badge
-        if: env.RUN_MUTATION == 'true' && github.ref == 'refs/heads/main'
-        uses: schneegans/dynamic-badges-action@28b0fa8bdeb46170ac397105ece0c1fe58f68910 # v1.9.0
-        with:
-          auth: ${{ secrets.GIST_TESTS_COUNTER_SECRET }}
-          gistID: 5c996e614c598efb1231d96c28444493
-          filename: time-provider-mutation-score-badge.json
-          label: mutation score
-          message: ${{ steps.extract-mutation-score.outputs.score }}%
-          color: ${{ steps.extract-mutation-score.outputs.color }}
-
-      - name: Extract maximum CRAP score
-        id: crap-score
-        run: |
-          # A near-zero threshold reports every function's CRAP; thresholdOverrides still leave theirs out.
-          vp exec fallow health --coverage coverage/coverage-final.json --max-crap 0.01 --complexity --report-only --format json --output-file coverage/crap.json
-          MAX_CRAP=$(node -e "
-            const scores = require('./coverage/crap.json').findings
-              .filter(finding => finding.crap != null)
-              .map(finding => finding.crap);
-            if (scores.length === 0) throw new Error('fallow reported no CRAP score');
-            console.log(Math.max(...scores).toFixed(1));
-          ")
-
-          COLOR=$(node -e "
-            const score = Number(process.argv[1]);
-            console.log(
-              score <= 6 ? 'brightgreen' :
-              score <= 15 ? 'yellow' :
-              score <= 30 ? 'orange' :
-              'red'
-            );
-          " "$MAX_CRAP")
-
-          echo "Max CRAP score: $MAX_CRAP"
-          echo "score=$MAX_CRAP" >> "$GITHUB_OUTPUT"
-          echo "color=$COLOR" >> "$GITHUB_OUTPUT"
-
-      - name: Update CRAP score badge
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: schneegans/dynamic-badges-action@28b0fa8bdeb46170ac397105ece0c1fe58f68910 # v1.9.0
-        with:
-          auth: ${{ secrets.GIST_TESTS_COUNTER_SECRET }}
-          gistID: 5c996e614c598efb1231d96c28444493
-          filename: time-provider-crap-score-badge.json
-          label: CRAP score
-          message: ${{ steps.crap-score.outputs.score }}
-          color: ${{ steps.crap-score.outputs.color }}
+          run-mutation: ${{ env.RUN_MUTATION }}
+          badge-prefix: time-provider
+          gist-id: ${{ vars.SOLIDORA_SHARED_GIST_ID }}
+          gist-token: ${{ secrets.SOLIDORA_SHARED_GIST_TOKEN }}
 
       # Coverage on success, test results even when tests fail; both on main pushes only.
       - name: Upload to Codecov
@@ -184,15 +101,14 @@ jobs:
           echo "count=$TESTS_COUNT" >> "$GITHUB_OUTPUT"
 
       - name: Update tests count badge
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: schneegans/dynamic-badges-action@28b0fa8bdeb46170ac397105ece0c1fe58f68910 # v1.9.0
+        uses: solidora/_workflows/actions/update-badge@ef0e8874ad66e4cd351c062e26a74a0160e0c74a # main, until v1.0.0 is tagged
         with:
-          auth: ${{ secrets.GIST_TESTS_COUNTER_SECRET }}
-          gistID: 5c996e614c598efb1231d96c28444493
-          filename: time-provider-tests-count-badge.json
           label: tests
           message: ${{ steps.extract-tests-count.outputs.count }}
           color: brightgreen
+          filename: time-provider-tests-count-badge.json
+          gist-id: ${{ vars.SOLIDORA_SHARED_GIST_ID }}
+          token: ${{ secrets.SOLIDORA_SHARED_GIST_TOKEN }}
 
       # The gate's baseline is the build of the newest BENCHMARK.md entry's commit, saved on a miss.
       # Its key hashes the files that decide its content, so adding a package rebuilds it.
