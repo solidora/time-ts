@@ -311,11 +311,11 @@ describe("CompatRuntime", () => {
 
       test("without performance.getEntries, the readers list the runtime's timings", () => {
         // Deno before 2.4 hands npm packages a performance object without it.
-        const { compat, runtime } = composed(true);
-        runtime.entries = [{ name: "runtime-mark", entryType: "mark" } as ITimingEntry];
         const original = Object.getOwnPropertyDescriptor(performance, "getEntries");
         Object.defineProperty(performance, "getEntries", { value: undefined, configurable: true });
         try {
+          const { compat, runtime } = composed(true);
+          runtime.entries = [{ name: "runtime-mark", entryType: "mark" } as ITimingEntry];
           expect(compat.performance.getEntries()).toEqual(runtime.entries);
           expect(compat.performance.getEntriesByType("mark")).toEqual(runtime.entries);
         } finally {

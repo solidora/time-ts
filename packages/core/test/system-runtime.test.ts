@@ -317,39 +317,62 @@ describe("BaseSystemRuntime", () => {
     });
   });
 
-  test("timings entries read only marks and measures, in timeline order", () => {
+  test("timings entries read only marks and measures off the host timeline", () => {
+    const entry = (entryType: string, name: string) => ({ entryType, name }) as PerformanceEntry;
+    const getEntries = vi
+      .spyOn(performance, "getEntries")
+      .mockReturnValue([entry("mark", "a"), entry("resource", "r"), entry("measure", "b")]);
+    try {
+      expect(sut.timings.entries().map(({ name }) => name)).toEqual(["a", "b"]);
+    } finally {
+      getEntries.mockRestore();
+    }
+  });
+
+  test("timings entries hand a kind or a name to the host's own lookups", () => {
+    const entry = (entryType: string, name: string) => ({ entryType, name }) as PerformanceEntry;
+    const byType = vi.spyOn(performance, "getEntriesByType").mockReturnValue([entry("mark", "a")]);
+    const byName = vi
+      .spyOn(performance, "getEntriesByName")
+      .mockImplementation((name, type) =>
+        type === undefined
+          ? [entry("mark", name), entry("resource", name), entry("measure", name)]
+          : [entry(type, name)],
+      );
+    try {
+      expect(sut.timings.entries({ kind: "mark" })).toEqual([entry("mark", "a")]);
+      expect(byType).toHaveBeenCalledWith("mark");
+      expect(sut.timings.entries({ kind: "measure", name: "b" })).toEqual([entry("measure", "b")]);
+      expect(sut.timings.entries({ name: "c" }).map((e) => e.entryType)).toEqual([
+        "mark",
+        "measure",
+      ]);
+    } finally {
+      byName.mockRestore();
+      byType.mockRestore();
+    }
+  });
+
+  test("timings entries need no performance.getEntries, and keep timeline order", () => {
+    // Deno before 2.4 hands npm packages a performance object without it.
+    const original = Object.getOwnPropertyDescriptor(performance, "getEntries");
+    Object.defineProperty(performance, "getEntries", { value: undefined, configurable: true });
     const entry = (entryType: string, name: string, startTime: number) =>
       ({ entryType, name, startTime }) as PerformanceEntry;
     const byType = vi
       .spyOn(performance, "getEntriesByType")
       .mockImplementation((type) =>
         type === "mark"
-          ? [entry("mark", "a", 1), entry("mark", "c", 3)]
-          : [entry("measure", "b", 2)],
+          ? [entry("mark", "a", 1), entry("mark", "c", 3), entry("mark", "f", 5)]
+          : [entry("measure", "b", 2), entry("measure", "e", 3)],
       );
     try {
-      expect(sut.timings.entries().map(({ name }) => name)).toEqual(["a", "b", "c"]);
-      expect(byType.mock.calls.map(([type]) => type).sort()).toEqual(["mark", "measure"]);
+      const timings = new FakeSystemRuntime().timings;
+      expect(timings.entries().map(({ name }) => name)).toEqual(["a", "b", "c", "e", "f"]);
     } finally {
       byType.mockRestore();
-    }
-  });
-
-  test("timings entries need no performance.getEntries", () => {
-    // Deno before 2.4 hands npm packages a performance object without it.
-    const getEntries = vi.spyOn(performance, "getEntries").mockImplementation(() => {
-      throw new TypeError("performance.getEntries is not a function");
-    });
-    const byType = vi
-      .spyOn(performance, "getEntriesByType")
-      .mockImplementation((type) =>
-        type === "mark" ? [{ entryType: "mark", name: "m", startTime: 0 } as PerformanceEntry] : [],
-      );
-    try {
-      expect(sut.timings.entries()).toHaveLength(1);
-    } finally {
-      byType.mockRestore();
-      getEntries.mockRestore();
+      if (original) Object.defineProperty(performance, "getEntries", original);
+      else delete (performance as { getEntries?: unknown }).getEntries;
     }
   });
 
@@ -359,7 +382,8 @@ describe("BaseSystemRuntime", () => {
     const clearMarks = vi.spyOn(performance, "clearMarks").mockImplementation(() => {});
     Object.defineProperty(performance, "clearMeasures", { value: undefined, configurable: true });
     try {
-      expect(() => sut.timings.clear({ name: "x" })).not.toThrow();
+      const timings = new FakeSystemRuntime().timings;
+      expect(() => timings.clear({ name: "x" })).not.toThrow();
       expect(clearMarks).toHaveBeenCalledWith("x");
     } finally {
       clearMarks.mockRestore();
