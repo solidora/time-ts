@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   lint-commits:
-    uses: solidora/_workflows/.github/workflows/lint-commits.yml@87220827108ab2d816f8d6fbc6379a9f6b27084f # main, until v1.0.0 is tagged
+    uses: solidora/_workflows/.github/workflows/lint-commits.yml@611de2ebaa7cca5bc554f9cdef0fe546973cab71 # main, until v1.0.0 is tagged
 
   dependency-review:
     # Fails a pull request that adds a dependency with a known advisory.
@@ -28,12 +28,12 @@ jobs:
     if: github.event_name == 'pull_request' && github.event.action != 'edited'
     permissions:
       contents: read
-    uses: solidora/_workflows/.github/workflows/ts-dependency-review.yml@87220827108ab2d816f8d6fbc6379a9f6b27084f # main, until v1.0.0 is tagged
+    uses: solidora/_workflows/.github/workflows/ts-dependency-review.yml@611de2ebaa7cca5bc554f9cdef0fe546973cab71 # main, until v1.0.0 is tagged
 
   runtime-floor:
     # The built packages on the oldest Node, Bun and Deno their engines field supports.
     needs: lint-commits
-    uses: solidora/_workflows/.github/workflows/ts-runtime-floor.yml@d3ff4d21e3f5898d1a78428d62ab88faa895fc91 # TEMPORARY: ai/feat/runtime-floor, repin to main after merge
+    uses: solidora/_workflows/.github/workflows/ts-runtime-floor.yml@611de2ebaa7cca5bc554f9cdef0fe546973cab71 # main, until v1.0.0 is tagged
 
   build-test:
     # Ensure project build, tests pass and forward coverage to codecov
@@ -78,7 +78,7 @@ jobs:
       - run: vp install --frozen-lockfile
 
       # Package metadata nothing else checks: runtime floors, release registration, badges, keywords, peers.
-      - uses: solidora/_workflows/actions/workspace-conventions@87220827108ab2d816f8d6fbc6379a9f6b27084f # main, until v1.0.0 is tagged
+      - uses: solidora/_workflows/actions/workspace-conventions@611de2ebaa7cca5bc554f9cdef0fe546973cab71 # main, until v1.0.0 is tagged
 
       - run: vp run build
       - run: vp run check
@@ -91,7 +91,7 @@ jobs:
       - run: vp run @solidora/time-test-e2e#e2e
 
       # The built types on the README minimum TypeScript (5.2), with the shared action's locked compiler.
-      - uses: solidora/_workflows/actions/typescript-floor@87220827108ab2d816f8d6fbc6379a9f6b27084f # main, until v1.0.0 is tagged
+      - uses: solidora/_workflows/actions/typescript-floor@611de2ebaa7cca5bc554f9cdef0fe546973cab71 # main, until v1.0.0 is tagged
         with:
           projects: |
             packages/test-e2e/tsconfig.ts-5.2.json
@@ -99,7 +99,7 @@ jobs:
 
       - run: vp test --coverage
       - run: test -f coverage/lcov.info
-      - uses: solidora/_workflows/actions/fallow-quality@87220827108ab2d816f8d6fbc6379a9f6b27084f # main, until v1.0.0 is tagged
+      - uses: solidora/_workflows/actions/fallow-quality@611de2ebaa7cca5bc554f9cdef0fe546973cab71 # main, until v1.0.0 is tagged
         with:
           run-mutation: ${{ env.RUN_MUTATION }}
           badge-prefix: time-provider
@@ -109,11 +109,11 @@ jobs:
       # Coverage on success, test results even when tests fail; both on main pushes only.
       - name: Upload to Codecov
         if: ${{ !cancelled() }}
-        uses: solidora/_workflows/actions/upload-codecov@87220827108ab2d816f8d6fbc6379a9f6b27084f # main, until v1.0.0 is tagged
+        uses: solidora/_workflows/actions/upload-codecov@611de2ebaa7cca5bc554f9cdef0fe546973cab71 # main, until v1.0.0 is tagged
         with:
           job-status: ${{ job.status }}
 
-      - uses: solidora/_workflows/actions/tests-count-badge@87220827108ab2d816f8d6fbc6379a9f6b27084f # main, until v1.0.0 is tagged
+      - uses: solidora/_workflows/actions/tests-count-badge@611de2ebaa7cca5bc554f9cdef0fe546973cab71 # main, until v1.0.0 is tagged
         with:
           badge-prefix: time-provider
           gist-id: ${{ vars.SOLIDORA_SHARED_GIST_ID }}
