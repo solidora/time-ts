@@ -108,6 +108,7 @@ and how the test suites are organized.
   local hook is `.vite-hooks/pre-commit` (`vp staged`).
 - Each adapter's `peerDependencies["@solidora/time"]` range must be kept
   in sync with whatever `core` version the adapter actually requires.
-- Workflows tell a release apart through `.github/actions/release-context` only
+- Workflows tell a release apart through the shared `release-context` action of
+  solidora/_workflows only
   (`release-pr`, `release-merge`); never test a release commit's message or branch name
   elsewhere. `release-please.yml` keeps release-please's own `releases_created`.
