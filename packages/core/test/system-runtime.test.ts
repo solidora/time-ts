@@ -317,14 +317,54 @@ describe("BaseSystemRuntime", () => {
     });
   });
 
-  test("timings entries leave out host entries other than marks and measures", () => {
-    const getEntries = vi
-      .spyOn(performance, "getEntries")
-      .mockReturnValue([{ entryType: "resource", name: "x" } as PerformanceEntry]);
+  test("timings entries read only marks and measures, in timeline order", () => {
+    const entry = (entryType: string, name: string, startTime: number) =>
+      ({ entryType, name, startTime }) as PerformanceEntry;
+    const byType = vi
+      .spyOn(performance, "getEntriesByType")
+      .mockImplementation((type) =>
+        type === "mark"
+          ? [entry("mark", "a", 1), entry("mark", "c", 3)]
+          : [entry("measure", "b", 2)],
+      );
     try {
-      expect(sut.timings.entries()).toEqual([]);
+      expect(sut.timings.entries().map(({ name }) => name)).toEqual(["a", "b", "c"]);
+      expect(byType.mock.calls.map(([type]) => type).sort()).toEqual(["mark", "measure"]);
     } finally {
+      byType.mockRestore();
+    }
+  });
+
+  test("timings entries need no performance.getEntries", () => {
+    // Deno before 2.4 hands npm packages a performance object without it.
+    const getEntries = vi.spyOn(performance, "getEntries").mockImplementation(() => {
+      throw new TypeError("performance.getEntries is not a function");
+    });
+    const byType = vi
+      .spyOn(performance, "getEntriesByType")
+      .mockImplementation((type) =>
+        type === "mark" ? [{ entryType: "mark", name: "m", startTime: 0 } as PerformanceEntry] : [],
+      );
+    try {
+      expect(sut.timings.entries()).toHaveLength(1);
+    } finally {
+      byType.mockRestore();
       getEntries.mockRestore();
+    }
+  });
+
+  test("timings clear skips measures where the host cannot clear them", () => {
+    // Deno before 2.4 hands npm packages a performance object without clearMeasures.
+    const original = Object.getOwnPropertyDescriptor(performance, "clearMeasures");
+    const clearMarks = vi.spyOn(performance, "clearMarks").mockImplementation(() => {});
+    Object.defineProperty(performance, "clearMeasures", { value: undefined, configurable: true });
+    try {
+      expect(() => sut.timings.clear({ name: "x" })).not.toThrow();
+      expect(clearMarks).toHaveBeenCalledWith("x");
+    } finally {
+      clearMarks.mockRestore();
+      if (original) Object.defineProperty(performance, "clearMeasures", original);
+      else delete (performance as { clearMeasures?: unknown }).clearMeasures;
     }
   });
 

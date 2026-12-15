@@ -50,8 +50,10 @@ export class CompatRuntime<TDate> extends AddonBase<TDate, IRuntime<TDate>> {
   #createFacade(): ICompatApi<TDate> {
     const clock = () => this.runtimeClock;
     const timings = () => this.runtimeTimings;
+    // Deno before 2.4 gives npm packages a performance object without getEntries: the runtime's
+    // timings then still list the marks and measures, which is all that host keeps there.
     const entries = (): readonly IPerformanceEntry[] =>
-      this.#readsHostTimeline
+      this.#readsHostTimeline && typeof performance.getEntries === "function"
         ? (performance.getEntries() as unknown as IPerformanceEntry[])
         : timings().entries();
     return {

@@ -14,17 +14,26 @@ function shouldClearMarks(filter?: ITimingsFilter): boolean {
 }
 
 function shouldClearMeasures(filter?: ITimingsFilter): boolean {
-  return filter?.kind !== "mark";
+  // Deno before 2.4 hands npm packages a performance object without clearMeasures (nor
+  // getEntries): its measures cannot be cleared there.
+  return filter?.kind !== "mark" && typeof performance.clearMeasures === "function";
 }
 
 /** Marks and measures on the host performance timeline. */
 export class SystemTimings implements ITimings {
+  /*
+   * getEntriesByType rather than getEntries: Deno before 2.4 gives npm packages a Node-compatible
+   * performance object without getEntries. Merged back into timeline order, as getEntries returns.
+   */
   entries = (filter?: ITimingsFilter): readonly ITimingEntry[] =>
-    (performance.getEntries() as unknown as ITimingEntry[]).filter(
-      (entry) =>
-        (entry.entryType === "mark" || entry.entryType === "measure") &&
-        matchesTimingsFilter(entry, filter),
-    );
+    (
+      [
+        ...performance.getEntriesByType("mark"),
+        ...performance.getEntriesByType("measure"),
+      ] as unknown as ITimingEntry[]
+    )
+      .sort((a, b) => a.startTime - b.startTime)
+      .filter((entry) => matchesTimingsFilter(entry, filter));
 
   clear = (filter?: ITimingsFilter): void => {
     if (shouldClearMarks(filter)) {
