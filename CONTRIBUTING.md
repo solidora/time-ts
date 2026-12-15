@@ -167,8 +167,8 @@ and renaming is the surest way not to miss one.
   is itself linted as a Conventional Commit, since a squash-merge uses it as
   the final commit message on `main`.
 - Ensure CI passes: branch name, commit lint, build, check, test with
-  coverage. See the `Check` workflow
-  ([`.github/workflows/check.yml`](.github/workflows/check.yml)).
+  coverage. See the `Push` workflow
+  ([`.github/workflows/push.yml`](.github/workflows/push.yml)).
 
 ## Releasing
 

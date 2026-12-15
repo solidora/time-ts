@@ -289,7 +289,7 @@ on monotonic time plus a wall offset, so a `snap` only shifts that offset.
   so every adapter is exercised with the cron addon composed onto it.
 
 Coverage (`vp test --coverage`) is enforced in CI; see the `build-test` job
-in [`.github/workflows/check.yml`](.github/workflows/check.yml).  
+in [`.github/workflows/push.yml`](.github/workflows/push.yml).  
 The enforced code coverage target is 100%.
 
 Cyclomatic complexity and CRAP scores are computed as part of the code coverage step.  
