@@ -49,14 +49,14 @@ type AnyDeterministic<TDate> = (
 ) &
   Addons<TDate>;
 
-export interface Underlying<TDate> {
+interface Underlying<TDate> {
   /** UTC-only adapters expose no local time: their local methods throw at runtime. */
   readonly utcOnly?: boolean;
   readonly isoString: () => string;
   readonly toMs: (time: TDate) => number;
 }
 
-export function check(condition: boolean, message: string): void {
+function check(condition: boolean, message: string): void {
   if (!condition) throw new Error(`smoke check failed: ${message}`);
 }
 
