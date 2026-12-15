@@ -1,0 +1,192 @@
+/**
+ * End-to-end smoke scenario shared by every adapter: builds the system and deterministic
+ * providers with every addon from the published entry points, then drives each public surface
+ * once. A scenario passes when it runs to the end; `check` throws on the few invariants whose
+ * value matters, so the process exits non-zero with a message saying which one broke.
+ */
+import "./polyfills.ts";
+import {
+  asap,
+  createTimeProvider as createSystemTimeProvider,
+  type ISystemAdapter,
+  type ITimeProvider,
+  type IUtcOnlySystemAdapter,
+  type IUtcOnlyTimeProvider,
+} from "@solidora/time";
+import {
+  createTimeProvider as createDeterministicTimeProvider,
+  type IDeterministicAdapter,
+  type IDeterministicTimeProvider,
+  type IUtcOnlyDeterministicAdapter,
+  type IUtcOnlyDeterministicTimeProvider,
+} from "@solidora/time/deterministic";
+import {
+  addon as systemAnimationFrame,
+  type WithAnimationFrameApi,
+} from "@solidora/time-addon-animation-frame";
+import { addon as deterministicAnimationFrame } from "@solidora/time-addon-animation-frame/deterministic";
+import { addon as systemCompat } from "@solidora/time-addon-compat";
+import {
+  addon as deterministicCompat,
+  type WithCompatApi,
+} from "@solidora/time-addon-compat/deterministic";
+import { addon as systemCron, type WithCronApi } from "@solidora/time-addon-cron";
+import { addon as deterministicCron } from "@solidora/time-addon-cron/deterministic";
+import { addon as systemEta, type WithEtaApi } from "@solidora/time-addon-eta";
+import { addon as deterministicEta } from "@solidora/time-addon-eta/deterministic";
+import { addon as systemIdle, type WithIdleApi } from "@solidora/time-addon-idle";
+import { addon as deterministicIdle } from "@solidora/time-addon-idle/deterministic";
+
+type Addons<TDate> = WithAnimationFrameApi<TDate> &
+  WithCompatApi<TDate> &
+  WithCronApi<TDate> &
+  WithEtaApi<TDate> &
+  WithIdleApi;
+type AnyProvider<TDate> = (ITimeProvider<TDate> | IUtcOnlyTimeProvider<TDate>) & Addons<TDate>;
+type AnyDeterministic<TDate> = (
+  | IDeterministicTimeProvider<TDate>
+  | IUtcOnlyDeterministicTimeProvider<TDate>
+) &
+  Addons<TDate>;
+
+export interface Underlying<TDate> {
+  /** UTC-only adapters expose no local time: their local methods throw at runtime. */
+  readonly utcOnly?: boolean;
+  readonly isoString: () => string;
+  readonly toMs: (time: TDate) => number;
+}
+
+export function check(condition: boolean, message: string): void {
+  if (!condition) throw new Error(`smoke check failed: ${message}`);
+}
+
+const step = (name: string, run: () => void) => {
+  try {
+    run();
+  } catch (error) {
+    throw new Error(`step "${name}" failed`, { cause: error });
+  }
+};
+
+export function runScenario<TDate>(
+  systemAdapter: ISystemAdapter<TDate> | IUtcOnlySystemAdapter<TDate>,
+  deterministicAdapter: IDeterministicAdapter<TDate> | IUtcOnlyDeterministicAdapter<TDate>,
+  underlying: Underlying<TDate>,
+): void {
+  step("Symbol.dispose", () => check(typeof Symbol.dispose === "symbol", "Symbol.dispose exists"));
+
+  const system = createSystemTimeProvider
+    // oxlint-disable-next-line typescript/no-explicit-any -- one scenario for both adapter kinds
+    .for(systemAdapter as any)
+    // compat first: the animation and idle addons add their aliases to its facade
+    .use(systemCompat)
+    .use(systemAnimationFrame)
+    .use(systemCron)
+    .use(systemEta)
+    .use(systemIdle);
+  const deterministic = createDeterministicTimeProvider
+    // oxlint-disable-next-line typescript/no-explicit-any -- one scenario for both adapter kinds
+    .for(deterministicAdapter as any)
+    .use(deterministicCompat)
+    .use(deterministicAnimationFrame)
+    .withHostFramesRate(50)
+    .use(deterministicCron)
+    .use(deterministicEta)
+    .use(deterministicIdle);
+
+  {
+    using provider = system.create() as AnyProvider<TDate>;
+    step("system provider", () => exercise(provider, underlying));
+  }
+  for (const kind of ["asFixed", "asManual", "asSequential"] as const) {
+    using provider = deterministic[kind]().create() as AnyDeterministic<TDate>;
+    step(`${kind} provider`, () => {
+      exercise(provider, underlying);
+      provider.scheduler.microtasks.drain();
+    });
+  }
+
+  step("manual clock moves", () => {
+    using provider = deterministic.asManual().create();
+    const { clock, scheduler } = provider;
+    let fired = 0;
+    scheduler.timers.once({ seconds: 1 }, () => fired++);
+    clock.moveBy({ hours: 1 }, { as: "snap" });
+    clock.moveTo("nextTimer");
+    clock.moveBy({ seconds: 1 }, { as: "sleep" });
+    check(fired === 1 && scheduler.timers.pendingCount === 0, "the timer fired once");
+    check(clock.timestampNow() === 3_602_000, `timestamp is ${clock.timestampNow()}`);
+    check(clock.monotonicNow() === 2000, `monotonic is ${clock.monotonicNow()}`);
+  });
+
+  step("disposal", () => {
+    let pending: () => number;
+    {
+      using provider = deterministic.asManual().create();
+      provider.scheduler.timers.once({ seconds: 1 }, () => {});
+      pending = () => provider.scheduler.timers.pendingCount;
+      check(pending() === 1, "one timer pending");
+    }
+    check(pending() === 0, "leaving the using block disposed the provider");
+  });
+}
+
+function exercise<TDate>(provider: AnyProvider<TDate>, underlying: Underlying<TDate>): void {
+  const { clock, converter, scheduler, timings, compat } = provider;
+  underlying.toMs(clock.utcNow());
+  underlying.toMs(converter.convertToUtc(underlying.isoString()));
+  if (!underlying.utcOnly) {
+    const local = provider as ITimeProvider<TDate>;
+    underlying.toMs(local.clock.localNow());
+    underlying.toMs(local.converter.convertToLocal(underlying.isoString()));
+    local.clock.withTimezone("Pacific/Kiritimati").localNow();
+  }
+  clock.monotonicNow();
+
+  timings.mark("smoke");
+  check(timings.entries({ name: "smoke" }).length === 1, "one timing mark recorded");
+  timings.clear({ name: "smoke" });
+
+  scheduler.timers.every(asap(), () => {}).dispose();
+  scheduler.timers.recurring(() => false).dispose();
+  scheduler.timers.once(asap(), () => {}).dispose();
+  scheduler.microtasks.queue(() => {});
+
+  scheduler.animation.scheduleFrame(() => {}).dispose();
+  scheduler.idle.request(() => {}).dispose();
+  scheduler.cron
+    .schedule(
+      {
+        month: { from: "JAN", to: "FEB" },
+        dayOfMonth: "12",
+        dayOfWeek: "FRI",
+        hour: { from: 1, to: 2 },
+        minute: { from: "3", to: "4" },
+      },
+      () => {},
+    )
+    .dispose();
+
+  const eta = provider.eta
+    .estimate()
+    .withKnownTotal(100)
+    .withAlgorithm("complete")
+    .withNotificationInterval(500)
+    .start(() => {});
+  eta.progress(10);
+  eta.progressTo(50);
+  eta.done();
+  eta.abandon();
+
+  compat.cancelAnimationFrame(compat.requestAnimationFrame(() => {}));
+  compat.cancelIdleCallback(compat.requestIdleCallback(() => {}));
+  compat.clearInterval(compat.setInterval(() => {}));
+  compat.clearTimeout(compat.setTimeout(() => {}));
+  compat.queueMicrotask(() => {});
+  compat.performance.now();
+  compat.performance.mark("smoke");
+  compat.performance.measure("smoke-measure", "smoke");
+  compat.performance.clearMeasures("smoke-measure");
+  compat.performance.clearMarks("smoke");
+  compat.performance.getEntriesByType("mark");
+}

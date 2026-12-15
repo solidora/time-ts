@@ -6,7 +6,6 @@
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "types": [],
-    "paths": { "vite-plus/test": ["./ts-floor/vitest.d.ts"] },
     "strict": true,
     "skipLibCheck": false,
     "noEmit": true
