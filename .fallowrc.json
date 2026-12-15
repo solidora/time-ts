@@ -1,5 +1,7 @@
 {
   "$schema": "./node_modules/fallow/schema.json",
+  // declarations the runtime floor's deno check adds (see the _workflows runtime-floor action)
+  "entry": ["packages/test-e2e/ts-floor/deno-*.ts"],
   "duplicates": {
     "ignoredClones": [
       // ignore inlined signal getter similarity accros BaseRuntime and ScheduledHandle
@@ -100,10 +102,6 @@
   "publicPackages": ["@solidora/time", "@solidora/time-*"],
   "workspaces": {
     "settings": {
-      "packages/test-e2e": {
-        // test-e2e imports @solidora/time dependencies by paths, directly from build output
-        "ignoreDependencies": ["@solidora/time", "@solidora/time-*"]
-      },
       "packages/test-treeshake": {
         // test-treeshake imports @solidora/time dependencies by paths
         "ignoreDependencies": ["@solidora/time", "@solidora/time-*"]
