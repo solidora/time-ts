@@ -7,7 +7,7 @@
 [![Bun >=1.0.23](https://img.shields.io/badge/bun-%3E%3D1.0.23-blue?logo=bun&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/adapter-luxon/package.json)
 [![module ESM + CJS](https://img.shields.io/badge/module-ESM%20%2B%20CJS-blue?logo=javascript&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/adapter-luxon/package.json)
 [![CodeQL](https://img.shields.io/badge/CodeQL-enabled-blue?logo=github&cacheSeconds=43200)](https://github.com/solidora/time-ts)
-[![check](https://github.com/solidora/time-ts/actions/workflows/check.yml/badge.svg)](https://github.com/solidora/time-ts/actions/workflows/check.yml)
+[![check](https://github.com/solidora/time-ts/actions/workflows/push.yml/badge.svg)](https://github.com/solidora/time-ts/actions/workflows/push.yml)
 [![codecov](https://codecov.io/gh/solidora/time-ts/graph/badge.svg)](https://codecov.io/gh/solidora/time-ts)
 [![socket](https://badge.socket.dev/npm/package/@solidora/time-adapter-luxon/latest)](https://socket.dev/npm/package/@solidora/time-adapter-luxon)
 [![npm downloads](https://img.shields.io/npm/dm/@solidora/time-adapter-luxon?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-adapter-luxon)
