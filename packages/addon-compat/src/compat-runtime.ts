@@ -29,7 +29,9 @@ export class CompatRuntime<TDate> extends AddonBase<TDate, IRuntime<TDate>> {
   constructor(readsHostTimeline: boolean) {
     super();
     this.#isDisposed = false;
-    this.#readsHostTimeline = readsHostTimeline;
+    // Deno before 2.4 gives npm packages a performance object without getEntries: the runtime's
+    // timings then list the marks and measures, which is all that host keeps there.
+    this.#readsHostTimeline = readsHostTimeline && typeof performance.getEntries === "function";
   }
 
   dispose(): void {

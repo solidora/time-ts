@@ -317,14 +317,78 @@ describe("BaseSystemRuntime", () => {
     });
   });
 
-  test("timings entries leave out host entries other than marks and measures", () => {
+  test("timings entries read only marks and measures off the host timeline", () => {
+    const entry = (entryType: string, name: string) => ({ entryType, name }) as PerformanceEntry;
     const getEntries = vi
       .spyOn(performance, "getEntries")
-      .mockReturnValue([{ entryType: "resource", name: "x" } as PerformanceEntry]);
+      .mockReturnValue([entry("mark", "a"), entry("resource", "r"), entry("measure", "b")]);
     try {
-      expect(sut.timings.entries()).toEqual([]);
+      expect(sut.timings.entries().map(({ name }) => name)).toEqual(["a", "b"]);
     } finally {
       getEntries.mockRestore();
+    }
+  });
+
+  test("timings entries hand a kind or a name to the host's own lookups", () => {
+    const entry = (entryType: string, name: string) => ({ entryType, name }) as PerformanceEntry;
+    const byType = vi.spyOn(performance, "getEntriesByType").mockReturnValue([entry("mark", "a")]);
+    const byName = vi
+      .spyOn(performance, "getEntriesByName")
+      .mockImplementation((name, type) =>
+        type === undefined
+          ? [entry("mark", name), entry("resource", name), entry("measure", name)]
+          : [entry(type, name)],
+      );
+    try {
+      expect(sut.timings.entries({ kind: "mark" })).toEqual([entry("mark", "a")]);
+      expect(byType).toHaveBeenCalledWith("mark");
+      expect(sut.timings.entries({ kind: "measure", name: "b" })).toEqual([entry("measure", "b")]);
+      expect(sut.timings.entries({ name: "c" }).map((e) => e.entryType)).toEqual([
+        "mark",
+        "measure",
+      ]);
+    } finally {
+      byName.mockRestore();
+      byType.mockRestore();
+    }
+  });
+
+  test("timings entries need no performance.getEntries, and keep timeline order", () => {
+    // Deno before 2.4 hands npm packages a performance object without it.
+    const original = Object.getOwnPropertyDescriptor(performance, "getEntries");
+    Object.defineProperty(performance, "getEntries", { value: undefined, configurable: true });
+    const entry = (entryType: string, name: string, startTime: number) =>
+      ({ entryType, name, startTime }) as PerformanceEntry;
+    const byType = vi
+      .spyOn(performance, "getEntriesByType")
+      .mockImplementation((type) =>
+        type === "mark"
+          ? [entry("mark", "a", 1), entry("mark", "c", 3), entry("mark", "f", 5)]
+          : [entry("measure", "b", 2), entry("measure", "e", 3)],
+      );
+    try {
+      const timings = new FakeSystemRuntime().timings;
+      expect(timings.entries().map(({ name }) => name)).toEqual(["a", "b", "c", "e", "f"]);
+    } finally {
+      byType.mockRestore();
+      if (original) Object.defineProperty(performance, "getEntries", original);
+      else delete (performance as { getEntries?: unknown }).getEntries;
+    }
+  });
+
+  test("timings clear skips measures where the host cannot clear them", () => {
+    // Deno before 2.4 hands npm packages a performance object without clearMeasures.
+    const original = Object.getOwnPropertyDescriptor(performance, "clearMeasures");
+    const clearMarks = vi.spyOn(performance, "clearMarks").mockImplementation(() => {});
+    Object.defineProperty(performance, "clearMeasures", { value: undefined, configurable: true });
+    try {
+      const timings = new FakeSystemRuntime().timings;
+      expect(() => timings.clear({ name: "x" })).not.toThrow();
+      expect(clearMarks).toHaveBeenCalledWith("x");
+    } finally {
+      clearMarks.mockRestore();
+      if (original) Object.defineProperty(performance, "clearMeasures", original);
+      else delete (performance as { clearMeasures?: unknown }).clearMeasures;
     }
   });
 
