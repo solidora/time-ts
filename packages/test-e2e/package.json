@@ -3,16 +3,9 @@
   "private": true,
   "description": "Library tests e2e",
   "type": "module",
-  "exports": {
-    ".": "./dist/index.mjs",
-    "./package.json": "./package.json"
-  },
   "scripts": {
-    "build": "vp pack",
-    "dev": "vp pack --watch",
     "check": "vp check",
     "check:ts-floor": "vp dlx -s -p typescript@5.2.2 tsc -p tsconfig.ts-5.2.json && vp dlx -s -p typescript@5.2.2 tsc -p tsconfig.ts-5.2.cjs.json",
-    "prepublishOnly": "vp run build",
     "e2e": "node --test \"src/**/*.smoke.ts\""
   },
   "dependencies": {

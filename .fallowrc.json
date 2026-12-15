@@ -102,10 +102,6 @@
   "publicPackages": ["@solidora/time", "@solidora/time-*"],
   "workspaces": {
     "settings": {
-      "packages/test-e2e": {
-        // test-e2e imports @solidora/time dependencies by paths, directly from build output
-        "ignoreDependencies": ["@solidora/time", "@solidora/time-*"]
-      },
       "packages/test-treeshake": {
         // test-treeshake imports @solidora/time dependencies by paths
         "ignoreDependencies": ["@solidora/time", "@solidora/time-*"]
