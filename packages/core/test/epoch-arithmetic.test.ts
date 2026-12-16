@@ -148,7 +148,7 @@ describe("toDuration", () => {
     }).toThrow("Invalid duration value (value was 'Infinity')");
   });
 
-  // SECURITY.md says the magnitude of a finite duration is not checked, only its finiteness.
+  // ARCHITECTURE.md (Security model) says the magnitude of a finite duration is not checked, only its finiteness.
   // These pin that: the line is drawn at Infinity, not at some maximum nobody agreed on.
   test("accepts the largest finite value", () => {
     expect(toDuration({ milliseconds: Number.MAX_VALUE })).toEqual(Number.MAX_VALUE);

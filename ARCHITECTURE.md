@@ -294,3 +294,68 @@ The enforced code coverage target is 100%.
 
 Cyclomatic complexity and CRAP scores are computed as part of the code coverage step.  
 The enforced CRAP score target is below 6.
+
+## Security model
+
+Vulnerabilities are reported privately, as the organization's
+[SECURITY.md](https://github.com/solidora/.github/blob/main/SECURITY.md) describes. This
+section is what is specific to this repository.
+
+### Scope
+
+`@solidora/time` is a library for injecting time, timers, and timezone
+handling into applications; it has no network, filesystem, or process
+surface of its own. Reports about the packages under `packages/*`
+(`@solidora/time`, the `@solidora/time-adapter-*` adapters and the
+`@solidora/time-addon-*` packages) are in scope. Reports about a third-party date library an adapter adapts (`dayjs`,
+`luxon`, `moment`, `moment-timezone`, `@js-temporal/polyfill`) should go to
+that project instead, unless the issue is specifically in how
+`@solidora/time` uses it.
+
+### Input validation and the trust boundary
+
+`@solidora/time` is not a validation layer. Validate untrusted date, duration
+and timezone input in your application, before it reaches the library.
+
+What the library does check:
+
+- `TimeInputValidator.assertValid()` rejects `undefined`, `null`, `NaN` and
+  empty or whitespace-only strings for a time value.
+- `toDuration()` and `toInstant()` reject a spec whose fields don't add up to
+  a finite number of milliseconds; `toInstant()` also rejects a negative field.
+- An adapter rejects a timezone its own date library can't resolve.
+- `@solidora/time-addon-cron` parses expressions strictly: it never evaluates
+  them, and it rejects a field that is malformed or out of range for the
+  calendar behind the runtime.
+
+What it does not check:
+
+- Whether an arbitrary `TDate` value is semantically valid. That belongs to
+  the date library an adapter adapts, and is reported however that library
+  reports it.
+- The magnitude of a finite duration. A caller can schedule a timer an
+  arbitrary distance into the future.
+
+The branded `DurationMilliseconds` and `EpochMilliseconds` types are
+compile-time constructs. They disappear at runtime and stop nothing that
+reaches the library from JavaScript, from `any`, or across a network boundary.
+
+### Dependencies
+
+Every published package declares **no runtime dependencies**. An adapter or addon declares only
+peer dependencies - `@solidora/time`, and the date library it adapts - which your application
+installs and picks the version of. Nothing this repository installs to build and test itself is
+reachable from a published package. `vp run verify-packages` enforces that: it fails if a
+publishable package declares `dependencies` or `optionalDependencies`, and it runs in CI and
+again before publishing.
+
+The known advisories in the tree are in build and test tooling (`vite` and `esbuild` through
+`vite-plus` and `vitepress`, the website's test tooling), which no published package pulls in.
+The shared dependency audit therefore fails a push only on an advisory it introduces, and
+reports the existing ones in the Push run summary.
+
+Two more checks report on this repository from outside its workflows, so there is nothing in
+`.github/` to find them by and they are named here instead. **Socket Security** posts a project
+report on every pull request, which is where the dependency SBOM lives, alongside
+per-pull-request alerts. **GitHub code scanning** runs CodeQL over both the TypeScript sources
+and the workflow files.

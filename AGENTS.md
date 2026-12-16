@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Instructions for AI coding agents working in this repository. This is a
-distillation for quick reference — [CONTRIBUTING.md](./CONTRIBUTING.md) and
+distillation for quick reference — [DEVELOPMENT.md](./DEVELOPMENT.md) and
 [ARCHITECTURE.md](./ARCHITECTURE.md) are the fuller, human-oriented versions
 and take precedence if anything here goes stale.
 
@@ -73,7 +73,7 @@ type-check or run, since workspace packages resolve through their built
   `fixtures/with-<addon>-addon/`. Either also needs everything publishing it
   takes - a `deno.json`, a `LICENSE` copy, the root `deno.json` workspace
   entry, both release configs and the manifest, the standard scripts, the
-  README badges - which [CONTRIBUTING.md](./CONTRIBUTING.md#adding-a-package)
+  README badges - which [DEVELOPMENT.md](./DEVELOPMENT.md#adding-a-package)
   lists in full.
 - `@solidora/time` has zero runtime dependencies. Each adapter depends
   only on `core` and the one date library it adapts, declared as a
@@ -90,7 +90,7 @@ type-check or run, since workspace packages resolve through their built
 - Extended docs live on the website. Update it, and every README, in the same
   change as the code they describe: they must never diverge from it.
 - Packages under `packages/*` are versioned and released **independently**
-  (see [SECURITY.md](./SECURITY.md)) — don't assume `core` and the adapters
+  (see [DEVELOPMENT.md](./DEVELOPMENT.md#releasing)) — don't assume `core` and the adapters
   share a version number.
 
 ## Architecture

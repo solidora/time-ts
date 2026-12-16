@@ -35,7 +35,7 @@
 //   8. each adapter's and addon's `@solidora/time` peer range admits the
 //      core version in this repo, or the next major ahead of a breaking release;
 //   9. no publishable package declares runtime dependencies, which is what
-//      lets SECURITY.md say a vulnerability in this repo's tooling cannot
+//      lets ARCHITECTURE.md (Security model) say a vulnerability in this repo's tooling cannot
 //      reach a consumer;
 //  10. each package's LICENSE is byte-identical to the repository's, since
 //      npm only packs one sitting in the package directory and twelve
@@ -280,7 +280,7 @@ function satisfiesCaret(version: string, range: string): boolean | undefined {
 
 /**
  * A published package installs nothing of its own: it declares peers the application
- * resolves, so no dependency of this repository reaches a consumer. SECURITY.md states
+ * resolves, so no dependency of this repository reaches a consumer. ARCHITECTURE.md (Security model) states
  * that, and the report-only `bun audit` in CI rests on it, so it is checked rather than
  * left as a habit.
  */
@@ -290,7 +290,7 @@ function checkNoRuntimeDependencies(pkg: PackageJson): void {
     if (declared.length > 0) {
       fail(
         pkg.name,
-        `declares ${field} (${declared.join(", ")}) - a published package takes peers only, see SECURITY.md#dependencies`,
+        `declares ${field} (${declared.join(", ")}) - a published package takes peers only, see ARCHITECTURE.md#dependencies`,
       );
     }
   }
