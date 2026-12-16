@@ -7,7 +7,10 @@
 // a renamed chunk, or source and test files riding along into the tarball.
 //
 // For every publishable package this:
-//   1. runs `npm pack` and checks the file list against an allowlist, so
+//   1. packs it with `vp pm pack` (or, with `--tarballs <dir>`, takes the
+//      tarball the release already packed from <dir>/<package folder>/, so
+//      the release checks exactly what it uploads) and checks the file list
+//      against an allowlist, so
 //      nothing outside dist/, README.md, LICENSE and package.json can be
 //      published, and the LICENSE is there;
 //   2. extracts the tarballs side by side into a staging node_modules, with
@@ -30,8 +33,7 @@
 //      the hotfix config lists the same set, since hotfix/** branches release
 //      from it instead;
 //   6. the manifest version and the package.json version agree;
-//   7. a publishable package isn't marked private and has the `release`
-//      script the publish job runs;
+//   7. a publishable package isn't marked private;
 //   8. each adapter's and addon's `@solidora/time` peer range admits the
 //      core version in this repo, or the next major ahead of a breaking release;
 //   9. no publishable package declares runtime dependencies, which is what
@@ -42,7 +44,7 @@
 //      copies drift without being read.
 //
 // Needs `vp run build` to have run first.
-// Run it with: vp run verify-packages
+// Run it with: vp run verify-packages [--tarballs <dir>]
 
 import { execFileSync } from "node:child_process";
 import {
@@ -55,7 +57,7 @@ import {
   symlinkSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 
 const ROOT = process.cwd();
 
@@ -238,9 +240,6 @@ function checkReleaseMetadata(
       "is in release-please-config.json but marked private, so npm refuses to publish it",
     );
   }
-  if (pkg.scripts?.release === undefined) {
-    fail(pkg.name, "has no `release` script, which is what the publish job runs");
-  }
   const jsr = readJson<{ name?: string; version?: string }>(join(dir, "deno.json"));
   if (jsr.name !== pkg.name || jsr.version !== pkg.version) {
     fail(
@@ -320,13 +319,40 @@ function checkCorePeerRange(pkg: PackageJson, coreVersion: string): void {
   }
 }
 
+/** Index of `--tarballs <dir>` in the arguments: the release's own tarballs, one folder per package. */
+const TARBALLS = ((index) =>
+  index === -1 ? undefined : resolve(ROOT, process.argv[index + 1] ?? ""))(
+  process.argv.indexOf("--tarballs"),
+);
+
 function pack(dir: string, destination: string): PackResult {
-  const stdout = execFileSync("npm", ["pack", "--json", "--pack-destination", destination], {
-    cwd: dir,
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "inherit"],
-  });
-  return (JSON.parse(stdout) as PackResult[])[0];
+  let source = destination;
+  if (TARBALLS === undefined) {
+    // vp packs with the workspace's package manager, which rewrites workspace: ranges as the
+    // release does; a fresh folder per package, so its tarball is the only one there.
+    source = mkdtempSync(join(destination, "pack-"));
+    execFileSync("vp", ["pm", "pack", "--pack-destination", source], {
+      cwd: dir,
+      stdio: ["ignore", "ignore", "inherit"],
+    });
+  } else {
+    source = join(TARBALLS, basename(dir));
+  }
+  const tarballs = existsSync(source)
+    ? readdirSync(source).filter((name) => name.endsWith(".tgz"))
+    : [];
+  if (tarballs.length !== 1) {
+    throw new Error(
+      `expected one tarball for ${dir} in ${source}, found ${String(tarballs.length)}`,
+    );
+  }
+  const tarball = join(source, tarballs[0]);
+  const listing = execFileSync("tar", ["-tzf", tarball], { encoding: "utf8" });
+  const files = listing
+    .split("\n")
+    .filter((line) => line !== "" && !line.endsWith("/"))
+    .map((line) => ({ path: line.replace(/^package\//, "") }));
+  return { filename: tarball, files };
 }
 
 function checkContents(pkg: PackageJson, files: PackedFile[]): void {
@@ -500,7 +526,7 @@ function main(): void {
       const { filename, files } = pack(absolute, staging);
       checkContents(pkg, files);
       checkDeclaredFiles(pkg, files);
-      extract(join(staging, filename), join(stagingModules, pkg.name));
+      extract(filename, join(stagingModules, pkg.name));
     }
 
     linkPeers(pkgs, stagingModules);
