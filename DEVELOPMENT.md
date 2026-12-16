@@ -122,9 +122,8 @@ so beyond its `src/`, its tests and its README it needs:
 - an entry in `release-please-config.json`, in `release-please-config.hotfix.json`
   and in `.release-please-manifest.json` - a package missing from any of them
   never publishes, and nothing else notices;
-- the same `build`, `check`, `release`, `release:dry-run` and `prepublishOnly`
-  scripts every other package has, since the check and publish jobs call them by
-  name;
+- the same `build` and `check` scripts every other package has, since the build
+  and check jobs call them by name;
 - the badge block from an existing README, retargeted at the new package.
 
 All of it is enforced somewhere in CI, so copying the closest existing package
