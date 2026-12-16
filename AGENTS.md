@@ -106,9 +106,12 @@ and how the test suites are organized.
 - Branch names and commit messages are checked only in CI, by the shared
   `lint-commits.yml` workflow in solidora/_workflows, which owns the rules. The only
   local hook is `.vite-hooks/pre-commit` (`vp staged`).
-- Each adapter's `peerDependencies["@solidora/time"]` range must be kept
-  in sync with whatever `core` version the adapter actually requires.
+- Each adapter's `peerDependencies["@solidora/time"]` range must cover
+  whatever `core` version the adapter actually requires. When a release takes
+  `core` outside a dependent's range, the shared release workflow moves the
+  range and releases the dependent in the same release PR; raising it by hand
+  is only needed when an adapter starts requiring a newer `core`.
 - Workflows tell a release apart through the shared `release-context` action of
   solidora/_workflows only
   (`release-pr`, `release-merge`); never test a release commit's message or branch name
-  elsewhere. `release-please.yml` keeps release-please's own `releases_created`.
+  elsewhere. the shared `ts-release` workflow keeps release-please's own `releases_created`.

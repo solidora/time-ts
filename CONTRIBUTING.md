@@ -177,16 +177,21 @@ driven entirely by Conventional Commit messages on `main` - there is no
 manual version bump or changelog edit.
 
 1. Every commit merged to `main` is analyzed by release-please
-   ([`.github/workflows/release-please.yml`](.github/workflows/release-please.yml)).
+   ([`.github/workflows/release-please.yml`](.github/workflows/release-please.yml),
+   which runs the shared `ts-release` workflow of solidora/_workflows).
    Each package under `packages/*` is versioned and released independently
    (`release-please-config.json`), keeping an open "release PR" per package
-   up to date with the next version number and changelog entry.
-2. Merging a release PR triggers the changelog and `BENCHMARK.md`
-   aggregation and a dry run of every released package's publish, to both
+   up to date with the next version number and changelog entry. When a
+   release takes a package outside the `peerDependencies` range of a package
+   depending on it, that range moves to the new version and the dependent
+   gets a patch release in the same PR.
+2. Merging a release PR runs the root `post-release` script (changelog and
+   `BENCHMARK.md` aggregation) and a dry run of every released package's publish, to both
    npm and [JSR](https://jsr.io/@solidora). Only once all of them pass
-   does a per-package publish job run the package's `release` script: core
-   first, then every other package, since JSR needs the new core published
-   before a package depending on it. The script stages the package on npm
+   does a per-package publish job run the package's `release` script: the
+   packages another released package depends on (core) first, then every
+   other package, since JSR needs the new core published before a package
+   depending on it. The script stages the package on npm
    with `vp pm stage publish --provenance`, then publishes it to JSR with
    `deno publish`. Both authenticate through GitHub OIDC, so no registry
    token is stored in this repository.
