@@ -231,7 +231,8 @@ _Note: **idle callbacks** and **animation-frame requests** are available as [add
 - [Guide](https://solidora.github.io/time-ts/guide/) - Read the guide
 - [API](https://solidora.github.io/time-ts/api/) - Browse the library API
 - [ARCHITECTURE.md](https://github.com/solidora/time-ts/blob/main/ARCHITECTURE.md) - how the packages fit together, the adapter/addon model, why native `Date` and plain Moment.js are UTC-only.
-- [CONTRIBUTING.md](https://github.com/solidora/time-ts/blob/main/CONTRIBUTING.md) - development setup, workflow, reporting bugs/features.
+- [CONTRIBUTING.md](https://github.com/solidora/.github/blob/main/CONTRIBUTING.md) - reporting bugs/features, workflow, releases (shared by every solidora repository).
+- [DEVELOPMENT.md](https://github.com/solidora/time-ts/blob/main/DEVELOPMENT.md) - development setup and commands for this repository.
 - [BENCHMARK.md](https://github.com/solidora/time-ts/blob/main/BENCHMARK.md) - faster than Jest/Sinon fake timers.
 - Per-package README (`packages/<name>/README.md`) for adapter-specific notes.
 - [CHANGELOG.md](https://github.com/solidora/time-ts/blob/main/CHANGELOG.md) - changes log from the core library and all adapters.

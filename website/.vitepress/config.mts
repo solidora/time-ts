@@ -76,8 +76,8 @@ export default defineConfig({
             link: "https://github.com/solidora/time-ts/blob/main/ARCHITECTURE.md",
           },
           {
-            text: "Contributing",
-            link: "https://github.com/solidora/time-ts/blob/main/CONTRIBUTING.md",
+            text: "Development",
+            link: "https://github.com/solidora/time-ts/blob/main/DEVELOPMENT.md",
           },
           {
             text: "Benchmark",

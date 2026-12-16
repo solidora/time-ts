@@ -347,7 +347,7 @@ describe("issue#147", () => {
 describe("BaseManualRuntime extreme but finite delays", () => {
   /*
     toDuration() rejects a non-finite delay, which is what used to hang a runtime, but it
-    deliberately puts no ceiling on a finite one - see SECURITY.md. So the largest delays
+    deliberately puts no ceiling on a finite one - see the Security model in ARCHITECTURE.md. So the largest delays
     the type system allows still reach a timer, and have to degrade into "never due" rather
     than into anything worse.
   */
