@@ -1,5 +1,7 @@
 name: Release Please
 
+# npm trusted publishing checks this file's name: keep it, even though the release runs in the
+# shared ts-release workflow.
 on:
   push:
     branches:
@@ -9,10 +11,10 @@ on:
     inputs:
       paths:
         description: >-
-          JSON array of package paths to run post-release-updates/publish for, e.g.
-          ["packages/core","packages/adapter-dayjs"]. Use this to rescue an already-tagged
-          release whose automation failed partway (release-please won't re-flag a release
-          it already created, so a plain push won't retrigger these jobs on its own).
+          JSON array of package paths to publish, e.g. ["packages/core","packages/adapter-dayjs"].
+          Use this to rescue an already-tagged release whose automation failed partway
+          (release-please won't re-flag a release it already created, so a plain push won't
+          retrigger the publish jobs).
         required: true
         type: string
 
@@ -21,174 +23,29 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  pull-requests: write
-  issues: write
+  contents: read
 
 jobs:
   release:
-    name: Update release PR
-    runs-on: ubuntu-latest
-    outputs:
-      releases_created: ${{ steps.release.outputs.releases_created }}
-      paths_released: ${{ steps.release.outputs.paths_released }}
-    steps:
-      - id: release
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5
-        with:
-          target-branch: ${{ github.ref_name }}
-          config-file: ${{ startsWith(github.ref_name, 'hotfix/') && 'release-please-config.hotfix.json' || 'release-please-config.json' }}
-          manifest-file: .release-please-manifest.json
-          include-component-in-tag: true
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-  post-release-updates:
-    needs: release
-    if: needs.release.outputs.releases_created == 'true' || github.event_name == 'workflow_dispatch'
+    name: "[solidora/_workflows] Release"
     permissions:
       contents: write
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: "[solidora/_workflows] Set up the TypeScript toolchain"
-        uses: solidora/_workflows/actions/setup-ts@b3c233bc9ace3110f46ed989538235d993857ab6 # main, until v1.0.0 is tagged
-        with:
-          cache-save: false
-      - run: vp run build
-
-      # Push runs this on the merge commit, but release-please has bumped the versions since,
-      # and package.json is what the script reads. This is the only run against the tree that
-      # actually gets published. publish waits on this job, so a failure here stops the upload -
-      # leaving a tag with nothing published, which workflow_dispatch's `paths` input rescues.
-      - name: Verify the packed packages
-        run: vp run verify-packages
-
-      - name: Aggregate changelog
-        run: node scripts/aggregate-changelog.ts
-
-      - name: Run benchmark suite and update BENCHMARK.md
-        working-directory: tools/benchmark
-        run: vp run bench:changelog
-
-      # The lockfile records every workspace version and core peer range, which release-please
-      # has just bumped. `vp install --frozen-lockfile` resolves and passes against a stale
-      # one, so nothing here would notice; left alone, the first plain install anyone runs
-      # rewrites it and the diff rides into an unrelated commit.
-      - name: Refresh the lockfile
-        run: vp install --lockfile-only
-
-      - name: Commit changelog, benchmark history and lockfile
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add CHANGELOG.md BENCHMARK.md bun.lock
-          git diff --cached --quiet || git commit -m "chore: update changelog, benchmark history and lockfile [skip ci]"
-          git push
-
-  resolve-publish-targets:
-    needs: release
-    if: needs.release.outputs.releases_created == 'true' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    outputs:
-      paths: ${{ steps.resolve.outputs.paths }}
-      core: ${{ steps.resolve.outputs.core }}
-      dependents: ${{ steps.resolve.outputs.dependents }}
-    steps:
-      - name: Resolve and validate package paths to publish
-        id: resolve
-        env:
-          PATHS: ${{ github.event_name == 'workflow_dispatch' && inputs.paths || needs.release.outputs.paths_released }}
-        run: |
-          echo "Resolved paths: $PATHS"
-          if ! COUNT=$(jq 'length' <<<"$PATHS" 2>&1); then
-            echo "::error::paths input is not valid JSON: $PATHS"
-            exit 1
-          fi
-          if [ "$COUNT" -eq 0 ]; then
-            echo "::error::release-please reported releases_created=true but paths_released came back empty - nothing to auto-publish. Re-run this workflow manually via workflow_dispatch, passing the paths of the packages that were released (see the release-please PR / new tags), e.g. [\"packages/core\"]."
-            exit 1
-          fi
-          echo "paths=$PATHS" >> "$GITHUB_OUTPUT"
-          echo "core=$(jq -c 'map(select(. == "packages/core"))' <<<"$PATHS")" >> "$GITHUB_OUTPUT"
-          echo "dependents=$(jq -c 'map(select(. != "packages/core"))' <<<"$PATHS")" >> "$GITHUB_OUTPUT"
-
-  # Every package must pass the npm and JSR publish dry runs before any of them is published,
-  # so one broken package stops the whole release instead of leaving it half-published.
-  publish-dry-run:
-    name: "[solidora/_workflows] Publish (dry run)"
-    needs: resolve-publish-targets
-    permissions:
-      contents: read
-    uses: solidora/_workflows/.github/workflows/ts-publish.yml@b3c233bc9ace3110f46ed989538235d993857ab6 # main, until v1.0.0 is tagged
-    with:
-      paths: ${{ needs.resolve-publish-targets.outputs.paths }}
-      dry-run: true
-
-  # JSR resolves a dependent's core import to the core version being released, so core must be
-  # on JSR before any dependent publishes.
-  publish-core:
-    name: "[solidora/_workflows] Publish core"
-    needs: [release, post-release-updates, resolve-publish-targets, publish-dry-run]
-    if: needs.resolve-publish-targets.outputs.core != '[]'
-    permissions:
-      contents: read
+      pull-requests: write
+      issues: write
       id-token: write
-    uses: solidora/_workflows/.github/workflows/ts-publish.yml@b3c233bc9ace3110f46ed989538235d993857ab6 # main, until v1.0.0 is tagged
+    uses: solidora/_workflows/.github/workflows/ts-release.yml@6417c064b96c6e9a4dc77c640847293957777bdb # main, until v1.0.0 is tagged
     with:
-      paths: ${{ needs.resolve-publish-targets.outputs.core }}
-
-  publish:
-    name: "[solidora/_workflows] Publish"
-    needs: [release, post-release-updates, resolve-publish-targets, publish-dry-run, publish-core]
-    if: ${{ !cancelled() && needs.post-release-updates.result == 'success' && needs.publish-dry-run.result == 'success' && needs.publish-core.result != 'failure' && needs.resolve-publish-targets.outputs.dependents != '[]' }}
-    permissions:
-      contents: read
-      id-token: write
-    uses: solidora/_workflows/.github/workflows/ts-publish.yml@b3c233bc9ace3110f46ed989538235d993857ab6 # main, until v1.0.0 is tagged
-    with:
-      paths: ${{ needs.resolve-publish-targets.outputs.dependents }}
+      paths: ${{ inputs.paths }}
+      # What the post-release script writes.
+      commit-paths: CHANGELOG.md BENCHMARK.md
+    secrets: inherit
 
   deploy-website:
-    needs: [publish-core, publish]
-    if: ${{ !cancelled() && github.ref_name == 'main' && !contains(needs.*.result, 'failure') && (needs.publish-core.result == 'success' || needs.publish.result == 'success') }}
+    needs: release
+    # Only main: a hotfix release of an older line must not replace the current docs.
+    if: github.ref_name == 'main' && needs.release.outputs.published == 'true'
     permissions:
       contents: read
       pages: write
       id-token: write
     uses: ./.github/workflows/deploy-website.yml
-
-  # Attaches each released package's .tgz to its GitHub release. The docs site builds the API
-  # reference from those files, so this repo carries no doc tooling.
-  attach-release-artifacts:
-    name: "[solidora/_workflows] Attach release artifacts"
-    needs: [resolve-publish-targets, publish-core, publish]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && (needs.publish-core.result == 'success' || needs.publish.result == 'success') }}
-    permissions:
-      contents: write
-    uses: solidora/_workflows/.github/workflows/ts-attach-release-artifacts.yml@b3c233bc9ace3110f46ed989538235d993857ab6 # main, until v1.0.0 is tagged
-    with:
-      paths: ${{ needs.resolve-publish-targets.outputs.paths }}
-
-  # Only main: a hotfix release of an older line must not replace the current API reference.
-  notify-website:
-    name: "[solidora/_workflows] Notify the website"
-    needs: attach-release-artifacts
-    if: github.ref_name == 'main'
-    uses: solidora/_workflows/.github/workflows/notify-website.yml@b3c233bc9ace3110f46ed989538235d993857ab6 # main, until v1.0.0 is tagged
-    with:
-      tags: ${{ needs.attach-release-artifacts.outputs.tags }}
-    secrets:
-      token: ${{ secrets.WEBSITE_DISPATCH_TOKEN }}
-
-  close-released-issues:
-    name: "[solidora/_workflows] Close released issues"
-    needs: [resolve-publish-targets, publish-core, publish]
-    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && (needs.publish-core.result == 'success' || needs.publish.result == 'success') }}
-    permissions:
-      contents: read
-      issues: write
-    uses: solidora/_workflows/.github/workflows/close-released-issues.yml@b3c233bc9ace3110f46ed989538235d993857ab6 # main, until v1.0.0 is tagged
-    with:
-      paths: ${{ needs.resolve-publish-targets.outputs.paths }}
