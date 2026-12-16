@@ -31,7 +31,7 @@
     "@swc/jest": "^0.2.39",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
-    "shiki": "4.6.0",
+    "shiki": "4.6.1",
     "sinon": "^22.1.0",
     "typescript": "npm:typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2",
     "vitepress": "^1.6.4",
