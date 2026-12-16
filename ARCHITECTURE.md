@@ -288,7 +288,7 @@ on monotonic time plus a wall offset, so a `snap` only shifts that offset.
   `test-shared/src/helpers/testCron.ts` is imported by all four runtime specs,
   so every adapter is exercised with the cron addon composed onto it.
 
-Coverage (`vp test --coverage`) is enforced in CI; see the `build-test` job
+Coverage (`vp test --coverage`) is enforced in CI; see the `test` job
 in [`.github/workflows/push.yml`](.github/workflows/push.yml).  
 The enforced code coverage target is 100%.
 
