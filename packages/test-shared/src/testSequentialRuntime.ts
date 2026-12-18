@@ -1023,7 +1023,9 @@ export function testSequentialRuntime<TDate>(
             getDeterministicBuilderFor(adapter)
               .asArranged()
               .withTimeSequence([], { whenExhausted }),
-          ).toThrow(RangeError);
+          ).toThrow(
+            new RangeError(`An empty time sequence can't use whenExhausted "${whenExhausted}"`),
+          );
         },
       );
 
@@ -1040,7 +1042,9 @@ export function testSequentialRuntime<TDate>(
             // @ts-expect-error - not a SequenceEnd
             .withTimeSequence([t0], { whenExhausted: "loop" }),
         ).toThrow(
-          new TypeError('Invalid whenExhausted: loop. Use "throw", "cycle" or "repeatLast"'),
+          new TypeError(
+            'The time sequence option whenExhausted must be "throw", "cycle" or "repeatLast", not loop',
+          ),
         );
       });
 

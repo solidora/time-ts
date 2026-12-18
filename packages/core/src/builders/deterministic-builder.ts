@@ -97,7 +97,7 @@ function isSequenceStep<TDate>(item: TimeSequenceItem<TDate>): item is ITimeSequ
 function validateWhenExhausted(length: number, whenExhausted: SequenceEnd = "throw"): void {
   if (!SEQUENCE_ENDS.includes(whenExhausted)) {
     throw new TypeError(
-      `Invalid whenExhausted: ${String(whenExhausted)}. Use "throw", "cycle" or "repeatLast"`,
+      `The time sequence option whenExhausted must be "throw", "cycle" or "repeatLast", not ${String(whenExhausted)}`,
     );
   }
   if (length === 0 && whenExhausted !== "throw") {
