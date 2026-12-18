@@ -20,7 +20,9 @@ import {
 import type {
   EpochMilliseconds,
   IDeterministicAdapter,
+  ITimeSequenceOptions,
   IUtcOnlyDeterministicAdapter,
+  TimeSequenceItem,
 } from "@solidora/time/deterministic";
 import { testAddonCronSequential } from "./helpers/testCron.ts";
 import { testRuntime } from "./helpers/testRuntime.ts";
@@ -36,10 +38,12 @@ export function testSequentialRuntime<TDate>(
       time: string | EpochMilliseconds | number | TDate;
       as?: IMoveOptions["as"];
     }[],
+    // Most tests read past the last time; the whenExhausted tests below cover the other ends.
+    options: ITimeSequenceOptions = { whenExhausted: "repeatLast" },
   ) =>
     adapter.supportsLocalTime
-      ? adapter.createSequentialRuntime(timezone, sequentialMoves)
-      : adapter.createSequentialRuntime(sequentialMoves);
+      ? adapter.createSequentialRuntime(timezone, sequentialMoves, options)
+      : adapter.createSequentialRuntime(sequentialMoves, options);
 
   const createSUT = () =>
     createSequentialRuntime("Pacific/Kiritimati", [
@@ -834,11 +838,14 @@ export function testSequentialRuntime<TDate>(
 
     describe("moves", () => {
       const t0 = Date.parse("2026-01-01T00:00:00.000Z");
-      const build = (...times: [number, { as?: "flow" | "sleep" | "snap" }?][]) => {
-        let builder = getDeterministicBuilderFor(adapter).asSequential();
-        for (const [time, options] of times) builder = builder.withSequentialTime(time, options);
-        return builder.create();
-      };
+      const build = (...times: [number, { as?: "flow" | "sleep" | "snap" }?][]) =>
+        getDeterministicBuilderFor(adapter)
+          .asArranged()
+          .withTimeSequence(
+            times.map(([time, options]) => ({ time, as: options?.as })),
+            { whenExhausted: "repeatLast" },
+          )
+          .create();
 
       test("a forward read flows, firing each timer at its due time", () => {
         const sut = build([t0], [t0 + 30]);
@@ -898,17 +905,16 @@ export function testSequentialRuntime<TDate>(
       );
     });
 
-    describe("withTimePausedFromDepth", () => {
+    describe("pausedFromDepth", () => {
       const t0 = Date.parse("2026-01-01T00:00:00.000Z");
-      const readInCallback = (timePausedFromDepth?: number) => {
-        let builder = getDeterministicBuilderFor(adapter)
-          .asSequential()
-          .withSequentialTime(t0)
-          .withSequentialTime(t0 + 10)
-          .withSequentialTime(t0 + 20);
-        if (timePausedFromDepth !== undefined)
-          builder = builder.withTimePausedFromDepth(timePausedFromDepth);
-        const sut = builder.create();
+      const readInCallback = (pausedFromDepth?: number) => {
+        const sut = getDeterministicBuilderFor(adapter)
+          .asArranged()
+          .withTimeSequence([t0, t0 + 10, t0 + 20], {
+            pausedFromDepth,
+            whenExhausted: "repeatLast",
+          })
+          .create();
         let seen = 0;
         sut.clock.utcNow();
         sut.scheduler.timers.once({ milliseconds: 5 }, () => {
@@ -936,13 +942,121 @@ export function testSequentialRuntime<TDate>(
       });
 
       test.each([0, -1, 1.5, Number.NaN, -Infinity])(
-        "withTimePausedFromDepth(%s) throws",
+        "pausedFromDepth: %s throws a RangeError",
         (depth) => {
           expect(() =>
-            getDeterministicBuilderFor(adapter).asSequential().withTimePausedFromDepth(depth),
-          ).toThrow(`Invalid withTimePausedFromDepth depth: ${depth}`);
+            getDeterministicBuilderFor(adapter)
+              .asArranged()
+              .withTimeSequence([t0], { pausedFromDepth: depth }),
+          ).toThrow(new RangeError(`Invalid pausedFromDepth: ${depth}`));
         },
       );
+    });
+
+    describe("whenExhausted", () => {
+      const t0 = Date.parse("2026-01-01T00:00:00.000Z");
+      const exhaustedMessage = (calls: number) =>
+        `The time sequence has no value left after ${calls} calls; ` +
+        `pass { whenExhausted: "cycle" } or { whenExhausted: "repeatLast" } to keep going`;
+      const arranged = (times: TimeSequenceItem<TDate>[], options?: ITimeSequenceOptions) =>
+        getDeterministicBuilderFor(adapter).asArranged().withTimeSequence(times, options).create();
+      const reads = (
+        sut: { clock: { timestampNow(): number; utcNow(): unknown } },
+        count: number,
+      ) =>
+        Array.from({ length: count }, () => {
+          sut.clock.utcNow();
+          return sut.clock.timestampNow();
+        });
+
+      test("throws a RangeError on the read after the last time by default", () => {
+        const sut = arranged([t0, t0 + 10]);
+        expect(reads(sut, 2)).toEqual([t0, t0 + 10]);
+        expect(() => sut.clock.utcNow()).toThrow(new RangeError(exhaustedMessage(2)));
+        expect(() => sut.clock.localNow()).toThrow(new RangeError(exhaustedMessage(2)));
+        expect(sut.clock.timestampNow()).toBe(t0 + 10);
+      });
+
+      test('"throw" throws on the first read of an empty sequence', () => {
+        const sut = arranged([], { whenExhausted: "throw" });
+        expect(sut.clock.timestampNow()).toBe(0);
+        expect(() => sut.clock.utcNow()).toThrow(new RangeError(exhaustedMessage(0)));
+      });
+
+      test('"repeatLast" keeps returning the last time', () => {
+        const sut = arranged([t0, t0 + 10], { whenExhausted: "repeatLast" });
+        expect(reads(sut, 4)).toEqual([t0, t0 + 10, t0 + 10, t0 + 10]);
+      });
+
+      test('"cycle" starts over with a backward snap, while timers keep counting elapsed time', () => {
+        const sut = arranged([t0, t0 + 10, t0 + 20], { whenExhausted: "cycle" });
+        sut.clock.utcNow();
+        const fired: number[] = [];
+        sut.scheduler.timers.once({ milliseconds: 25 }, () => fired.push(sut.clock.timestampNow()));
+        expect(reads(sut, 3)).toEqual([t0 + 10, t0 + 20, t0]);
+        expect([sut.clock.monotonicNow(), fired]).toEqual([20, []]);
+        expect(reads(sut, 2)).toEqual([t0 + 10, t0 + 20]);
+        expect([sut.clock.monotonicNow(), fired]).toEqual([40, [t0 + 5]]);
+      });
+
+      test('"cycle" reaches the first time again with its own as', () => {
+        const sut = arranged([{ time: t0 + 100, as: "sleep" }, t0], { whenExhausted: "cycle" });
+        expect(reads(sut, 3)).toEqual([t0 + 100, t0, t0 + 100]);
+        expect(sut.clock.monotonicNow()).toBe(100);
+      });
+
+      test('"cycle" throws at declaration when the way back to the first time is not a snap', () => {
+        expect(() =>
+          arranged([{ time: t0, as: "flow" }, t0 + 10], { whenExhausted: "cycle" }),
+        ).toThrow(`A clock can't flow backward. Use { as: "snap" }`);
+      });
+
+      test('"cycle" with a single time keeps returning it', () => {
+        const sut = arranged([t0], { whenExhausted: "cycle" });
+        expect(reads(sut, 3)).toEqual([t0, t0, t0]);
+      });
+
+      test.each(["cycle", "repeatLast"] as const)(
+        "an empty sequence with %s throws a RangeError at declaration",
+        (whenExhausted) => {
+          expect(() =>
+            getDeterministicBuilderFor(adapter)
+              .asArranged()
+              .withTimeSequence([], { whenExhausted }),
+          ).toThrow(RangeError);
+        },
+      );
+
+      test('createSequentialRuntime() throws a RangeError for an empty sequence with "cycle"', () => {
+        expect(() =>
+          createSequentialRuntime("Pacific/Kiritimati", [], { whenExhausted: "cycle" }),
+        ).toThrow(new RangeError(`An empty time sequence can't use whenExhausted "cycle"`));
+      });
+
+      test("an unknown whenExhausted throws a TypeError at declaration", () => {
+        expect(() =>
+          getDeterministicBuilderFor(adapter)
+            .asArranged()
+            // @ts-expect-error - not a SequenceEnd
+            .withTimeSequence([t0], { whenExhausted: "loop" }),
+        ).toThrow(
+          new TypeError('Invalid whenExhausted: loop. Use "throw", "cycle" or "repeatLast"'),
+        );
+      });
+
+      test("reads at or past pausedFromDepth never exhaust the sequence", () => {
+        const sut = arranged([t0, t0 + 10], { pausedFromDepth: 1 });
+        sut.clock.utcNow();
+        let seen = 0;
+        sut.scheduler.timers.once({ milliseconds: 5 }, () => {
+          sut.clock.utcNow();
+          sut.clock.utcNow();
+          seen = sut.clock.timestampNow();
+        });
+        sut.clock.utcNow();
+        expect(seen).toBe(t0 + 5);
+        expect(() => sut.clock.utcNow()).toThrow(RangeError);
+      });
     });
 
     describe("microtasks", () => {

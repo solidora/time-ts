@@ -7,6 +7,7 @@ import type {
   IUtcOnlyDeterministicAdapter,
   IUtcOnlyDeterministicRuntime,
   IUtcOnlyManualRuntime,
+  ITimeSequenceOptions,
   TimezoneDefinition,
 } from "../types/types.ts";
 
@@ -34,7 +35,7 @@ export abstract class BaseDeterministicAdapter<TDate> implements IDeterministicA
       time: string | EpochMilliseconds | number | TDate;
       as?: IMoveOptions["as"];
     }[],
-    timePausedFromDepth?: number,
+    options?: ITimeSequenceOptions,
   ) => IDeterministicRuntime<TDate>;
 
   createManualRuntime(
@@ -58,9 +59,9 @@ export abstract class BaseDeterministicAdapter<TDate> implements IDeterministicA
       time: string | EpochMilliseconds | number | TDate;
       as?: IMoveOptions["as"];
     }[],
-    timePausedFromDepth?: number,
+    options?: ITimeSequenceOptions,
   ): IDeterministicRuntime<TDate> {
-    return new this.SequentialRuntimeCtor(localTimezone, sequentialMoves, timePausedFromDepth);
+    return new this.SequentialRuntimeCtor(localTimezone, sequentialMoves, options);
   }
 }
 
@@ -90,7 +91,7 @@ export abstract class BaseUtcOnlyDeterministicAdapter<
       time: string | EpochMilliseconds | number | TDate;
       as?: IMoveOptions["as"];
     }[],
-    timePausedFromDepth?: number,
+    options?: ITimeSequenceOptions,
   ) => IUtcOnlyDeterministicRuntime<TDate>;
 
   #utcTimezone: TimezoneDefinition = "Etc/UTC";
@@ -113,8 +114,8 @@ export abstract class BaseUtcOnlyDeterministicAdapter<
       time: string | EpochMilliseconds | number | TDate;
       as?: IMoveOptions["as"];
     }[],
-    timePausedFromDepth?: number,
+    options?: ITimeSequenceOptions,
   ): IUtcOnlyDeterministicRuntime<TDate> {
-    return new this.SequentialRuntimeCtor(this.#utcTimezone, sequentialMoves, timePausedFromDepth);
+    return new this.SequentialRuntimeCtor(this.#utcTimezone, sequentialMoves, options);
   }
 }

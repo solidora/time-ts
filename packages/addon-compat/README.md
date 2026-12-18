@@ -28,7 +28,7 @@ It is split into a default (system/real-time) entry point and a deterministic on
 - `@solidora/time-addon-compat` - for a **system** (real time) time provider
   created via `@solidora/time`. Timers run on real native timers.
 - `@solidora/time-addon-compat/deterministic` - for a **deterministic**
-  time provider (fixed/manual/sequential) created via
+  time provider (arranged or manual) created via
   `@solidora/time/deterministic`. Timers run against that runtime's own simulated clock.
 
 ## Usage

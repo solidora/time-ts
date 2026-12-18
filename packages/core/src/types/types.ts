@@ -172,6 +172,35 @@ export interface IMoveOptions {
   monotonic?: MonotonicKind;
 }
 
+/** What a sequence does once every value was read: throw a `RangeError`, start over, or keep the last value. */
+export type SequenceEnd = "throw" | "cycle" | "repeatLast";
+
+/** Options shared by every arranged sequence. */
+export interface ISequenceOptions {
+  /** What happens once every value was read; defaults to `"throw"`. */
+  readonly whenExhausted?: SequenceEnd;
+}
+
+/** Options of an arranged time sequence. */
+export interface ITimeSequenceOptions extends ISequenceOptions {
+  /**
+   * Pauses time for clock reads from this callback nesting depth on; defaults to `Infinity`.
+   * `1` keeps every timer callback's reads at its due time.
+   */
+  readonly pausedFromDepth?: number;
+}
+
+/** A time of an arranged sequence, reached by default with a backward snap or a forward flow. */
+export interface ITimeSequenceStep<TDate> {
+  /** The time to reach. */
+  readonly time: string | number | TDate;
+  /** How the clock reaches it. */
+  readonly as?: MoveKind;
+}
+
+/** An item of an arranged time sequence: a time, or a time with how the clock reaches it. */
+export type TimeSequenceItem<TDate> = string | number | TDate | ITimeSequenceStep<TDate>;
+
 /** A clock that can be moved. */
 interface IMovable<TSelf, TDate> {
   /**
@@ -794,8 +823,8 @@ export interface IDeterministicAdapter<TDate> {
 
   /**
    * Creates a sequential-time runtime.
-   * @param sequentialTimes Empty means the clock stays at the Unix epoch.
-   * @param timePausedFromDepth Callback nesting from which a clock read stops consuming a timestamp; defaults to `Infinity`.
+   * @param sequentialMoves Timestamps consumed one per clock read.
+   * @param options When time pauses and what happens once every timestamp was read.
    */
   createSequentialRuntime(
     localTimezone: TimezoneDefinition,
@@ -803,7 +832,7 @@ export interface IDeterministicAdapter<TDate> {
       time: string | EpochMilliseconds | number | TDate;
       as?: IMoveOptions["as"];
     }[],
-    timePausedFromDepth?: number,
+    options?: ITimeSequenceOptions,
   ): IDeterministicRuntime<TDate>;
 }
 
@@ -825,15 +854,15 @@ export interface IUtcOnlyDeterministicAdapter<TDate> {
 
   /**
    * Creates a sequential-time runtime.
-   * @param sequentialTimes Empty means the clock stays at the Unix epoch.
-   * @param timePausedFromDepth Callback nesting from which a clock read stops consuming a timestamp; defaults to `Infinity`.
+   * @param sequentialMoves Timestamps consumed one per clock read.
+   * @param options When time pauses and what happens once every timestamp was read.
    */
   createSequentialRuntime(
     sequentialMoves: {
       time: string | EpochMilliseconds | number | TDate;
       as?: IMoveOptions["as"];
     }[],
-    timePausedFromDepth?: number,
+    options?: ITimeSequenceOptions,
   ): IUtcOnlyDeterministicRuntime<TDate>;
 }
 //#endregion

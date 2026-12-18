@@ -52,7 +52,7 @@ Your codebase is decoupled from any date library or environment's timers, allowi
 
 ## Features
 
-- **Four clock strategies**: system, manual, sequential and fixed - same API for production and tests.
+- **Clock strategies**: system, arranged (a fixed instant or a sequence) and manual - same API for production and tests.
 - **Time flow and wall clock steps**: make time flow, simulate a host sleep or a wall-clock correction. Also step from timer to timer.
 - **Deterministic timers**: driven by the clock strategy and run synchronously.
 - **Date-library agnostic**: choose between multiple [date library adapters](#available-adapters) or bring your own. Your code keeps working with the date type it already uses.
@@ -149,25 +149,31 @@ describe("RetryingOperation ~ run", () => {
 
 ## Clock strategies
 
-| Strategy   | Behavior                              | Typical use                               | Note                                |
-| ---------- | ------------------------------------- | ----------------------------------------- | ----------------------------------- |
-| System     | Real time, real timers                | Production                                |                                     |
-| Fixed      | Always the same instant               | Deterministic frozen single-instant tests | Timers never fire                   |
-| Manual     | Advances only when told to            | Simulations, timer/retry logic tests      |                                     |
-| Sequential | Returns a predefined instant sequence | Tests asserting on changing timestamps    | Time reads move to the next instant |
+| Strategy          | Behavior                                    | Typical use                               | Note                                 |
+| ----------------- | ------------------------------------------- | ----------------------------------------- | ------------------------------------ |
+| System            | Real time, real timers                      | Production                                |                                      |
+| Arranged, fixed   | Always the same instant                     | Deterministic frozen single-instant tests | Timers never fire                    |
+| Arranged sequence | Returns the instants you declared, in order | Tests asserting on changing timestamps    | Each time read moves to the next one |
+| Manual            | Advances only when told to                  | Simulations, timer/retry logic tests      |                                      |
 
 ```typescript
-createTimeProvider.for(adapter).asFixed().withFixedTime("2026-01-01T00:00Z").create();
-createTimeProvider.for(adapter).asManual().withInitialTime("2026-01-01T00:00Z").create();
+createTimeProvider.for(adapter).asArranged().withFixedTime("2026-01-01T00:00Z").create();
 createTimeProvider
   .for(adapter)
-  .asSequential()
-  .withSequentialTime("2026-01-01T00:01Z")
-  .withSequentialTime(1767225720000)
+  .asArranged()
+  .withTimeSequence(["2026-01-01T00:01Z", { time: 1767225720000, as: "sleep" }])
   .create();
+createTimeProvider.for(adapter).asManual().withInitialTime("2026-01-01T00:00Z").create();
 ```
 
-> **Manual and sequential clocks run synchronously.** A due timer callback fires in-line, as a direct side effect of the call that made it due (and not on a real event-loop tick). This is what makes them deterministic without `await`, but it also means call ordering can differ subtly from a real async run.
+A sequence reaches a later instant with a flow (due timers fire on the way) and an earlier one with a snap; give an item as `{ time, as }` to pick `"flow"`, `"sleep"` or `"snap"` yourself. Its options:
+
+- `whenExhausted`: what a read does once every instant was returned. `"throw"` (the default) throws a `RangeError`, `"cycle"` starts over from the first instant, `"repeatLast"` keeps returning the last one.
+- `pausedFromDepth`: from this timer callback nesting depth on, reads stop moving to the next instant. `1` keeps every timer callback's reads at its due time.
+
+Calling `withFixedTime()` or `withTimeSequence()` again replaces the earlier declaration; with neither, the clock stays at the Unix epoch.
+
+> **Manual clocks and arranged sequences run synchronously.** A due timer callback fires in-line, as a direct side effect of the call that made it due (and not on a real event-loop tick). This is what makes them deterministic without `await`, but it also means call ordering can differ subtly from a real async run.
 
 ## Addons vs. Adapters
 

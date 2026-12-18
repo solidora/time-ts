@@ -3,8 +3,8 @@ import type {
   IDisposable,
   IDeterministicTimeProvider,
   IManualTimeProvider,
-  IMoveOptions,
   IRuntime,
+  ITimeSequenceOptions,
   ISystemAdapter,
   ITimeProvider,
   IUtcOnlyDeterministicAdapter,
@@ -13,6 +13,7 @@ import type {
   IUtcOnlySystemAdapter,
   IUtcOnlyTimeProvider,
   TimezoneDefinition,
+  TimeSequenceItem,
   IDeterministicRuntime,
 } from "../types/types.ts";
 
@@ -81,33 +82,40 @@ export type AddonBuilderFactory<TDate, TAddon extends IAddon<TDate>, TBuilderExt
 export type PublicBuilderSurface<TBuilderExtra> = Omit<TBuilderExtra, keyof IAddonBuilder>;
 
 /** Selects a deterministic runtime strategy. */
-interface IAsRuntimeBuilders<TFixed, TManual, TSequential> {
-  /** Starts a manual time provider. */
+interface IAsRuntimeBuilders<TArranged, TManual> {
+  /** Starts a time provider whose clock reads return the times you arrange. */
+  asArranged(): TArranged;
+  /** Starts a manual time provider, whose clock you move yourself. */
   asManual(): TManual;
-  /** Starts a fixed time provider. */
-  asFixed(): TFixed;
-  /** Starts a sequential time provider. */
-  asSequential(): TSequential;
 }
 
-/** Builds a fixed-time deterministic time provider. */
-export interface IFixedRuntimeBuilder<TDate, TExtra = unknown>
+/** Declares the times an arranged clock returns; the last declaration wins. */
+interface IArrangeTimes<TDate, TSelf> {
+  /** Every clock read returns `time`; timers never fire. */
+  withFixedTime(time: string | number | TDate): TSelf;
+  /**
+   * Each clock read returns the next time of `times`, reached by default with a backward snap or a forward flow.
+   * @throws {RangeError} If `times` is empty while `whenExhausted` is `"cycle"` or `"repeatLast"`, or `pausedFromDepth` is neither a positive integer nor `Infinity`.
+   * @throws {TypeError} If `whenExhausted` is unknown.
+   */
+  withTimeSequence(
+    times: readonly TimeSequenceItem<TDate>[],
+    options?: ITimeSequenceOptions,
+  ): TSelf;
+}
+
+/** Builds an arranged deterministic time provider. */
+export interface IArrangedRuntimeBuilder<TDate, TExtra = unknown>
   extends
     ICreateTimeProvider<IDeterministicTimeProvider<TDate> & TExtra>,
-    IComposeWithTimezone<IFixedRuntimeBuilder<TDate, TExtra>> {
-  /** Sets the fixed time. */
-  withFixedTime(initialDateTime: string | number | TDate): IFixedRuntimeBuilder<TDate, TExtra>;
-}
+    IComposeWithTimezone<IArrangedRuntimeBuilder<TDate, TExtra>>,
+    IArrangeTimes<TDate, IArrangedRuntimeBuilder<TDate, TExtra>> {}
 
-/** Builds a fixed-time deterministic UTC-only time provider. */
-interface IUtcOnlyFixedRuntimeBuilder<TDate, TExtra = unknown> extends ICreateTimeProvider<
-  IUtcOnlyDeterministicTimeProvider<TDate> & TExtra
-> {
-  /** Sets the fixed time. */
-  withFixedTime(
-    initialDateTime: string | number | TDate,
-  ): IUtcOnlyFixedRuntimeBuilder<TDate, TExtra>;
-}
+/** Builds an arranged deterministic UTC-only time provider. */
+export interface IUtcOnlyArrangedRuntimeBuilder<TDate, TExtra = unknown>
+  extends
+    ICreateTimeProvider<IUtcOnlyDeterministicTimeProvider<TDate> & TExtra>,
+    IArrangeTimes<TDate, IUtcOnlyArrangedRuntimeBuilder<TDate, TExtra>> {}
 
 /** Builds a manual deterministic time provider. */
 export interface IManualRuntimeBuilder<TDate, TExtra = unknown>
@@ -136,41 +144,6 @@ interface IUtcOnlyManualRuntimeBuilder<TDate, TExtra = unknown> extends ICreateT
    * @throws If `limit` is not a positive integer.
    */
   withMoveUntilTimersLimit(limit: number): IUtcOnlyManualRuntimeBuilder<TDate, TExtra>;
-}
-
-/** Builds a sequential deterministic time provider. */
-export interface ISequentialRuntimeBuilder<TDate, TExtra = unknown>
-  extends
-    ICreateTimeProvider<IDeterministicTimeProvider<TDate> & TExtra>,
-    IComposeWithTimezone<ISequentialRuntimeBuilder<TDate, TExtra>> {
-  /** Adds a sequential time, reached by default with a backward snap or a forward flow */
-  withSequentialTime(
-    sequentialDateTime: string | number | TDate,
-    options?: { as?: IMoveOptions["as"] },
-  ): ISequentialRuntimeBuilder<TDate, TExtra>;
-  /**
-   * Pauses time for clock reads from this callback nesting depth on; defaults to `Infinity`.
-   * `1` keeps every timer callback's reads at its due time.
-   * @throws If `depth` is neither a positive integer nor `Infinity`.
-   */
-  withTimePausedFromDepth(depth: number): ISequentialRuntimeBuilder<TDate, TExtra>;
-}
-
-/** Builds a sequential deterministic UTC-only time provider. */
-interface IUtcOnlySequentialRuntimeBuilder<TDate, TExtra = unknown> extends ICreateTimeProvider<
-  IUtcOnlyDeterministicTimeProvider<TDate> & TExtra
-> {
-  /** Adds a sequential time, reached by default with a backward snap or a forward flow. */
-  withSequentialTime(
-    sequentialDateTime: string | number | TDate,
-    options?: { as?: IMoveOptions["as"] },
-  ): IUtcOnlySequentialRuntimeBuilder<TDate, TExtra>;
-  /**
-   * Pauses time for clock reads from this callback nesting depth on; defaults to `Infinity`.
-   * `1` keeps every timer callback's reads at its due time.
-   * @throws If `depth` is neither a positive integer nor `Infinity`.
-   */
-  withTimePausedFromDepth(depth: number): IUtcOnlySequentialRuntimeBuilder<TDate, TExtra>;
 }
 
 /** Builds a system time provider, optionally with addons. */
@@ -208,9 +181,8 @@ export interface IDeterministicPluggedRuntimeBuilder<TDate, TExtra = unknown>
   extends
     IComposeWithTimezone<IDeterministicPluggedRuntimeBuilder<TDate, TExtra>>,
     IAsRuntimeBuilders<
-      IFixedRuntimeBuilder<TDate, TExtra>,
-      IManualRuntimeBuilder<TDate, TExtra>,
-      ISequentialRuntimeBuilder<TDate, TExtra>
+      IArrangedRuntimeBuilder<TDate, TExtra>,
+      IManualRuntimeBuilder<TDate, TExtra>
     > {
   /**
    * Adds an addon.
@@ -227,9 +199,8 @@ export interface IUtcOnlyDeterministicPluggedRuntimeBuilder<
   TDate,
   TExtra = unknown,
 > extends IAsRuntimeBuilders<
-  IUtcOnlyFixedRuntimeBuilder<TDate, TExtra>,
-  IUtcOnlyManualRuntimeBuilder<TDate, TExtra>,
-  IUtcOnlySequentialRuntimeBuilder<TDate, TExtra>
+  IUtcOnlyArrangedRuntimeBuilder<TDate, TExtra>,
+  IUtcOnlyManualRuntimeBuilder<TDate, TExtra>
 > {
   /**
    * Adds an addon.

@@ -33,17 +33,19 @@ export function testRuntimeBuilders<TDate>(
     testCreatedValue(() => getBuilderFor(systemAdapter).create());
   });
 
-  describe("fixed", () => {
+  describe("arranged, fixed", () => {
     testBuilder(deterministicAdapter.supportsLocalTime, () =>
-      getDeterministicBuilderFor(deterministicAdapter).asFixed(),
+      getDeterministicBuilderFor(deterministicAdapter).asArranged(),
     );
     testCreatedValue(() =>
       getDeterministicBuilderFor(deterministicAdapter)
-        .asFixed()
+        .asArranged()
         .withFixedTime("2026-01-01T00:00Z")
         .create(),
     );
-    testDefaultEpochTime(() => getDeterministicBuilderFor(deterministicAdapter).asFixed().create());
+    testDefaultEpochTime(() =>
+      getDeterministicBuilderFor(deterministicAdapter).asArranged().create(),
+    );
   });
 
   describe("manual", () => {
@@ -61,18 +63,17 @@ export function testRuntimeBuilders<TDate>(
     );
   });
 
-  describe("sequential", () => {
+  describe("arranged, sequence", () => {
     testBuilder(deterministicAdapter.supportsLocalTime, () =>
-      getDeterministicBuilderFor(deterministicAdapter).asSequential(),
+      getDeterministicBuilderFor(deterministicAdapter)
+        .asArranged()
+        .withTimeSequence([0], { whenExhausted: "repeatLast" }),
     );
     testCreatedValue(() =>
       getDeterministicBuilderFor(deterministicAdapter)
-        .asSequential()
-        .withSequentialTime("2026-01-01T00:00Z")
+        .asArranged()
+        .withTimeSequence(["2026-01-01T00:00Z"], { whenExhausted: "repeatLast" })
         .create(),
-    );
-    testDefaultEpochTime(() =>
-      getDeterministicBuilderFor(deterministicAdapter).asSequential().create(),
     );
   });
 }

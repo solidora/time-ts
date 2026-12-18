@@ -4,8 +4,12 @@ import type {
   IDeterministicTimeProvider,
   IManualRuntime,
   IManualTimeProvider,
-  IMoveOptions,
+  ITimeSequenceOptions,
+  ITimeSequenceStep,
   IUtcOnlyDeterministicAdapter,
+  MoveKind,
+  SequenceEnd,
+  TimeSequenceItem,
   TimezoneDefinition,
 } from "../types/types.ts";
 import { DEFAULT_MOVE_UNTIL_TIMERS_LIMIT } from "../types/types.ts";
@@ -13,12 +17,11 @@ import type {
   AddonBuilderFactory,
   PublicBuilderSurface,
   IAddonBuilder,
+  IArrangedRuntimeBuilder,
   IDeterministicPluggedRuntimeBuilder,
   IDeterministicRuntimeBuilder,
-  IFixedRuntimeBuilder,
   IManualRuntimeBuilder,
   IDeterministicAddon,
-  ISequentialRuntimeBuilder,
   IUtcOnlyDeterministicPluggedRuntimeBuilder,
 } from "./builders.ts";
 import { BaseRuntimeBuilder } from "./builder-base.ts";
@@ -33,38 +36,6 @@ function applyAddonBuilders<TDate>(
 ): void {
   for (const addonBuilder of addonBuilders) {
     addonBuilder.create().applyToRuntime(runtime);
-  }
-}
-
-class FixedRuntimeBuilder<TDate>
-  extends BaseRuntimeBuilder<AnyDeterministicAdapter<TDate>>
-  implements IFixedRuntimeBuilder<TDate>
-{
-  #fixedDateTime?: string | number | TDate;
-  #addonBuilders: readonly IAddonBuilder<IDeterministicAddon<TDate>>[];
-
-  constructor(
-    adapter: AnyDeterministicAdapter<TDate>,
-    localTimezone: TimezoneDefinition,
-    addonBuilders: readonly IAddonBuilder<IDeterministicAddon<TDate>>[],
-  ) {
-    super(adapter, localTimezone);
-    this.#fixedDateTime = undefined;
-    this.#addonBuilders = addonBuilders;
-  }
-
-  withFixedTime(initialDateTime: string | number | TDate): IFixedRuntimeBuilder<TDate> {
-    this.#fixedDateTime = initialDateTime;
-    return this;
-  }
-
-  create(): IDeterministicTimeProvider<TDate> {
-    const initialTime = undefined !== this.#fixedDateTime ? this.#fixedDateTime : 0;
-    const runtime = this.adapter.supportsLocalTime
-      ? this.adapter.createFixedRuntime(this.localTimezone, initialTime)
-      : (this.adapter.createFixedRuntime(initialTime) as unknown as IDeterministicRuntime<TDate>);
-    applyAddonBuilders(this.#addonBuilders, runtime);
-    return Object.freeze(runtime);
   }
 }
 
@@ -114,12 +85,41 @@ class ManualRuntimeBuilder<TDate>
   }
 }
 
-class SequentialRuntimeBuilder<TDate>
+const SEQUENCE_ENDS: readonly SequenceEnd[] = ["throw", "cycle", "repeatLast"];
+
+function isSequenceStep<TDate>(item: TimeSequenceItem<TDate>): item is ITimeSequenceStep<TDate> {
+  // A plain object is a step; a date-library value (a class instance) is a time.
+  return (
+    typeof item === "object" && item !== null && Object.getPrototypeOf(item) === Object.prototype
+  );
+}
+
+function validateWhenExhausted(length: number, whenExhausted: SequenceEnd = "throw"): void {
+  if (!SEQUENCE_ENDS.includes(whenExhausted)) {
+    throw new TypeError(
+      `Invalid whenExhausted: ${String(whenExhausted)}. Use "throw", "cycle" or "repeatLast"`,
+    );
+  }
+  if (length === 0 && whenExhausted !== "throw") {
+    throw new RangeError(`An empty time sequence can't use whenExhausted "${whenExhausted}"`);
+  }
+}
+
+function validatePausedFromDepth(depth: number = Infinity): void {
+  if (depth !== Infinity && !(Number.isInteger(depth) && depth >= 1)) {
+    throw new RangeError(`Invalid pausedFromDepth: ${depth}`);
+  }
+}
+
+class ArrangedRuntimeBuilder<TDate>
   extends BaseRuntimeBuilder<AnyDeterministicAdapter<TDate>>
-  implements ISequentialRuntimeBuilder<TDate>
+  implements IArrangedRuntimeBuilder<TDate>
 {
-  #sequentialMoves: { time: string | number | TDate; as?: IMoveOptions["as"] }[] = [];
-  #timePausedFromDepth = Infinity;
+  #fixedTime: string | number | TDate = 0;
+  #sequence?: {
+    moves: { time: string | number | TDate; as?: MoveKind }[];
+    options: ITimeSequenceOptions;
+  };
   #addonBuilders: readonly IAddonBuilder<IDeterministicAddon<TDate>>[];
 
   constructor(
@@ -131,37 +131,52 @@ class SequentialRuntimeBuilder<TDate>
     this.#addonBuilders = addonBuilders;
   }
 
-  withSequentialTime(
-    sequentialDateTime: string | number | TDate,
-    options?: { as?: IMoveOptions["as"] },
-  ): ISequentialRuntimeBuilder<TDate> {
-    this.#sequentialMoves.push({ time: sequentialDateTime, as: options?.as });
+  withFixedTime(time: string | number | TDate): IArrangedRuntimeBuilder<TDate> {
+    this.#fixedTime = time;
+    this.#sequence = undefined;
     return this;
   }
 
-  withTimePausedFromDepth(depth: number): ISequentialRuntimeBuilder<TDate> {
-    if (depth !== Infinity && !(Number.isInteger(depth) && depth >= 1)) {
-      throw new Error(`Invalid withTimePausedFromDepth depth: ${depth}`);
-    }
-    this.#timePausedFromDepth = depth;
+  withTimeSequence(
+    times: readonly TimeSequenceItem<TDate>[],
+    options?: ITimeSequenceOptions,
+  ): IArrangedRuntimeBuilder<TDate> {
+    validateWhenExhausted(times.length, options?.whenExhausted);
+    validatePausedFromDepth(options?.pausedFromDepth);
+    this.#sequence = {
+      moves: times.map((item) =>
+        isSequenceStep(item) ? { time: item.time, as: item.as } : { time: item },
+      ),
+      options: { whenExhausted: options?.whenExhausted, pausedFromDepth: options?.pausedFromDepth },
+    };
     return this;
   }
 
   create(): IDeterministicTimeProvider<TDate> {
-    const sequentialMoves = this.#sequentialMoves.length ? this.#sequentialMoves : [{ time: 0 }];
-    const timePausedFromDepth = this.#timePausedFromDepth;
-    const runtime = this.adapter.supportsLocalTime
-      ? this.adapter.createSequentialRuntime(
-          this.localTimezone,
-          sequentialMoves,
-          timePausedFromDepth,
-        )
-      : (this.adapter.createSequentialRuntime(
-          sequentialMoves,
-          timePausedFromDepth,
-        ) as unknown as IDeterministicRuntime<TDate>);
+    const sequence = this.#sequence;
+    const runtime = sequence
+      ? this.#createSequentialRuntime(sequence.moves, sequence.options)
+      : this.#createFixedRuntime(this.#fixedTime);
     applyAddonBuilders(this.#addonBuilders, runtime);
     return Object.freeze(runtime);
+  }
+
+  #createFixedRuntime(time: string | number | TDate): IDeterministicRuntime<TDate> {
+    return this.adapter.supportsLocalTime
+      ? this.adapter.createFixedRuntime(this.localTimezone, time)
+      : (this.adapter.createFixedRuntime(time) as unknown as IDeterministicRuntime<TDate>);
+  }
+
+  #createSequentialRuntime(
+    moves: { time: string | number | TDate; as?: MoveKind }[],
+    options: ITimeSequenceOptions,
+  ): IDeterministicRuntime<TDate> {
+    return this.adapter.supportsLocalTime
+      ? this.adapter.createSequentialRuntime(this.localTimezone, moves, options)
+      : (this.adapter.createSequentialRuntime(
+          moves,
+          options,
+        ) as unknown as IDeterministicRuntime<TDate>);
   }
 }
 
@@ -192,15 +207,9 @@ class DeterministicPluggedRuntimeBuilder<TDate>
     );
   }
 
-  asFixed(): IFixedRuntimeBuilder<TDate> {
+  asArranged(): IArrangedRuntimeBuilder<TDate> {
     return Object.freeze(
-      new FixedRuntimeBuilder(this.adapter, this.localTimezone, this.#addonBuilders),
-    );
-  }
-
-  asSequential(): ISequentialRuntimeBuilder<TDate> {
-    return Object.freeze(
-      new SequentialRuntimeBuilder(this.adapter, this.localTimezone, this.#addonBuilders),
+      new ArrangedRuntimeBuilder(this.adapter, this.localTimezone, this.#addonBuilders),
     );
   }
 }
@@ -230,7 +239,7 @@ class DeterministicRuntimeBuilder implements IDeterministicRuntimeBuilder {
  *
  * @example
  * ```ts
- * const timeProvider = createTimeProvider.for(dayjsAdapter).asFixed().withFixedTime("2024-01-01").create();
+ * const timeProvider = createTimeProvider.for(dayjsAdapter).asArranged().withFixedTime("2024-01-01").create();
  * ```
  */
 export const createDeterministicTimeProvider: IDeterministicRuntimeBuilder =

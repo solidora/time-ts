@@ -36,7 +36,7 @@ It is split into a default (system/real-time) entry point and a deterministic on
 - `@solidora/time-addon-cron` - for a **system** (real time) time provider
   created via `@solidora/time`. Schedules run on real native timers.
 - `@solidora/time-addon-cron/deterministic` - for a **deterministic**
-  time provider (fixed/manual/sequential) created via
+  time provider (arranged or manual) created via
   `@solidora/time/deterministic`. Schedules run against that runtime's own
   simulated clock.
 

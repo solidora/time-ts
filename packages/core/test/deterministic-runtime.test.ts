@@ -28,11 +28,8 @@ class FakeManualRuntime extends BaseManualRuntime<number> {
 }
 
 class FakeSequentialRuntime extends BaseSequentialRuntime<number> {
-  constructor(
-    moves: { time: number; as?: "flow" | "sleep" | "snap" }[],
-    timePausedFromDepth?: number,
-  ) {
-    super("Etc/UTC", moves, identityConverter, timePausedFromDepth);
+  constructor(moves: { time: number; as?: "flow" | "sleep" | "snap" }[], pausedFromDepth?: number) {
+    super("Etc/UTC", moves, identityConverter, { pausedFromDepth, whenExhausted: "repeatLast" });
   }
 }
 
@@ -1473,10 +1470,10 @@ describe("a clock read from a timer firing during a sleep", () => {
 
 describe("BaseSequentialRuntime time paused from depth", () => {
   // The read at 10 fires A (depth 1); A's read flows to 20 and fires B (depth 2).
-  const readsWith = (timePausedFromDepth?: number) => {
+  const readsWith = (pausedFromDepth?: number) => {
     const sut = new FakeSequentialRuntime(
       [{ time: 0 }, { time: 10 }, { time: 20 }, { time: 30 }],
-      timePausedFromDepth,
+      pausedFromDepth,
     );
     const reads: Record<string, number> = {};
     sut.clock.utcNow();
@@ -1491,7 +1488,7 @@ describe("BaseSequentialRuntime time paused from depth", () => {
     [undefined, { a: 30, b: 30, next: 30 }],
     [2, { a: 20, b: 15, next: 30 }],
     [1, { a: 5, b: 15, next: 20 }],
-  ])("with depth %s, reads see %j", (timePausedFromDepth, expected) => {
-    expect(readsWith(timePausedFromDepth)).toEqual(expected);
+  ])("with depth %s, reads see %j", (pausedFromDepth, expected) => {
+    expect(readsWith(pausedFromDepth)).toEqual(expected);
   });
 });

@@ -2,8 +2,8 @@
  * Tracks a pre-planned, in-order list of `advance()` deltas and hands them out one at a time.
  * Every adapter is driven by the same list (see Scenario.advanceDelaysMs) so their measured
  * workload is identical - only TimeProviderSequentialAdapter additionally needs the deltas
- * folded into absolute timestamps, since sequential mode can only be scripted up front via
- * the public `withSequentialTime()` builder.
+ * folded into absolute timestamps, since an arranged sequence can only be declared up front via
+ * the public `withTimeSequence()` builder.
  */
 export class AdvanceDelayQueue {
   readonly #delaysMs: readonly number[];

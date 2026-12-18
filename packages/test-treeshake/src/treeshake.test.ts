@@ -20,7 +20,7 @@ const ADAPTER_PACKAGES = [
  * Names that only exist on the deterministic runtime hierarchy
  * (BaseFixedRuntime/BaseManualRuntime/BaseSequentialRuntime all extend
  * BaseDeterministicRuntime). A production bundle that never calls
- * .asFixed()/.asManual()/.asSequential() should contain none of them.
+ * .asArranged()/.asManual() should contain none of them.
  */
 const DETERMINISTIC_MARKERS = [
   "BaseDeterministicRuntime",

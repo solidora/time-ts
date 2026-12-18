@@ -52,8 +52,8 @@ export function testCreatedValue<T>(getSut: () => T): void {
 /**
  * Tests the withTimezone/withHostTimezone/withDefaultTimezone composition on
  * whatever builder `getSut` returns - the system plugged builder, or a
- * fixed/manual/sequential builder returned by `.asFixed()`/`.asManual()`/
- * `.asSequential()` - each has its own independent timezone composition.
+ * arranged/manual builder returned by `.asArranged()`/`.asManual()` - each has its own
+ * independent timezone composition.
  */
 export function testBuilder<
   TSut extends { create(): { clock: { timezone: string; hostTimezone(): string } } },

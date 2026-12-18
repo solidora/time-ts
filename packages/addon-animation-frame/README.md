@@ -28,7 +28,7 @@ It is split into a default (system/real-time) entry point and a deterministic on
   created via `@solidora/time`. `scheduler.animation` passes through to the real
   `requestAnimationFrame`/`cancelAnimationFrame` or throws a clear error otherwise (e.g. plain Node.js, which has no native equivalent).
 - `@solidora/time-addon-animation-frame/deterministic` - for a **deterministic**
-  time provider (fixed/manual/sequential) created via
+  time provider (arranged or manual) created via
   `@solidora/time/deterministic`. `scheduler.animation` is simulated against that
   runtime's own clock.  
   Registered callbacks fires once this runtime's own
