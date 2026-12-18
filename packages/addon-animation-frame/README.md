@@ -85,7 +85,7 @@ Compose [`@solidora/time-addon-compat`](https://www.npmjs.com/package/@solidora/
 
 ## Compatibility
 
-[See requirements](https://solidora.github.io/typescript/#compatibility)
+[See compatibility](https://solidora.github.io/typescript/#compatibility)
 
 ## License
 

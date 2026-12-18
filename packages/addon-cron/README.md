@@ -116,7 +116,7 @@ does - catch inside your own callback if a failing run shouldn't end the job.
 
 ## Compatibility
 
-[See requirements](https://solidora.github.io/typescript/#compatibility)
+[See compatibility](https://solidora.github.io/typescript/#compatibility)
 
 ## License
 

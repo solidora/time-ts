@@ -138,7 +138,7 @@ Both are idempotent: calling either again after a schedule has already ended is 
 
 ## Compatibility
 
-[See requirements](https://solidora.github.io/typescript/#compatibility)
+[See compatibility](https://solidora.github.io/typescript/#compatibility)
 
 ## License
 

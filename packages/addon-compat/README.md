@@ -89,7 +89,7 @@ Composing `@solidora/time-addon-animation-frame` or `@solidora/time-addon-idle` 
 
 ## Compatibility
 
-[See requirements](https://solidora.github.io/typescript/#compatibility)
+[See compatibility](https://solidora.github.io/typescript/#compatibility)
 
 ## License
 

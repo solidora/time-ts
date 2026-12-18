@@ -236,7 +236,7 @@ _Note: **idle callbacks** and **animation-frame requests** are available as [add
 
 ## Compatibility
 
-[See requirements](https://solidora.github.io/typescript/#compatibility)
+[See compatibility](https://solidora.github.io/typescript/#compatibility)
 
 ## License
 

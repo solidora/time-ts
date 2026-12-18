@@ -61,4 +61,4 @@ See [CHANGELOG.md](https://github.com/solidora/time-ts/blob/main/packages/adapte
 
 ## Compatibility
 
-[See requirements](https://solidora.github.io/typescript/#compatibility)
+[See compatibility](https://solidora.github.io/typescript/#compatibility)
