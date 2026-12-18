@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: "[shared] Set up the TypeScript toolchain"
-        uses: solidora/_workflows/actions/setup-ts@4e9a28197c949f553915e27ee62386d0ee502882 # v0.3.2
+        uses: solidora/_workflows/actions/setup-ts@805f433c9d052d173fab1c95090998eee1949927 # v0.4.0
 
       - name: Build packages and website
         run: vp run build
