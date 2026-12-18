@@ -18,7 +18,6 @@
     "@solidora/time-addon-compat": "workspace:*",
     "@solidora/time-addon-cron": "workspace:*",
     "@solidora/time-addon-eta": "workspace:*",
-    "@solidora/time-addon-idle": "workspace:*",
-    "rimraf": "6.1.4"
+    "@solidora/time-addon-idle": "workspace:*"
   }
 }

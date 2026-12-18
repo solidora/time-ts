@@ -39,13 +39,3 @@ jobs:
       # What the post-release script writes.
       commit-paths: CHANGELOG.md BENCHMARK.md
     secrets: inherit
-
-  deploy-website:
-    needs: release
-    # Only main: a hotfix release of an older line must not replace the current docs.
-    if: github.ref_name == 'main' && needs.release.outputs.published == 'true'
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    uses: ./.github/workflows/deploy-website.yml

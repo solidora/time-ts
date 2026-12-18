@@ -73,8 +73,7 @@ scopes are the package folder names, e.g. `feat(adapter-luxon): ...`, `fix(core)
   hook already runs it on staged files.
   There is no separate `tsc` step (apart from the minimum TypeScript checks
   below): `vp check` type-checks with the
-  TypeScript checker bundled in Vite+, and the website's `check` script adds
-  `vue-tsc` for its Vue files.
+  TypeScript checker bundled in Vite+.
 - **Exported declarations need explicit types** (`isolatedDeclarations`),
   so the `.d.ts` files can be emitted without the type checker. `vp check`
   doesn't catch a missing annotation, the package build (`vp pack`) fails on it.

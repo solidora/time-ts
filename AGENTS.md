@@ -30,7 +30,7 @@ Then, from the repo root:
 vp install
 ```
 
-This is a Bun workspace monorepo (`packages/*`, `website`, `tools/*`).
+This is a Bun workspace monorepo (`packages/*`, `tools/*`).
 
 ## Commands
 
@@ -87,8 +87,10 @@ type-check or run, since workspace packages resolve through their built
 - No comment that restates what the code does - it has to read on its own. A
   short comment is right where the reason isn't in the code: why a choice was
   made, why the obvious alternative is wrong, or what a test pins down.
-- Extended docs live on the website. Update it, and every README, in the same
-  change as the code they describe: they must never diverge from it.
+- Extended docs live on the org website, in
+  [solidora/solidora.github.io](https://github.com/solidora/solidora.github.io)
+  under `website/typescript/time/`. Update every README in the same change as the code it
+  describes, and the website in a matching PR there: they must never diverge from the code.
 - Packages under `packages/*` are versioned and released **independently**
   (see [DEVELOPMENT.md](./DEVELOPMENT.md#releasing)) — don't assume `core` and the adapters
   share a version number.
