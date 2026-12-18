@@ -28,7 +28,7 @@ date library? See [Addons](/addons/) — e.g.
 
 - Node.js `>= 20.4.0`, the first release exposing `Symbol.dispose`, which
   `using` relies on, or any modern browser/bundler target.
-- Bun `>= 1.0.23`, the first release exposing `Symbol.dispose`.
+- Bun `>= 1.1.27`, the floor shared by all Solidora packages.
 - Deno `>= 1.43` when installing from [JSR](https://jsr.io/@solidora), the
   first release whose `deno check` handles the published types.
 - TypeScript is optional. To use the types: 5.2 or later, with

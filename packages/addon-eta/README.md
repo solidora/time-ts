@@ -2,9 +2,6 @@
 [![jsr](https://img.shields.io/jsr/v/@solidora/time-addon-eta?cacheSeconds=43200)](https://jsr.io/@solidora/time-addon-eta)
 [![jsr score](https://jsr.io/badges/@solidora/time-addon-eta/score)](https://jsr.io/@solidora/time-addon-eta/score)
 [![types](https://img.shields.io/npm/types/@solidora/time-addon-eta?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-eta?activeTab=code)
-[![Node.js >=20.4](https://img.shields.io/badge/node-%3E%3D20.4-blue?logo=node.js&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/addon-eta/package.json)
-[![Deno >=1.43](https://img.shields.io/badge/deno-%3E%3D1.43-blue?logo=deno&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/addon-eta/package.json)
-[![Bun >=1.0.23](https://img.shields.io/badge/bun-%3E%3D1.0.23-blue?logo=bun&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/addon-eta/package.json)
 [![module ESM + CJS](https://img.shields.io/badge/module-ESM%20%2B%20CJS-blue?logo=javascript&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/addon-eta/package.json)
 [![CodeQL](https://img.shields.io/badge/CodeQL-enabled-blue?logo=github&cacheSeconds=43200)](https://github.com/solidora/time-ts)
 [![check](https://github.com/solidora/time-ts/actions/workflows/push.yml/badge.svg)](https://github.com/solidora/time-ts/actions/workflows/push.yml)
@@ -139,11 +136,9 @@ one figure.
 
 Both are idempotent: calling either again after a schedule has already ended is a no-op.
 
-## Minimum requirements
+## Requirements
 
-- TypeScript: 5.2 or later, with `esnext.disposable` (or `esnext`) in `lib`, or `@types/node`
-- JavaScript: ES2022, as ESM or CommonJS
-- Node.js: `>=20.4.0`, Deno: `>=1.43`, or Bun: `>=1.0.23`
+See [supported runtimes and TypeScript versions](https://solidora.github.io/typescript/time/#requirements).
 
 ## License
 
