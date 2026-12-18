@@ -16,13 +16,6 @@
 
 # [@solidora/time ~ ETA Addon](https://github.com/solidora/time-ts)
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://solidora.github.io/time-ts/logo-with-line-dark.svg">
-    <img alt="@solidora/time" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
-  </picture>
-</p>
-
 ## Description
 
 This is the ETA (estimated time of arrival) addon for

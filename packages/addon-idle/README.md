@@ -16,13 +16,6 @@
 
 # [@solidora/time ~ Idle Addon](https://github.com/solidora/time-ts)
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://solidora.github.io/time-ts/logo-with-line-dark.svg">
-    <img alt="@solidora/time" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
-  </picture>
-</p>
-
 ## Description
 
 This is the [Idle](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestIdleCallback) addon for [`@solidora/time`](https://www.npmjs.com/package/@solidora/time).  

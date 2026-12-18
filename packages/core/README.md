@@ -19,13 +19,6 @@
 [![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
 [![license](https://img.shields.io/npm/l/@solidora/time?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://solidora.github.io/time-ts/logo-with-line-dark.svg">
-    <img alt="@solidora/time" src="https://solidora.github.io/time-ts/logo-with-line-light.svg" width="172">
-  </picture>
-</p>
-
 <div align="center">
    <small>Tree-shakable</small>&nbsp;&nbsp;&nbsp;<b>·</b>&nbsp;&nbsp;
    <small>Zero runtime dependencies</small>&nbsp;&nbsp;&nbsp;<b>·</b>&nbsp;&nbsp;
@@ -40,12 +33,12 @@
 
 ## Solid clock. Own time. Better tests.
 
-`@solidora/time` is a plain and [DI-friendly](https://solidora.github.io/time-ts/dependency-injection/) object that can be used to improve time-related code testability.
+`@solidora/time` is a plain and [DI-friendly](https://solidora.github.io/typescript/time/dependency-injection/) object that can be used to improve time-related code testability.
 
 Ready to use, fully deterministic in tests, date-library agnostic and [several times faster](https://github.com/solidora/time-ts/blob/main/BENCHMARK.md) than Jest or Sinon fake timers.
 Bring your own [date library](#available-adapters), and extend it with [addons](#available-addons)!
 
-[Compare it to Jest fake timers](https://solidora.github.io/time-ts/guide/vs-jest) or [compare it to Sinon fake timers](https://solidora.github.io/time-ts/guide/vs-sinon).
+[Compare it to Jest fake timers](https://solidora.github.io/typescript/time/guide/vs-jest) or [compare it to Sinon fake timers](https://solidora.github.io/typescript/time/guide/vs-sinon).
 
 _Note: Non-baseline or additional features are available as [addons](#available-addons)._
 
@@ -225,8 +218,8 @@ _Note: **idle callbacks** and **animation-frame requests** are available as [add
 
 ## Learn more
 
-- [Guide](https://solidora.github.io/time-ts/guide/) - Read the guide
-- [API](https://solidora.github.io/time-ts/api/) - Browse the library API
+- [Guide](https://solidora.github.io/typescript/time/guide/) - Read the guide
+- [API](https://solidora.github.io/typescript/time/api/) - Browse the library API
 - [ARCHITECTURE.md](https://github.com/solidora/time-ts/blob/main/ARCHITECTURE.md) - how the packages fit together, the adapter/addon model, why native `Date` and plain Moment.js are UTC-only.
 - [CONTRIBUTING.md](https://github.com/solidora/.github/blob/main/CONTRIBUTING.md) - reporting bugs/features, workflow, releases (shared by every solidora repository).
 - [DEVELOPMENT.md](https://github.com/solidora/time-ts/blob/main/DEVELOPMENT.md) - development setup and commands for this repository.

@@ -28,7 +28,7 @@
     "typescript",
     "tz"
   ],
-  "homepage": "https://solidora.github.io/time-ts/",
+  "homepage": "https://solidora.github.io/typescript/time/",
   "bugs": {
     "url": "https://github.com/solidora/time-ts/issues"
   },
