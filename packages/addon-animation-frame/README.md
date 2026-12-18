@@ -2,9 +2,6 @@
 [![jsr](https://img.shields.io/jsr/v/@solidora/time-addon-animation-frame?cacheSeconds=43200)](https://jsr.io/@solidora/time-addon-animation-frame)
 [![jsr score](https://jsr.io/badges/@solidora/time-addon-animation-frame/score)](https://jsr.io/@solidora/time-addon-animation-frame/score)
 [![types](https://img.shields.io/npm/types/@solidora/time-addon-animation-frame?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-animation-frame?activeTab=code)
-[![Node.js >=20.4](https://img.shields.io/badge/node-%3E%3D20.4-blue?logo=node.js&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/addon-animation-frame/package.json)
-[![Deno >=1.43](https://img.shields.io/badge/deno-%3E%3D1.43-blue?logo=deno&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/addon-animation-frame/package.json)
-[![Bun >=1.0.23](https://img.shields.io/badge/bun-%3E%3D1.0.23-blue?logo=bun&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/addon-animation-frame/package.json)
 [![module ESM + CJS](https://img.shields.io/badge/module-ESM%20%2B%20CJS-blue?logo=javascript&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/addon-animation-frame/package.json)
 [![CodeQL](https://img.shields.io/badge/CodeQL-enabled-blue?logo=github&cacheSeconds=43200)](https://github.com/solidora/time-ts)
 [![check](https://github.com/solidora/time-ts/actions/workflows/push.yml/badge.svg)](https://github.com/solidora/time-ts/actions/workflows/push.yml)
@@ -86,11 +83,9 @@ const manual = createDeterministicTimeProvider
 
 Compose [`@solidora/time-addon-compat`](https://www.npmjs.com/package/@solidora/time-addon-compat) **before** this addon and its `.compat` facade also gets `requestAnimationFrame`/`cancelAnimationFrame`, delegating to `scheduleFrame` and to the handle's `dispose()`. They are declared as an optional `compat?` on `WithAnimationFrameApi`, since they are only there when both addons are composed.
 
-## Minimum requirements
+## Compatibility
 
-- TypeScript: 5.2 or later, with `esnext.disposable` (or `esnext`) in `lib`, or `@types/node`
-- JavaScript: ES2022, as ESM or CommonJS
-- Node.js: `>=20.4.0`, Deno: `>=1.43`, or Bun: `>=1.0.23`
+[See compatibility](https://solidora.github.io/typescript/#compatibility)
 
 ## License
 
