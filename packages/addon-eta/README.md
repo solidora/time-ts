@@ -136,7 +136,7 @@ one figure.
 
 Both are idempotent: calling either again after a schedule has already ended is a no-op.
 
-## Requirements
+## Compatibility
 
 [See requirements](https://solidora.github.io/typescript/#compatibility)
 

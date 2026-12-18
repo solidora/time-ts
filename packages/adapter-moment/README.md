@@ -62,6 +62,6 @@ If you need true local time or first-class time zone support, consider extending
 
 See [CHANGELOG.md](https://github.com/solidora/time-ts/blob/main/packages/adapter-moment/CHANGELOG.md)
 
-## Requirements
+## Compatibility
 
 [See requirements](https://solidora.github.io/typescript/#compatibility)

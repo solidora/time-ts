@@ -234,7 +234,7 @@ _Note: **idle callbacks** and **animation-frame requests** are available as [add
 - Per-package README (`packages/<name>/README.md`) for adapter-specific notes.
 - [CHANGELOG.md](https://github.com/solidora/time-ts/blob/main/CHANGELOG.md) - changes log from the core library and all adapters.
 
-## Requirements
+## Compatibility
 
 [See requirements](https://solidora.github.io/typescript/#compatibility)
 

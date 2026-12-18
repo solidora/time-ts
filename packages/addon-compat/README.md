@@ -87,7 +87,7 @@ manual.compat.clearTimeout(handle);
 
 Composing `@solidora/time-addon-animation-frame` or `@solidora/time-addon-idle` **after** this addon adds their native-shaped aliases to the same `.compat` facade: `requestAnimationFrame`/`cancelAnimationFrame` and `requestIdleCallback`/`cancelIdleCallback`. Each `cancel*` takes the handle its `request*` returned. Compose this addon first - the facade has to exist by the time they are applied, and composed the other way round the aliases are simply absent.
 
-## Requirements
+## Compatibility
 
 [See requirements](https://solidora.github.io/typescript/#compatibility)
 

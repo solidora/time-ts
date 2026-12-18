@@ -64,6 +64,6 @@ If you need to keep using the native `Date` object, you can extend it by adding 
 
 See [CHANGELOG.md](https://github.com/solidora/time-ts/blob/main/packages/adapter-native/CHANGELOG.md)
 
-## Requirements
+## Compatibility
 
 [See requirements](https://solidora.github.io/typescript/#compatibility)

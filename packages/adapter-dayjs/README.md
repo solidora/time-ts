@@ -53,6 +53,6 @@ manual.clock.utcNow(); // 2026-01-01T01:00:00.000Z
 
 See [CHANGELOG.md](https://github.com/solidora/time-ts/blob/main/packages/adapter-dayjs/CHANGELOG.md)
 
-## Requirements
+## Compatibility
 
 [See requirements](https://solidora.github.io/typescript/#compatibility)

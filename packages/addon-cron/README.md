@@ -114,7 +114,7 @@ rule (see `ITimers`): the exception propagates in a Node-like environment, and i
 browser-like one. Either way that schedule stops, exactly as a `recurring` timer callback that throws
 does - catch inside your own callback if a failing run shouldn't end the job.
 
-## Requirements
+## Compatibility
 
 [See requirements](https://solidora.github.io/typescript/#compatibility)
 

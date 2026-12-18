@@ -59,6 +59,6 @@ declare global {
 
 See [CHANGELOG.md](https://github.com/solidora/time-ts/blob/main/packages/adapter-temporal/CHANGELOG.md)
 
-## Requirements
+## Compatibility
 
 [See requirements](https://solidora.github.io/typescript/#compatibility)
