@@ -98,8 +98,14 @@ export function runScenario<TDate>(
     using provider = system.create() as AnyProvider<TDate>;
     step("system provider", () => exercise(provider, underlying));
   }
-  for (const kind of ["asFixed", "asManual", "asSequential"] as const) {
-    using provider = deterministic[kind]().create() as AnyDeterministic<TDate>;
+  const deterministicKinds = {
+    "arranged fixed": () => deterministic.asArranged().create(),
+    manual: () => deterministic.asManual().create(),
+    "arranged sequence": () =>
+      deterministic.asArranged().withTimeSequence([0], { whenExhausted: "repeatLast" }).create(),
+  };
+  for (const [kind, create] of Object.entries(deterministicKinds)) {
+    using provider = create() as AnyDeterministic<TDate>;
     step(`${kind} provider`, () => {
       exercise(provider, underlying);
       provider.scheduler.microtasks.drain();

@@ -3,12 +3,12 @@ import { adapter } from "../../../../adapter-dayjs/dist/deterministic.mjs";
 
 const builder = createTimeProvider.for(adapter);
 
-const fixed = builder.asFixed().create();
+const fixed = builder.asArranged().create();
 console.log(fixed.clock.utcNow());
 
 const manual = builder.asManual().create();
 console.log(manual.clock.utcNow());
 manual.clock.moveBy({ seconds: 1 });
 
-const sequential = builder.asSequential().create();
+const sequential = builder.asArranged().withTimeSequence([0]).create();
 console.log(sequential.clock.utcNow());

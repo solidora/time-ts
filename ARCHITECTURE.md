@@ -69,7 +69,7 @@ Adapter
   -> RuntimeBuilder.for(adapter)   (core/src/builders/system-builder.ts,
                                     core/src/builders/deterministic-builder.ts)
   -> a PluggedRuntimeBuilder
-  -> .create() / .asFixed() / .asManual() / .asSequential()
+  -> .create() / .asArranged() / .asManual()
   -> a Runtime (adapter's system.ts/deterministic-runtimes.ts, extending a
      core Base* class from system-runtime.ts/deterministic-runtime.ts)
   -> ITimeProvider { clock, converter, scheduler, timings }  (core/src/runtimes/runtime-base.ts)
@@ -231,7 +231,7 @@ Every package is tested to be tree-shakable by `packages/test-treeshake` which c
 - A system-only consumer's bundle (`fixtures/system-only/<adapter>.ts`,
   built against `index.ts`) contains none of deterministic code markers.
 - A deterministic consumer's bundle (`fixtures/deterministic/<adapter>.ts`, built against `deterministic.ts`,
-  using `.asFixed()`/`.asManual()`/`.asSequential()`) contains every one of
+  using `.asArranged()`/`.asManual()`) contains every one of
   those same markers.
 
 Those checks also ensure the core package itself is correctly tree-shaked.

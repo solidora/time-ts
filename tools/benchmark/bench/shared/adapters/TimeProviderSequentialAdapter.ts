@@ -1,6 +1,7 @@
 import type { ITimerAdapter } from "./ITimerAdapter.ts";
 import type { IDurationSpec } from "@solidora/time/deterministic";
 import * as headKit from "./kit.ts";
+import { createArranged } from "./arranged.ts";
 import { BASELINE_SUFFIX, type TimeProviderKit } from "../baseline.ts";
 import { AdvanceDelayQueue } from "./AdvanceDelayQueue.ts";
 
@@ -30,7 +31,7 @@ export class TimeProviderSequentialAdapter implements ITimerAdapter {
       /*
         The idle addon's placeholder `drain()` only fires anything on a manual runtime (it needs
         an on-demand `advance()`, which sequential doesn't have - its future instants are fixed up
-        front via withSequentialTime()). So drainIdleCallbacks() below is a documented no-op here
+        front via withTimeSequence()). So drainIdleCallbacks() below is a documented no-op here
         for now - see DeterministicIdleScheduler.drain.
       */
       idle: {
@@ -44,7 +45,7 @@ export class TimeProviderSequentialAdapter implements ITimerAdapter {
   };
 
   /**
-   * Sequential mode can only be scripted through the public `withSequentialTime()` builder,
+   * An arranged sequence can only be declared through the public `withTimeSequence()` builder,
    * before `create()` - there's no supported way to queue a timestamp on an already-created
    * runtime. So every `advance()` this adapter will ever be driven with must be known up
    * front: `delaysMs` (the same deltas every other adapter gets) is folded here into absolute,
@@ -61,30 +62,20 @@ export class TimeProviderSequentialAdapter implements ITimerAdapter {
   setup(): void {
     this.#delays.reset();
     const { createTimeProvider, adapter, idleAddon, animationFrameAddon, cronAddon } = this.#kit;
-    const builder = createTimeProvider
-      .for(adapter)
-      .use(idleAddon)
-      .use(animationFrameAddon)
-      .use(cronAddon)
-      .asSequential()
-      .withSequentialTime(0);
-    for (const timestamp of this.#plannedTimestamps) {
-      builder.withSequentialTime(timestamp);
-    }
-    this.#runtime = builder.create();
+    this.#runtime = createArranged(
+      createTimeProvider.for(adapter).use(idleAddon).use(animationFrameAddon).use(cronAddon),
+      [0, ...this.#plannedTimestamps],
+    );
   }
   teardown(): void {
     this.#runtime.dispose();
   }
   createAndDispose(): void {
     const { createTimeProvider, adapter, idleAddon, animationFrameAddon } = this.#kit;
-    createTimeProvider
-      .for(adapter)
-      .use(idleAddon)
-      .use(animationFrameAddon)
-      .asSequential()
-      .create()
-      .dispose();
+    createArranged(
+      createTimeProvider.for(adapter).use(idleAddon).use(animationFrameAddon),
+      [0],
+    ).dispose();
   }
 
   now(): unknown {

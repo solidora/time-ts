@@ -4,6 +4,7 @@ import {
   BaseSequentialRuntime,
   BaseUtcOnlyDeterministicAdapter,
 } from "@solidora/time/deterministic";
+import type { ITimeSequenceOptions } from "@solidora/time/deterministic";
 import type { EpochMilliseconds, IMoveOptions, TimezoneDefinition } from "@solidora/time";
 import { RuntimeHelper } from "./runtime-helper.ts";
 import type moment from "moment";
@@ -24,9 +25,9 @@ class SequentialRuntime extends BaseSequentialRuntime<moment.Moment> {
       time: string | EpochMilliseconds | number | moment.Moment;
       as?: IMoveOptions["as"];
     }[],
-    timePausedFromDepth?: number,
+    options?: ITimeSequenceOptions,
   ) {
-    super(localTimezone, sequentialMoves, RuntimeHelper, timePausedFromDepth);
+    super(localTimezone, sequentialMoves, RuntimeHelper, options);
   }
 }
 

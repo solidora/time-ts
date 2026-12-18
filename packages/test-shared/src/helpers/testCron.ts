@@ -106,7 +106,7 @@ export function testAddonCronFixed<TDate>(
   const createSUT = function () {
     return getBuilder()
       .use(deterministicCronAddon)
-      .asFixed()
+      .asArranged()
       .withFixedTime("2026-01-01T00:00:00.000Z")
       .create();
   };
@@ -129,7 +129,7 @@ export function testAddonCronFixed<TDate>(
 }
 
 /*
- * A sequential clock only advances by being read via utcNow()/localNow() - one preset timestamp
+ * An arranged time sequence only advances by being read via utcNow()/localNow() - one preset timestamp
  * consumed per read - so occurrences are driven by reading the clock instead of calling advance().
  * timestampNow() (what CronScheduler itself uses) never consumes a step, so the starting instant
  * given to schedule() is whatever the sequence's first entry is; every sequence here starts with
@@ -143,9 +143,11 @@ export function testAddonCronSequential<TDate>(
     test("fires every occurrence a single read crosses, not just the first", () => {
       using sut = getBuilder()
         .use(deterministicCronAddon)
-        .asSequential()
-        .withSequentialTime("2026-01-01T00:00:00.000Z") // a Thursday - the starting instant
-        .withSequentialTime("2026-01-06T00:00:00.000Z") // 5 days later
+        .asArranged()
+        .withTimeSequence([
+          "2026-01-01T00:00:00.000Z", // a Thursday - the starting instant
+          "2026-01-06T00:00:00.000Z", // 5 days later
+        ])
         .create();
 
       let fires = 0;
@@ -164,10 +166,12 @@ export function testAddonCronSequential<TDate>(
     test("keeps firing correctly across further reads, not just the first batch", () => {
       using sut = getBuilder()
         .use(deterministicCronAddon)
-        .asSequential()
-        .withSequentialTime("2026-01-01T00:00:00.000Z") // the starting instant
-        .withSequentialTime("2026-01-04T00:00:00.000Z") // 3 days later
-        .withSequentialTime("2026-01-06T00:00:00.000Z") // 2 more days
+        .asArranged()
+        .withTimeSequence([
+          "2026-01-01T00:00:00.000Z", // the starting instant
+          "2026-01-04T00:00:00.000Z", // 3 days later
+          "2026-01-06T00:00:00.000Z", // 2 more days
+        ])
         .create();
 
       let fires = 0;
@@ -188,9 +192,11 @@ export function testAddonCronSequential<TDate>(
     test("disposing scheduled handle stops further occurrences mid-batch", () => {
       using sut = getBuilder()
         .use(deterministicCronAddon)
-        .asSequential()
-        .withSequentialTime("2026-01-01T00:00:00.000Z") // the starting instant
-        .withSequentialTime("2026-01-01T10:00:00.000Z") // 10 hours later
+        .asArranged()
+        .withTimeSequence([
+          "2026-01-01T00:00:00.000Z", // the starting instant
+          "2026-01-01T10:00:00.000Z", // 10 hours later
+        ])
         .create();
 
       let fires = 0;

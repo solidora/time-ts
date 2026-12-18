@@ -9,6 +9,7 @@ import type {
   IMoveOptions,
 } from "../../types/types.ts";
 import { BaseSequentialRuntime } from "./BaseSequentialRuntime.ts";
+import { REPEAT_LAST } from "./sequence-readers.ts";
 
 /** Base class for deterministic manual runtimes. */
 
@@ -29,7 +30,7 @@ export abstract class BaseManualRuntime<TDate>
     moveUntilTimersLimit: number,
     converter: ITimeConverter<TDate>,
   ) {
-    super(localTimezone, [{ time: fixedTime }], converter);
+    super(localTimezone, [{ time: fixedTime }], converter, REPEAT_LAST);
     this.#moveUntilTimersLimit = moveUntilTimersLimit;
   }
 

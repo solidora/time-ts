@@ -259,7 +259,7 @@ describe("DeterministicRuntimeBuilder", () => {
   describe("for", () => {
     test("uses the given timezone by default, not the host's", () => {
       const { adapter, getLastTimezone } = fakeTimezoneCapturingDeterministicAdapter();
-      createDeterministicTimeProvider.for(adapter).asFixed().create();
+      createDeterministicTimeProvider.for(adapter).asArranged().create();
       expect(getLastTimezone()).toBe("Etc/UTC");
     });
   });
@@ -273,12 +273,43 @@ describe("DeterministicPluggedRuntimeBuilder", () => {
     });
   });
 
-  describe("asSequential().create()", () => {
-    test("defaults to a single epoch-0 entry when withSequentialTime was never called", () => {
+  describe("asArranged().withTimeSequence()", () => {
+    test("keeps the times as they were declared", () => {
       const { adapter, getLastSequentialTimes } =
         fakeSequentialTimesCapturingDeterministicAdapter();
-      createDeterministicTimeProvider.for(adapter).asSequential().create();
-      expect(getLastSequentialTimes()).toEqual([{ time: 0 }]);
+      const times: (number | { time: number; as: "sleep" })[] = [0, { time: 10, as: "sleep" }];
+      const builder = createDeterministicTimeProvider.for(adapter).asArranged();
+      builder.withTimeSequence(times, { whenExhausted: "cycle" });
+      times.push(20);
+      builder.create();
+      expect(getLastSequentialTimes()).toEqual([{ time: 0 }, { time: 10, as: "sleep" }]);
+    });
+
+    test("treats a class instance as a time, not as a step", () => {
+      const { adapter, getLastSequentialTimes } =
+        fakeSequentialTimesCapturingDeterministicAdapter();
+      const date = new Date(0);
+      createDeterministicTimeProvider.for(adapter).asArranged().withTimeSequence([date]).create();
+      expect(getLastSequentialTimes()).toEqual([{ time: date }]);
+    });
+
+    test("the last of withFixedTime() and withTimeSequence() wins", () => {
+      const { adapter, getLastSequentialTimes } =
+        fakeSequentialTimesCapturingDeterministicAdapter();
+      createDeterministicTimeProvider
+        .for(adapter)
+        .asArranged()
+        .withTimeSequence([5])
+        .withFixedTime(0)
+        .create();
+      expect(getLastSequentialTimes()).toBe(undefined);
+      createDeterministicTimeProvider
+        .for(adapter)
+        .asArranged()
+        .withFixedTime(0)
+        .withTimeSequence([5])
+        .create();
+      expect(getLastSequentialTimes()).toEqual([{ time: 5 }]);
     });
   });
 
@@ -330,16 +361,17 @@ describe("DeterministicPluggedRuntimeBuilder", () => {
 
   describe.each([
     [
-      "asFixed",
-      (builder: IDeterministicPluggedRuntimeBuilder<unknown>) => builder.asFixed().create(),
+      "asArranged",
+      (builder: IDeterministicPluggedRuntimeBuilder<unknown>) => builder.asArranged().create(),
     ],
     [
       "asManual",
       (builder: IDeterministicPluggedRuntimeBuilder<unknown>) => builder.asManual().create(),
     ],
     [
-      "asSequential",
-      (builder: IDeterministicPluggedRuntimeBuilder<unknown>) => builder.asSequential().create(),
+      "asArranged().withTimeSequence",
+      (builder: IDeterministicPluggedRuntimeBuilder<unknown>) =>
+        builder.asArranged().withTimeSequence([0]).create(),
     ],
   ] as const)("%s().create()", (_name, create) => {
     test("builds and applies every used addon to the created runtime", () => {

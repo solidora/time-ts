@@ -1,12 +1,18 @@
 import type {
   EpochMilliseconds,
   IMoveOptions,
+  ITimeSequenceOptions,
   TimezoneDefinition,
   ITimeConverter,
   MoveKind,
   MonotonicKind,
 } from "../../types/types.ts";
 import { BaseDeterministicRuntime } from "./BaseDeterministicRuntime.ts";
+import {
+  createSequenceReader,
+  type ISequenceReader,
+  type ISequenceStep,
+} from "./sequence-readers.ts";
 
 const DEFAULT_MONOTONIC: Record<MoveKind, MonotonicKind> = {
   flow: "running",
@@ -17,17 +23,17 @@ const DEFAULT_MONOTONIC: Record<MoveKind, MonotonicKind> = {
 /** Base class for deterministic sequential runtimes. */
 
 export abstract class BaseSequentialRuntime<TDate> extends BaseDeterministicRuntime<TDate> {
-  /** Epoch timestamps consumed one per clock read; the last repeats. */
-  protected _sequentialMoves: { time: number; as: IMoveOptions["as"] }[];
-  #sequentialIndex = 0;
+  /** The clock time: the last time read, or where a move or a due callback left it. */
+  #now: number;
+  #reader: ISequenceReader;
   #hasBeenRead = false;
-  #timePausedFromDepth: number;
+  #pausedFromDepth: number;
 
   /**
    * @param localTimezone The runtime timezone.
    * @param sequentialMoves Timestamps consumed one per clock read.
    * @param converter The runtime time converter.
-   * @param timePausedFromDepth Callback nesting from which a clock read stops consuming a timestamp.
+   * @param options When time pauses and what happens once every timestamp was read.
    */
   constructor(
     localTimezone: TimezoneDefinition,
@@ -36,30 +42,35 @@ export abstract class BaseSequentialRuntime<TDate> extends BaseDeterministicRunt
       as?: IMoveOptions["as"];
     }[],
     converter: ITimeConverter<TDate>,
-    timePausedFromDepth: number = Infinity,
+    { pausedFromDepth = Infinity, whenExhausted = "throw" }: ITimeSequenceOptions = {},
   ) {
     super(localTimezone, converter);
-    this.#timePausedFromDepth = timePausedFromDepth;
-    this._sequentialMoves = this.initializeSequentialMoves(sequentialMoves);
+    this.#pausedFromDepth = pausedFromDepth;
+    const steps = this.initializeSteps(sequentialMoves, whenExhausted === "cycle");
+    this.#reader = createSequenceReader(steps, whenExhausted);
+    this.#now = steps.length > 0 ? steps[0].time : 0;
     this.startMonotonicClock();
   }
 
-  private initializeSequentialMoves(
+  private initializeSteps(
     sequentialMoves: {
       time: string | EpochMilliseconds | number | TDate;
       as?: IMoveOptions["as"];
     }[],
-  ): { time: number; as: IMoveOptions["as"] }[] {
-    const moves: { time: number; as: IMoveOptions["as"] }[] = sequentialMoves.map((move) => ({
+    cycles: boolean,
+  ): ISequenceStep[] {
+    const steps: { time: number; as: IMoveOptions["as"] }[] = sequentialMoves.map((move) => ({
       time: this.convertToEpochTimestampImpl(move.time) as number,
       as: move.as,
     }));
 
-    for (let i = 1; i < moves.length; i++) {
-      this.validateSequentialMove(moves[i], moves[i - 1]);
+    for (let i = 1; i < steps.length; i++) {
+      this.validateSequentialMove(steps[i], steps[i - 1]);
     }
+    // Starting over moves from the last time back to the first one.
+    if (cycles && steps.length > 0) this.validateSequentialMove(steps[0], steps[steps.length - 1]);
 
-    return moves;
+    return steps as ISequenceStep[];
   }
 
   private validateSequentialMove(
@@ -79,51 +90,42 @@ export abstract class BaseSequentialRuntime<TDate> extends BaseDeterministicRunt
   }
 
   localNowImpl(): TDate {
-    const nowSpec = this.consumeNextSequentialMove();
+    this.consumeNextSequentialMove();
     this.mayRunDueCallbacks();
     // Already a validated epoch-milliseconds value (see timestampNowImpl below) - no need to
     // round-trip it back through toInstant()'s spec-object validation.
-    return this.convertToLocalDateImpl(this.localTimezone, nowSpec.time as EpochMilliseconds);
+    return this.convertToLocalDateImpl(this.localTimezone, this.#now as EpochMilliseconds);
   }
 
   utcNowImpl(): TDate {
-    const nowSpec = this.consumeNextSequentialMove();
+    this.consumeNextSequentialMove();
     this.mayRunDueCallbacks();
-    return this.convertToUtcDateImpl(nowSpec.time as EpochMilliseconds);
+    return this.convertToUtcDateImpl(this.#now as EpochMilliseconds);
   }
 
   /** Returns the current sequence value without consuming it or running callbacks. */
   timestampNowImpl(): EpochMilliseconds {
-    // _sequentialTimestamps entries are already validated epoch-milliseconds values (populated via
+    // #now only ever holds validated epoch-milliseconds values (populated via
     // convertToEpochTimestampImpl, which itself validates) - no need to re-validate them here by
     // round-tripping through toInstant()'s spec-object form.
-    return (
-      this._sequentialMoves.length > 0 ? this._sequentialMoves[this.#sequentialIndex].time : 0
-    ) as EpochMilliseconds;
+    return this.#now as EpochMilliseconds;
   }
 
-  private consumeNextSequentialMove(): { time: number; as?: IMoveOptions["as"] } {
-    const moves = this._sequentialMoves;
-    const index = this.#sequentialIndex;
-
-    if (
-      this.#hasBeenRead &&
-      index < moves.length - 1 &&
-      this.callbackDepth < this.#timePausedFromDepth
-    ) {
-      const next = moves[index + 1];
-      const target = next.time as EpochMilliseconds;
-
-      next.time = moves[index].time;
-      this.#sequentialIndex++;
-
-      const as = next.as as MoveKind;
-      this.moveClockWithOptions(target, as, DEFAULT_MONOTONIC[as]);
+  private consumeNextSequentialMove(): void {
+    if (!this.#hasBeenRead) {
+      this.#reader.readFirst();
+      this.#hasBeenRead = true;
+    } else if (this.callbackDepth < this.#pausedFromDepth) {
+      const step = this.#reader.readNext();
+      if (step !== undefined)
+        this.moveClockWithOptions(
+          step.time as EpochMilliseconds,
+          step.as,
+          DEFAULT_MONOTONIC[step.as],
+        );
     }
-
-    this.#hasBeenRead = true;
-    return moves[this.#sequentialIndex] ?? { time: 0 };
   }
+
   /**
    * Moves the clock to `targetTimestamp`.
    * @throws If the options are invalid or conflict, or a flow or sleep goes backward.
@@ -173,7 +175,7 @@ export abstract class BaseSequentialRuntime<TDate> extends BaseDeterministicRunt
 
     if (monotonic === "paused") this.snapWallClockTime(delta);
 
-    this._sequentialMoves[this.#sequentialIndex].time = targetTimestamp;
+    this.#now = targetTimestamp;
     this.mayRunDueCallbacks(true);
   }
 
@@ -191,11 +193,10 @@ export abstract class BaseSequentialRuntime<TDate> extends BaseDeterministicRunt
   /** Moves the clock to `targetTimestamp`, firing each due callback at its due time. */
   protected flowTo(targetTimestamp: EpochMilliseconds): void {
     // Each due callback must see its own due time, or a self-rescheduling chain fires once per move.
-    let lastSet = this._sequentialMoves[this.#sequentialIndex].time;
+    let lastSet = this.#now;
     this.drainDueAdvancing(targetTimestamp, (runAt) => {
-      this._sequentialMoves[this.#sequentialIndex].time = lastSet = runAt;
+      this.#now = lastSet = runAt;
     });
-    if (this._sequentialMoves[this.#sequentialIndex].time === lastSet)
-      this._sequentialMoves[this.#sequentialIndex].time = targetTimestamp;
+    if (this.#now === lastSet) this.#now = targetTimestamp;
   }
 }

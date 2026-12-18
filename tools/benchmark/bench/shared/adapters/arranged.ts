@@ -1,0 +1,42 @@
+interface IArrangedBuilder<TProvider> {
+  asArranged(): {
+    create(): TProvider;
+    withTimeSequence(
+      times: readonly number[],
+      options: { whenExhausted: "repeatLast" },
+    ): { create(): TProvider };
+  };
+}
+
+interface ILegacySequentialBuilder<TProvider> {
+  withSequentialTime(time: number): ILegacySequentialBuilder<TProvider>;
+  create(): TProvider;
+}
+
+interface ILegacyBuilder<TProvider> {
+  asFixed(): { create(): TProvider };
+  asSequential(): ILegacySequentialBuilder<TProvider>;
+}
+
+/**
+ * Creates an arranged provider: fixed at the epoch without `times`, else a sequence of `times`
+ * that keeps its last one. The gate's baseline build can predate `asArranged()`, so this falls
+ * back to the `asFixed()`/`asSequential()` it replaced; drop the fallback once the newest
+ * BENCHMARK.md entry has `asArranged()`.
+ */
+export function createArranged<TProvider>(
+  builder: IArrangedBuilder<TProvider>,
+  times?: readonly number[],
+): TProvider {
+  if (!("asArranged" in builder)) {
+    const legacy = builder as unknown as ILegacyBuilder<TProvider>;
+    if (!times) return legacy.asFixed().create();
+    let sequential = legacy.asSequential();
+    for (const time of times) sequential = sequential.withSequentialTime(time);
+    return sequential.create();
+  }
+  const arranged = builder.asArranged();
+  return times
+    ? arranged.withTimeSequence(times, { whenExhausted: "repeatLast" }).create()
+    : arranged.create();
+}

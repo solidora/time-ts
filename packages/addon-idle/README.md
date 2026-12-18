@@ -30,7 +30,7 @@ It is split into a default (system/real-time) entry point and a deterministic on
   Safari) - `cancelIdleCallback` itself stays an internal detail; cancel by calling `dispose()` on
   the handle `.scheduler.idle.request` returns.
 - `@solidora/time-addon-idle/deterministic` - for a **deterministic**
-  time provider (fixed/manual/sequential) created via
+  time provider (arranged or manual) created via
   `@solidora/time/deterministic`. Requests made through `.scheduler.idle.request` stay
   pending until a test declares the runtime idle via `.scheduler.idle.drain()`.
 

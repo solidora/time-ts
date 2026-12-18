@@ -54,11 +54,11 @@ export function testAll<TDate>(
       testTimeProvider(() => getBuilderFor(systemAdapter).create());
     });
 
-    describe("fixed", () => {
+    describe("arranged, fixed", () => {
       testTimeProvider(
         () =>
           getDeterministicBuilderFor(deterministicAdapter)
-            .asFixed()
+            .asArranged()
             .withFixedTime("2026-01-01T00:00:00.000Z")
             .create(),
         () => parseTimeToUtc("2026-01-01T00:00:00.000Z"),
@@ -76,12 +76,12 @@ export function testAll<TDate>(
       );
     });
 
-    describe("sequential", () => {
+    describe("arranged, sequence", () => {
       testTimeProvider(
         () =>
           getDeterministicBuilderFor(deterministicAdapter)
-            .asSequential()
-            .withSequentialTime("2026-01-01T00:00:00.000Z")
+            .asArranged()
+            .withTimeSequence(["2026-01-01T00:00:00.000Z"], { whenExhausted: "repeatLast" })
             .create(),
         () => parseTimeToUtc("2026-01-01T00:00:00.000Z"),
       );

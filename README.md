@@ -12,7 +12,7 @@
 </p>
 
 Injectable time for TypeScript and JavaScript: read the clock, convert dates and schedule timers through an `ITimeProvider`.  
-Swap in manual, sequential or fixed clocks when you need deterministic time, and bring your own date library through an adapter.
+Swap in arranged or manual clocks when you need deterministic time, and bring your own date library through an adapter.
 
 **`@solidora/time` is still in a PRE-MAJOR version and subject to BREAKING CHANGES!**
 
