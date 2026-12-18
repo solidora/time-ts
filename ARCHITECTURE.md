@@ -350,7 +350,7 @@ publishable package declares `dependencies` or `optionalDependencies`, and it ru
 again before publishing.
 
 The known advisories in the tree are in build and test tooling (`vite` and `esbuild` through
-`vite-plus` and `vitepress`, the website's test tooling), which no published package pulls in.
+`vite-plus`), which no published package pulls in.
 The shared dependency audit therefore fails a push only on an advisory it introduces, and
 reports the existing ones in the Push run summary.
 

@@ -13,5 +13,5 @@
       "@solidora/time-*": ["./packages/*/src"]
     }
   },
-  "include": ["*.ts", "scripts/**/*.ts", "tools/**/*.ts", "website/scripts/**/*.ts"]
+  "include": ["*.ts", "scripts/**/*.ts", "tools/**/*.ts"]
 }
