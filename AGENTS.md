@@ -75,10 +75,6 @@ type-check or run, since workspace packages resolve through their built
   entry, both release configs and the manifest, the standard scripts, the
   README badges - which [DEVELOPMENT.md](./DEVELOPMENT.md#adding-a-package)
   lists in full.
-- `@solidora/time` has zero runtime dependencies. Each adapter depends
-  only on `core` and the one date library it adapts, declared as a
-  `peerDependency` (never bundled as a `dependency`); each addon depends only
-  on `core` — don't add a new runtime dependency without a strong reason.
 - Every public API needs JSDoc, to keep JSR's documentation score at 100%.
   Keep it as short as possible, with the tags (`@param`, `@returns`,
   `@throws`, ...) kept and just as short.
