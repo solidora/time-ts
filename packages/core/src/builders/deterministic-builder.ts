@@ -1,3 +1,4 @@
+import { declareSequence } from "@solidora/core";
 import type {
   IDeterministicAdapter,
   IDeterministicRuntime,
@@ -8,7 +9,6 @@ import type {
   ITimeSequenceStep,
   IUtcOnlyDeterministicAdapter,
   MoveKind,
-  SequenceEnd,
   TimeSequenceItem,
   TimezoneDefinition,
 } from "../types/types.ts";
@@ -85,24 +85,11 @@ class ManualRuntimeBuilder<TDate>
   }
 }
 
-const SEQUENCE_ENDS: readonly SequenceEnd[] = ["throw", "cycle", "repeatLast"];
-
 function isSequenceStep<TDate>(item: TimeSequenceItem<TDate>): item is ITimeSequenceStep<TDate> {
   // A plain object is a step; a date-library value (a class instance) is a time.
   return (
     typeof item === "object" && item !== null && Object.getPrototypeOf(item) === Object.prototype
   );
-}
-
-function validateWhenExhausted(length: number, whenExhausted: SequenceEnd = "throw"): void {
-  if (!SEQUENCE_ENDS.includes(whenExhausted)) {
-    throw new TypeError(
-      `The time sequence option whenExhausted must be "throw", "cycle" or "repeatLast", not ${String(whenExhausted)}`,
-    );
-  }
-  if (length === 0 && whenExhausted !== "throw") {
-    throw new RangeError(`An empty time sequence can't use whenExhausted "${whenExhausted}"`);
-  }
 }
 
 function validatePausedFromDepth(depth: number = Infinity): void {
@@ -141,13 +128,13 @@ class ArrangedRuntimeBuilder<TDate>
     times: readonly TimeSequenceItem<TDate>[],
     options?: ITimeSequenceOptions,
   ): IArrangedRuntimeBuilder<TDate> {
-    validateWhenExhausted(times.length, options?.whenExhausted);
+    const { values, whenExhausted } = declareSequence("time", times, options);
     validatePausedFromDepth(options?.pausedFromDepth);
     this.#sequence = {
-      moves: times.map((item) =>
+      moves: values.map((item) =>
         isSequenceStep(item) ? { time: item.time, as: item.as } : { time: item },
       ),
-      options: { whenExhausted: options?.whenExhausted, pausedFromDepth: options?.pausedFromDepth },
+      options: { whenExhausted, pausedFromDepth: options?.pausedFromDepth },
     };
     return this;
   }

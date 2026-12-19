@@ -2,6 +2,7 @@
  * Type-only contracts.
  */
 
+import type { ISequenceOptions } from "@solidora/core";
 import type { IAddon } from "../builders/builders.ts";
 import type {
   DefaultCalendarSchemeMonthName,
@@ -170,15 +171,6 @@ export interface IMoveOptions {
   as?: MoveKind;
   /** Defaults to `"paused"` for `"snap"`, `"running"` otherwise; only `"sleep"` accepts either. */
   monotonic?: MonotonicKind;
-}
-
-/** What a sequence does once every value was read: throw a `RangeError`, start over, or keep the last value. */
-export type SequenceEnd = "throw" | "cycle" | "repeatLast";
-
-/** Options shared by every arranged sequence. */
-export interface ISequenceOptions {
-  /** What happens once every value was read; defaults to `"throw"`. */
-  readonly whenExhausted?: SequenceEnd;
 }
 
 /** Options of an arranged time sequence. */

@@ -30,8 +30,8 @@ packages/
   test-treeshake/          per-adapter and per-addon bundle assertions - see "Tree-shaking" below
 ```
 
-`core` has no runtime dependencies. Each adapter depends only on `core` and
-its own date library; each addon depends only on `core`.
+Each adapter depends only on `core` and its own date library; each addon
+depends only on `core`.
 
 ## File layout
 
@@ -342,11 +342,12 @@ reaches the library from JavaScript, from `any`, or across a network boundary.
 
 ### Dependencies
 
-Every published package declares **no runtime dependencies**. An adapter or addon declares only
-peer dependencies - `@solidora/time`, and the date library it adapts - which your application
-installs and picks the version of. Nothing this repository installs to build and test itself is
-reachable from a published package. `vp run verify-packages` enforces that: it fails if a
-publishable package declares `dependencies` or `optionalDependencies`, and it runs in CI and
+The only runtime dependency a published package may declare is `@solidora/core`, which declares
+none itself. An adapter or addon declares only peer dependencies - `@solidora/time`, and the date
+library it adapts - which your application installs and picks the version of. Nothing this
+repository installs to build and test itself is reachable from a published package.
+`vp run verify-packages` enforces that: it fails if a publishable package declares
+`optionalDependencies` or any `dependencies` other than `@solidora/core`, and it runs in CI and
 again before publishing.
 
 The known advisories in the tree are in build and test tooling (`vite` and `esbuild` through
