@@ -159,7 +159,8 @@ jobs:
   # and the commit before them was already gated. Its steps run when release-merge is "false".
   benchmark:
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # THROWAWAY: also on this branch's pushes, to gate the @solidora/core switch.
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
