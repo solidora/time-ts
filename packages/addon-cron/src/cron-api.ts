@@ -1,11 +1,4 @@
-import {
-  type IScheduledHandle,
-  type IAddon,
-  AddonBase,
-  type IRuntime,
-  AddonHelper,
-  type EpochMilliseconds,
-} from "@solidora/time";
+import type { EpochMilliseconds, IAddonHost, IScheduledHandle } from "@solidora/time";
 import {
   computeNextOccurrence,
   parseCronExpression,
@@ -16,45 +9,18 @@ import {
 } from "./cron-parser.ts";
 import type { ICronApi } from "./types.ts";
 
-/** Implements {@link ICronApi} using runtime timers and calendar schemes. */
-export class CronScheduler<
+/** Implements {@link ICronApi} on the host's timers and calendar scheme. */
+export class CronApi<
   TDate,
   TMonthName extends string = MonthName,
   TWeekdayName extends string = DayOfWeekName,
->
-  extends AddonBase<TDate, IRuntime<TDate>>
-  implements ICronApi<TDate, TMonthName, TWeekdayName>, IAddon<TDate>
-{
-  #isDisposed: boolean;
+> implements ICronApi<TDate, TMonthName, TWeekdayName> {
+  readonly #host: IAddonHost<TDate>;
 
-  constructor() {
-    super();
-    this.#isDisposed = false;
-  }
-
-  private getClockTimezone(): string {
-    const clock = this.runtimeClock;
-    return "timezone" in clock ? clock.timezone : "Etc/UTC";
-  }
-
-  dispose(): void {
-    //no need to dispose any ScheduledHandle here as they are tracked by the runtime being disposed
-    this.#isDisposed = true;
-  }
-  get isDisposed(): boolean {
-    return this.#isDisposed;
-  }
-  [Symbol.dispose](): void {
-    this.dispose();
-  }
-
-  applyToRuntimeImpl(runtime: IRuntime<TDate>): void {
-    AddonHelper.extendRuntimeWithProperty(
-      runtime,
-      "scheduler.cron",
-      { schedule: this.schedule.bind(this) },
-      this,
-    );
+  constructor(host: IAddonHost<TDate>) {
+    this.#host = host;
+    // Bound, so it can be passed around on its own.
+    this.schedule = this.schedule.bind(this) as this["schedule"];
   }
 
   schedule(expression: string, callback: () => void): IScheduledHandle;
@@ -63,13 +29,12 @@ export class CronScheduler<
     expressionOrSpec: string | ICronSpec<TMonthName, TWeekdayName>,
     callback: () => void,
   ): IScheduledHandle {
-    const calendarScheme = this.runtime.calendarScheme;
-    const timezone = this.getClockTimezone();
+    const { calendarScheme, clock } = this.#host;
+    const timezone = "timezone" in clock ? clock.timezone : "Etc/UTC";
     const parsed =
       typeof expressionOrSpec === "string"
         ? parseCronExpression(expressionOrSpec, calendarScheme)
         : parseCronSpec(expressionOrSpec as ICronSpec<MonthName, DayOfWeekName>, calendarScheme);
-    const clock = this.runtimeClock;
     const nextAfter = (time: EpochMilliseconds): EpochMilliseconds =>
       calendarScheme.toTimestamp(
         computeNextOccurrence(parsed, calendarScheme.fromTimestamp(time), timezone, calendarScheme),
@@ -86,7 +51,7 @@ export class CronScheduler<
       throws stops the schedule, exactly as `recurring` documents; catch inside your own callback
       if a failing run should not end the job.
     */
-    return this.runtimeTimers.recurring(
+    return this.#host.timers.recurring(
       () => {
         const now = clock.timestampNow();
         if (now >= due) {

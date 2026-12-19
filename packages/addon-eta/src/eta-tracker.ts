@@ -3,8 +3,7 @@ import {
   type DurationMilliseconds,
   type EpochMilliseconds,
   epochArithmetic,
-  type IClock,
-  type IRuntime,
+  type IAddonHost,
 } from "@solidora/time";
 import { createRateEstimator, type IRateEstimator } from "./rate-estimator.ts";
 import { EtaDurationSnapshot, StagedEtaProgressSnapshot } from "./eta-snapshot.ts";
@@ -54,7 +53,10 @@ function normalizeStages(stages: readonly IEtaStage[]): NormalizedStage[] {
   return stages.map((stage) => ({ weight: stage.weight / sum, total: stage.total }));
 }
 
-function elapsedSince<TDate>(clock: IClock<TDate>, startMonotonic: number): DurationMilliseconds {
+function elapsedSince<TDate>(
+  clock: IAddonHost<TDate>["clock"],
+  startMonotonic: number,
+): DurationMilliseconds {
   return (clock.monotonicNow() - startMonotonic) as DurationMilliseconds;
 }
 
@@ -65,11 +67,10 @@ function stageFraction(stage: NormalizedStage, completed: number): number {
 /** Implements single- and multi-stage progress ETA tracking. */
 class ProgressEtaTracker<TDate> implements IStagedProgressEtaTracker {
   /*
-    The clock is reached through `runtime.clock` and the timers through
-    `runtime.scheduler.timers`. Both are resolved once here rather than walked on every tick and
+    The host's clock is resolved once here rather than on every tick and
     every progress report, which are this tracker's hot paths.
   */
-  #clock: IClock<TDate>;
+  #clock: IAddonHost<TDate>["clock"];
   #stages: readonly NormalizedStage[];
   #notify: (snapshot: IStagedEtaProgressSnapshot) => void;
   #startTime: EpochMilliseconds;
@@ -82,22 +83,21 @@ class ProgressEtaTracker<TDate> implements IStagedProgressEtaTracker {
   #timerHandle: IScheduledHandle;
 
   constructor(
-    runtime: IRuntime<TDate>,
+    host: IAddonHost<TDate>,
     stages: readonly NormalizedStage[],
     notificationIntervalMilliseconds: DurationMilliseconds,
     algorithm: EtaRateAlgorithm,
     notify: (snapshot: IStagedEtaProgressSnapshot) => void,
   ) {
-    this.#clock = runtime.clock;
+    this.#clock = host.clock;
     this.#stages = stages;
     this.#notify = notify;
     this.#startTime = this.#clock.timestampNow();
     this.#startMonotonic = this.#clock.monotonicNow();
     this.#rateEstimator = createRateEstimator(algorithm);
     this.#rateEstimator.addSample(this.#startMonotonic, 0);
-    this.#timerHandle = runtime.scheduler.timers.every(
-      { milliseconds: notificationIntervalMilliseconds },
-      () => this.#tick(),
+    this.#timerHandle = host.timers.every({ milliseconds: notificationIntervalMilliseconds }, () =>
+      this.#tick(),
     );
   }
 
@@ -187,13 +187,13 @@ class ProgressEtaTracker<TDate> implements IStagedProgressEtaTracker {
 class ProgressEtaTrackBuilder<TDate>
   implements IProgressEtaTrackBuilder, IStagedProgressEtaTrackBuilder
 {
-  #runtime: IRuntime<TDate>;
+  #host: IAddonHost<TDate>;
   #stages: readonly NormalizedStage[];
   #notificationIntervalMilliseconds = DEFAULT_NOTIFICATION_INTERVAL_MILLISECONDS;
   #algorithm: EtaRateAlgorithm = DEFAULT_ALGORITHM;
 
-  constructor(runtime: IRuntime<TDate>, stages: readonly NormalizedStage[]) {
-    this.#runtime = runtime;
+  constructor(host: IAddonHost<TDate>, stages: readonly NormalizedStage[]) {
+    this.#host = host;
     this.#stages = stages;
   }
 
@@ -211,7 +211,7 @@ class ProgressEtaTrackBuilder<TDate>
   start(notify: (snapshot: IStagedEtaProgressSnapshot) => void): IStagedProgressEtaTracker;
   start(notify: (snapshot: never) => void): IStagedProgressEtaTracker {
     return new ProgressEtaTracker(
-      this.#runtime,
+      this.#host,
       this.#stages,
       this.#notificationIntervalMilliseconds,
       this.#algorithm,
@@ -222,7 +222,7 @@ class ProgressEtaTrackBuilder<TDate>
 
 class DurationEtaTracker<TDate> implements IDurationEtaTracker {
   /* Resolved once - see ProgressEtaTracker for why. */
-  #clock: IClock<TDate>;
+  #clock: IAddonHost<TDate>["clock"];
   #notify: (snapshot: IEtaDurationSnapshot) => void;
   #startTime: EpochMilliseconds;
   #startMonotonic: number;
@@ -231,19 +231,18 @@ class DurationEtaTracker<TDate> implements IDurationEtaTracker {
   #timerHandle: IScheduledHandle;
 
   constructor(
-    runtime: IRuntime<TDate>,
+    host: IAddonHost<TDate>,
     expectedDurationMilliseconds: DurationMilliseconds,
     notificationIntervalMilliseconds: DurationMilliseconds,
     notify: (snapshot: IEtaDurationSnapshot) => void,
   ) {
-    this.#clock = runtime.clock;
+    this.#clock = host.clock;
     this.#notify = notify;
     this.#startTime = this.#clock.timestampNow();
     this.#startMonotonic = this.#clock.monotonicNow();
     this.#expectedDurationMilliseconds = expectedDurationMilliseconds;
-    this.#timerHandle = runtime.scheduler.timers.every(
-      { milliseconds: notificationIntervalMilliseconds },
-      () => this.#notify(this.#snapshot("in-progress")),
+    this.#timerHandle = host.timers.every({ milliseconds: notificationIntervalMilliseconds }, () =>
+      this.#notify(this.#snapshot("in-progress")),
     );
   }
 
@@ -281,12 +280,12 @@ class DurationEtaTracker<TDate> implements IDurationEtaTracker {
 }
 
 class DurationEtaTrackBuilder<TDate> implements IDurationEtaTrackBuilder {
-  #runtime: IRuntime<TDate>;
+  #host: IAddonHost<TDate>;
   #expectedDurationMilliseconds: DurationMilliseconds;
   #notificationIntervalMilliseconds = DEFAULT_NOTIFICATION_INTERVAL_MILLISECONDS;
 
-  constructor(runtime: IRuntime<TDate>, expectedDurationMilliseconds: DurationMilliseconds) {
-    this.#runtime = runtime;
+  constructor(host: IAddonHost<TDate>, expectedDurationMilliseconds: DurationMilliseconds) {
+    this.#host = host;
     this.#expectedDurationMilliseconds = expectedDurationMilliseconds;
   }
 
@@ -297,7 +296,7 @@ class DurationEtaTrackBuilder<TDate> implements IDurationEtaTrackBuilder {
 
   start(notify: (snapshot: IEtaDurationSnapshot) => void): IDurationEtaTracker {
     return new DurationEtaTracker(
-      this.#runtime,
+      this.#host,
       this.#expectedDurationMilliseconds,
       this.#notificationIntervalMilliseconds,
       notify,
@@ -306,21 +305,21 @@ class DurationEtaTrackBuilder<TDate> implements IDurationEtaTrackBuilder {
 }
 
 export class EtaTrackBuilder<TDate> implements IEtaTrackBuilder {
-  #runtime: IRuntime<TDate>;
+  #host: IAddonHost<TDate>;
 
-  constructor(runtime: IRuntime<TDate>) {
-    this.#runtime = runtime;
+  constructor(host: IAddonHost<TDate>) {
+    this.#host = host;
   }
 
   withKnownTotal(total: number): IProgressEtaTrackBuilder {
     if (!(total >= 0)) {
       throwInvalidEtaConfig(`total must be >= 0 (was ${total})`);
     }
-    return new ProgressEtaTrackBuilder(this.#runtime, [{ weight: 1, total }]);
+    return new ProgressEtaTrackBuilder(this.#host, [{ weight: 1, total }]);
   }
 
   withStages(stages: readonly IEtaStage[]): IStagedProgressEtaTrackBuilder {
-    return new ProgressEtaTrackBuilder(this.#runtime, normalizeStages(stages));
+    return new ProgressEtaTrackBuilder(this.#host, normalizeStages(stages));
   }
 
   withEstimatedDuration(
@@ -331,6 +330,6 @@ export class EtaTrackBuilder<TDate> implements IEtaTrackBuilder {
         `expectedDurationMilliseconds must be >= 0 (was ${expectedDurationMilliseconds})`,
       );
     }
-    return new DurationEtaTrackBuilder(this.#runtime, expectedDurationMilliseconds);
+    return new DurationEtaTrackBuilder(this.#host, expectedDurationMilliseconds);
   }
 }

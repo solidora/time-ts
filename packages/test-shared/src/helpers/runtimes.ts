@@ -1,17 +1,28 @@
 import {
   createTimeProvider,
   type IAdapter,
-  type IRuntime,
+  type ICalendarScheme,
+  type IClock,
+  type IConverter,
+  type IMicrotasks,
+  type IScheduledHandle,
   type ISystemPluggedRuntimeBuilder,
+  type ITimeProvider,
+  type ITimers,
   type IUtcOnlyAdapter,
+  type IUtcOnlyConverter,
+  type IUtcOnlyTimeProvider,
   type TimezoneDefinition,
 } from "@solidora/time";
 import {
   createTimeProvider as createDeterministicTimeProvider,
   DEFAULT_MOVE_UNTIL_TIMERS_LIMIT,
+  type IAddonQueue,
+  type IDeterministicMicrotasks,
   type IDeterministicPluggedRuntimeBuilder,
-  type IDeterministicRuntime,
-  type IManualRuntime,
+  type IDeterministicTimeProvider,
+  type IDeterministicTimers,
+  type IManualTimeProvider,
   type ITimeSequenceOptions,
   type TimeSequenceItem,
 } from "@solidora/time/deterministic";
@@ -19,38 +30,67 @@ import {
 /** An adapter of either kind. */
 export type AnyAdapter<TDate> = IAdapter<TDate> | IUtcOnlyAdapter<TDate>;
 
-/**
- * Builds a provider through the public builders and hands back the runtime behind it, which the
- * shared runtime suites test directly. An addon is the only public way to reach that runtime.
- */
-function captureRuntime<TRuntime>(
-  build: (
-    use: <TBuilder extends { use: (factory: never) => TBuilder }>(builder: TBuilder) => TBuilder,
-  ) => unknown,
-): TRuntime {
-  let captured: TRuntime | undefined;
-  const capture = () => ({
-    create: () => ({
-      applyToRuntime: (runtime: TRuntime) => {
-        captured = runtime;
-      },
-      dispose: () => {},
-      isDisposed: false,
-    }),
-  });
-  build((builder) => builder.use(capture as never));
-  return captured!;
+/** Members core's runtimes have beside the provider's: the shared suites test them too. */
+interface IDeterministicRuntimeMembers {
+  createAddonQueue(): IAddonQueue;
 }
 
-/** Widens `createTimeProvider.for()`, whose overloads collapse to the UTC-only one. */
+interface IRuntimeMembers<TDate> {
+  assertIsNotDisposed(): void;
+  clearTimer(handle: IScheduledHandle): void;
+  readonly calendarScheme: ICalendarScheme<TDate>;
+}
+
+/*
+ * A provider is its runtime: the object also has its facades' members flattened. These mirror
+ * core's runtime interfaces, which it no longer exports.
+ */
+/** The runtime behind a system provider. */
+export type IRuntime<TDate> = ITimeProvider<TDate> &
+  IClock<TDate> &
+  IConverter<TDate> &
+  ITimers &
+  IMicrotasks &
+  IRuntimeMembers<TDate>;
+
+/** The runtime behind a UTC-only system provider. */
+export type IUtcOnlyRuntime<TDate> = IUtcOnlyTimeProvider<TDate> &
+  IUtcOnlyTimeProvider<TDate>["clock"] &
+  IUtcOnlyConverter<TDate> &
+  ITimers &
+  IMicrotasks &
+  IRuntimeMembers<TDate>;
+
+/** The runtime behind a deterministic provider. */
+type IDeterministicRuntime<TDate> = IDeterministicTimeProvider<TDate> &
+  IClock<TDate> &
+  IConverter<TDate> &
+  IDeterministicTimers &
+  Omit<IDeterministicMicrotasks, "pendingCount"> &
+  IRuntimeMembers<TDate> &
+  IDeterministicRuntimeMembers;
+
+/** The runtime behind a manual provider. */
+export type IManualRuntime<TDate> = IManualTimeProvider<TDate> &
+  IManualTimeProvider<TDate>["clock"] &
+  IConverter<TDate> &
+  IDeterministicTimers &
+  Omit<IDeterministicMicrotasks, "pendingCount"> &
+  IRuntimeMembers<TDate> &
+  IDeterministicRuntimeMembers & {
+    /** Timers `moveUntil()` may fire before it throws. */
+    moveUntilTimersLimit: number;
+  };
+
+/** Widens `createTimeProvider()`, whose overloads collapse to the UTC-only one. */
 function systemBuilder<TDate>(adapter: AnyAdapter<TDate>): ISystemPluggedRuntimeBuilder<TDate> {
-  return createTimeProvider.for(adapter as IAdapter<TDate>) as ISystemPluggedRuntimeBuilder<TDate>;
+  return createTimeProvider(adapter as IAdapter<TDate>) as ISystemPluggedRuntimeBuilder<TDate>;
 }
 
 function deterministicBuilder<TDate>(
   adapter: AnyAdapter<TDate>,
 ): IDeterministicPluggedRuntimeBuilder<TDate> {
-  return createDeterministicTimeProvider.for(
+  return createDeterministicTimeProvider(
     adapter as IAdapter<TDate>,
   ) as IDeterministicPluggedRuntimeBuilder<TDate>;
 }
@@ -68,36 +108,30 @@ export function runtimesFor<TDate>(adapter: AnyAdapter<TDate>) {
 
   return {
     createSystemRuntime: (timezone?: TimezoneDefinition): IRuntime<TDate> =>
-      captureRuntime((use) => zoned(use(systemBuilder(adapter)), timezone).create()),
+      zoned(systemBuilder(adapter), timezone).create() as unknown as IRuntime<TDate>,
     createFixedRuntime: (
       timezone: TimezoneDefinition | undefined,
       fixedTime: string | number | TDate,
     ): IDeterministicRuntime<TDate> =>
-      captureRuntime((use) =>
-        zoned(use(deterministicBuilder(adapter)).asArranged(), timezone)
-          .withFixedTime(fixedTime)
-          .create(),
-      ),
+      zoned(deterministicBuilder(adapter).asArranged(), timezone)
+        .withFixedTime(fixedTime)
+        .create() as unknown as IDeterministicRuntime<TDate>,
     createManualRuntime: (
       timezone: TimezoneDefinition | undefined,
       initialTime: string | number | TDate,
       moveUntilTimersLimit: number = DEFAULT_MOVE_UNTIL_TIMERS_LIMIT,
     ): IManualRuntime<TDate> =>
-      captureRuntime((use) =>
-        zoned(use(deterministicBuilder(adapter)).asManual(), timezone)
-          .withInitialTime(initialTime)
-          .withMoveUntilTimersLimit(moveUntilTimersLimit)
-          .create(),
-      ),
+      zoned(deterministicBuilder(adapter).asManual(), timezone)
+        .withInitialTime(initialTime)
+        .withMoveUntilTimersLimit(moveUntilTimersLimit)
+        .create() as unknown as IManualRuntime<TDate>,
     createSequentialRuntime: (
       timezone: TimezoneDefinition | undefined,
       times: readonly TimeSequenceItem<TDate>[],
       options?: ITimeSequenceOptions,
     ): IDeterministicRuntime<TDate> =>
-      captureRuntime((use) =>
-        zoned(use(deterministicBuilder(adapter)).asArranged(), timezone)
-          .withTimeSequence(times, options)
-          .create(),
-      ),
+      zoned(deterministicBuilder(adapter).asArranged(), timezone)
+        .withTimeSequence(times, options)
+        .create() as unknown as IDeterministicRuntime<TDate>,
   };
 }

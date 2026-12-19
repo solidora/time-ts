@@ -46,11 +46,7 @@ import { addon } from "@solidora/time-addon-cron";
 import { addon as deterministicAddon } from "@solidora/time-addon-cron/deterministic";
 
 // System: runs on real native timers, in the runtime's local timezone.
-const timeProvider = createTimeProvider
-  .for(adapter)
-  .use(addon)
-  .withTimezone("Europe/Paris")
-  .create();
+const timeProvider = createTimeProvider(adapter).use(addon).withTimezone("Europe/Paris").create();
 const handle = timeProvider.scheduler.cron.schedule("0 9 * * MON-FRI", () =>
   console.log("Good morning!"),
 );
@@ -58,8 +54,7 @@ const handle = timeProvider.scheduler.cron.schedule("0 9 * * MON-FRI", () =>
 handle.dispose();
 
 // Deterministic: runs against the runtime's own simulated clock.
-using manual = createDeterministicTimeProvider
-  .for(adapter)
+using manual = createDeterministicTimeProvider(adapter)
   .use(deterministicAddon)
   .asManual()
   .withInitialTime("2024-01-01T00:00:00.000Z")

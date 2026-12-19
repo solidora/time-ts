@@ -9,8 +9,7 @@ import { adapter as luxonAdapter } from "@solidora/time-adapter-luxon";
 const ZONE = "Africa/Casablanca";
 
 function firstCronFire<TDate>(adapter: IAdapter<TDate>, start: string): number | undefined {
-  const timeProvider = createTimeProvider
-    .for(adapter)
+  const timeProvider = createTimeProvider(adapter)
     .use(cronAddon)
     .withTimezone(ZONE)
     .asManual()
@@ -39,7 +38,7 @@ function icuLocalHour(epochMs: number, timeZone: string): number {
 }
 
 /*
- * `createTimeProvider.for(momentTimezoneAdapter)` promises the library behaves the way
+ * `createTimeProvider(momentTimezoneAdapter)` promises the library behaves the way
  * moment-timezone does, and that has to include *which* timezone database decides a wall-clock
  * time - `luxonAdapter` here stands in for "the host's ICU", since Luxon has no bundled tzdata of
  * its own. The two genuinely disagree for zones whose rules changed recently - Morocco suspends

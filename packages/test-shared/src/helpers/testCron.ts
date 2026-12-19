@@ -33,7 +33,7 @@ export function testAddonCronManual<TDate>(
       .create();
   };
 
-  describe("CronScheduler integration (manual)", () => {
+  describe("cron addon integration (manual)", () => {
     test("fires every occurrence a single moveBy() crosses, not just the first", () => {
       using sut = createSUT();
 
@@ -111,7 +111,7 @@ export function testAddonCronFixed<TDate>(
       .create();
   };
 
-  describe("CronScheduler integration (fixed)", () => {
+  describe("cron addon integration (fixed)", () => {
     test("never fires: a fixed clock never advances", () => {
       using sut = createSUT();
 
@@ -131,7 +131,7 @@ export function testAddonCronFixed<TDate>(
 /*
  * An arranged time sequence only advances by being read via utcNow()/localNow() - one preset timestamp
  * consumed per read - so occurrences are driven by reading the clock instead of calling moveBy().
- * timestampNow() (what CronScheduler itself uses) never consumes a step, so the starting instant
+ * timestampNow() (what the cron addon itself uses) never consumes a step, so the starting instant
  * given to schedule() is whatever the sequence's first entry is; every sequence here starts with
  * that starting instant as its own first entry, and the reads that actually matter for the
  * assertions come after it.
@@ -139,7 +139,7 @@ export function testAddonCronFixed<TDate>(
 export function testAddonCronSequential<TDate>(
   getBuilder: () => IDeterministicPluggedRuntimeBuilder<TDate>,
 ): void {
-  describe("CronScheduler integration (sequential)", () => {
+  describe("cron addon integration (sequential)", () => {
     test("fires every occurrence a single read crosses, not just the first", () => {
       using sut = getBuilder()
         .use(deterministicCronAddon)
@@ -226,7 +226,7 @@ export function testAddonCronSystem<TDate>(
 ): void {
   const createSUT = () => getBuilder().use(systemCronAddon).create();
 
-  describe("CronScheduler integration (system)", () => {
+  describe("cron addon integration (system)", () => {
     beforeEach(() => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date("2026-01-01T00:00:00.000Z")); // a Thursday

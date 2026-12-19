@@ -50,7 +50,7 @@ exactly two kinds of file, and no more than that:
     declared in has zero effect on a bundle: one interface per file adds
     navigation overhead without buying anything, so core keeps them in one
     place instead. `builders.ts` holds the builder/fluent-API contracts
-    specifically (`IRuntimeBuilder` and friends) - kept apart from
+    specifically (`ISystemPluggedRuntimeBuilder` and friends) - kept apart from
     `types.ts` only because it was already a single cohesive file before
     this reorganization and splitting it further wouldn't help readability.
   - Runtime code (classes) is split by which entry point actually needs it,
@@ -65,7 +65,7 @@ exactly two kinds of file, and no more than that:
 
 ```
 Adapter
-  -> RuntimeBuilder.for(adapter)   (core/src/builders/system-builder.ts,
+  -> createTimeProvider(adapter)   (core/src/builders/system-builder.ts,
                                     core/src/builders/deterministic-builder.ts)
   -> a PluggedRuntimeBuilder
   -> .create() / .asArranged() / .asManual()
@@ -119,12 +119,12 @@ date it is given.
 Not every date library can represent an arbitrary IANA timezone. Native
 `Date` and plain `Moment.js` cannot; Day.js, Luxon, Moment.js +
 moment-timezone, and Temporal can. `@solidora/time` reflects this with two
-parallel hierarchies (`IAdapter`/`IDateLibrary`/`IRuntime`/`IClock` vs.
-`IUtcOnlyAdapter`/`IUtcDateLibrary`/`IUtcOnlyRuntime`/`IUtcOnlyClock`) rather
+parallel hierarchies (`IAdapter`/`IDateLibrary`/`ITimeProvider`/`IClock` vs.
+`IUtcOnlyAdapter`/`IUtcDateLibrary`/`IUtcOnlyTimeProvider`/`IUtcOnlyClock`) rather
 than one interface with an optional or runtime-checked `localNow()`.
 
 This is deliberate.  
-The two hierarchies must stay separate rather than being merged behind a single `IRuntime<TDate>`
+The two hierarchies must stay separate rather than being merged behind a single `ITimeProvider<TDate>`
 with an optional method:
 
 - **It's a real, user-facing difference.** A "full" adapter's builder has
@@ -142,74 +142,82 @@ with an optional method:
   supportsLocalTime: false` as a literal-typed discriminant, and any code
   that needs to treat the two differently must narrow on it explicitly
   (`adapter.supportsLocalTime ? ... : ...`), even when, as in
-  `RuntimeBuilder.for()`, both branches happen to call the same
+  `createTimeProvider()`, both branches happen to call the same
   underlying expression - the branching still exists to make the _type_
   resolve correctly, not for the runtime value.
 
 A UTC-only library has no `localNow()`/`localFromTimestamp()`; the runtime
 throws "Operation not supported" when one would be needed, which nothing
-reachable through the `IUtcOnlyRuntime`-typed surface can do.
+reachable through the `IUtcOnlyTimeProvider`-typed surface can do.
 
 ## Addons
 
 An adapter adapts a date library. An addon adds a capability the core knows
 nothing about: cron schedules, idle callbacks, animation frames, ETA
 estimates, or a native-shaped `compat` surface. A consumer composes one with
-`.use(addon)` on the builder, before choosing the strategy:
+`.use(addon)` on the builder, before choosing the strategy, or
+`.use(addon(options))` to configure it:
 
 ```typescript
-createTimeProvider.for(adapter).use(cronAddon).asManual().create();
+createTimeProvider(adapter).use(cronAddon).asManual().create();
+createTimeProvider(adapter)
+  .use(animationFrameAddon({ hostFramesRate: 90 }))
+  .asManual()
+  .create();
 ```
 
-Each addon package exports an `addon()` factory from both entry points -
-`addon.ts` behind `index.ts` for the system one, `deterministic.ts` for the
-deterministic one - returning an `IAddonBuilder` whose `create()` builds the
-addon instance. The two build the same class when the behavior is identical
-either way (`CronScheduler`, `CompatRuntime`, `EtaScheduler`), and different
-ones when it isn't: the idle and animation addons need the host's real
-`requestIdleCallback` on a system runtime and a drainable queue on a
-deterministic one, so they ship a `system-*-scheduler.ts` and a
-`deterministic-*-scheduler.ts` side by side.
+`use()` calls a function it is given with no arguments, so `.use(addon)` takes
+the addon's defaults. Each addon package exports an `addon()` factory from
+both entry points - `addon.ts` behind `index.ts` for the system one,
+`deterministic.ts` for the deterministic one. The two return the same addon
+when the behavior is identical either way (cron and eta re-export it; compat
+only differs in where `performance.getEntries()` reads), and different ones
+when it isn't: the idle and animation addons need the host's real
+`requestIdleCallback` on a system provider and a drainable queue on a
+deterministic one, so they ship a `system-*-api.ts` and a
+`deterministic-*-api.ts` side by side.
 
-An addon extends `AddonBase` and does its work in `applyToRuntimeImpl`, which
-calls `AddonHelper.extendRuntimeWithProperty` once per property it
-contributes:
+An addon is a plain object (`IAddon`, in core's `addons/addon.ts`): a `name`
+(`use()` throws on a second addon of the same name) and an `attach(host)` that
+runs once per created provider and returns what the addon adds:
 
 ```typescript
-applyToRuntimeImpl(runtime: IRuntime<TDate>): void {
-  AddonHelper.extendRuntimeWithProperty(
-    runtime,
-    "scheduler.cron",
-    { schedule: this.schedule.bind(this) },
-    this,
-  );
+export function addon<TDate>(): IAddon<TDate, WithCronApi<TDate>> {
+  return { name: "cron", attach: (host) => ({ scheduler: { cron: new CronApi<TDate>(host) } }) };
 }
 ```
 
-Three things about that call decide how the addon behaves:
+Three things decide how the addon behaves:
 
-- **The path is dotted, and where it points is not a style choice.**
-  `scheduler` groups the members that return an `IScheduledHandle`, so cron,
-  idle and animation pass `"scheduler.cron"`, `"scheduler.idle"` and
-  `"scheduler.animation"`, landing beside `timers` and `microtasks`. ETA
-  returns no handle, and `compat` mirrors what a host global already offers,
-  so both pass a bare name and stay at the root.
-- **The facade is not the addon.** The third argument is the object a
-  consumer reaches through `runtime.scheduler.cron`. The addon instance
-  itself also carries `.runtime`, `.applyToRuntime` and `.dispose`, which a
-  consumer has no business calling, so it goes in separately as the fourth
-  argument - which is also what registers it to be disposed with the runtime.
-- **One addon can contribute to another's facade**, via the optional fifth
-  argument. The animation and idle addons add native-shaped aliases to
-  `compat` (`requestAnimationFrame`, `requestIdleCallback`), passing `true` so
-  the call turns into a no-op when the compat addon was not composed, or was
-  composed after them. A property added that way is declared optional
-  (`compat?:`) in the addon's public type, since whether it exists depends on
-  what else the consumer composed.
+- **The host is not the provider.** `IAddonHost` holds only what an addon
+  may use: the clock, timers, microtasks, timings, calendar scheme and
+  `assertIsNotDisposed()`. A deterministic provider's host
+  (`IDeterministicAddonHost`) also creates addon queues (`createQueue()`):
+  entries that fire with the clock like timers, but that timers'
+  `pendingCount`/`nextDueTime` and `moveUntil()` skip. Each queue is tagged
+  with a symbol only it holds, so no addon can read another's entries; the
+  idle addon drains its own, the animation addon counts its own frames.
+- **Nested objects merge, and where they land is not a style choice.**
+  Core merges a returned plain object into the provider's existing object of
+  the same name, and adds anything else read-only; adding a member the
+  provider already has throws. `scheduler` groups the members that return an
+  `IScheduledHandle`, so cron, idle and animation return
+  `{ scheduler: { cron } }` and so on, landing beside `timers` and
+  `microtasks`. ETA returns no handle, and `compat` mirrors what a host
+  global already offers, so both stay at the root.
+- **One addon can extend what others added, in any order.** After every
+  addon is attached, core calls each one's optional `complete(provider)` and
+  merges its result the same way. Compat uses it to alias the idle and
+  animation addons (`requestIdleCallback`, `requestAnimationFrame`) when the
+  provider has them; those addons know nothing about compat. The created
+  provider's type follows through a type-level rule the addon declares
+  (`IAddonTypeRule`, a `this`-typed interface: TypeScript has no generic type
+  parameters of its own): the builder collects the rules of every `use()` and
+  `create()` applies them to the final type, so the aliases are typed exactly,
+  never optional.
 
-`AddonBase` caches `runtime.scheduler.timers`, `.clock`,
-`.scheduler.microtasks` and `.timings` behind protected getters, so an
-addon scheduling on a hot path doesn't walk the facet chain on every call.
+An addon has no lifecycle of its own: what it schedules goes through the
+host's timers or queues, which the provider disposes with itself.
 
 ## Tree-shaking
 
@@ -232,8 +240,8 @@ Those checks also ensure the core package itself is correctly tree-shaked.
 
 Addons are checked from their own fixtures (`fixtures/with-<addon>-addon/`,
 one `system.ts` and one `deterministic.ts` each). An addon that splits its
-scheduler in two - animation and idle - has to contribute only the class its
-entry point names; one that shares a single class between both entries - cron,
+api in two - animation and idle - has to contribute only the class its
+entry point names; one that shares a single api between both entries - cron,
 eta and compat - still has to drag in only the matching runtime. The adapter
 fixtures carry the reverse assertion: none of them imports an addon, so their
 bundles must contain none of an addon's code.

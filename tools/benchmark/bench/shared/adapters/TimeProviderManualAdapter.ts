@@ -2,6 +2,7 @@ import type { ITimerAdapter } from "./ITimerAdapter.ts";
 import * as headKit from "./kit.ts";
 import { BASELINE_SUFFIX, type TimeProviderKit } from "../baseline.ts";
 import { AdvanceDelayQueue } from "./AdvanceDelayQueue.ts";
+import { builderFor } from "./arranged.ts";
 import type { EpochMilliseconds, IDurationSpec } from "@solidora/time";
 import * as mimic from "./mimic.ts";
 
@@ -64,8 +65,7 @@ export class TimeProviderManualAdapter implements ITimerAdapter {
   setup(): void {
     this.#delays.reset();
     const { createTimeProvider, adapter, idleAddon, animationFrameAddon, cronAddon } = this.#kit;
-    this.#runtime = createTimeProvider
-      .for(adapter)
+    this.#runtime = builderFor(createTimeProvider, adapter)
       .use(idleAddon)
       .use(animationFrameAddon)
       .use(cronAddon)
@@ -79,8 +79,7 @@ export class TimeProviderManualAdapter implements ITimerAdapter {
   }
   createAndDispose(): void {
     const { createTimeProvider, adapter, idleAddon, animationFrameAddon } = this.#kit;
-    createTimeProvider
-      .for(adapter)
+    builderFor(createTimeProvider, adapter)
       .use(idleAddon)
       .use(animationFrameAddon)
       .asManual()

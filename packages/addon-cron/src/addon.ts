@@ -1,19 +1,11 @@
-import { AddonBuilderBase, type IAddonBuilder, type ISystemAddon } from "@solidora/time";
-import { CronScheduler } from "./cron-scheduler.ts";
+import type { IAddon } from "@solidora/time";
+import { CronApi } from "./cron-api.ts";
 import type { WithCronApi } from "./types.ts";
 
-type CronAddon<TDate> = WithCronApi<TDate> & ISystemAddon<TDate>;
-
-class CronAddonBuilder<TDate> extends AddonBuilderBase<TDate, CronAddon<TDate>> {
-  create(): CronAddon<TDate> {
-    return new CronScheduler<TDate>() as unknown as CronAddon<TDate>;
-  }
-}
-
 /**
- * Cron addon builder.
- * @param typeHint Infers `TDate`; unused.
+ * Cron addon. Adds `scheduler.cron`.
+ * @returns The addon.
  */
-export function addon<TDate>(typeHint?: TDate): IAddonBuilder<CronAddon<TDate>> {
-  return new CronAddonBuilder<TDate>(typeHint);
+export function addon<TDate>(): IAddon<TDate, WithCronApi<TDate>> {
+  return { name: "cron", attach: (host) => ({ scheduler: { cron: new CronApi<TDate>(host) } }) };
 }

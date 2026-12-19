@@ -15,7 +15,7 @@ export function testRuntimeBuilders<TDate>(adapter: AnyAdapter<TDate>): void {
       "throws when forcing an undefined adapter",
       (undefinedValue: unknown) => {
         expect(() => {
-          createTimeProvider.for(undefinedValue as IUtcOnlyAdapter<Date>);
+          createTimeProvider(undefinedValue as IUtcOnlyAdapter<Date>);
         }).toThrow();
       },
     );

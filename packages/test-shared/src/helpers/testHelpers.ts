@@ -14,13 +14,13 @@ import type { AnyAdapter } from "./runtimes.ts";
 
 /**
  * Helps getting a wide builder by casting over a discriminant.
- * `createTimeProvider.for()`'s overloads collapse to the narrower IUtcOnlyAdapter one which is wrong.
+ * `createTimeProvider()`'s overloads collapse to the narrower IUtcOnlyAdapter one which is wrong.
  */
 export function getBuilderFor<TDate>(
   adapter: AnyAdapter<TDate>,
 ): ISystemPluggedRuntimeBuilder<TDate> {
   return (
-    adapter.supportsLocalTime ? createTimeProvider.for(adapter) : createTimeProvider.for(adapter)
+    adapter.supportsLocalTime ? createTimeProvider(adapter) : createTimeProvider(adapter)
   ) as ISystemPluggedRuntimeBuilder<TDate>;
 }
 
@@ -32,8 +32,8 @@ export function getDeterministicBuilderFor<TDate>(
 ): IDeterministicPluggedRuntimeBuilder<TDate> {
   return (
     adapter.supportsLocalTime
-      ? createDeterministicTimeProvider.for(adapter)
-      : createDeterministicTimeProvider.for(adapter)
+      ? createDeterministicTimeProvider(adapter)
+      : createDeterministicTimeProvider(adapter)
   ) as IDeterministicPluggedRuntimeBuilder<TDate>;
 }
 

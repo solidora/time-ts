@@ -1,66 +1,40 @@
 /** Deterministic Animation Frame addon.
  * @module */
-import { AddonBuilderBase, type IAddonBuilder } from "@solidora/time";
-import { DeterministicAnimationFrameScheduler } from "./deterministic-animation-frame-scheduler.ts";
-import type { WithDeterministicAnimationFrameApi } from "./types.ts";
 import type { IDeterministicAddon } from "@solidora/time/deterministic";
+import { DeterministicAnimationFrameApi } from "./deterministic-animation-frame-api.ts";
+import type { WithDeterministicAnimationFrameApi } from "./types.ts";
 
 export type {
   AnimationFrameCallback,
   IDeterministicAnimationFrameScheduler as IAnimationFrameApi,
   WithDeterministicAnimationFrameApi as WithAnimationFrameApi,
 } from "./types.ts";
-export { DeterministicAnimationFrameScheduler } from "./deterministic-animation-frame-scheduler.ts";
 
-type DeterministicAnimationFrameAddon<TDate> = WithDeterministicAnimationFrameApi<TDate> &
-  IDeterministicAddon<TDate>;
-
-/** Extra builder method contributed by the animation-frame addon. */
-export interface IAnimationFrameBuilderExtra {
-  /**
-   * Sets the simulated host refresh rate in Hz; defaults to `60`.
-   * @param rate The refresh rate in Hz.
-   * @returns This builder.
-   */
-  withHostFramesRate<TBuilder>(this: TBuilder, rate: number): TBuilder;
-}
-
-/** Deterministic animation-frame addon builder. */
-class DeterministicAnimationFrameAddonBuilder<TDate>
-  extends AddonBuilderBase<TDate, DeterministicAnimationFrameAddon<TDate>>
-  implements IAnimationFrameBuilderExtra
-{
-  #getHostFramesRate: () => number | undefined;
-
-  withHostFramesRate: <TBuilder>(this: TBuilder, rate: number) => TBuilder;
-
-  constructor(typeHint?: TDate) {
-    super(typeHint);
-    let hostFramesRate: number | undefined;
-    this.#getHostFramesRate = () => hostFramesRate;
-    this.withHostFramesRate = function <TBuilder>(this: TBuilder, rate: number): TBuilder {
-      hostFramesRate = rate;
-      return this;
-    };
-  }
-
-  create(): DeterministicAnimationFrameAddon<TDate> {
-    const scheduler = new DeterministicAnimationFrameScheduler<TDate>();
-    const hostFramesRate = this.#getHostFramesRate();
-    if (hostFramesRate !== undefined) {
-      scheduler.hostFramesRate = hostFramesRate;
-    }
-    return scheduler as unknown as DeterministicAnimationFrameAddon<TDate>;
-  }
+/** Options of the deterministic animation-frame addon. */
+export interface IAnimationFrameOptions {
+  /** Simulated display refresh rate in Hz; defaults to `60`. */
+  readonly hostFramesRate?: number;
 }
 
 /**
- * Deterministic animation-frame addon builder.
- * @param typeHint Infers `TDate`; unused.
+ * Deterministic animation-frame addon. Adds `scheduler.animation`, whose frames fire every
+ * `1000 / hostFramesRate` milliseconds of the clock.
+ * @param options The options.
+ * @returns The addon.
+ * @throws If `hostFramesRate` is not a positive number.
  */
 export function addon<TDate>(
-  typeHint?: TDate,
-): IAddonBuilder<DeterministicAnimationFrameAddon<TDate>> & IAnimationFrameBuilderExtra {
-  return new DeterministicAnimationFrameAddonBuilder<TDate>(typeHint);
+  options?: IAnimationFrameOptions,
+): IDeterministicAddon<TDate, WithDeterministicAnimationFrameApi<TDate>> {
+  const hostFramesRate = options?.hostFramesRate ?? 60;
+  if (!(hostFramesRate > 0)) {
+    throw new Error(`Invalid host frame rate (value was "${String(hostFramesRate)}")`);
+  }
+  return {
+    name: "animation-frame",
+    attach: (host) => ({
+      scheduler: { animation: new DeterministicAnimationFrameApi<TDate>(host, hostFramesRate) },
+    }),
+  };
 }
 export default addon;

@@ -1,7 +1,7 @@
 import { createTimeProvider } from "../../../../core/dist/deterministic.mjs";
 import { adapter } from "../../../../adapter-dayjs/dist/index.mjs";
 
-const builder = createTimeProvider.for(adapter);
+const builder = createTimeProvider(adapter);
 
 const fixed = builder.asArranged().create();
 console.log(fixed.clock.utcNow());

@@ -2,16 +2,20 @@ import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import { SequenceClock } from "../src/runtimes/deterministic/clock-strategies.ts";
 import { DeterministicRuntime } from "../src/runtimes/deterministic/DeterministicRuntime.ts";
 import { ManualRuntime } from "../src/runtimes/deterministic/ManualRuntime.ts";
-import {
-  DEFAULT_MOVE_UNTIL_TIMERS_LIMIT,
-  ScheduledHandleKind,
-  type IScheduledHandle,
-} from "../src/types/types.ts";
+import type { IAddonQueue } from "../src/addons/addon.ts";
+import { DEFAULT_MOVE_UNTIL_TIMERS_LIMIT, type IScheduledHandle } from "../src/types/types.ts";
 import { numberLibrary } from "./number-library.ts";
 
 class FakeManualRuntime extends ManualRuntime<number> {
+  readonly #queues = new Map<string, IAddonQueue>();
   constructor(initialTime: number, moveUntilTimersLimit = DEFAULT_MOVE_UNTIL_TIMERS_LIMIT) {
     super("Etc/UTC", initialTime, moveUntilTimersLimit, numberLibrary);
+  }
+  /** The addon queue named `name`, created on first use. */
+  addonQueue(name: string): IAddonQueue {
+    let queue = this.#queues.get(name);
+    if (queue === undefined) this.#queues.set(name, (queue = this.createAddonQueue()));
+    return queue;
   }
 }
 
@@ -169,8 +173,7 @@ describe("ManualRuntime scheduling (heap internals)", () => {
   /** Heap: tag@1, 100, tag@2, 200, 300, 400, 10, tag@1000: untagged extremes away from the root. */
   function mixedHeap() {
     const sut = new FakeManualRuntime(0);
-    const tagged = (ms: number) =>
-      sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: ms }, () => {});
+    const tagged = (ms: number) => sut.addonQueue("tag").schedule({ milliseconds: ms }, () => {});
     const once = (ms: number) => sut.scheduler.timers.once({ milliseconds: ms }, () => {});
     tagged(1);
     once(100);
@@ -227,7 +230,7 @@ describe("ManualRuntime scheduling (heap internals)", () => {
 
   test("pendingCount is unchanged when a tagged timer fires", () => {
     const sut = new FakeManualRuntime(0);
-    sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 10 }, () => {});
+    sut.addonQueue("tag").schedule({ milliseconds: 10 }, () => {});
     sut.scheduler.timers.once({ milliseconds: 20 }, () => {});
     sut.moveBy({ milliseconds: 10 });
     expect(sut.scheduler.timers.pendingCount).toBe(1);
@@ -798,29 +801,29 @@ describe("ManualRuntime timer handle signal/dispose", () => {
   });
 });
 
-describe("ManualRuntime tagged timers", () => {
+describe("ManualRuntime addon queues", () => {
   test("register() does not run the callback in-line", () => {
     const sut = new FakeManualRuntime(0);
     let called = false;
-    sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 1000 }, () => (called = true));
+    sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => (called = true));
     expect(called).toBe(false);
   });
 
   test("register() clamps a negative delay to 0, same as once() - already due, so it fires in-line", () => {
     const sut = new FakeManualRuntime(0);
     let called = false;
-    sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: -100 }, () => (called = true));
+    sut.addonQueue("tag").schedule({ milliseconds: -100 }, () => (called = true));
     expect(called).toBe(true);
   });
 
   test("take() removes and returns the callback, oldest first", () => {
     const sut = new FakeManualRuntime(0);
     const order: number[] = [];
-    sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 1000 }, () => order.push(1));
-    sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 1000 }, () => order.push(2));
-    sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 1000 }, () => order.push(3));
+    sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => order.push(1));
+    sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => order.push(2));
+    sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => order.push(3));
 
-    const callbacks = sut.takeOutSpecificCallbacks("tag", Number.POSITIVE_INFINITY);
+    const callbacks = sut.addonQueue("tag").takeOut(Number.POSITIVE_INFINITY);
     for (const callback of callbacks) callback();
 
     expect(order).toEqual([1, 2, 3]);
@@ -829,56 +832,50 @@ describe("ManualRuntime tagged timers", () => {
   test("take() honors maxCount, leaving the remainder for a later take", () => {
     const sut = new FakeManualRuntime(0);
     const order: number[] = [];
-    sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 1000 }, () => order.push(1));
-    sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 1000 }, () => order.push(2));
-    sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 1000 }, () => order.push(3));
+    sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => order.push(1));
+    sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => order.push(2));
+    sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => order.push(3));
 
-    for (const callback of sut.takeOutSpecificCallbacks("tag", 2)) callback();
+    for (const callback of sut.addonQueue("tag").takeOut(2)) callback();
     expect(order).toEqual([1, 2]);
 
-    for (const callback of sut.takeOutSpecificCallbacks("tag", Number.POSITIVE_INFINITY))
-      callback();
+    for (const callback of sut.addonQueue("tag").takeOut(Number.POSITIVE_INFINITY)) callback();
     expect(order).toEqual([1, 2, 3]);
   });
 
   test("take() with nothing registered under the tag returns an empty array", () => {
     const sut = new FakeManualRuntime(0);
-    expect(sut.takeOutSpecificCallbacks("never-registered", 10)).toEqual([]);
+    expect(sut.addonQueue("never-registered").takeOut(10)).toEqual([]);
   });
 
   test("take() from a tag that's been fully drained already returns an empty array", () => {
     const sut = new FakeManualRuntime(0);
-    sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 1000 }, () => {});
-    sut.takeOutSpecificCallbacks("tag", Number.POSITIVE_INFINITY);
-    expect(sut.takeOutSpecificCallbacks("tag", Number.POSITIVE_INFINITY)).toEqual([]);
+    sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => {});
+    sut.addonQueue("tag").takeOut(Number.POSITIVE_INFINITY);
+    expect(sut.addonQueue("tag").takeOut(Number.POSITIVE_INFINITY)).toEqual([]);
   });
 
   test("different tags are fully isolated from each other", () => {
     const sut = new FakeManualRuntime(0);
     let aCalled = false;
     let bCalled = false;
-    sut.specific("a", ScheduledHandleKind.timeout, { milliseconds: 1000 }, () => (aCalled = true));
-    sut.specific("b", ScheduledHandleKind.timeout, { milliseconds: 1000 }, () => (bCalled = true));
+    sut.addonQueue("a").schedule({ milliseconds: 1000 }, () => (aCalled = true));
+    sut.addonQueue("b").schedule({ milliseconds: 1000 }, () => (bCalled = true));
 
-    for (const callback of sut.takeOutSpecificCallbacks("a", Number.POSITIVE_INFINITY)) callback();
+    for (const callback of sut.addonQueue("a").takeOut(Number.POSITIVE_INFINITY)) callback();
 
     expect(aCalled).toBe(true);
     expect(bCalled).toBe(false);
-    expect(sut.takeOutSpecificCallbacks("b", Number.POSITIVE_INFINITY)).toHaveLength(1);
+    expect(sut.addonQueue("b").takeOut(Number.POSITIVE_INFINITY)).toHaveLength(1);
   });
 
   test("disposing the returned handle removes it from the heap and from its tag's list", () => {
     const sut = new FakeManualRuntime(0);
     let called = false;
-    const handle = sut.specific(
-      "tag",
-      ScheduledHandleKind.timeout,
-      { milliseconds: 1000 },
-      () => (called = true),
-    );
+    const handle = sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => (called = true));
     handle.dispose();
 
-    const callbacks = sut.takeOutSpecificCallbacks("tag", Number.POSITIVE_INFINITY);
+    const callbacks = sut.addonQueue("tag").takeOut(Number.POSITIVE_INFINITY);
 
     expect(callbacks).toEqual([]);
     expect(called).toBe(false);
@@ -887,15 +884,12 @@ describe("ManualRuntime tagged timers", () => {
   test("disposing a middle entry directly still lets take() retrieve the rest, in order", () => {
     const sut = new FakeManualRuntime(0);
     const order: number[] = [];
-    sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 1000 }, () => order.push(1));
-    const middle = sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 1000 }, () =>
-      order.push(2),
-    );
-    sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 1000 }, () => order.push(3));
+    sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => order.push(1));
+    const middle = sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => order.push(2));
+    sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => order.push(3));
 
     middle.dispose();
-    for (const callback of sut.takeOutSpecificCallbacks("tag", Number.POSITIVE_INFINITY))
-      callback();
+    for (const callback of sut.addonQueue("tag").takeOut(Number.POSITIVE_INFINITY)) callback();
 
     expect(order).toEqual([1, 3]);
   });
@@ -903,27 +897,19 @@ describe("ManualRuntime tagged timers", () => {
   test("disposing the tail entry directly still lets take() retrieve the rest, in order", () => {
     const sut = new FakeManualRuntime(0);
     const order: number[] = [];
-    sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 1000 }, () => order.push(1));
-    const tail = sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 1000 }, () =>
-      order.push(2),
-    );
+    sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => order.push(1));
+    const tail = sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => order.push(2));
 
     tail.dispose();
-    for (const callback of sut.takeOutSpecificCallbacks("tag", Number.POSITIVE_INFINITY))
-      callback();
+    for (const callback of sut.addonQueue("tag").takeOut(Number.POSITIVE_INFINITY)) callback();
 
     expect(order).toEqual([1]);
   });
 
   test("disposing a handle after it's been taken is a safe no-op", () => {
     const sut = new FakeManualRuntime(0);
-    const handle = sut.specific(
-      "tag",
-      ScheduledHandleKind.timeout,
-      { milliseconds: 1000 },
-      () => {},
-    );
-    sut.takeOutSpecificCallbacks("tag", Number.POSITIVE_INFINITY);
+    const handle = sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => {});
+    sut.addonQueue("tag").takeOut(Number.POSITIVE_INFINITY);
     expect(() => handle.dispose()).not.toThrow();
     expect(handle.isDisposed).toBe(true);
   });
@@ -931,9 +917,7 @@ describe("ManualRuntime tagged timers", () => {
   test("a tagged entry coexists with plain once()/every() entries in the shared heap", () => {
     const sut = new FakeManualRuntime(0);
     const order: string[] = [];
-    sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 100000 }, () =>
-      order.push("tagged"),
-    );
+    sut.addonQueue("tag").schedule({ milliseconds: 100000 }, () => order.push("tagged"));
     sut.scheduler.timers.once({ milliseconds: 10 }, () => order.push("timeout"));
 
     sut.moveBy({ milliseconds: 20 });
@@ -941,30 +925,23 @@ describe("ManualRuntime tagged timers", () => {
     // The tagged entry is due impossibly far in the future, so advancing past the unrelated
     // timeout must not disturb it.
     expect(order).toEqual(["timeout"]);
-    expect(sut.takeOutSpecificCallbacks("tag", Number.POSITIVE_INFINITY)).toHaveLength(1);
+    expect(sut.addonQueue("tag").takeOut(Number.POSITIVE_INFINITY)).toHaveLength(1);
   });
 
   test("a tagged entry that becomes naturally due fires through the normal heap, and can't be taken again", () => {
     const sut = new FakeManualRuntime(0);
     const order: string[] = [];
-    sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 10 }, () =>
-      order.push("fired"),
-    );
+    sut.addonQueue("tag").schedule({ milliseconds: 10 }, () => order.push("fired"));
 
     sut.moveBy({ milliseconds: 10 });
 
     expect(order).toEqual(["fired"]);
-    expect(sut.takeOutSpecificCallbacks("tag", Number.POSITIVE_INFINITY)).toEqual([]);
+    expect(sut.addonQueue("tag").takeOut(Number.POSITIVE_INFINITY)).toEqual([]);
   });
 
   test("disposing the runtime disposes still-pending tagged entries too", () => {
     const sut = new FakeManualRuntime(0);
-    const handle = sut.specific(
-      "tag",
-      ScheduledHandleKind.timeout,
-      { milliseconds: 1000 },
-      () => {},
-    );
+    const handle = sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => {});
     sut.dispose();
     expect(handle.isDisposed).toBe(true);
   });
@@ -974,18 +951,15 @@ describe("ManualRuntime tagged timers", () => {
       const sut = new FakeManualRuntime(0);
       const order: number[] = [];
       for (let i = 1; i <= 10; i++) {
-        sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 1000 }, () =>
-          order.push(i),
-        );
+        sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => order.push(i));
       }
 
       // 2 of 10 taken (20%) stays under the 50% compaction threshold - the taken two are
       // tombstones, not physically removed, when the rest are taken next.
-      for (const callback of sut.takeOutSpecificCallbacks("tag", 2)) callback();
+      for (const callback of sut.addonQueue("tag").takeOut(2)) callback();
       expect(order).toEqual([1, 2]);
 
-      for (const callback of sut.takeOutSpecificCallbacks("tag", Number.POSITIVE_INFINITY))
-        callback();
+      for (const callback of sut.addonQueue("tag").takeOut(Number.POSITIVE_INFINITY)) callback();
       expect(order).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     });
 
@@ -993,24 +967,18 @@ describe("ManualRuntime tagged timers", () => {
       const sut = new FakeManualRuntime(0);
       const firstRound: number[] = [];
       for (let i = 1; i <= 10; i++) {
-        sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 1000 }, () =>
-          firstRound.push(i),
-        );
+        sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => firstRound.push(i));
       }
       // Taking all 10 of 10 (100%) crosses the 50% threshold, triggering a compaction that
       // rebuilds the heap array and every survivor's heapIndex from scratch.
-      for (const callback of sut.takeOutSpecificCallbacks("tag", Number.POSITIVE_INFINITY))
-        callback();
+      for (const callback of sut.addonQueue("tag").takeOut(Number.POSITIVE_INFINITY)) callback();
       expect(firstRound).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
 
       const secondRound: number[] = [];
       for (let i = 1; i <= 5; i++) {
-        sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 1000 }, () =>
-          secondRound.push(i),
-        );
+        sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => secondRound.push(i));
       }
-      for (const callback of sut.takeOutSpecificCallbacks("tag", Number.POSITIVE_INFINITY))
-        callback();
+      for (const callback of sut.addonQueue("tag").takeOut(Number.POSITIVE_INFINITY)) callback();
       expect(secondRound).toEqual([1, 2, 3, 4, 5]);
     });
 
@@ -1020,17 +988,14 @@ describe("ManualRuntime tagged timers", () => {
       // 6 tagged entries taken out of 10 total (60%) crosses the 50% threshold, triggering a
       // compaction that leaves the 4 untouched regular entries as survivors to re-heapify.
       for (let i = 0; i < 6; i++) {
-        sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 1000 }, () =>
-          order.push(`tagged${i}`),
-        );
+        sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => order.push(`tagged${i}`));
       }
       sut.scheduler.timers.once({ milliseconds: 30 }, () => order.push("d"));
       sut.scheduler.timers.once({ milliseconds: 10 }, () => order.push("a"));
       sut.scheduler.timers.once({ milliseconds: 20 }, () => order.push("c"));
       sut.scheduler.timers.once({ milliseconds: 15 }, () => order.push("b"));
 
-      for (const callback of sut.takeOutSpecificCallbacks("tag", Number.POSITIVE_INFINITY))
-        callback();
+      for (const callback of sut.addonQueue("tag").takeOut(Number.POSITIVE_INFINITY)) callback();
       expect(order).toEqual(["tagged0", "tagged1", "tagged2", "tagged3", "tagged4", "tagged5"]);
 
       sut.moveBy({ milliseconds: 30 });
@@ -1043,13 +1008,13 @@ describe("ManualRuntime tagged timers", () => {
       // The tagged entries are due first, so they fill the top of the heap: once taken, the
       // survivors left in array order ([40, 10, 30, 20]) are not a heap until rebuilt.
       for (let i = 1; i <= 6; i++) {
-        sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: i }, () => {});
+        sut.addonQueue("tag").schedule({ milliseconds: i }, () => {});
       }
       for (const delay of [40, 10, 30, 20]) {
         sut.scheduler.timers.once({ milliseconds: delay }, () => order.push(`${delay}`));
       }
 
-      sut.takeOutSpecificCallbacks("tag", Number.POSITIVE_INFINITY);
+      sut.addonQueue("tag").takeOut(Number.POSITIVE_INFINITY);
       sut.moveBy({ milliseconds: 40 });
       expect(order).toEqual(["10", "20", "30", "40"]);
     });
@@ -1059,12 +1024,9 @@ describe("ManualRuntime tagged timers", () => {
       for (let round = 0; round < 20; round++) {
         const order: number[] = [];
         for (let i = 1; i <= 100; i++) {
-          sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 1000 }, () =>
-            order.push(i),
-          );
+          sut.addonQueue("tag").schedule({ milliseconds: 1000 }, () => order.push(i));
         }
-        for (const callback of sut.takeOutSpecificCallbacks("tag", Number.POSITIVE_INFINITY))
-          callback();
+        for (const callback of sut.addonQueue("tag").takeOut(Number.POSITIVE_INFINITY)) callback();
         expect(order).toEqual(Array.from({ length: 100 }, (_, i) => i + 1));
       }
     });
@@ -1075,14 +1037,14 @@ describe("ManualRuntime tagged timers", () => {
       // Six total entries keeps the one tombstone below the 50% compaction threshold, so it
       // stays a physical tombstone in the heap - registered first, so it's the heap root - when
       // advance() reaches it, exercising drainDue's isDisposed skip rather than compaction.
-      sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 10 }, () => order.push("a"));
+      sut.addonQueue("tag").schedule({ milliseconds: 10 }, () => order.push("a"));
       sut.scheduler.timers.once({ milliseconds: 10 }, () => order.push("b"));
       sut.scheduler.timers.once({ milliseconds: 10 }, () => order.push("c"));
       sut.scheduler.timers.once({ milliseconds: 20 }, () => order.push("d"));
       sut.scheduler.timers.once({ milliseconds: 20 }, () => order.push("e"));
       sut.scheduler.timers.once({ milliseconds: 20 }, () => order.push("f"));
 
-      const [aCallback] = sut.takeOutSpecificCallbacks("tag", 1);
+      const [aCallback] = sut.addonQueue("tag").takeOut(1);
       aCallback!();
       expect(order).toEqual(["a"]);
 
@@ -1260,21 +1222,19 @@ describe("ManualRuntime recurring and ordering", () => {
     expect(runs).toBe(1);
   });
 
-  test("specific() on a disposed runtime throws", () => {
+  test("an addon queue's schedule() on a disposed runtime throws", () => {
     const sut = new FakeManualRuntime(0);
     sut.dispose();
-    expect(() =>
-      sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 0 }, () => {}),
-    ).toThrow("Invalid operation on a disposed runtime");
+    expect(() => sut.addonQueue("tag").schedule({ milliseconds: 0 }, () => {})).toThrow(
+      "Invalid operation on a disposed runtime",
+    );
   });
 
-  test("specific() called from a firing timer clamps a negative delay, keeping registration order", () => {
+  test("an addon queue's schedule() called from a firing timer clamps a negative delay, keeping registration order", () => {
     const sut = new FakeManualRuntime(0);
     const order: string[] = [];
     const register = (name: string, ms: number) =>
-      sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: ms }, () =>
-        order.push(name),
-      );
+      sut.addonQueue("tag").schedule({ milliseconds: ms }, () => order.push(name));
     sut.scheduler.timers.once({ milliseconds: 10 }, () => {
       register("zero", 0);
       register("negative", -5);
@@ -1283,34 +1243,25 @@ describe("ManualRuntime recurring and ordering", () => {
     expect(order).toEqual(["zero", "negative"]);
   });
 
-  test("a tagged interval keeps its period", () => {
-    const sut = new FakeManualRuntime(0);
-    let runs = 0;
-    sut.specific("tag", ScheduledHandleKind.interval, { milliseconds: 10 }, () => ++runs, 10);
-    sut.moveBy({ milliseconds: 25 });
-    expect(runs).toBe(2);
-  });
-
   test("disposing the middle, then the tail, of a tag's entries leaves only the head", () => {
     const sut = new FakeManualRuntime(0);
     const [head, middle, tail] = ["head", "middle", "tail"].map((name) =>
-      sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 10 }, () => name),
+      sut.addonQueue("tag").schedule({ milliseconds: 10 }, () => name),
     );
     middle!.dispose();
     tail!.dispose();
-    expect(sut.countSpecific("tag")).toBe(1);
+    expect(sut.addonQueue("tag").pendingCount).toBe(1);
     expect(head!.isDisposed).toBe(false);
   });
 
   test("a tag's entry added after its tail was disposed is still counted", () => {
     const sut = new FakeManualRuntime(0);
-    const register = () =>
-      sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 10 }, () => {});
+    const register = () => sut.addonQueue("tag").schedule({ milliseconds: 10 }, () => {});
     register();
     register();
     register().dispose();
     register();
-    expect(sut.countSpecific("tag")).toBe(3);
+    expect(sut.addonQueue("tag").pendingCount).toBe(3);
   });
 
   test("moveUntil rejects invalid move options", () => {

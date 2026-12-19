@@ -5,13 +5,13 @@ import {
   type EpochMilliseconds,
   type IDurationSpec,
   type IMicrotasks,
-  type IRuntime,
+  type IAddonHost,
   type IScheduledHandle,
   type ITimingEntry,
   type ITimers,
 } from "@solidora/time";
 import { addon } from "../src/addon.ts";
-import { CompatRuntime } from "../src/compat-runtime.ts";
+import { compatAliases, createCompatApi } from "../src/compat-api.ts";
 import { addon as deterministicAddon } from "../src/deterministic.ts";
 import type { ICompatApi } from "../src/types.ts";
 
@@ -22,19 +22,19 @@ type ScheduledCall = {
   handle: IScheduledHandle;
 };
 
-type FakeRuntime = IRuntime<unknown> & {
-  compat?: ICompatApi<unknown>;
-  scheduler: { timers: ITimers; microtasks: IMicrotasks };
-  microtasks: (() => void)[];
+type FakeHost = IAddonHost<unknown> & {
+  timers: ITimers;
+  microtasks: IMicrotasks;
+  queuedMicrotasks: (() => void)[];
   calls: ScheduledCall[];
   performanceCalls: { method: string; args: unknown[] }[];
   monotonicOrigin: EpochMilliseconds;
   entries: ITimingEntry[];
 };
 
-function fakeRuntime(): FakeRuntime {
+function fakeHost(): FakeHost {
   const calls: ScheduledCall[] = [];
-  const microtasks: (() => void)[] = [];
+  const queuedMicrotasks: (() => void)[] = [];
   const performanceCalls: { method: string; args: unknown[] }[] = [];
   const record =
     (method: ScheduledCall["method"]) => (durationSpec: IDurationSpec, callback: () => unknown) => {
@@ -58,25 +58,22 @@ function fakeRuntime(): FakeRuntime {
     };
   const runtime = {
     calls,
-    microtasks,
+    queuedMicrotasks,
     performanceCalls,
     monotonicOrigin: toInstant({ milliseconds: 1000 }),
     entries: [],
-    registerAddon: () => {},
-    scheduler: {
-      timers: {
-        once: record("once"),
-        every: record("every"),
-        recurring() {
-          throw new Error("not used by the compat addon");
-        },
-        wait() {
-          throw new Error("not used by the compat addon");
-        },
+    timers: {
+      once: record("once"),
+      every: record("every"),
+      recurring() {
+        throw new Error("not used by the compat addon");
       },
-      microtasks: {
-        queue: (callback: () => void) => microtasks.push(callback),
+      wait() {
+        throw new Error("not used by the compat addon");
       },
+    },
+    microtasks: {
+      queue: (callback: () => void) => queuedMicrotasks.push(callback),
     },
     clock: {
       monotonicNow: track("monotonicNow", toMonotonic({ milliseconds: 42 })),
@@ -90,27 +87,20 @@ function fakeRuntime(): FakeRuntime {
       measure: track("measure", { name: "measure" } as never),
       clear: track("clear", undefined),
     },
-  } as unknown as FakeRuntime;
+  } as unknown as FakeHost;
   return runtime;
 }
 
 function composed(readsHostTimeline = false): {
-  runtime: FakeRuntime;
+  runtime: FakeHost;
   compat: ICompatApi<unknown>;
 } {
-  const runtime = fakeRuntime();
-  const sut = new CompatRuntime<unknown>(readsHostTimeline);
-  sut.applyToRuntime(runtime);
-  return { runtime, compat: runtime.compat! };
+  const runtime = fakeHost();
+  return { runtime, compat: createCompatApi(runtime, readsHostTimeline) };
 }
 
-describe("CompatRuntime", () => {
+describe("createCompatApi", () => {
   describe("addon facade", () => {
-    test("applyToRuntime exposes a dedicated facade property on the runtime", () => {
-      const { compat } = composed();
-      expect(compat).toBeDefined();
-    });
-
     test("the timer members sit flat, the performance ones under performance", () => {
       const { compat } = composed();
       expect(Object.keys(compat).toSorted()).toEqual(
@@ -207,7 +197,7 @@ describe("CompatRuntime", () => {
       const { runtime, compat } = composed();
       const callback = () => {};
       compat.queueMicrotask(callback);
-      expect(runtime.microtasks).toEqual([callback]);
+      expect(runtime.queuedMicrotasks).toEqual([callback]);
     });
   });
 
@@ -326,46 +316,70 @@ describe("CompatRuntime", () => {
     });
   });
 
-  describe("builders", () => {
+  describe("addons", () => {
     const entry = { name: "runtime-mark", entryType: "mark" } as ITimingEntry;
 
-    test("the system addon reads the host timeline", () => {
-      const runtime = fakeRuntime();
-      runtime.entries = [entry];
-      addon().create().applyToRuntime(runtime);
-      expect(runtime.compat!.performance.getEntries()).not.toContain(entry);
+    test.each([addon, deterministicAddon])("are named compat", (sut) => {
+      expect(sut().name).toBe("compat");
     });
 
-    test("the deterministic addon reads the runtime's timings", () => {
-      const runtime = fakeRuntime();
-      runtime.entries = [entry];
-      deterministicAddon()
-        .create()
-        .applyToRuntime(runtime as never);
-      expect(runtime.compat!.performance.getEntries()).toEqual([entry]);
+    test("the system addon reads the host timeline", () => {
+      const host = fakeHost();
+      host.entries = [entry];
+      expect(addon().attach(host).compat.performance.getEntries()).not.toContain(entry);
+    });
+
+    test("the deterministic addon reads the provider's timings", () => {
+      const host = fakeHost();
+      host.entries = [entry];
+      expect(deterministicAddon().attach(host).compat.performance.getEntries()).toEqual([entry]);
+    });
+  });
+});
+
+describe("compatAliases", () => {
+  const request = () => ({}) as IScheduledHandle;
+  const scheduleFrame = () => ({}) as IScheduledHandle;
+
+  test("adds nothing without the idle and animation-frame addons", () => {
+    expect(compatAliases({ scheduler: {} })).toBeUndefined();
+    expect(compatAliases({})).toBeUndefined();
+  });
+
+  test("aliases the idle addon's request", () => {
+    expect(compatAliases({ scheduler: { idle: { request } } })).toStrictEqual({
+      compat: { requestIdleCallback: request, cancelIdleCallback: expect.any(Function) },
     });
   });
 
-  describe("dispose", () => {
-    test("a new instance is not disposed", () => {
-      using sut = new CompatRuntime<unknown>(false);
-      expect(sut.isDisposed).toBe(false);
+  test("aliases the animation-frame addon's scheduleFrame", () => {
+    expect(compatAliases({ scheduler: { animation: { scheduleFrame } } })).toStrictEqual({
+      compat: { requestAnimationFrame: scheduleFrame, cancelAnimationFrame: expect.any(Function) },
     });
-    test("explicit dispose call disposes instance", () => {
-      const sut = new CompatRuntime<unknown>(false);
-      sut.applyToRuntime(fakeRuntime());
-      sut.dispose();
-      expect(sut.isDisposed).toBe(true);
-    });
+  });
 
-    test("implicit dispose call disposes instance", () => {
-      let sutRef: CompatRuntime<unknown> | undefined = undefined;
-      {
-        using sut = new CompatRuntime<unknown>(false);
-        sut.applyToRuntime(fakeRuntime());
-        sutRef = sut;
-      }
-      expect(sutRef.isDisposed).toBe(true);
+  test("aliases both when both are there", () => {
+    const aliases = compatAliases({
+      scheduler: { idle: { request }, animation: { scheduleFrame } },
     });
+    expect(Object.keys((aliases as { compat: object }).compat)).toEqual([
+      "requestIdleCallback",
+      "cancelIdleCallback",
+      "requestAnimationFrame",
+      "cancelAnimationFrame",
+    ]);
+  });
+
+  test("the cancel aliases dispose the handle they are given", () => {
+    const { compat } = compatAliases({
+      scheduler: { idle: { request }, animation: { scheduleFrame } },
+    }) as {
+      compat: Record<"cancelIdleCallback" | "cancelAnimationFrame", (handle: object) => void>;
+    };
+    let disposed = 0;
+    const handle = { dispose: () => disposed++ };
+    compat.cancelIdleCallback(handle);
+    compat.cancelAnimationFrame(handle);
+    expect(disposed).toBe(2);
   });
 });

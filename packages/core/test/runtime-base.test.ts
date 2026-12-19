@@ -94,17 +94,6 @@ describe("BaseRuntime Timers wait", () => {
 });
 
 describe("BaseRuntime disposal", () => {
-  test("disposes each registered addon once, however many times the runtime is disposed", () => {
-    const sut = new FakeRuntime();
-    const addon = { dispose: vi.fn() };
-    sut.registerAddon(addon as never);
-
-    sut.dispose();
-    sut.dispose();
-
-    expect(addon.dispose).toHaveBeenCalledOnce();
-  });
-
   test("hands out the same signal on every read", () => {
     const sut = new FakeRuntime();
     expect(sut.signal).toBe(sut.signal);

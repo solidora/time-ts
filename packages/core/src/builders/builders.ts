@@ -1,18 +1,21 @@
 import type {
-  IDisposable,
+  AddonOrFactory,
+  IAddon,
+  IAddonTypeRule,
+  IDeterministicAddon,
+  INoAddonTypeRule,
+  WithAddonTypeRules,
+} from "../addons/addon.ts";
+import type {
   IDeterministicTimeProvider,
   IManualTimeProvider,
-  IRuntime,
   ITimeSequenceOptions,
   ITimeProvider,
   IUtcOnlyDeterministicTimeProvider,
   IUtcOnlyManualTimeProvider,
-  IAdapter,
-  IUtcOnlyAdapter,
   IUtcOnlyTimeProvider,
   TimezoneDefinition,
   TimeSequenceItem,
-  IDeterministicRuntime,
 } from "../types/types.ts";
 
 interface ICreateTimeProvider<TProvider> {
@@ -41,44 +44,6 @@ interface IComposeWithTimezone<TBuilder> {
   withDefaultTimezone(): TBuilder;
 }
 
-interface IWithRuntime<TDate, TRuntime extends IRuntime<TDate> | IDeterministicRuntime<TDate>> {
-  get runtime(): TRuntime;
-  applyToRuntime(runtime: TRuntime): void;
-}
-
-// _TDate is a phantom type parameter here: it isn't referenced in this interface's own body,
-// but every consumer relies on it to constrain an addon to a specific TDate (e.g.
-// `registerAddon(addon: IAddon<TDate>)`, `AddonBuilderFactory<TDate, TAddon extends IAddon<TDate>>`).
-/** An addon attached by `.use()`. */
-export interface IAddon<_TDate> extends IDisposable {}
-
-/** An addon for a system time provider. */
-export interface ISystemAddon<TDate> extends IAddon<TDate>, IWithRuntime<TDate, IRuntime<TDate>> {}
-
-/** An addon for a deterministic time provider. */
-export interface IDeterministicAddon<TDate>
-  extends IAddon<TDate>, IWithRuntime<TDate, IDeterministicRuntime<TDate>> {}
-
-/** Public addon members exposed by a composed time provider. */
-type PublicAddonSurface<TDate, TAddon extends IAddon<TDate>> = Omit<
-  TAddon,
-  keyof IAddon<TDate> | keyof IWithRuntime<TDate, IRuntime<TDate> | IDeterministicRuntime<TDate>>
->;
-
-/** Factory that produces a fresh addon. */
-export interface IAddonBuilder<TAddon extends IAddon<any> = IAddon<any>> {
-  /** Builds the addon. */
-  create(): TAddon;
-}
-
-/** Factory for an addon and optional builder extras. */
-export type AddonBuilderFactory<TDate, TAddon extends IAddon<TDate>, TBuilderExtra = unknown> = (
-  typeHint?: TDate,
-) => IAddonBuilder<TAddon> & TBuilderExtra;
-
-/** Public builder extras exposed by `.use()`. */
-export type PublicBuilderSurface<TBuilderExtra> = Omit<TBuilderExtra, keyof IAddonBuilder>;
-
 /** Selects a deterministic runtime strategy. */
 interface IAsRuntimeBuilders<TArranged, TManual> {
   /** Starts a time provider whose clock reads return the times you arrange. */
@@ -103,139 +68,139 @@ interface IArrangeTimes<TDate, TSelf> {
 }
 
 /** Builds an arranged deterministic time provider. */
-export interface IArrangedRuntimeBuilder<TDate, TExtra = unknown>
+export interface IArrangedRuntimeBuilder<
+  TDate,
+  TExtra = unknown,
+  TRules extends IAddonTypeRule = INoAddonTypeRule,
+>
   extends
-    ICreateTimeProvider<IDeterministicTimeProvider<TDate> & TExtra>,
-    IComposeWithTimezone<IArrangedRuntimeBuilder<TDate, TExtra>>,
-    IArrangeTimes<TDate, IArrangedRuntimeBuilder<TDate, TExtra>> {}
+    ICreateTimeProvider<WithAddonTypeRules<IDeterministicTimeProvider<TDate> & TExtra, TRules>>,
+    IComposeWithTimezone<IArrangedRuntimeBuilder<TDate, TExtra, TRules>>,
+    IArrangeTimes<TDate, IArrangedRuntimeBuilder<TDate, TExtra, TRules>> {}
 
 /** Builds an arranged deterministic UTC-only time provider. */
-export interface IUtcOnlyArrangedRuntimeBuilder<TDate, TExtra = unknown>
+export interface IUtcOnlyArrangedRuntimeBuilder<
+  TDate,
+  TExtra = unknown,
+  TRules extends IAddonTypeRule = INoAddonTypeRule,
+>
   extends
-    ICreateTimeProvider<IUtcOnlyDeterministicTimeProvider<TDate> & TExtra>,
-    IArrangeTimes<TDate, IUtcOnlyArrangedRuntimeBuilder<TDate, TExtra>> {}
+    ICreateTimeProvider<
+      WithAddonTypeRules<IUtcOnlyDeterministicTimeProvider<TDate> & TExtra, TRules>
+    >,
+    IArrangeTimes<TDate, IUtcOnlyArrangedRuntimeBuilder<TDate, TExtra, TRules>> {}
 
 /** Builds a manual deterministic time provider. */
-export interface IManualRuntimeBuilder<TDate, TExtra = unknown>
+export interface IManualRuntimeBuilder<
+  TDate,
+  TExtra = unknown,
+  TRules extends IAddonTypeRule = INoAddonTypeRule,
+>
   extends
-    ICreateTimeProvider<IManualTimeProvider<TDate> & TExtra>,
-    IComposeWithTimezone<IManualRuntimeBuilder<TDate, TExtra>> {
+    ICreateTimeProvider<WithAddonTypeRules<IManualTimeProvider<TDate> & TExtra, TRules>>,
+    IComposeWithTimezone<IManualRuntimeBuilder<TDate, TExtra, TRules>> {
   /** Sets the initial time. */
-  withInitialTime(initialDateTime: string | number | TDate): IManualRuntimeBuilder<TDate, TExtra>;
+  withInitialTime(
+    initialDateTime: string | number | TDate,
+  ): IManualRuntimeBuilder<TDate, TExtra, TRules>;
   /**
    * Sets how many timers `moveUntil()` may fire; defaults to 1000.
    * @throws If `limit` is not a positive integer.
    */
-  withMoveUntilTimersLimit(limit: number): IManualRuntimeBuilder<TDate, TExtra>;
+  withMoveUntilTimersLimit(limit: number): IManualRuntimeBuilder<TDate, TExtra, TRules>;
 }
 
 /** Builds a manual deterministic UTC-only time provider. */
-interface IUtcOnlyManualRuntimeBuilder<TDate, TExtra = unknown> extends ICreateTimeProvider<
-  IUtcOnlyManualTimeProvider<TDate> & TExtra
+interface IUtcOnlyManualRuntimeBuilder<
+  TDate,
+  TExtra = unknown,
+  TRules extends IAddonTypeRule = INoAddonTypeRule,
+> extends ICreateTimeProvider<
+  WithAddonTypeRules<IUtcOnlyManualTimeProvider<TDate> & TExtra, TRules>
 > {
   /** Sets the initial time. */
   withInitialTime(
     initialDateTime: string | number | TDate,
-  ): IUtcOnlyManualRuntimeBuilder<TDate, TExtra>;
+  ): IUtcOnlyManualRuntimeBuilder<TDate, TExtra, TRules>;
   /**
    * Sets how many timers `moveUntil()` may fire; defaults to 1000.
    * @throws If `limit` is not a positive integer.
    */
-  withMoveUntilTimersLimit(limit: number): IUtcOnlyManualRuntimeBuilder<TDate, TExtra>;
+  withMoveUntilTimersLimit(limit: number): IUtcOnlyManualRuntimeBuilder<TDate, TExtra, TRules>;
 }
 
 /** Builds a system time provider, optionally with addons. */
-export interface ISystemPluggedRuntimeBuilder<TDate, TExtra = unknown>
+export interface ISystemPluggedRuntimeBuilder<
+  TDate,
+  TExtra = unknown,
+  TRules extends IAddonTypeRule = INoAddonTypeRule,
+>
   extends
-    ICreateTimeProvider<ITimeProvider<TDate> & TExtra>,
-    IComposeWithTimezone<ISystemPluggedRuntimeBuilder<TDate, TExtra>> {
+    ICreateTimeProvider<WithAddonTypeRules<ITimeProvider<TDate> & TExtra, TRules>>,
+    IComposeWithTimezone<ISystemPluggedRuntimeBuilder<TDate, TExtra, TRules>> {
   /**
-   * Adds an addon.
-   * @param addonBuilderFactory The addon builder.
+   * Adds an addon, or the addon a function returns with its default options.
+   * @param addon The addon.
+   * @throws If an addon of the same name was already added.
    */
-  use<TAddon extends ISystemAddon<TDate>, TBuilderExtra = unknown>(
-    addonBuilderFactory: AddonBuilderFactory<TDate, TAddon, TBuilderExtra>,
-  ): ISystemPluggedRuntimeBuilder<TDate, TExtra & PublicAddonSurface<TDate, TAddon>> &
-    PublicBuilderSurface<TBuilderExtra>;
+  use<TSurface extends object, TRule extends IAddonTypeRule = INoAddonTypeRule>(
+    addon: AddonOrFactory<IAddon<TDate, TSurface, TRule>>,
+  ): ISystemPluggedRuntimeBuilder<TDate, TExtra & TSurface, TRules | TRule>;
 }
 
 /** Builds a system UTC-only time provider, optionally with addons. */
 export interface IUtcOnlySystemPluggedRuntimeBuilder<
   TDate,
   TExtra = unknown,
-> extends ICreateTimeProvider<IUtcOnlyTimeProvider<TDate> & TExtra> {
+  TRules extends IAddonTypeRule = INoAddonTypeRule,
+> extends ICreateTimeProvider<WithAddonTypeRules<IUtcOnlyTimeProvider<TDate> & TExtra, TRules>> {
   /**
-   * Adds an addon.
-   * @param addonBuilderFactory The addon builder.
+   * Adds an addon, or the addon a function returns with its default options.
+   * @param addon The addon.
+   * @throws If an addon of the same name was already added.
    */
-  use<TAddon extends ISystemAddon<TDate>, TBuilderExtra = unknown>(
-    addonBuilderFactory: AddonBuilderFactory<TDate, TAddon, TBuilderExtra>,
-  ): IUtcOnlySystemPluggedRuntimeBuilder<TDate, TExtra & PublicAddonSurface<TDate, TAddon>> &
-    PublicBuilderSurface<TBuilderExtra>;
+  use<TSurface extends object, TRule extends IAddonTypeRule = INoAddonTypeRule>(
+    addon: AddonOrFactory<IAddon<TDate, TSurface, TRule>>,
+  ): IUtcOnlySystemPluggedRuntimeBuilder<TDate, TExtra & TSurface, TRules | TRule>;
 }
 
 /** Entry point for building a deterministic time provider. */
-export interface IDeterministicPluggedRuntimeBuilder<TDate, TExtra = unknown>
+export interface IDeterministicPluggedRuntimeBuilder<
+  TDate,
+  TExtra = unknown,
+  TRules extends IAddonTypeRule = INoAddonTypeRule,
+>
   extends
-    IComposeWithTimezone<IDeterministicPluggedRuntimeBuilder<TDate, TExtra>>,
+    IComposeWithTimezone<IDeterministicPluggedRuntimeBuilder<TDate, TExtra, TRules>>,
     IAsRuntimeBuilders<
-      IArrangedRuntimeBuilder<TDate, TExtra>,
-      IManualRuntimeBuilder<TDate, TExtra>
+      IArrangedRuntimeBuilder<TDate, TExtra, TRules>,
+      IManualRuntimeBuilder<TDate, TExtra, TRules>
     > {
   /**
-   * Adds an addon.
-   * @param addonBuilderFactory The addon builder.
+   * Adds an addon, or the addon a function returns with its default options.
+   * @param addon The addon.
+   * @throws If an addon of the same name was already added.
    */
-  use<TAddon extends IDeterministicAddon<TDate>, TBuilderExtra = unknown>(
-    addonBuilderFactory: AddonBuilderFactory<TDate, TAddon, TBuilderExtra>,
-  ): IDeterministicPluggedRuntimeBuilder<TDate, TExtra & PublicAddonSurface<TDate, TAddon>> &
-    PublicBuilderSurface<TBuilderExtra>;
+  use<TSurface extends object, TRule extends IAddonTypeRule = INoAddonTypeRule>(
+    addon: AddonOrFactory<IDeterministicAddon<TDate, TSurface, TRule>>,
+  ): IDeterministicPluggedRuntimeBuilder<TDate, TExtra & TSurface, TRules | TRule>;
 }
 
 /** Entry point for building a deterministic UTC-only time provider. */
 export interface IUtcOnlyDeterministicPluggedRuntimeBuilder<
   TDate,
   TExtra = unknown,
+  TRules extends IAddonTypeRule = INoAddonTypeRule,
 > extends IAsRuntimeBuilders<
-  IUtcOnlyArrangedRuntimeBuilder<TDate, TExtra>,
-  IUtcOnlyManualRuntimeBuilder<TDate, TExtra>
+  IUtcOnlyArrangedRuntimeBuilder<TDate, TExtra, TRules>,
+  IUtcOnlyManualRuntimeBuilder<TDate, TExtra, TRules>
 > {
   /**
-   * Adds an addon.
-   * @param addonBuilderFactory The addon builder.
+   * Adds an addon, or the addon a function returns with its default options.
+   * @param addon The addon.
+   * @throws If an addon of the same name was already added.
    */
-  use<TAddon extends IDeterministicAddon<TDate>, TBuilderExtra = unknown>(
-    addonBuilderFactory: AddonBuilderFactory<TDate, TAddon, TBuilderExtra>,
-  ): IUtcOnlyDeterministicPluggedRuntimeBuilder<TDate, TExtra & PublicAddonSurface<TDate, TAddon>> &
-    PublicBuilderSurface<TBuilderExtra>;
-}
-
-/** Factory for system runtime builders. */
-export interface IRuntimeBuilder {
-  /**
-   * Creates a time provider builder.
-   * @param adapter The adapter.
-   */
-  for<TDate>(adapter: IUtcOnlyAdapter<TDate>): IUtcOnlySystemPluggedRuntimeBuilder<TDate>;
-
-  /**
-   * Creates a time provider builder.
-   * @param adapter The adapter.
-   */
-  for<TDate>(adapter: IAdapter<TDate>): ISystemPluggedRuntimeBuilder<TDate>;
-}
-
-/** Factory for deterministic runtime builders. */
-export interface IDeterministicRuntimeBuilder {
-  /**
-   * Creates a deterministic time provider builder.
-   * @param adapter The adapter.
-   */
-  for<TDate>(adapter: IUtcOnlyAdapter<TDate>): IUtcOnlyDeterministicPluggedRuntimeBuilder<TDate>;
-
-  /**
-   * Creates a deterministic time provider builder.
-   * @param adapter The adapter.
-   */
-  for<TDate>(adapter: IAdapter<TDate>): IDeterministicPluggedRuntimeBuilder<TDate>;
+  use<TSurface extends object, TRule extends IAddonTypeRule = INoAddonTypeRule>(
+    addon: AddonOrFactory<IDeterministicAddon<TDate, TSurface, TRule>>,
+  ): IUtcOnlyDeterministicPluggedRuntimeBuilder<TDate, TExtra & TSurface, TRules | TRule>;
 }

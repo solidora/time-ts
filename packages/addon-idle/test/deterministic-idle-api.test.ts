@@ -1,12 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
-import {
-  toDuration,
-  ScheduledHandleKind,
-  type IDurationSpec,
-  type IScheduledHandle,
-} from "@solidora/time";
-import type { IDeterministicRuntime } from "@solidora/time/deterministic";
-import { DeterministicIdleScheduler } from "../src/deterministic-idle-scheduler.ts";
+import { toDuration, type IDurationSpec, type IScheduledHandle } from "@solidora/time";
+import type { IAddonQueue, IDeterministicAddonHost } from "@solidora/time/deterministic";
+import { DeterministicIdleApi } from "../src/deterministic-idle-api.ts";
 
 interface TaggedEntry {
   tag: unknown;
@@ -44,75 +39,36 @@ function makeHandle(entries: TaggedEntry[], entry: TaggedEntry): IScheduledHandl
 }
 
 /*
- * request() registers via the runtime's specific()/takeOutSpecificCallbacks() capability, and
- * drain() retrieves via the same tag - so this fake only needs to model those two faithfully:
- * registering never fires in-line (a far-future delay), and takeOutSpecificCallbacks() removes
- * and returns callbacks for a given tag, oldest first, leaving entries under other tags
- * untouched. dispose()ing a handle removes its entry immediately, mirroring core's real
- * tag-list unlink-on-dispose behavior.
+ * request() schedules on its addon queue and drain() takes out of it - so this fake only needs to
+ * model the queue faithfully: scheduling never fires in-line (a far-future delay), and takeOut()
+ * removes and returns callbacks oldest first. dispose()ing a handle removes its entry at once,
+ * as core's queues do.
  */
-function fakeRuntime(): IDeterministicRuntime<unknown> & { registeredCount: () => number } {
+function fakeHost(): IDeterministicAddonHost<unknown> & { registeredCount: () => number } {
   const entries: TaggedEntry[] = [];
-  return {
-    scheduler: {},
-    registeredCount: () => entries.length,
-    registerAddon: () => {},
-    drain: () => {},
-    specific(
-      tag: unknown,
-      _kind: ScheduledHandleKind,
-      initialDelay: IDurationSpec,
-      callback: () => void,
-    ): IScheduledHandle {
+  const queue: IAddonQueue = {
+    schedule(delay: IDurationSpec, callback: () => void): IScheduledHandle {
       // A far-future delay is the one thing request() relies on this fake never doing: firing
       // in-line, the way an already-due (e.g. 0ms) delay normally would.
-      expect(toDuration(initialDelay)).toBeGreaterThan(0);
-      const entry: TaggedEntry = { tag, callback };
+      expect(toDuration(delay)).toBeGreaterThan(0);
+      const entry: TaggedEntry = { tag: queue, callback };
       entries.push(entry);
       return makeHandle(entries, entry);
     },
-    takeOutSpecificCallbacks(tag: unknown, maxCount: number): (() => void)[] {
-      const callbacks: (() => void)[] = [];
-      for (let i = 0; i < entries.length && callbacks.length < maxCount;) {
-        if (entries[i].tag === tag) {
-          callbacks.push(entries[i].callback);
-          entries.splice(i, 1);
-        } else {
-          i++;
-        }
-      }
-      return callbacks;
+    get pendingCount() {
+      return entries.length;
     },
-    countSpecific: (tag: unknown) => entries.filter((entry) => entry.tag === tag).length,
-  } as unknown as IDeterministicRuntime<unknown> & { registeredCount: () => number };
+    takeOut: (maxCount: number) => entries.splice(0, maxCount).map((entry) => entry.callback),
+  };
+  return {
+    registeredCount: () => entries.length,
+    createQueue: () => queue,
+  } as unknown as IDeterministicAddonHost<unknown> & { registeredCount: () => number };
 }
 
-describe("DeterministicIdleScheduler", () => {
-  describe("dispose", () => {
-    test("a new instance is not disposed", () => {
-      using sut = new DeterministicIdleScheduler();
-      expect(sut.isDisposed).toBe(false);
-    });
-    test("explicit dispose call disposes instance", () => {
-      using sut = new DeterministicIdleScheduler();
-      sut.applyToRuntime(fakeRuntime());
-      sut.dispose();
-      expect(sut.isDisposed).toBe(true);
-    });
-    test("implicit dispose call disposes instance", () => {
-      let sutRef: DeterministicIdleScheduler<unknown> | undefined = undefined;
-      {
-        using sut = new DeterministicIdleScheduler();
-        sut.applyToRuntime(fakeRuntime());
-        sutRef = sut;
-      }
-      expect(sutRef.isDisposed).toBe(true);
-    });
-  });
-
+describe("DeterministicIdleApi", () => {
   test("pendingCount counts undrained requests", () => {
-    using sut = new DeterministicIdleScheduler();
-    sut.applyToRuntime(fakeRuntime());
+    const sut = new DeterministicIdleApi(fakeHost());
     sut.request(() => {});
     const handle = sut.request(() => {});
     expect(sut.pendingCount).toBe(2);
@@ -122,33 +78,29 @@ describe("DeterministicIdleScheduler", () => {
 
   describe("request", () => {
     test("does not run the callback in-line", () => {
-      using sut = new DeterministicIdleScheduler();
-      sut.applyToRuntime(fakeRuntime());
+      const sut = new DeterministicIdleApi(fakeHost());
       let called = false;
       sut.request(() => (called = true));
       expect(called).toBe(false);
     });
 
     test("registers a real entry with the runtime immediately", () => {
-      using sut = new DeterministicIdleScheduler();
-      const runtime = fakeRuntime();
-      sut.applyToRuntime(runtime);
+      const host = fakeHost();
+      const sut = new DeterministicIdleApi(host);
       sut.request(() => {});
-      expect(runtime.registeredCount()).toBe(1);
+      expect(host.registeredCount()).toBe(1);
     });
 
     test("returns the underlying registered handle directly", () => {
-      using sut = new DeterministicIdleScheduler();
-      const runtime = fakeRuntime();
-      sut.applyToRuntime(runtime);
+      const host = fakeHost();
+      const sut = new DeterministicIdleApi(host);
       const handle = sut.request(() => {});
       handle.dispose();
-      expect(runtime.registeredCount()).toBe(0);
+      expect(host.registeredCount()).toBe(0);
     });
 
     test("disposing the handle prevents the callback from ever running", () => {
-      using sut = new DeterministicIdleScheduler();
-      sut.applyToRuntime(fakeRuntime());
+      const sut = new DeterministicIdleApi(fakeHost());
       let called = false;
       const handle = sut.request(() => (called = true));
       handle.dispose();
@@ -157,8 +109,7 @@ describe("DeterministicIdleScheduler", () => {
     });
 
     test("disposing the handle after it already ran is a safe no-op", () => {
-      using sut = new DeterministicIdleScheduler();
-      sut.applyToRuntime(fakeRuntime());
+      const sut = new DeterministicIdleApi(fakeHost());
       const handle = sut.request(() => {});
       sut.drain();
       expect(() => handle.dispose()).not.toThrow();
@@ -166,8 +117,7 @@ describe("DeterministicIdleScheduler", () => {
     });
 
     test("disposing the handle twice while still pending is a safe no-op", () => {
-      using sut = new DeterministicIdleScheduler();
-      sut.applyToRuntime(fakeRuntime());
+      const sut = new DeterministicIdleApi(fakeHost());
       const handle = sut.request(() => {});
       handle.dispose();
       expect(() => handle.dispose()).not.toThrow();
@@ -175,8 +125,7 @@ describe("DeterministicIdleScheduler", () => {
     });
 
     test("[Symbol.dispose] disposes the handle, same as dispose()", () => {
-      using sut = new DeterministicIdleScheduler();
-      sut.applyToRuntime(fakeRuntime());
+      const sut = new DeterministicIdleApi(fakeHost());
       let called = false;
       {
         using handle = sut.request(() => (called = true));
@@ -188,8 +137,7 @@ describe("DeterministicIdleScheduler", () => {
 
     describe("abort signal", () => {
       test("aborting the signal cancels a still-pending request", () => {
-        using sut = new DeterministicIdleScheduler();
-        sut.applyToRuntime(fakeRuntime());
+        const sut = new DeterministicIdleApi(fakeHost());
         let called = false;
         const handle = sut.request(() => (called = true));
         handle.signal.dispatchEvent(new Event("abort"));
@@ -199,16 +147,14 @@ describe("DeterministicIdleScheduler", () => {
       });
 
       test("reading the signal after dispose returns an already-aborted signal", () => {
-        using sut = new DeterministicIdleScheduler();
-        sut.applyToRuntime(fakeRuntime());
+        const sut = new DeterministicIdleApi(fakeHost());
         const handle = sut.request(() => {});
         handle.dispose();
         expect(handle.signal.aborted).toBe(true);
       });
 
       test("reading the signal twice returns the same signal instance", () => {
-        using sut = new DeterministicIdleScheduler();
-        sut.applyToRuntime(fakeRuntime());
+        const sut = new DeterministicIdleApi(fakeHost());
         const handle = sut.request(() => {});
         expect(handle.signal).toBe(handle.signal);
       });
@@ -217,21 +163,19 @@ describe("DeterministicIdleScheduler", () => {
 
   describe("drain", () => {
     test("runs a pending request and removes its entry from the runtime", () => {
-      using sut = new DeterministicIdleScheduler();
-      const runtime = fakeRuntime();
-      sut.applyToRuntime(runtime);
+      const host = fakeHost();
+      const sut = new DeterministicIdleApi(host);
       let called = false;
       sut.request(() => (called = true));
 
       sut.drain();
 
       expect(called).toBe(true);
-      expect(runtime.registeredCount()).toBe(0);
+      expect(host.registeredCount()).toBe(0);
     });
 
     test("returns how many requests ran", () => {
-      using sut = new DeterministicIdleScheduler();
-      sut.applyToRuntime(fakeRuntime());
+      const sut = new DeterministicIdleApi(fakeHost());
       sut.request(() => {});
       sut.request(() => {});
       sut.request(() => {});
@@ -240,8 +184,7 @@ describe("DeterministicIdleScheduler", () => {
     });
 
     test("runs requests oldest-first", () => {
-      using sut = new DeterministicIdleScheduler();
-      sut.applyToRuntime(fakeRuntime());
+      const sut = new DeterministicIdleApi(fakeHost());
       const order: number[] = [];
       sut.request(() => order.push(1));
       sut.request(() => order.push(2));
@@ -253,8 +196,7 @@ describe("DeterministicIdleScheduler", () => {
     });
 
     test("a second drain with nothing pending returns 0 and does not throw", () => {
-      using sut = new DeterministicIdleScheduler();
-      sut.applyToRuntime(fakeRuntime());
+      const sut = new DeterministicIdleApi(fakeHost());
       sut.request(() => {});
       sut.drain();
 
@@ -263,16 +205,14 @@ describe("DeterministicIdleScheduler", () => {
     });
 
     test("draining an empty scheduler does not throw", () => {
-      using sut = new DeterministicIdleScheduler();
-      sut.applyToRuntime(fakeRuntime());
+      const sut = new DeterministicIdleApi(fakeHost());
       expect(() => sut.drain()).not.toThrow();
       expect(sut.drain()).toBe(0);
     });
 
     describe("maxCount", () => {
       test("runs only maxCount requests, oldest first", () => {
-        using sut = new DeterministicIdleScheduler();
-        sut.applyToRuntime(fakeRuntime());
+        const sut = new DeterministicIdleApi(fakeHost());
         const order: number[] = [];
         sut.request(() => order.push(1));
         sut.request(() => order.push(2));
@@ -285,8 +225,7 @@ describe("DeterministicIdleScheduler", () => {
       });
 
       test("leaves the remainder pending for a later drain", () => {
-        using sut = new DeterministicIdleScheduler();
-        sut.applyToRuntime(fakeRuntime());
+        const sut = new DeterministicIdleApi(fakeHost());
         const order: number[] = [];
         sut.request(() => order.push(1));
         sut.request(() => order.push(2));
@@ -299,8 +238,7 @@ describe("DeterministicIdleScheduler", () => {
       });
 
       test("a maxCount larger than what's pending just runs everything", () => {
-        using sut = new DeterministicIdleScheduler();
-        sut.applyToRuntime(fakeRuntime());
+        const sut = new DeterministicIdleApi(fakeHost());
         sut.request(() => {});
         sut.request(() => {});
 
@@ -308,8 +246,7 @@ describe("DeterministicIdleScheduler", () => {
       });
 
       test("maxCount of 0 runs nothing", () => {
-        using sut = new DeterministicIdleScheduler();
-        sut.applyToRuntime(fakeRuntime());
+        const sut = new DeterministicIdleApi(fakeHost());
         let called = false;
         sut.request(() => (called = true));
 
@@ -323,8 +260,7 @@ describe("DeterministicIdleScheduler", () => {
       // drain() here takes a fixed snapshot of callbacks up front - a reentrant request() adds a
       // new entry to the runtime's tag list, but that's not part of the snapshot already
       // in flight, so it can only be picked up by a later drain().
-      using sut = new DeterministicIdleScheduler();
-      sut.applyToRuntime(fakeRuntime());
+      const sut = new DeterministicIdleApi(fakeHost());
       const order: string[] = [];
       sut.request(() => {
         order.push("first");

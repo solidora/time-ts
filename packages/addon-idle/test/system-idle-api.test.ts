@@ -1,27 +1,20 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
-import type { IRuntime } from "@solidora/time";
-import { SystemIdleScheduler } from "../src/system-idle-scheduler.ts";
+import type { IAddonHost } from "@solidora/time";
+import { createSystemIdleApi } from "../src/system-idle-api.ts";
 
 const NOT_SUPPORTED = "Environment does not support the Idle Callback API (are you in Safari?)";
 
-function fakeRuntime(isDisposed = false): IRuntime<unknown> {
+function fakeHost(isDisposed = false): IAddonHost<unknown> {
   return {
-    scheduler: {},
-    registerAddon: () => {},
-    isDisposed,
     assertIsNotDisposed: () => {
       if (isDisposed) throw new Error("Invalid operation on a disposed runtime");
     },
-  } as unknown as IRuntime<unknown>;
+  } as unknown as IAddonHost<unknown>;
 }
 
-function appliedScheduler(): SystemIdleScheduler<unknown> {
-  const sut = new SystemIdleScheduler<unknown>();
-  sut.applyToRuntime(fakeRuntime());
-  return sut;
-}
+const appliedScheduler = () => createSystemIdleApi(fakeHost());
 
-describe("SystemIdleScheduler", () => {
+describe("createSystemIdleApi", () => {
   function removeIdleAPI() {
     delete (globalThis as unknown as { requestIdleCallback?: unknown }).requestIdleCallback;
     delete (globalThis as unknown as { cancelIdleCallback?: unknown }).cancelIdleCallback;
@@ -32,21 +25,21 @@ describe("SystemIdleScheduler", () => {
       removeIdleAPI();
     });
 
-    test("constructor throws a clear error when both methods are missing", () => {
+    test("throws a clear error when both methods are missing", () => {
       removeIdleAPI();
-      expect(() => new SystemIdleScheduler()).toThrow(NOT_SUPPORTED);
+      expect(() => createSystemIdleApi(fakeHost())).toThrow(NOT_SUPPORTED);
     });
 
-    test("constructor throws a clear error when only requestIdleCallback is missing", () => {
+    test("throws a clear error when only requestIdleCallback is missing", () => {
       removeIdleAPI();
       globalThis.cancelIdleCallback = () => {};
-      expect(() => new SystemIdleScheduler()).toThrow(NOT_SUPPORTED);
+      expect(() => createSystemIdleApi(fakeHost())).toThrow(NOT_SUPPORTED);
     });
 
-    test("constructor throws a clear error when only cancelIdleCallback is missing", () => {
+    test("throws a clear error when only cancelIdleCallback is missing", () => {
       removeIdleAPI();
       (globalThis as unknown as { requestIdleCallback: unknown }).requestIdleCallback = () => 0;
-      expect(() => new SystemIdleScheduler()).toThrow(NOT_SUPPORTED);
+      expect(() => createSystemIdleApi(fakeHost())).toThrow(NOT_SUPPORTED);
     });
   });
 
@@ -76,38 +69,8 @@ describe("SystemIdleScheduler", () => {
       removeIdleAPI();
     });
 
-    describe("dispose", () => {
-      test("a new instance is not disposed", () => {
-        using sut = new SystemIdleScheduler();
-        expect(sut.isDisposed).toBe(false);
-      });
-      test("explicit dispose call disposes instance", () => {
-        const sut = new SystemIdleScheduler();
-        sut.dispose();
-        expect(sut.isDisposed).toBe(true);
-      });
-      test("implicit dispose call disposes instance", () => {
-        let sutRef: SystemIdleScheduler<unknown> | undefined = undefined;
-        {
-          using sut = new SystemIdleScheduler();
-          sutRef = sut;
-        }
-        expect(sutRef.isDisposed).toBe(true);
-      });
-    });
-
-    describe("addon facade", () => {
-      test("applyToRuntime exposes a dedicated facade property on the runtime", () => {
-        using sut = new SystemIdleScheduler();
-        const runtime = fakeRuntime() as IRuntime<unknown> & { scheduler: { idle?: unknown } };
-        sut.applyToRuntime(runtime);
-        expect(runtime.scheduler.idle).toBeDefined();
-      });
-    });
-
     test("requesting an idle callback on a disposed runtime throws", () => {
-      using sut = new SystemIdleScheduler<unknown>();
-      sut.applyToRuntime(fakeRuntime(true));
+      const sut = createSystemIdleApi(fakeHost(true));
       expect(() => sut.request(() => {})).toThrow("Invalid operation on a disposed runtime");
     });
 

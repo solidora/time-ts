@@ -7,7 +7,7 @@ import {
   type DurationMilliseconds,
   asEpochMilliseconds,
   asapMilliseconds,
-  type IRuntime,
+  type IAddonHost,
   type IDurationSpec,
 } from "@solidora/time";
 import { EtaTrackBuilder } from "../src/eta-tracker.ts";
@@ -22,7 +22,7 @@ import type {
  * Every tracker in this addon only ever touches ITimers.every, so a
  * minimal fake capturing those calls is enough - no real runtime needed.
  */
-function fakeRuntime(timestampNowDelegate: () => EpochMilliseconds): IRuntime<unknown> & {
+function fakeHost(timestampNowDelegate: () => EpochMilliseconds): IAddonHost<unknown> & {
   intervals: { callback: () => void; delay: number | undefined; handle: IScheduledHandle }[];
   cleared: IScheduledHandle[];
   clock: {
@@ -41,34 +41,32 @@ function fakeRuntime(timestampNowDelegate: () => EpochMilliseconds): IRuntime<un
       timestampNow: timestampNowDelegate,
       monotonicNow: timestampNowDelegate,
     },
-    scheduler: {
-      timers: {
-        once() {
-          throw new Error("not used by the eta addon");
-        },
-        every(durationSpec: IDurationSpec, callback: () => void) {
-          const handle = {
-            kind: 1,
-            id: issued++,
-            isDisposed: false,
-            dispose: () => {
-              cleared.push(handle);
-            },
-            [Symbol.dispose](): void {},
-            signal: new AbortController().signal,
-          } as IScheduledHandle;
-          intervals.push({ callback, delay: toDuration(durationSpec), handle });
-          return handle;
-        },
-        recurring() {
-          throw new Error("not used by the eta addon");
-        },
-        wait() {
-          throw new Error("not used by the eta addon");
-        },
+    timers: {
+      once() {
+        throw new Error("not used by the eta addon");
+      },
+      every(durationSpec: IDurationSpec, callback: () => void) {
+        const handle = {
+          kind: 1,
+          id: issued++,
+          isDisposed: false,
+          dispose: () => {
+            cleared.push(handle);
+          },
+          [Symbol.dispose](): void {},
+          signal: new AbortController().signal,
+        } as IScheduledHandle;
+        intervals.push({ callback, delay: toDuration(durationSpec), handle });
+        return handle;
+      },
+      recurring() {
+        throw new Error("not used by the eta addon");
+      },
+      wait() {
+        throw new Error("not used by the eta addon");
       },
     },
-  } as unknown as IRuntime<unknown> & {
+  } as unknown as IAddonHost<unknown> & {
     intervals: { callback: () => void; delay: number | undefined; handle: IScheduledHandle }[];
     cleared: IScheduledHandle[];
     clock: {
@@ -79,7 +77,7 @@ function fakeRuntime(timestampNowDelegate: () => EpochMilliseconds): IRuntime<un
 
 describe("EtaTrackBuilder.withKnownTotal", () => {
   test("rejects a negative total", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     expect(() => sut.withKnownTotal(-1)).toThrow(
       "Invalid ETA configuration: total must be >= 0 (was -1)",
@@ -87,13 +85,13 @@ describe("EtaTrackBuilder.withKnownTotal", () => {
   });
 
   test("accepts a zero total", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     expect(() => sut.withKnownTotal(0)).not.toThrow();
   });
 
   test("arms a single-stage schedule", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     sut.withKnownTotal(100).start(() => {});
     expect(runtime.intervals).toHaveLength(1);
@@ -102,13 +100,13 @@ describe("EtaTrackBuilder.withKnownTotal", () => {
 
 describe("EtaTrackBuilder.withStages", () => {
   test("rejects an empty stage list", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     expect(() => sut.withStages([])).toThrow("Invalid ETA configuration: stages must not be empty");
   });
 
   test("rejects a negative stage weight", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     expect(() =>
       sut.withStages([
@@ -119,7 +117,7 @@ describe("EtaTrackBuilder.withStages", () => {
   });
 
   test("rejects stages that all have a zero weight", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     expect(() =>
       sut.withStages([
@@ -130,7 +128,7 @@ describe("EtaTrackBuilder.withStages", () => {
   });
 
   test("accepts a zero-weight stage alongside at least one positive-weight stage", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     expect(() =>
       sut.withStages([
@@ -141,7 +139,7 @@ describe("EtaTrackBuilder.withStages", () => {
   });
 
   test("normalizes weights by their sum, not by requiring them to already sum to 1", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     let latest: IStagedEtaProgressSnapshot | undefined;
     const tracker = sut
@@ -161,7 +159,7 @@ describe("EtaTrackBuilder.withStages", () => {
 describe("staged overall progress", () => {
   function stagedTracker(stages: { weight: number; total: number }[]) {
     let now = 0;
-    const runtime = fakeRuntime(() => toInstant({ milliseconds: now }));
+    const runtime = fakeHost(() => toInstant({ milliseconds: now }));
     let latest: IStagedEtaProgressSnapshot | undefined;
     const tracker = new EtaTrackBuilder(runtime)
       .withStages(stages)
@@ -224,7 +222,7 @@ describe("staged overall progress", () => {
 
 describe("EtaTrackBuilder.withEstimatedDuration", () => {
   test("rejects a negative duration", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     expect(() => sut.withEstimatedDuration(-1 as DurationMilliseconds)).toThrow(
       "Invalid ETA configuration: expectedDurationMilliseconds must be >= 0 (was -1)",
@@ -232,7 +230,7 @@ describe("EtaTrackBuilder.withEstimatedDuration", () => {
   });
 
   test("accepts a zero duration", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     expect(() => sut.withEstimatedDuration(asapMilliseconds())).not.toThrow();
   });
@@ -240,14 +238,14 @@ describe("EtaTrackBuilder.withEstimatedDuration", () => {
 
 describe("ProgressEtaTracker", () => {
   test("arms once timer with the configured notification interval, defaulting to 1000ms", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     sut.withKnownTotal(100).start(() => {});
     expect(runtime.intervals[0]!.delay).toBe(1000);
   });
 
   test("withNotificationInterval overrides the default", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     sut
       .withKnownTotal(100)
@@ -257,7 +255,7 @@ describe("ProgressEtaTracker", () => {
   });
 
   test("withNotificationInterval clamps a negative value to 0", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     sut
       .withKnownTotal(100)
@@ -267,7 +265,7 @@ describe("ProgressEtaTracker", () => {
   });
 
   test("withNotificationInterval/withAlgorithm are chainable and return the same builder", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     const builder = sut.withKnownTotal(100);
     expect(builder.withNotificationInterval(500)).toBe(builder);
@@ -276,7 +274,7 @@ describe("ProgressEtaTracker", () => {
 
   test("withAlgorithm selects which rate algorithm estimates the completion rate", () => {
     let getTimestamp = () => asEpochMilliseconds();
-    const runtime = fakeRuntime(() => getTimestamp());
+    const runtime = fakeHost(() => getTimestamp());
 
     // "complete" averages the whole history, so a slow start still drags a later burst down.
     const completeSut = new EtaTrackBuilder(runtime);
@@ -294,7 +292,7 @@ describe("ProgressEtaTracker", () => {
 
     // "windowed" only looks at the last 10s, so the early burst falls out of its window.
     let getTimestamp2 = () => asEpochMilliseconds();
-    const runtime2 = fakeRuntime(() => getTimestamp2());
+    const runtime2 = fakeHost(() => getTimestamp2());
     const windowedSut = new EtaTrackBuilder(runtime2);
     let windowedSnapshot: IEtaProgressSnapshot | undefined;
     const windowedTracker = windowedSut
@@ -312,7 +310,7 @@ describe("ProgressEtaTracker", () => {
   });
 
   test("progress() adds a chunk to the amount of work completed", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     let latest: IEtaProgressSnapshot | undefined;
     const tracker = sut.withKnownTotal(100).start((s) => (latest = s));
@@ -323,7 +321,7 @@ describe("ProgressEtaTracker", () => {
   });
 
   test("progressTo() replaces the amount of work completed outright", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     let latest: IEtaProgressSnapshot | undefined;
     const tracker = sut.withKnownTotal(100).start((s) => (latest = s));
@@ -334,7 +332,7 @@ describe("ProgressEtaTracker", () => {
   });
 
   test("progress()/progressTo() never notify by themselves - only the interval tick does", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     let notifications = 0;
     const tracker = sut.withKnownTotal(100).start(() => notifications++);
@@ -344,7 +342,7 @@ describe("ProgressEtaTracker", () => {
   });
 
   test("each interval tick notifies once, with status in-progress", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     const snapshots: IEtaProgressSnapshot[] = [];
     sut.withKnownTotal(100).start((s) => snapshots.push(s));
@@ -355,7 +353,7 @@ describe("ProgressEtaTracker", () => {
   });
 
   test("a zero-total stage always reads as fully done, regardless of what's reported", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     let latest: IEtaProgressSnapshot | undefined;
     const tracker = sut.withKnownTotal(0).start((s) => (latest = s));
@@ -369,7 +367,7 @@ describe("ProgressEtaTracker", () => {
     test("throws when called on the last (or only) stage", () => {
       // withKnownTotal's tracker is typed as IProgressEtaTracker (no nextStage), but it's backed
       // by the same concrete class as withStages's - see ProgressEtaTracker's doc comment.
-      const runtime = fakeRuntime(() => asEpochMilliseconds());
+      const runtime = fakeHost(() => asEpochMilliseconds());
       const sut = new EtaTrackBuilder(runtime);
       const tracker = sut.withKnownTotal(100).start(() => {}) as unknown as {
         nextStage(): void;
@@ -378,7 +376,7 @@ describe("ProgressEtaTracker", () => {
     });
 
     test("resets progress to 0 against the new stage", () => {
-      const runtime = fakeRuntime(() => asEpochMilliseconds());
+      const runtime = fakeHost(() => asEpochMilliseconds());
       const sut = new EtaTrackBuilder(runtime);
       let latest: IStagedEtaProgressSnapshot | undefined;
       const tracker = sut
@@ -396,7 +394,7 @@ describe("ProgressEtaTracker", () => {
     });
 
     test("throws once the stage advanced by a prior nextStage() call is the last one", () => {
-      const runtime = fakeRuntime(() => asEpochMilliseconds());
+      const runtime = fakeHost(() => asEpochMilliseconds());
       const sut = new EtaTrackBuilder(runtime);
       const tracker = sut
         .withStages([
@@ -414,7 +412,7 @@ describe("ProgressEtaTracker", () => {
       // round double-counts the finishing stage's contribution in the recorded sample, which
       // silently doubles the resulting rate (and therefore halves the estimated remaining time).
       let getTimestamp = () => asEpochMilliseconds();
-      const runtime = fakeRuntime(() => getTimestamp());
+      const runtime = fakeHost(() => getTimestamp());
       const sut = new EtaTrackBuilder(runtime);
       let latest: IStagedEtaProgressSnapshot | undefined;
       const tracker = sut
@@ -438,7 +436,7 @@ describe("ProgressEtaTracker", () => {
 
   describe("done()", () => {
     test("snaps to 100% even if less was actually reported", () => {
-      const runtime = fakeRuntime(() => asEpochMilliseconds());
+      const runtime = fakeHost(() => asEpochMilliseconds());
       const sut = new EtaTrackBuilder(runtime);
       let latest: IEtaProgressSnapshot | undefined;
       const tracker = sut.withKnownTotal(100).start((s) => (latest = s));
@@ -452,7 +450,7 @@ describe("ProgressEtaTracker", () => {
     test("snaps currentStageIndex to the last stage, regardless of which stage was current", () => {
       // Regression test: done() must move currentStageIndex to the last stage - otherwise the
       // final snapshot reports an earlier stage index while the job as a whole reads 100% done.
-      const runtime = fakeRuntime(() => asEpochMilliseconds());
+      const runtime = fakeHost(() => asEpochMilliseconds());
       const sut = new EtaTrackBuilder(runtime);
       let latest: IStagedEtaProgressSnapshot | undefined;
       const tracker = sut
@@ -469,7 +467,7 @@ describe("ProgressEtaTracker", () => {
     });
 
     test("clears the interval and sends exactly one final notification", () => {
-      const runtime = fakeRuntime(() => asEpochMilliseconds());
+      const runtime = fakeHost(() => asEpochMilliseconds());
       const sut = new EtaTrackBuilder(runtime);
       let notifications = 0;
       const tracker = sut.withKnownTotal(100).start(() => notifications++);
@@ -479,7 +477,7 @@ describe("ProgressEtaTracker", () => {
     });
 
     test("is idempotent - calling done() again is a no-op", () => {
-      const runtime = fakeRuntime(() => asEpochMilliseconds());
+      const runtime = fakeHost(() => asEpochMilliseconds());
       const sut = new EtaTrackBuilder(runtime);
       let notifications = 0;
       const tracker = sut.withKnownTotal(100).start(() => notifications++);
@@ -490,7 +488,7 @@ describe("ProgressEtaTracker", () => {
     });
 
     test("calling abandon() after done() is also a no-op", () => {
-      const runtime = fakeRuntime(() => asEpochMilliseconds());
+      const runtime = fakeHost(() => asEpochMilliseconds());
       const sut = new EtaTrackBuilder(runtime);
       let notifications = 0;
       let latest: IEtaProgressSnapshot | undefined;
@@ -507,7 +505,7 @@ describe("ProgressEtaTracker", () => {
 
   describe("abandon()", () => {
     test("reports the last known state as-is, without snapping to 100%", () => {
-      const runtime = fakeRuntime(() => asEpochMilliseconds());
+      const runtime = fakeHost(() => asEpochMilliseconds());
       const sut = new EtaTrackBuilder(runtime);
       let latest: IEtaProgressSnapshot | undefined;
       const tracker = sut.withKnownTotal(100).start((s) => (latest = s));
@@ -520,7 +518,7 @@ describe("ProgressEtaTracker", () => {
 
     test("forces eta/remainingMilliseconds to undefined on the final snapshot, but keeps rate", () => {
       let getTimestamp = () => asEpochMilliseconds();
-      const runtime = fakeRuntime(() => getTimestamp());
+      const runtime = fakeHost(() => getTimestamp());
       const sut = new EtaTrackBuilder(runtime);
       let latest: IEtaProgressSnapshot | undefined;
       const tracker = sut
@@ -540,7 +538,7 @@ describe("ProgressEtaTracker", () => {
     });
 
     test("clears the interval and sends exactly one final notification", () => {
-      const runtime = fakeRuntime(() => asEpochMilliseconds());
+      const runtime = fakeHost(() => asEpochMilliseconds());
       const sut = new EtaTrackBuilder(runtime);
       let notifications = 0;
       const tracker = sut.withKnownTotal(100).start(() => notifications++);
@@ -550,7 +548,7 @@ describe("ProgressEtaTracker", () => {
     });
 
     test("is idempotent - calling abandon() again is a no-op", () => {
-      const runtime = fakeRuntime(() => asEpochMilliseconds());
+      const runtime = fakeHost(() => asEpochMilliseconds());
       const sut = new EtaTrackBuilder(runtime);
       let notifications = 0;
       const tracker = sut.withKnownTotal(100).start(() => notifications++);
@@ -563,14 +561,14 @@ describe("ProgressEtaTracker", () => {
 
 describe("DurationEtaTracker", () => {
   test("arms every timers with the configured notification interval, defaulting to 1000ms", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     sut.withEstimatedDuration(toDuration({ milliseconds: 5000 })).start(() => {});
     expect(runtime.intervals[0]!.delay).toBe(1000);
   });
 
   test("withNotificationInterval overrides the default", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     sut
       .withEstimatedDuration(toDuration({ milliseconds: 5000 }))
@@ -580,7 +578,7 @@ describe("DurationEtaTracker", () => {
   });
 
   test("withNotificationInterval clamps a negative value to 0", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     sut
       .withEstimatedDuration(toDuration({ milliseconds: 5000 }))
@@ -590,7 +588,7 @@ describe("DurationEtaTracker", () => {
   });
 
   test("withNotificationInterval is chainable and returns the same builder", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     const builder = sut.withEstimatedDuration(toDuration({ milliseconds: 5000 }));
     expect(builder.withNotificationInterval(500)).toBe(builder);
@@ -598,7 +596,7 @@ describe("DurationEtaTracker", () => {
 
   test("eta is fixed at startTime + expectedDurationMilliseconds from the very first tick", () => {
     let getTimestamp = () => toInstant({ milliseconds: 1000 });
-    const runtime = fakeRuntime(() => getTimestamp());
+    const runtime = fakeHost(() => getTimestamp());
     const sut = new EtaTrackBuilder(runtime);
     let latest: IEtaDurationSnapshot | undefined;
     sut.withEstimatedDuration(toDuration({ milliseconds: 5000 })).start((s) => (latest = s));
@@ -613,7 +611,7 @@ describe("DurationEtaTracker", () => {
 
   test("eta stays fixed across multiple ticks", () => {
     let getTimestamp = () => asEpochMilliseconds();
-    const runtime = fakeRuntime(() => getTimestamp());
+    const runtime = fakeHost(() => getTimestamp());
     const sut = new EtaTrackBuilder(runtime);
     const etas: (number | undefined)[] = [];
     sut.withEstimatedDuration(toDuration({ milliseconds: 5000 })).start((s) => etas.push(s.eta));
@@ -626,7 +624,7 @@ describe("DurationEtaTracker", () => {
 
   test("done() snaps eta to the completion time, with a zero remainingMilliseconds", () => {
     let getTimestamp = () => asEpochMilliseconds();
-    const runtime = fakeRuntime(() => getTimestamp());
+    const runtime = fakeHost(() => getTimestamp());
     const sut = new EtaTrackBuilder(runtime);
     let latest: IEtaDurationSnapshot | undefined;
     const tracker = sut
@@ -640,7 +638,7 @@ describe("DurationEtaTracker", () => {
   });
 
   test("done() clears the interval and sends exactly one final notification", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     let notifications = 0;
     const tracker = sut
@@ -652,7 +650,7 @@ describe("DurationEtaTracker", () => {
   });
 
   test("done() is idempotent", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     let notifications = 0;
     const tracker = sut
@@ -664,7 +662,7 @@ describe("DurationEtaTracker", () => {
   });
 
   test("abandon() forces eta/remainingMilliseconds to undefined - nothing left to estimate", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     let latest: IEtaDurationSnapshot | undefined;
     const tracker = sut
@@ -677,7 +675,7 @@ describe("DurationEtaTracker", () => {
   });
 
   test("abandon() clears the interval and sends exactly one final notification", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     let notifications = 0;
     const tracker = sut
@@ -689,7 +687,7 @@ describe("DurationEtaTracker", () => {
   });
 
   test("abandon() is idempotent, including after done()", () => {
-    const runtime = fakeRuntime(() => asEpochMilliseconds());
+    const runtime = fakeHost(() => asEpochMilliseconds());
     const sut = new EtaTrackBuilder(runtime);
     let notifications = 0;
     const tracker = sut
@@ -706,7 +704,7 @@ describe("DurationEtaTracker", () => {
  * that backs withStages's IStagedProgressEtaTracker - see ProgressEtaTracker's doc comment.
  */
 test("withKnownTotal's tracker structurally satisfies IProgressEtaTracker", () => {
-  const runtime = fakeRuntime(() => asEpochMilliseconds());
+  const runtime = fakeHost(() => asEpochMilliseconds());
   const sut = new EtaTrackBuilder(runtime);
   const tracker: IProgressEtaTracker = sut.withKnownTotal(100).start(() => {});
   expect(typeof tracker.progress).toBe("function");

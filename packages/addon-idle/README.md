@@ -41,15 +41,11 @@ import { addon } from "@solidora/time-addon-idle";
 import { addon as deterministicAddon } from "@solidora/time-addon-idle/deterministic";
 
 // System: real requestIdleCallback under the hood (or a clear error if not available)
-const timeProvider = createTimeProvider.for(adapter).use(addon).create();
+const timeProvider = createTimeProvider(adapter).use(addon).create();
 timeProvider.scheduler.idle.request(() => console.log("Idle!"));
 
 // Deterministic: requests stay pending until you declare the runtime idle
-const manual = createDeterministicTimeProvider
-  .for(adapter)
-  .use(deterministicAddon)
-  .asManual()
-  .create();
+const manual = createDeterministicTimeProvider(adapter).use(deterministicAddon).asManual().create();
 manual.scheduler.idle.request(() => console.log("Idle!"));
 manual.scheduler.idle.drain(); // the idle callback runs here
 
@@ -85,7 +81,7 @@ manual.scheduler.idle.drain(1); // "first" - "second" stays pending for the next
 
 ## With the compat addon
 
-Compose [`@solidora/time-addon-compat`](https://www.npmjs.com/package/@solidora/time-addon-compat) **before** this addon and its `.compat` facade also gets `requestIdleCallback`/`cancelIdleCallback`, delegating to `request` and to the handle's `dispose()`. They are declared as an optional `compat?` on `WithIdleApi`, since they are only there when both addons are composed.
+Use [`@solidora/time-addon-compat`](https://www.npmjs.com/package/@solidora/time-addon-compat) too, in any order, and its `.compat` facade also gets `requestIdleCallback`/`cancelIdleCallback`, delegating to `request` and to the handle's `dispose()`. The created provider's type has them only when both addons are used; code that receives the provider names them with compat's `WithCompatIdleAliases`.
 
 ## Compatibility
 

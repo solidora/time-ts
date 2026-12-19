@@ -5,7 +5,7 @@ import type { Dayjs } from "dayjs";
 import { library } from "./adapter/library.ts";
 
 /**
- * Day.js adapter, for `createTimeProvider.for(adapter)` from `@solidora/time` and
+ * Day.js adapter, for `createTimeProvider(adapter)` from `@solidora/time` and
  * `@solidora/time/deterministic` alike. Supports timezones and local time.
  */
 export const adapter: IAdapter<Dayjs> = defineAdapter(library);

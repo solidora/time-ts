@@ -1,3 +1,4 @@
+import { resolveAddon, type AddonOrFactory } from "../addons/addon.ts";
 import type { TimezoneDefinition } from "../types/types.ts";
 import { SystemHelper } from "../runtimes/runtime-base.ts";
 
@@ -48,30 +49,25 @@ export abstract class BaseRuntimeBuilder<TAdapter> {
     this.#shouldUseHostLocalTimezone = true;
     return this;
   }
+}
 
-  /** Required addon-builder members excluded from collision checks. */
-  private static readonly REQUIRED_ADDON_BUILDER_MEMBERS = new Set(["create"]);
+/** Addons added by `use()`, in order. */
+export class AddonList<TAddon extends { readonly name: string }> {
+  readonly #addons: TAddon[] = [];
 
-  /**
-   * Checks for addon-builder property collisions.
-   * @throws If `addonBuilder` defines a non-required own property already on `target`.
-   */
-  protected static assertNoAddonCollision(target: object, addonBuilder: object): void {
-    for (const key of Object.keys(addonBuilder)) {
-      if (BaseRuntimeBuilder.REQUIRED_ADDON_BUILDER_MEMBERS.has(key)) continue;
-      if (key in target) {
-        throw new Error(
-          `Addon defines a property named '${key}' that collides with an existing builder property of the same name`,
-        );
-      }
-    }
+  get addons(): readonly TAddon[] {
+    return this.#addons;
   }
 
-  /** Copies addon-builder extras onto `target`. */
-  protected static spliceAddonExtras(target: object, addonBuilder: object): void {
-    for (const key of Object.keys(addonBuilder)) {
-      if (BaseRuntimeBuilder.REQUIRED_ADDON_BUILDER_MEMBERS.has(key)) continue;
-      (target as Record<string, unknown>)[key] = (addonBuilder as Record<string, unknown>)[key];
+  /**
+   * Adds `addon`, or the addon it returns.
+   * @throws If an addon of the same name was already added.
+   */
+  add(addon: AddonOrFactory<TAddon>): void {
+    const resolved = resolveAddon(addon);
+    if (this.#addons.some((existing) => existing.name === resolved.name)) {
+      throw new Error(`Addon '${resolved.name}' is already used`);
     }
+    this.#addons.push(resolved);
   }
 }

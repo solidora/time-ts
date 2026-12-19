@@ -8,13 +8,13 @@ describe("adapter-native", () => {
   testAll<Date>(adapter);
   describe("additional", () => {
     test("forcing access to deterministic localNow throws", () => {
-      const sut = createDeterministicTimeProvider.for(adapter).asManual().create();
+      const sut = createDeterministicTimeProvider(adapter).asManual().create();
       expect(() => (sut.clock as unknown as IClock<Date>).localNow()).toThrow(
         "Operation not supported",
       );
     });
     test("forcing access to system localNow throws", () => {
-      const sut = createSystemTimeProvider.for(adapter).create();
+      const sut = createSystemTimeProvider(adapter).create();
       expect(() => (sut.clock as unknown as IClock<Date>).localNow()).toThrow(
         "Operation not supported",
       );

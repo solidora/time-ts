@@ -43,34 +43,27 @@ import { addon } from "@solidora/time-addon-animation-frame";
 import { addon as deterministicAddon } from "@solidora/time-addon-animation-frame/deterministic";
 
 // System: real requestAnimationFrame (or a clear error outside a browser)
-const timeProvider = createTimeProvider.for(adapter).use(addon).create();
+const timeProvider = createTimeProvider(adapter).use(addon).create();
 timeProvider.scheduler.animation.scheduleFrame(() => console.log("Frame!"));
 
 // Deterministic: simulated against the runtime's own clock
-const manual = createDeterministicTimeProvider
-  .for(adapter)
-  .use(deterministicAddon)
-  .asManual()
-  .create();
+const manual = createDeterministicTimeProvider(adapter).use(deterministicAddon).asManual().create();
 manual.scheduler.animation.scheduleFrame(() => console.log("Frame!"));
 manual.clock.moveBy({ milliseconds: 20 });
 ```
 
-You can configure the simulated frame rate by chaining `.withHostFramesRate(...)` on
-the builder right after `.use(...)`:
+You can configure the simulated frame rate by passing `hostFramesRate` to the deterministic addon:
 
 ```ts
-const manual = createDeterministicTimeProvider
-  .for(adapter)
-  .use(deterministicAddon)
-  .withHostFramesRate(90) //now simulating an animation frame API with 90 FPS
+const manual = createDeterministicTimeProvider(adapter)
+  .use(deterministicAddon({ hostFramesRate: 90 })) //now simulating an animation frame API with 90 FPS
   .asManual()
   .create();
 ```
 
 ## With the compat addon
 
-Compose [`@solidora/time-addon-compat`](https://www.npmjs.com/package/@solidora/time-addon-compat) **before** this addon and its `.compat` facade also gets `requestAnimationFrame`/`cancelAnimationFrame`, delegating to `scheduleFrame` and to the handle's `dispose()`. They are declared as an optional `compat?` on `WithAnimationFrameApi`, since they are only there when both addons are composed.
+Use [`@solidora/time-addon-compat`](https://www.npmjs.com/package/@solidora/time-addon-compat) too, in any order, and its `.compat` facade also gets `requestAnimationFrame`/`cancelAnimationFrame`, delegating to `scheduleFrame` and to the handle's `dispose()`. The created provider's type has them only when both addons are used; code that receives the provider names them with compat's `WithCompatAnimationFrameAliases`.
 
 ## Compatibility
 

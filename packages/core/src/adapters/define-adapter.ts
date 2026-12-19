@@ -23,7 +23,7 @@ function assertLibrary(library: object, members: readonly string[]): void {
 }
 
 /**
- * Makes an adapter for a timezone-aware date library, for `createTimeProvider.for()` from
+ * Makes an adapter for a timezone-aware date library, for `createTimeProvider()` from
  * `@solidora/time` and `@solidora/time/deterministic` alike.
  * @throws {TypeError} If a member of {@link IDateLibrary} other than `calendarScheme` is missing.
  */
@@ -33,7 +33,7 @@ export function defineAdapter<TDate>(library: IDateLibrary<TDate>): IAdapter<TDa
 }
 
 /**
- * Makes an adapter for a UTC-only date library, for `createTimeProvider.for()` from
+ * Makes an adapter for a UTC-only date library, for `createTimeProvider()` from
  * `@solidora/time` and `@solidora/time/deterministic` alike.
  * @throws {TypeError} If a member of {@link IUtcDateLibrary} other than `calendarScheme` is missing.
  */

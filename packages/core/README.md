@@ -58,7 +58,7 @@ import { createTimeProvider } from "@solidora/time";
 import { adapter } from "@solidora/time-adapter-native";
 
 // create a production runtime
-const timeProvider = createTimeProvider.for(adapter).create();
+const timeProvider = createTimeProvider(adapter).create();
 
 class UserService {
   constructor(private readonly timeProvider: ITimeProvider<Date>) {}
@@ -77,7 +77,7 @@ import { adapter } from "@solidora/time-adapter-native";
 // create a deterministic runtime
 it("sets the creation date to now", () => {
   const now = "2026-01-01T00:00:00.000Z";
-  using timeProvider = createTimeProvider.for(adapter).asManual().withInitialTime(now).create();
+  using timeProvider = createTimeProvider(adapter).asManual().withInitialTime(now).create();
 
   expect(new UserService(timeProvider).createUser().createdAt).toEqual(new Date(now));
 });
@@ -111,7 +111,7 @@ new RetryingOperation(timeProvider).run(sendRequest, pageOnCallEngineer);
 // TEST: same service, injected with a manual provider instead
 describe("RetryingOperation ~ run", () => {
   it("retries until it succeeds", () => {
-    using timeProvider = createTimeProvider.for(adapter).asManual().create();
+    using timeProvider = createTimeProvider(adapter).asManual().create();
     let attempts = 0;
     let gaveUp = false;
     new RetryingOperation(timeProvider).run(
@@ -138,13 +138,12 @@ describe("RetryingOperation ~ run", () => {
 | Manual            | Advances only when told to                  | Simulations, timer/retry logic tests      |                                      |
 
 ```typescript
-createTimeProvider.for(adapter).asArranged().withFixedTime("2026-01-01T00:00Z").create();
-createTimeProvider
-  .for(adapter)
+createTimeProvider(adapter).asArranged().withFixedTime("2026-01-01T00:00Z").create();
+createTimeProvider(adapter)
   .asArranged()
   .withTimeSequence(["2026-01-01T00:01Z", { time: 1767225720000, as: "sleep" }])
   .create();
-createTimeProvider.for(adapter).asManual().withInitialTime("2026-01-01T00:00Z").create();
+createTimeProvider(adapter).asManual().withInitialTime("2026-01-01T00:00Z").create();
 ```
 
 A sequence reaches a later instant with a flow (due timers fire on the way) and an earlier one with a snap; give an item as `{ time, as }` to pick `"flow"`, `"sleep"` or `"snap"` yourself. Its options:

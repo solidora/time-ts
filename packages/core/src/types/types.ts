@@ -3,7 +3,6 @@
  */
 
 import type { ISequenceOptions } from "@solidora/core";
-import type { IAddon } from "../builders/builders.ts";
 import type {
   DefaultCalendarSchemeMonthName,
   DefaultCalendarSchemeWeekdayName,
@@ -235,7 +234,7 @@ interface IMonotonicClock {
 }
 
 /** A clock exposing UTC time only. */
-interface IUtcOnlyClock<TDate> extends ITimestampClock, IMonotonicClock {
+export interface IUtcOnlyClock<TDate> extends ITimestampClock, IMonotonicClock {
   /** Returns the current UTC time. */
   utcNow(): TDate;
 }
@@ -549,8 +548,6 @@ export interface IRuntime<TDate>
     IConverter<TDate>,
     ITimeProvider<TDate>,
     IWithCalendarScheme<TDate> {
-  registerAddon(addon: IAddon<TDate>): void;
-
   /** @throws If this runtime is disposed. */
   assertIsNotDisposed(): void;
 }
@@ -567,39 +564,6 @@ export interface IDeterministicRuntime<TDate>
     IConverter<TDate>,
     IDeterministicTimeProvider<TDate>,
     IWithCalendarScheme<TDate> {
-  registerAddon(addon: IAddon<TDate>): void;
-
-  /** @throws If this runtime is disposed. */
-  assertIsNotDisposed(): void;
-
-  specific(
-    tag: unknown,
-    kind: ScheduledHandleKind,
-    initialDelay: IDurationSpec,
-    callback: () => void,
-    intervalDelay?: number,
-  ): IScheduledHandle;
-
-  takeOutSpecificCallbacks(tag: unknown, maxCount: number): (() => void)[];
-
-  /** Number of pending entries registered under `tag`. */
-  countSpecific(tag: unknown): number;
-}
-
-/** A runtime backed by a UTC-only clock. */
-export interface IUtcOnlyRuntime<TDate>
-  extends
-    IDisposable,
-    IHasAbortSignal,
-    ITimers,
-    IClearTimers,
-    IMicrotasks,
-    IUtcOnlyClock<TDate>,
-    IUtcOnlyConverter<TDate>,
-    IUtcOnlyTimeProvider<TDate>,
-    IWithCalendarScheme<TDate> {
-  registerAddon(addon: IAddon<TDate>): void;
-
   /** @throws If this runtime is disposed. */
   assertIsNotDisposed(): void;
 }
@@ -620,23 +584,8 @@ export interface IManualRuntime<TDate>
   /** Timers {@link IManualClock.moveUntil} may fire before it throws. */
   moveUntilTimersLimit: number;
 
-  registerAddon(addon: IAddon<TDate>): void;
-
   /** @throws If this runtime is disposed. */
   assertIsNotDisposed(): void;
-
-  specific(
-    tag: unknown,
-    kind: ScheduledHandleKind,
-    initialDelay: IDurationSpec,
-    callback: () => void,
-    intervalDelay?: number,
-  ): IScheduledHandle;
-
-  takeOutSpecificCallbacks(tag: unknown, maxCount: number): (() => void)[];
-
-  /** Number of pending entries registered under `tag`. */
-  countSpecific(tag: unknown): number;
 }
 
 //#endregion

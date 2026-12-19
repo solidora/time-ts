@@ -2,6 +2,7 @@ import type { ITimerAdapter } from "./ITimerAdapter.ts";
 import * as headKit from "./kit.ts";
 import { BASELINE_SUFFIX, type TimeProviderKit } from "../baseline.ts";
 import { AdvanceDelayQueue } from "./AdvanceDelayQueue.ts";
+import { builderFor } from "./arranged.ts";
 import * as mimic from "./mimic.ts";
 
 // Read once: the bench module runner turns every imported-name use into a counted getter call.
@@ -49,8 +50,7 @@ export class TimeProviderCompatAdapter implements ITimerAdapter {
     this.#delays.reset();
     const { createTimeProvider, adapter, compatAddon, idleAddon, animationFrameAddon } = this.#kit;
     // The idle and frame addons add their compat functions only when composed after compat.
-    this.#runtime = createTimeProvider
-      .for(adapter)
+    this.#runtime = builderFor(createTimeProvider, adapter)
       .use(compatAddon)
       .use(idleAddon)
       .use(animationFrameAddon)
@@ -62,8 +62,7 @@ export class TimeProviderCompatAdapter implements ITimerAdapter {
   }
   createAndDispose(): void {
     const { createTimeProvider, adapter, compatAddon, idleAddon, animationFrameAddon } = this.#kit;
-    createTimeProvider
-      .for(adapter)
+    builderFor(createTimeProvider, adapter)
       .use(compatAddon)
       .use(idleAddon)
       .use(animationFrameAddon)

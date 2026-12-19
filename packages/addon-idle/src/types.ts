@@ -22,17 +22,6 @@ export type WithIdleApi = {
     /** Schedules work for host idle time; deterministic runtimes wait for explicit drain. */
     idle: IIdleApi;
   };
-  /**
-   * Native-shaped idle aliases when the compat addon is composed first.
-   * `cancelIdleCallback` takes the returned handle and is a no-op after execution.
-   */
-  compat?: {
-    requestIdleCallback(
-      callback: (deadline: IIdleDeadline) => void,
-      options?: IIdleRequestOptions,
-    ): IScheduledHandle;
-    cancelIdleCallback(handle: IScheduledHandle): void;
-  };
 };
 
 /**
@@ -57,17 +46,6 @@ export interface IIdleApi {
 export type WithDeterministicIdleApi = {
   scheduler: {
     idle: IDeterministicIdleApi;
-  };
-  /**
-   * Native-shaped idle aliases when the compat addon is composed first.
-   * `cancelIdleCallback` takes the returned handle and is a no-op after execution.
-   */
-  compat?: {
-    requestIdleCallback(
-      callback: (deadline: IIdleDeadline) => void,
-      options?: IIdleRequestOptions,
-    ): IScheduledHandle;
-    cancelIdleCallback(handle: IScheduledHandle): void;
   };
 };
 

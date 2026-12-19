@@ -1,6 +1,16 @@
 /** Deterministic @solidora/time runtimes: arranged and manual.
  * @module */
-export { AddonHelper } from "./addons/addon-helper.ts";
+export type {
+  AddonOrFactory,
+  IAddon,
+  IAddonHost,
+  IAddonQueue,
+  IAddonTypeRule,
+  IDeterministicAddon,
+  IDeterministicAddonHost,
+  INoAddonTypeRule,
+  WithAddonTypeRules,
+} from "./addons/addon.ts";
 export { DefaultCalendarScheme } from "./calendar/default-calendar-scheme.ts";
 export { CalendarSchemeFieldsHelper } from "./calendar/calendar-fields-helper.ts";
 export type {
@@ -10,10 +20,8 @@ export type {
   IDeterministicMicrotasks,
   IDeterministicScheduler,
   IDeterministicTimers,
-  IDeterministicRuntime,
   IDeterministicTimeProvider,
   IUtcOnlyDeterministicTimeProvider,
-  IManualRuntime,
   IManualTimeProvider,
   IUtcOnlyManualTimeProvider,
   CalendarSchemeFields,
@@ -28,11 +36,8 @@ export * from "./helpers/branded-types.ts";
 export { DEFAULT_MOVE_UNTIL_TIMERS_LIMIT } from "./types/types.ts";
 export { createDeterministicTimeProvider as createTimeProvider } from "./builders/deterministic-builder.ts";
 export type {
-  IAddon,
-  IAddonBuilder,
   IArrangedRuntimeBuilder,
   IManualRuntimeBuilder,
   IDeterministicPluggedRuntimeBuilder,
   IUtcOnlyDeterministicPluggedRuntimeBuilder,
-  IDeterministicAddon,
 } from "./builders/builders.ts";

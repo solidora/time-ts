@@ -5,7 +5,7 @@ import type { Moment } from "moment-timezone";
 import { library } from "./adapter/library.ts";
 
 /**
- * moment-timezone adapter, for `createTimeProvider.for(adapter)` from `@solidora/time` and
+ * moment-timezone adapter, for `createTimeProvider(adapter)` from `@solidora/time` and
  * `@solidora/time/deterministic` alike. Supports timezones and local time.
  */
 export const adapter: IAdapter<Moment> = defineAdapter(library);

@@ -1,7 +1,6 @@
 import { declareSequence, type SequenceExhaustionBehavior } from "@solidora/core";
 import type {
   IAdapter,
-  IDeterministicRuntime,
   IDeterministicTimeProvider,
   IManualTimeProvider,
   ITimeSequenceOptions,
@@ -11,17 +10,20 @@ import type {
 } from "../types/types.ts";
 import { DEFAULT_MOVE_UNTIL_TIMERS_LIMIT } from "../types/types.ts";
 import type {
-  AddonBuilderFactory,
-  PublicBuilderSurface,
-  IAddonBuilder,
   IArrangedRuntimeBuilder,
   IDeterministicPluggedRuntimeBuilder,
-  IDeterministicRuntimeBuilder,
   IManualRuntimeBuilder,
-  IDeterministicAddon,
   IUtcOnlyDeterministicPluggedRuntimeBuilder,
 } from "./builders.ts";
-import { BaseRuntimeBuilder } from "./builder-base.ts";
+import {
+  attachAddons,
+  DeterministicAddonHost,
+  type AddonOrFactory,
+  type IAddonTypeRule,
+  type IDeterministicAddon,
+} from "../addons/addon.ts";
+import { AddonList, BaseRuntimeBuilder } from "./builder-base.ts";
+import type { BaseDeterministicRuntime } from "../runtimes/deterministic/BaseDeterministicRuntime.ts";
 import { SequenceClock, StayingClock } from "../runtimes/deterministic/clock-strategies.ts";
 import { DeterministicRuntime } from "../runtimes/deterministic/DeterministicRuntime.ts";
 import { ManualRuntime } from "../runtimes/deterministic/ManualRuntime.ts";
@@ -36,13 +38,13 @@ function timezoneOf<TDate>(
   return adapter.supportsLocalTime ? localTimezone : "Etc/UTC";
 }
 
-function applyAddonBuilders<TDate>(
-  addonBuilders: readonly IAddonBuilder<IDeterministicAddon<TDate>>[],
-  runtime: IDeterministicRuntime<TDate>,
+type AnyDeterministicAddon<TDate> = IDeterministicAddon<TDate, object>;
+
+function applyAddons<TDate>(
+  addons: readonly AnyDeterministicAddon<TDate>[],
+  runtime: BaseDeterministicRuntime<TDate>,
 ): void {
-  for (const addonBuilder of addonBuilders) {
-    addonBuilder.create().applyToRuntime(runtime);
-  }
+  if (addons.length > 0) attachAddons(runtime, new DeterministicAddonHost(runtime), addons);
 }
 
 class ManualRuntimeBuilder<TDate>
@@ -51,16 +53,16 @@ class ManualRuntimeBuilder<TDate>
 {
   #initialDateTime?: string | number | TDate;
   #moveUntilTimersLimit: number;
-  #addonBuilders: readonly IAddonBuilder<IDeterministicAddon<TDate>>[];
+  #addons: readonly AnyDeterministicAddon<TDate>[];
 
   constructor(
     adapter: AnyDeterministicAdapter<TDate>,
     localTimezone: TimezoneDefinition,
-    addonBuilders: readonly IAddonBuilder<IDeterministicAddon<TDate>>[],
+    addons: readonly AnyDeterministicAddon<TDate>[],
   ) {
     super(adapter, localTimezone);
     this.#initialDateTime = undefined;
-    this.#addonBuilders = addonBuilders;
+    this.#addons = addons;
     this.#moveUntilTimersLimit = DEFAULT_MOVE_UNTIL_TIMERS_LIMIT;
   }
 
@@ -87,7 +89,7 @@ class ManualRuntimeBuilder<TDate>
       moveUntilTimersLimit,
       adapter.library,
     );
-    applyAddonBuilders(this.#addonBuilders, runtime);
+    applyAddons(this.#addons, runtime);
     return Object.freeze(runtime);
   }
 }
@@ -107,15 +109,15 @@ class ArrangedRuntimeBuilder<TDate>
     times: readonly TimeSequenceItem<TDate>[];
     options: ITimeSequenceOptions & { whenExhausted: SequenceExhaustionBehavior };
   };
-  #addonBuilders: readonly IAddonBuilder<IDeterministicAddon<TDate>>[];
+  #addons: readonly AnyDeterministicAddon<TDate>[];
 
   constructor(
     adapter: AnyDeterministicAdapter<TDate>,
     localTimezone: TimezoneDefinition,
-    addonBuilders: readonly IAddonBuilder<IDeterministicAddon<TDate>>[],
+    addons: readonly AnyDeterministicAddon<TDate>[],
   ) {
     super(adapter, localTimezone);
-    this.#addonBuilders = addonBuilders;
+    this.#addons = addons;
   }
 
   withFixedTime(time: string | number | TDate): IArrangedRuntimeBuilder<TDate> {
@@ -143,11 +145,11 @@ class ArrangedRuntimeBuilder<TDate>
     const runtime = sequence
       ? this.#createSequentialRuntime(sequence.times, sequence.options)
       : this.#createFixedRuntime(this.#fixedTime);
-    applyAddonBuilders(this.#addonBuilders, runtime);
+    applyAddons(this.#addons, runtime);
     return Object.freeze(runtime);
   }
 
-  #createFixedRuntime(time: string | number | TDate): IDeterministicRuntime<TDate> {
+  #createFixedRuntime(time: string | number | TDate): DeterministicRuntime<TDate> {
     const adapter = this.adapter;
     const { library } = adapter;
     return new DeterministicRuntime(
@@ -160,7 +162,7 @@ class ArrangedRuntimeBuilder<TDate>
   #createSequentialRuntime(
     times: readonly TimeSequenceItem<TDate>[],
     options: ITimeSequenceOptions & { whenExhausted: SequenceExhaustionBehavior },
-  ): IDeterministicRuntime<TDate> {
+  ): DeterministicRuntime<TDate> {
     const adapter = this.adapter;
     const { library } = adapter;
     return new DeterministicRuntime(
@@ -175,61 +177,55 @@ class DeterministicPluggedRuntimeBuilder<TDate>
   extends BaseRuntimeBuilder<AnyDeterministicAdapter<TDate>>
   implements IDeterministicPluggedRuntimeBuilder<TDate>
 {
-  #addonBuilders: IAddonBuilder<IDeterministicAddon<TDate>>[] = [];
+  readonly #addons = new AddonList<AnyDeterministicAddon<TDate>>();
 
   constructor(adapter: AnyDeterministicAdapter<TDate>, localTimezone: TimezoneDefinition) {
     super(adapter, localTimezone);
   }
 
-  use<TAddon extends IDeterministicAddon<TDate>, TBuilderExtra = unknown>(
-    addonBuilderFactory: AddonBuilderFactory<TDate, TAddon, TBuilderExtra>,
-  ): IDeterministicPluggedRuntimeBuilder<TDate, TAddon> & PublicBuilderSurface<TBuilderExtra> {
-    const addonBuilder: IAddonBuilder<IDeterministicAddon<TDate>> = addonBuilderFactory();
-    BaseRuntimeBuilder.assertNoAddonCollision(this, addonBuilder);
-    this.#addonBuilders.push(addonBuilder);
-    BaseRuntimeBuilder.spliceAddonExtras(this, addonBuilder);
-    return this as unknown as IDeterministicPluggedRuntimeBuilder<TDate, TAddon> &
-      PublicBuilderSurface<TBuilderExtra>;
+  use<TSurface extends object, TRule extends IAddonTypeRule>(
+    addon: AddonOrFactory<IDeterministicAddon<TDate, TSurface, TRule>>,
+  ): IDeterministicPluggedRuntimeBuilder<TDate, TSurface, TRule> {
+    this.#addons.add(addon);
+    return this as unknown as IDeterministicPluggedRuntimeBuilder<TDate, TSurface, TRule>;
   }
 
   asManual(): IManualRuntimeBuilder<TDate> {
     return Object.freeze(
-      new ManualRuntimeBuilder(this.adapter, this.localTimezone, this.#addonBuilders),
+      new ManualRuntimeBuilder(this.adapter, this.localTimezone, this.#addons.addons),
     );
   }
 
   asArranged(): IArrangedRuntimeBuilder<TDate> {
     return Object.freeze(
-      new ArrangedRuntimeBuilder(this.adapter, this.localTimezone, this.#addonBuilders),
+      new ArrangedRuntimeBuilder(this.adapter, this.localTimezone, this.#addons.addons),
     );
   }
 }
 
-class DeterministicRuntimeBuilder implements IDeterministicRuntimeBuilder {
-  /*
-    The underlying runtime objects always have the full capability regardless of which overload matched.
-    Only the declared type at this boundary is restricted for IUtcOnlyAdapter adapters, so this widening is safe.
-  */
-  for<TDate>(adapter: IUtcOnlyAdapter<TDate>): IUtcOnlyDeterministicPluggedRuntimeBuilder<TDate>;
-
-  for<TDate>(adapter: IAdapter<TDate>): IDeterministicPluggedRuntimeBuilder<TDate>;
-
-  for<TDate>(
-    adapter: AnyDeterministicAdapter<TDate>,
-  ):
-    | IDeterministicPluggedRuntimeBuilder<TDate>
-    | IUtcOnlyDeterministicPluggedRuntimeBuilder<TDate> {
-    return new DeterministicPluggedRuntimeBuilder(adapter, "Etc/UTC");
-  }
-}
-
 /**
- * Entry point for building deterministic time providers.
- *
+ * Starts building a deterministic time provider on `adapter`.
+ * @param adapter The adapter.
+ * @returns The builder.
  * @example
  * ```ts
- * const timeProvider = createTimeProvider.for(dayjsAdapter).asArranged().withFixedTime("2024-01-01").create();
+ * const timeProvider = createTimeProvider(adapter).asArranged().withFixedTime("2024-01-01").create();
  * ```
  */
-export const createDeterministicTimeProvider: IDeterministicRuntimeBuilder =
-  new DeterministicRuntimeBuilder();
+export function createDeterministicTimeProvider<TDate>(
+  adapter: IUtcOnlyAdapter<TDate>,
+): IUtcOnlyDeterministicPluggedRuntimeBuilder<TDate>;
+/**
+ * Starts building a deterministic time provider on `adapter`.
+ * @param adapter The adapter.
+ * @returns The builder.
+ */
+export function createDeterministicTimeProvider<TDate>(
+  adapter: IAdapter<TDate>,
+): IDeterministicPluggedRuntimeBuilder<TDate>;
+export function createDeterministicTimeProvider<TDate>(
+  adapter: AnyDeterministicAdapter<TDate>,
+): IDeterministicPluggedRuntimeBuilder<TDate> | IUtcOnlyDeterministicPluggedRuntimeBuilder<TDate> {
+  // The runtime always has every capability: only the declared type narrows for UTC-only adapters.
+  return new DeterministicPluggedRuntimeBuilder(adapter, "Etc/UTC");
+}

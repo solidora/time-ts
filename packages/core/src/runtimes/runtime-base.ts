@@ -17,7 +17,6 @@ import type {
   MonotonicMilliseconds,
 } from "../types/types.ts";
 import { type IDurationSpec } from "../helpers/branded-types.ts";
-import type { IAddon } from "../deterministic.ts";
 
 export class SystemHelper {
   static getRealHostTimezone(): string {
@@ -85,19 +84,13 @@ export abstract class BaseRuntime<TDate> implements IRuntime<TDate> {
   #isDisposed: boolean;
   #abortController?: AbortController;
   #timersHandles: Set<IScheduledHandle>;
-  #appliedAddons: Set<IAddon<TDate>>;
   protected constructor(localTimezone: TimezoneDefinition, library: AnyDateLibrary<TDate>) {
     this.#isDisposed = false;
     this.#abortController = undefined;
     this.#timersHandles = new Set<IScheduledHandle>();
-    this.#appliedAddons = new Set<IAddon<TDate>>();
     this.#localTimezone = localTimezone;
     this.#library = library;
     this.#calendarScheme = library.calendarScheme ?? new DefaultCalendarScheme<TDate>(library);
-  }
-
-  registerAddon(addon: IAddon<TDate>): void {
-    this.#appliedAddons.add(addon);
   }
 
   protected trackHandle(handle: IScheduledHandle, options?: ITimerOptions): IScheduledHandle {
@@ -140,13 +133,6 @@ export abstract class BaseRuntime<TDate> implements IRuntime<TDate> {
     this.#timersHandles.clear();
   }
 
-  private disposeAddons(): void {
-    for (const addon of this.#appliedAddons) {
-      addon.dispose();
-    }
-    this.#appliedAddons.clear();
-  }
-
   dispose(): void {
     if (this.#isDisposed) {
       return;
@@ -155,7 +141,6 @@ export abstract class BaseRuntime<TDate> implements IRuntime<TDate> {
       this.#abortController.abort("@solidora/time runtime is being disposed");
     }
     this.disposeTimersHandles();
-    this.disposeAddons();
     this.#isDisposed = true;
   }
 

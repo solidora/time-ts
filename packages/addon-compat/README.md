@@ -38,7 +38,7 @@ import { addon } from "@solidora/time-addon-compat";
 import { addon as deterministicAddon } from "@solidora/time-addon-compat/deterministic";
 
 // System: runs on real native timers, in the runtime's local timezone.
-const timeProvider = createTimeProvider.for(adapter).use(addon).create();
+const timeProvider = createTimeProvider(adapter).use(addon).create();
 const handle = timeProvider.compat.setTimeout(() => {
   console.info("Native setTimeout call style");
 }, 500);
@@ -58,8 +58,7 @@ timeProvider.compat.performance.mark("request-start");
 console.info(timeProvider.compat.performance.now(), timeProvider.compat.performance.timeOrigin);
 
 // Deterministic: runs against the runtime's own simulated clock.
-const manual = createDeterministicTimeProvider
-  .for(adapter)
+const manual = createDeterministicTimeProvider(adapter)
   .use(deterministicAddon)
   .asManual()
   .withInitialTime("2024-01-01T00:00:00.000Z")
@@ -74,7 +73,14 @@ manual.compat.clearTimeout(handle);
 
 ## Members other addons add
 
-Composing `@solidora/time-addon-animation-frame` or `@solidora/time-addon-idle` **after** this addon adds their native-shaped aliases to the same `.compat` facade: `requestAnimationFrame`/`cancelAnimationFrame` and `requestIdleCallback`/`cancelIdleCallback`. Each `cancel*` takes the handle its `request*` returned. Compose this addon first - the facade has to exist by the time they are applied, and composed the other way round the aliases are simply absent.
+Using `@solidora/time-addon-animation-frame` or `@solidora/time-addon-idle` too, in any order, adds their native-shaped aliases to the same `.compat` facade: `requestAnimationFrame`/`cancelAnimationFrame` and `requestIdleCallback`/`cancelIdleCallback`. Each `cancel*` takes the handle its `request*` returned. The created provider's type has the aliases only when both addons are used; code that receives the provider names them with `WithCompatAnimationFrameAliases` and `WithCompatIdleAliases`:
+
+```ts
+import type { IIdleApi, WithIdleApi } from "@solidora/time-addon-idle";
+import type { WithCompatApi, WithCompatIdleAliases } from "@solidora/time-addon-compat";
+
+type Provider = WithIdleApi & WithCompatApi<Date> & WithCompatIdleAliases<IIdleApi["request"]>;
+```
 
 ## Compatibility
 

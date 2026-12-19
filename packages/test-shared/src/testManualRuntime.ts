@@ -1,8 +1,6 @@
 import { expect, test, describe } from "vite-plus/test";
-import {
-  DEFAULT_MOVE_UNTIL_TIMERS_LIMIT,
-  type IDeterministicRuntime,
-} from "@solidora/time/deterministic";
+import { DEFAULT_MOVE_UNTIL_TIMERS_LIMIT } from "@solidora/time/deterministic";
+import type { IManualRuntime } from "./helpers/runtimes.ts";
 import { testTimers } from "./helpers/testTimers.ts";
 import { testMicrotasks } from "./helpers/testMicrotasks.ts";
 import { testConverter } from "./helpers/testConverter.ts";
@@ -20,7 +18,6 @@ import {
   asap,
   toInstant,
   type IMoveOptions,
-  ScheduledHandleKind,
   type IScheduledHandle,
   type TimezoneDefinition,
 } from "@solidora/time";
@@ -515,11 +512,12 @@ export function testManualRuntime<TDate>(
       });
 
       test("moveUntil leaves tagged entries alone", () => {
-        const sut = createAtT0() as IDeterministicRuntime<TDate> & ReturnType<typeof createAtT0>;
-        sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 10 }, () => {});
+        const sut = createAtT0();
+        const queue = sut.createAddonQueue();
+        queue.schedule({ milliseconds: 10 }, () => {});
         sut.moveUntil("noTimers");
         expect(sut.timestampNow()).toBe(t0);
-        expect(sut.countSpecific("tag")).toBe(1);
+        expect(queue.pendingCount).toBe(1);
       });
 
       test.each([{ as: "flow" }, { as: "sleep" }] as const)(
@@ -551,13 +549,14 @@ export function testManualRuntime<TDate>(
           .asManual()
           .withInitialTime(t0)
           .withMoveUntilTimersLimit(2)
-          .create() as unknown as IDeterministicRuntime<TDate> & ReturnType<typeof createAtT0>;
-        sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 5 }, () => {});
+          .create() as unknown as IManualRuntime<TDate>;
+        const queue = sut.createAddonQueue();
+        queue.schedule({ milliseconds: 5 }, () => {});
         sut.scheduler.timers.once({ milliseconds: 10 }, () => {}).dispose();
         sut.scheduler.timers.once({ milliseconds: 10 }, () => {});
         sut.scheduler.timers.once({ milliseconds: 10 }, () => {});
         sut.moveUntil("noTimers");
-        expect([sut.timestampNow(), sut.countSpecific("tag")]).toEqual([t0 + 10, 0]);
+        expect([sut.timestampNow(), queue.pendingCount]).toEqual([t0 + 10, 0]);
       });
 
       test.each<[number, number, boolean]>([
@@ -636,16 +635,18 @@ export function testManualRuntime<TDate>(
         expect(sut.scheduler.timers.nextDueTime).toBe(t0 + 100 - 3_600_000);
       });
 
-      test("skip tagged entries, which countSpecific counts", () => {
-        const sut = createAtT0() as IDeterministicRuntime<TDate> & ReturnType<typeof createAtT0>;
-        sut.specific("tag", ScheduledHandleKind.timeout, { milliseconds: 10 }, () => {});
+      test("skip addon queue entries, which only their queue counts", () => {
+        const sut = createAtT0();
+        const queue = sut.createAddonQueue();
+        const other = sut.createAddonQueue();
+        queue.schedule({ milliseconds: 10 }, () => {});
         expect([sut.scheduler.timers.nextDueTime, sut.scheduler.timers.pendingCount]).toEqual([
           undefined,
           0,
         ]);
-        expect([sut.countSpecific("tag"), sut.countSpecific("other")]).toEqual([1, 0]);
+        expect([queue.pendingCount, other.pendingCount]).toEqual([1, 0]);
         sut.moveBy({ milliseconds: 10 });
-        expect(sut.countSpecific("tag")).toBe(0);
+        expect(queue.pendingCount).toBe(0);
       });
 
       // As in sinon: a firing one-shot or recurrence has left the queue, a firing interval is re-armed.

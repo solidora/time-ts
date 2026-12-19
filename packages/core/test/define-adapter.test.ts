@@ -72,7 +72,7 @@ describe("an adapter's library drives the providers", () => {
   test("a system provider reads every clock from the library", () => {
     vi.useFakeTimers({ now: 1234 });
     try {
-      const { clock } = createTimeProvider.for(defineAdapter(numberLibrary)).create();
+      const { clock } = createTimeProvider(defineAdapter(numberLibrary)).create();
       expect([clock.utcNow(), clock.localNow(), clock.timestampNow()]).toEqual([1234, 1234, 1234]);
     } finally {
       vi.useRealTimers();
@@ -83,8 +83,7 @@ describe("an adapter's library drives the providers", () => {
     [{ years: 2 }, 2 * 365 * DAY],
     [{ months: 3 }, 3 * 30 * DAY],
   ])("a manual provider moves by %o with the library's calendar arithmetic", (spec, elapsed) => {
-    const { clock } = createDeterministicTimeProvider
-      .for(defineAdapter(numberLibrary))
+    const { clock } = createDeterministicTimeProvider(defineAdapter(numberLibrary))
       .asManual()
       .create();
     clock.moveBy(spec);

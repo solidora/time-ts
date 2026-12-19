@@ -40,3 +40,16 @@ export function createArranged<TProvider>(
     ? arranged.withTimeSequence(times, { whenExhausted: "repeatLast" }).create()
     : arranged.create();
 }
+
+/**
+ * Starts a deterministic builder for `adapter`. The gate's baseline build can predate
+ * `createTimeProvider(adapter)`, when the entry was an object with `.for(adapter)`; drop the
+ * fallback once the newest BENCHMARK.md entry has the call form.
+ */
+export function builderFor<TAdapter, TBuilder>(
+  entry: (adapter: TAdapter) => TBuilder,
+  adapter: TAdapter,
+): TBuilder {
+  const legacy = (entry as unknown as { for?: (adapter: TAdapter) => TBuilder }).for;
+  return legacy ? legacy.call(entry, adapter) : entry(adapter);
+}

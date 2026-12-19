@@ -1,9 +1,8 @@
 /** Deterministic Idle addon; idle callbacks run when explicitly drained.
  * @module */
-import { AddonBuilderBase, type IAddonBuilder } from "@solidora/time";
-import { DeterministicIdleScheduler } from "./deterministic-idle-scheduler.ts";
-import type { WithDeterministicIdleApi } from "./types.ts";
 import type { IDeterministicAddon } from "@solidora/time/deterministic";
+import { DeterministicIdleApi } from "./deterministic-idle-api.ts";
+import type { WithDeterministicIdleApi } from "./types.ts";
 
 export type {
   IDeterministicIdleApi as IIdleApi,
@@ -11,25 +10,16 @@ export type {
   IIdleRequestOptions,
   WithDeterministicIdleApi as WithIdleApi,
 } from "./types.ts";
-export { DeterministicIdleScheduler } from "./deterministic-idle-scheduler.ts";
-
-type DeterministicIdleAddon<TDate> = WithDeterministicIdleApi & IDeterministicAddon<TDate>;
-
-class DeterministicIdleAddonBuilder<TDate> extends AddonBuilderBase<
-  TDate,
-  DeterministicIdleAddon<TDate>
-> {
-  create(): DeterministicIdleAddon<TDate> {
-    return new DeterministicIdleScheduler<TDate>() as unknown as DeterministicIdleAddon<TDate>;
-  }
-}
 
 /**
- * Idle addon builder for deterministic time providers. Adds `idle`, backed by the runtime's
- * tagged-timer index and drained on demand via `timeProvider.scheduler.idle.drain()`.
- * @param typeHint Unused; lets `.use()` infer `TDate`. See `AddonBuilderFactory`.
+ * Idle addon for deterministic time providers. Adds `scheduler.idle`, whose callbacks run when
+ * drained with `timeProvider.scheduler.idle.drain()`.
+ * @returns The addon.
  */
-export function addon<TDate>(typeHint?: TDate): IAddonBuilder<DeterministicIdleAddon<TDate>> {
-  return new DeterministicIdleAddonBuilder<TDate>(typeHint);
+export function addon<TDate>(): IDeterministicAddon<TDate, WithDeterministicIdleApi> {
+  return {
+    name: "idle",
+    attach: (host) => ({ scheduler: { idle: new DeterministicIdleApi(host) } }),
+  };
 }
 export default addon;
