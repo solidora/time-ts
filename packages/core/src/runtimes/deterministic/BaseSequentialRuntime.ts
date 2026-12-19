@@ -1,4 +1,4 @@
-import { createSequenceReader, declareSequence, type ISequenceReader } from "@solidora/core";
+import { createSequenceReader, type ISequenceReader } from "@solidora/core";
 import type {
   EpochMilliseconds,
   IMoveOptions,
@@ -55,7 +55,9 @@ export abstract class BaseSequentialRuntime<TDate> extends BaseDeterministicRunt
     super(localTimezone, converter);
     this.#pausedFromDepth = pausedFromDepth;
     const steps = this.initializeSteps(sequentialMoves, whenExhausted === "cycle");
-    this.#reader = createSequenceReader("time", declareSequence("time", steps, { whenExhausted }));
+    // steps is this runtime's own array and createSequenceReader validates whenExhausted itself:
+    // no declareSequence() copy and freeze on each provider creation.
+    this.#reader = createSequenceReader("time", { values: steps, whenExhausted });
     this.#now = steps.length > 0 ? steps[0].time : 0;
     this.startMonotonicClock();
   }
