@@ -13,18 +13,6 @@
   </a>
 </p>
 
-<div align="center">
-   <small>Tree-shakable</small>&nbsp;&nbsp;&nbsp;<b>·</b>&nbsp;&nbsp;
-   <small>Zero runtime dependencies</small>&nbsp;&nbsp;&nbsp;<b>·</b>&nbsp;&nbsp;
-   <small>DI-friendly</small>&nbsp;&nbsp;&nbsp;<b>·</b>&nbsp;&nbsp;
-   <small>Type-safe</small>&nbsp;&nbsp;&nbsp;<b>·</b>&nbsp;&nbsp;
-   <small>Deterministic timers</small>&nbsp;&nbsp;&nbsp;<b>·</b>&nbsp;&nbsp;
-   <small>Four clock strategies</small>&nbsp;&nbsp;&nbsp;<b>·</b>&nbsp;&nbsp;
-   <small>UTC or local time</small>&nbsp;&nbsp;&nbsp;<b>·</b>&nbsp;&nbsp;
-   <small>Date-library agnostic</small>&nbsp;&nbsp;&nbsp;<b>·</b>&nbsp;&nbsp;
-   <small>Modular & extensible</small>
-</div>
-
 ## Solid clock. Own time. Better tests.
 
 `@solidora/time` is a plain and [DI-friendly](https://solidora.github.io/typescript/time/dependency-injection/) object that can be used to improve time-related code testability.
@@ -53,7 +41,6 @@ Your codebase is decoupled from any date library or environment's timers, allowi
 - **Timezone support**: backed by the underlying library of your choice.
 - **Tree-shakable**: no deterministic runtimes bundled when not imported.
 - **Extensible**: add features with ready-made [addons](#available-addons), or write your own.
-- **Zero runtime dependencies** in `@solidora/time`.
 
 ## Install
 

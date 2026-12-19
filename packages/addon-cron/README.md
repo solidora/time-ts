@@ -20,8 +20,7 @@ Extends the library with a `scheduler.cron` facade that runs a callback on a sch
 standard 5-field cron expression (`minute hour day-of-month month day-of-week`), evaluated in the
 runtime's own local timezone.
 
-The expression parser and next-occurrence calculator are hand-rolled, with zero runtime
-dependencies. It supports `*`, single values, `a-b` ranges, `.../n` steps and comma-separated
+The expression parser and next-occurrence calculator are hand-rolled. It supports `*`, single values, `a-b` ranges, `.../n` steps and comma-separated
 lists on every field, the usual 3-letter month/day names (`JAN`-`DEC`, `SUN`-`SAT`,
 case-insensitive), the `7` Sunday alias, and the POSIX quirk where a match on either
 day-of-month or day-of-week counts when both are restricted. It does not support seconds, or the

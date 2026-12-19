@@ -84,10 +84,6 @@ scopes are the package folder names, e.g. `feat(adapter-luxon): ...`, `fix(core)
   TypeScript 5.2, fetched on demand; CI runs the same configs through the
   shared `typescript-floor` action. When the floor moves, change the
   configs, that script and the action with the READMEs.
-- **`@solidora/time` has zero runtime dependencies**, each adapter
-  depends only on `core` and the date library it adapts, and each addon
-  depends only on `core`. Don't add a new runtime dependency without a strong
-  reason.
 
 ## Testing
 
