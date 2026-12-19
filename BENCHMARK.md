@@ -3,7 +3,7 @@
 Auto-generated and triggered by [last release](https://github.com/solidora/time-ts/actions/workflows/release-please.yml).
 <!-- benchmark-history:start -->
 
-## 2026-12-07T03:03:38.271Z - ([78ba51c](https://github.com/solidora/time-ts/commit/78ba51c))
+## 2026-12-07T03:03:38.271Z - ([2b2d0c5](https://github.com/solidora/time-ts/commit/2b2d0c5))
 
 Benchmarked with: Node v26.13.1 · @solidora/time 0.1.0 · @sinonjs/fake-timers 15.5.0 · @jest/fake-timers 30.5.2
 
