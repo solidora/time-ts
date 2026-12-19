@@ -115,6 +115,8 @@ jobs:
   mutation:
     name: "[shared] Mutation testing"
     needs: build
+    # THROWAWAY: off on this branch, which only measures performance.
+    if: false
     uses: solidora/_workflows/.github/workflows/ts-mutation.yml@main
     with:
       badge-prefix: time-provider
