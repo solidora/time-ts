@@ -13,8 +13,10 @@
 //      against an allowlist, so
 //      nothing outside dist/, README.md, LICENSE and package.json can be
 //      published, and the LICENSE is there;
-//   2. extracts the tarballs side by side into a staging node_modules, with
-//      the peer date libraries linked in from this repo;
+//   2. installs the packages' runtime dependencies from the registry, as a
+//      consumer gets them, and extracts the tarballs side by side into the
+//      same staging node_modules, with the peer date libraries linked in from
+//      this repo;
 //   3. imports and requires every subpath in each package's `exports` from
 //      that staging tree, which is Node's own resolver reading the packed
 //      package.json, and checks the module has something on it and that
@@ -36,9 +38,9 @@
 //   7. a publishable package isn't marked private;
 //   8. each adapter's and addon's `@solidora/time` peer range admits the
 //      core version in this repo, or the next major ahead of a breaking release;
-//   9. no publishable package declares runtime dependencies, which is what
-//      lets ARCHITECTURE.md (Security model) say a vulnerability in this repo's tooling cannot
-//      reach a consumer;
+//   9. a publishable package's only possible runtime dependency is
+//      @solidora/core, which is what lets ARCHITECTURE.md (Security model) say
+//      a vulnerability in this repo's tooling cannot reach a consumer;
 //  10. each package's LICENSE is byte-identical to the repository's, since
 //      npm only packs one sitting in the package directory and twelve
 //      copies drift without being read.
@@ -55,6 +57,7 @@ import {
   readFileSync,
   rmSync,
   symlinkSync,
+  writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
@@ -277,21 +280,29 @@ function satisfiesCaret(version: string, range: string): boolean | undefined {
   return compare(actual, lower) >= 0 && compare(actual, upper) < 0;
 }
 
+/** The one runtime dependency a published package may declare. */
+const ALLOWED_DEPENDENCY = "@solidora/core";
+
 /**
- * A published package installs nothing of its own: it declares peers the application
- * resolves, so no dependency of this repository reaches a consumer. ARCHITECTURE.md (Security model) states
- * that, and the report-only `bun audit` in CI rests on it, so it is checked rather than
- * left as a habit.
+ * A published package depends on @solidora/core at most, which installs nothing itself, and
+ * otherwise declares peers the application resolves. So no third-party dependency of this
+ * repository reaches a consumer. ARCHITECTURE.md (Security model) states that, and the
+ * report-only `bun audit` in CI rests on it, so it is checked rather than left as a habit.
  */
-function checkNoRuntimeDependencies(pkg: PackageJson): void {
-  for (const field of ["dependencies", "optionalDependencies"] as const) {
-    const declared = Object.keys(pkg[field] ?? {});
-    if (declared.length > 0) {
-      fail(
-        pkg.name,
-        `declares ${field} (${declared.join(", ")}) - a published package takes peers only, see ARCHITECTURE.md#dependencies`,
-      );
-    }
+function checkDependencies(pkg: PackageJson): void {
+  const others = Object.keys(pkg.dependencies ?? {}).filter((name) => name !== ALLOWED_DEPENDENCY);
+  if (others.length > 0) {
+    fail(
+      pkg.name,
+      `declares dependencies (${others.join(", ")}) - a published package may only depend on ${ALLOWED_DEPENDENCY}, see ARCHITECTURE.md#dependencies`,
+    );
+  }
+  const optional = Object.keys(pkg.optionalDependencies ?? {});
+  if (optional.length > 0) {
+    fail(
+      pkg.name,
+      `declares optionalDependencies (${optional.join(", ")}) - a published package has none`,
+    );
   }
 }
 
@@ -452,6 +463,23 @@ function linkPeers(pkgs: PackageJson[], stagingModules: string): void {
   }
 }
 
+/**
+ * Installs the registry dependencies of `dirs` into `staging`, as a consumer's install would.
+ * It runs before the tarballs are extracted: npm prunes what its package.json does not list.
+ */
+function installDependencies(dirs: string[], staging: string): void {
+  const dependencies: Record<string, string> = {};
+  for (const dir of dirs) {
+    Object.assign(dependencies, readPackageJson(resolve(ROOT, dir)).dependencies);
+  }
+  if (Object.keys(dependencies).length === 0) return;
+  writeFileSync(join(staging, "package.json"), JSON.stringify({ private: true, dependencies }));
+  execFileSync("npm", ["install", "--no-audit", "--no-fund", "--loglevel=error"], {
+    cwd: staging,
+    stdio: ["ignore", "ignore", "inherit"],
+  });
+}
+
 /** Imports a subpath through Node's resolver, from the staging tree. */
 function checkImport(
   pkg: PackageJson,
@@ -504,6 +532,10 @@ function main(): void {
     const pkgs: PackageJson[] = [];
 
     checkReleaseConfig(dirs, manifest);
+    installDependencies(
+      dirs.filter((dir) => existsSync(join(ROOT, dir, "package.json"))),
+      staging,
+    );
 
     for (const dir of dirs) {
       const absolute = resolve(ROOT, dir);
@@ -515,7 +547,7 @@ function main(): void {
 
       checkReleaseMetadata(dir, pkg, manifest);
       checkCorePeerRange(pkg, coreVersion);
-      checkNoRuntimeDependencies(pkg);
+      checkDependencies(pkg);
       checkLicense(absolute, pkg, rootLicense);
 
       if (!existsSync(join(absolute, "dist"))) {
