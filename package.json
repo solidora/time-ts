@@ -17,7 +17,7 @@
     "post-release": "node scripts/aggregate-changelog.ts && vp run @solidora/time-benchmark#bench:changelog"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "fallow": "^3.53.0",
     "typescript": "^7.0.2",
