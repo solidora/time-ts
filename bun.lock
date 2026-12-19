@@ -136,6 +136,9 @@
     "packages/core": {
       "name": "@solidora/time",
       "version": "0.1.0",
+      "dependencies": {
+        "@solidora/core": "^0.1.1",
+      },
     },
     "packages/test": {
       "name": "@solidora/time-test",
@@ -374,6 +377,8 @@
     "@sinonjs/commons": ["@sinonjs/commons@3.0.1", "", { "dependencies": { "type-detect": "4.0.8" } }, "sha512-K3mCHKQ9sVh8o1C9cxkwxaOmXoAMlDxC1mYyHrjqOWEcBjYr76t96zL2zlj5dUGZ3HSw240X1qgH3Mjf1yJWpQ=="],
 
     "@sinonjs/fake-timers": ["@sinonjs/fake-timers@15.5.0", "", { "dependencies": { "@sinonjs/commons": "^3.0.1" } }, "sha512-i7HpIYIsUmdSTQbtBjs2b3VqMgDsVDWfzVPV3MuUrXVqJNZmzFB8YJeM9SPms2bGg5zg7HvKH31sPS1WoLLRFg=="],
+
+    "@solidora/core": ["@solidora/core@0.1.1", "", {}, "sha512-16k2abScRTK3kdCGYPrkFVbMx2AK/JghP+ltGuwdAmlzNsueUBYCwQteHob/BykSrMy6Bg3v1EQvc9kAC+Jh1Q=="],
 
     "@solidora/time": ["@solidora/time@workspace:packages/core"],
 

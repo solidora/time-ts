@@ -20,12 +20,11 @@ export type {
   CalendarSchemeFields,
   ComposableCalendarSchemeFields,
   ICalendarScheme,
-  ISequenceOptions,
   ITimeSequenceOptions,
   ITimeSequenceStep,
-  SequenceEnd,
   TimeSequenceItem,
 } from "./types/types.ts";
+export type { ISequenceOptions, SequenceExhaustionBehavior } from "@solidora/core";
 export * from "./helpers/branded-types.ts";
 export { DEFAULT_MOVE_UNTIL_TIMERS_LIMIT } from "./types/types.ts";
 export {

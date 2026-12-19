@@ -36,6 +36,8 @@
       "tools/benchmark/bench/shared/scenarios.ts"
     ]
   },
+  // packages/core's deno.json maps @solidora/core to JSR, so fallow credits its imports there
+  "ignoreDependencies": ["@solidora/core"],
   "health": {
     "maxCrap": 6,
     "thresholdOverrides": [

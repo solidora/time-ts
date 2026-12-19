@@ -1,6 +1,5 @@
 import type { EpochMilliseconds, TimezoneDefinition, ITimeConverter } from "../../types/types.ts";
-import { BaseSequentialRuntime } from "./BaseSequentialRuntime.ts";
-import { REPEAT_LAST } from "./sequence-readers.ts";
+import { BaseSequentialRuntime, REPEAT_LAST } from "./BaseSequentialRuntime.ts";
 
 /** Base class for deterministic fixed runtimes. */
 

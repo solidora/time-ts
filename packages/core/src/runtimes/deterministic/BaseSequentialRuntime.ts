@@ -1,3 +1,4 @@
+import { createSequenceReader, declareSequence, type ISequenceReader } from "@solidora/core";
 import type {
   EpochMilliseconds,
   IMoveOptions,
@@ -8,11 +9,17 @@ import type {
   MonotonicKind,
 } from "../../types/types.ts";
 import { BaseDeterministicRuntime } from "./BaseDeterministicRuntime.ts";
-import {
-  createSequenceReader,
-  type ISequenceReader,
-  type ISequenceStep,
-} from "./sequence-readers.ts";
+
+/** A sequence time, with how the clock reaches it. */
+interface ISequenceStep {
+  readonly time: number;
+  readonly as: MoveKind;
+}
+
+/** The options of a single-time sequence that keeps its time: shared, so no clock allocates them. */
+export const REPEAT_LAST: { readonly whenExhausted: "repeatLast" } = Object.freeze({
+  whenExhausted: "repeatLast",
+});
 
 const DEFAULT_MONOTONIC: Record<MoveKind, MonotonicKind> = {
   flow: "running",
@@ -25,8 +32,9 @@ const DEFAULT_MONOTONIC: Record<MoveKind, MonotonicKind> = {
 export abstract class BaseSequentialRuntime<TDate> extends BaseDeterministicRuntime<TDate> {
   /** The clock time: the last time read, or where a move or a due callback left it. */
   #now: number;
-  #reader: ISequenceReader;
-  #hasBeenRead = false;
+  #reader: ISequenceReader<ISequenceStep>;
+  /** The step read last, `undefined` before the first clock read; a repeat of it keeps the clock. */
+  #lastStep: ISequenceStep | undefined;
   #pausedFromDepth: number;
 
   /**
@@ -47,7 +55,7 @@ export abstract class BaseSequentialRuntime<TDate> extends BaseDeterministicRunt
     super(localTimezone, converter);
     this.#pausedFromDepth = pausedFromDepth;
     const steps = this.initializeSteps(sequentialMoves, whenExhausted === "cycle");
-    this.#reader = createSequenceReader(steps, whenExhausted);
+    this.#reader = createSequenceReader("time", declareSequence("time", steps, { whenExhausted }));
     this.#now = steps.length > 0 ? steps[0].time : 0;
     this.startMonotonicClock();
   }
@@ -112,17 +120,20 @@ export abstract class BaseSequentialRuntime<TDate> extends BaseDeterministicRunt
   }
 
   private consumeNextSequentialMove(): void {
-    if (!this.#hasBeenRead) {
-      this.#reader.readFirst();
-      this.#hasBeenRead = true;
+    if (this.#lastStep === undefined) {
+      // The first read returns the first time, where the clock already is.
+      this.#lastStep = this.#reader.readNext();
     } else if (this.callbackDepth < this.#pausedFromDepth) {
       const step = this.#reader.readNext();
-      if (step !== undefined)
+      // "repeatLast" hands back the last step itself: the clock stays.
+      if (step !== this.#lastStep) {
+        this.#lastStep = step;
         this.moveClockWithOptions(
           step.time as EpochMilliseconds,
           step.as,
           DEFAULT_MONOTONIC[step.as],
         );
+      }
     }
   }
 
