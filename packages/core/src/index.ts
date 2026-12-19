@@ -4,6 +4,7 @@ export { AddonHelper } from "./addons/addon-helper.ts";
 export { AddonBase } from "./addons/addon-base.ts";
 export { AddonBuilderBase } from "./addons/addon-builder-base.ts";
 export { DefaultCalendarScheme } from "./calendar/default-calendar-scheme.ts";
+export type { ICalendarSchemeDates } from "./calendar/default-calendar-scheme.ts";
 export { CalendarSchemeFieldsHelper } from "./calendar/calendar-fields-helper.ts";
 export type {
   DefaultCalendarSchemeMonthName,
@@ -28,11 +29,12 @@ export type {
   ITimingMeasureOptions,
   TimingKind,
   IUtcOnlyConverter,
-  ISystemAdapter,
-  IUtcOnlySystemAdapter,
+  IAdapter,
+  IUtcOnlyAdapter,
+  IDateLibrary,
+  IUtcDateLibrary,
   ITimeProvider,
   IUtcOnlyTimeProvider,
-  ITimeConverter,
   IRuntime,
   IUtcOnlyRuntime,
   ITimers,
@@ -46,8 +48,7 @@ export type {
 } from "./types/types.ts";
 export { ScheduledHandleKind } from "./types/types.ts";
 export * from "./helpers/branded-types.ts";
-export { BaseSystemAdapter, BaseUtcOnlySystemAdapter } from "./adapters/system-adapter.ts";
-export { BaseSystemRuntime } from "./runtimes/system-runtime.ts";
+export { defineAdapter, defineUtcOnlyAdapter } from "./adapters/define-adapter.ts";
 export { TimeInputValidator } from "./runtimes/runtime-base.ts";
 export { ScheduledHandle } from "./runtimes/scheduled-handle.ts";
 export { RuntimeBuilder, createTimeProvider } from "./builders/system-builder.ts";

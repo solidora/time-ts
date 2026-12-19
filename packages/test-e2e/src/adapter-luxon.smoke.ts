@@ -1,9 +1,8 @@
-import { adapter as systemAdapter } from "@solidora/time-adapter-luxon";
-import { adapter as deterministicAdapter } from "@solidora/time-adapter-luxon/deterministic";
+import { adapter } from "@solidora/time-adapter-luxon";
 import { DateTime } from "luxon";
 import { runScenario } from "./scenario.ts";
 
-runScenario(systemAdapter, deterministicAdapter, {
+runScenario(adapter, {
   isoString: () => DateTime.utc().toString(),
   toMs: (time) => time.toMillis(),
 });

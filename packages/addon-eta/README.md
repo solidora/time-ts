@@ -35,7 +35,7 @@ notification by itself. Notifications are delivered strictly on the configured i
 (`withNotificationInterval`, defaulting to 1000ms), decoupling how often progress is reported from
 how often a consumer is notified.
 
-Just like the adapter packages, this addon is tree-shakable.  
+This addon is tree-shakable.  
 It is split into a default (system/real-time) entry point and a deterministic one, so each import
 pulls in only the code it needs:
 

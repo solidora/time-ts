@@ -18,7 +18,7 @@
 This is the [Idle](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestIdleCallback) addon for [`@solidora/time`](https://www.npmjs.com/package/@solidora/time).  
 It adds a `scheduler.idle` facade exposing the idle callback API (`request`, cancelled via `dispose()` on the returned handle), beside the `scheduler.timers` and `scheduler.microtasks` that core already provides.
 
-Just like the adapter packages, this addon is tree-shakable.  
+This addon is tree-shakable.  
 It is split into a default (system/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
 
 - `@solidora/time-addon-idle` - for a **system** (real time) time provider
@@ -37,7 +37,6 @@ It is split into a default (system/real-time) entry point and a deterministic on
 import { createTimeProvider } from "@solidora/time";
 import { createTimeProvider as createDeterministicTimeProvider } from "@solidora/time/deterministic";
 import { adapter } from "@solidora/time-adapter-native";
-import { adapter as deterministicAdapter } from "@solidora/time-adapter-native/deterministic";
 import { addon } from "@solidora/time-addon-idle";
 import { addon as deterministicAddon } from "@solidora/time-addon-idle/deterministic";
 
@@ -47,7 +46,7 @@ timeProvider.scheduler.idle.request(() => console.log("Idle!"));
 
 // Deterministic: requests stay pending until you declare the runtime idle
 const manual = createDeterministicTimeProvider
-  .for(deterministicAdapter)
+  .for(adapter)
   .use(deterministicAddon)
   .asManual()
   .create();

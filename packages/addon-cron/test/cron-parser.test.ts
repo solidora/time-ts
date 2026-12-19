@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
-import { DefaultCalendarScheme, toInstant, type ITimeConverter } from "@solidora/time";
+import { DefaultCalendarScheme, toInstant, type ICalendarSchemeDates } from "@solidora/time";
 import {
   computeNextOccurrence,
   cronExpressionToSpec,
@@ -9,16 +9,15 @@ import {
 } from "../src/cron-parser.ts";
 
 /*
- * cron-parser works purely in epoch milliseconds - an identity ITimeConverter<number> (numbers
+ * cron-parser works purely in epoch milliseconds - an identity ICalendarSchemeDates<number> (numbers
  * stand in for TDate here) paired with the shared default calendar scheme reproduces the
  * pre-TDate-generic Gregorian/Intl behavior these tests were originally written against.
  */
-const identityConverter: ITimeConverter<number> = {
-  convertToTimestamp: (time) => toInstant({ milliseconds: Number(time) }),
-  convertToUtcDate: (time) => Number(time),
-  convertToLocalDate: (_timezone, time) => Number(time),
+const identityDates: ICalendarSchemeDates<number> = {
+  toTimestamp: (time) => toInstant({ milliseconds: time }),
+  utcFromTimestamp: (timestamp) => timestamp,
 };
-const defaultCalendarScheme = new DefaultCalendarScheme(identityConverter);
+const defaultCalendarScheme = new DefaultCalendarScheme(identityDates);
 
 describe("parseCronExpression", () => {
   test("accepts a wildcard-only expression", () => {

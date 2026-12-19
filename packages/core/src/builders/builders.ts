@@ -1,16 +1,14 @@
 import type {
-  IDeterministicAdapter,
   IDisposable,
   IDeterministicTimeProvider,
   IManualTimeProvider,
   IRuntime,
   ITimeSequenceOptions,
-  ISystemAdapter,
   ITimeProvider,
-  IUtcOnlyDeterministicAdapter,
   IUtcOnlyDeterministicTimeProvider,
   IUtcOnlyManualTimeProvider,
-  IUtcOnlySystemAdapter,
+  IAdapter,
+  IUtcOnlyAdapter,
   IUtcOnlyTimeProvider,
   TimezoneDefinition,
   TimeSequenceItem,
@@ -218,13 +216,13 @@ export interface IRuntimeBuilder {
    * Creates a time provider builder.
    * @param adapter The adapter.
    */
-  for<TDate>(adapter: IUtcOnlySystemAdapter<TDate>): IUtcOnlySystemPluggedRuntimeBuilder<TDate>;
+  for<TDate>(adapter: IUtcOnlyAdapter<TDate>): IUtcOnlySystemPluggedRuntimeBuilder<TDate>;
 
   /**
    * Creates a time provider builder.
    * @param adapter The adapter.
    */
-  for<TDate>(adapter: ISystemAdapter<TDate>): ISystemPluggedRuntimeBuilder<TDate>;
+  for<TDate>(adapter: IAdapter<TDate>): ISystemPluggedRuntimeBuilder<TDate>;
 }
 
 /** Factory for deterministic runtime builders. */
@@ -233,13 +231,11 @@ export interface IDeterministicRuntimeBuilder {
    * Creates a deterministic time provider builder.
    * @param adapter The adapter.
    */
-  for<TDate>(
-    adapter: IUtcOnlyDeterministicAdapter<TDate>,
-  ): IUtcOnlyDeterministicPluggedRuntimeBuilder<TDate>;
+  for<TDate>(adapter: IUtcOnlyAdapter<TDate>): IUtcOnlyDeterministicPluggedRuntimeBuilder<TDate>;
 
   /**
    * Creates a deterministic time provider builder.
    * @param adapter The adapter.
    */
-  for<TDate>(adapter: IDeterministicAdapter<TDate>): IDeterministicPluggedRuntimeBuilder<TDate>;
+  for<TDate>(adapter: IAdapter<TDate>): IDeterministicPluggedRuntimeBuilder<TDate>;
 }

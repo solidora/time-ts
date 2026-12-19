@@ -2,7 +2,7 @@ import { describe, expect, test } from "vite-plus/test";
 import {
   DefaultCalendarScheme,
   type IScheduledHandle,
-  type ITimeConverter,
+  type ICalendarSchemeDates,
   type ITimers,
   type IRuntime,
   toInstant,
@@ -17,12 +17,11 @@ const cronAddon = addonBuilderFactory().create();
 
 type FakeRuntime = IRuntime<unknown> & { scheduler: { cron?: unknown } };
 
-const identityConverter: ITimeConverter<number> = {
-  convertToTimestamp: (time) => toInstant({ milliseconds: Number(time) }),
-  convertToUtcDate: (time) => Number(time),
-  convertToLocalDate: (_timezone, time) => Number(time),
+const identityDates: ICalendarSchemeDates<number> = {
+  toTimestamp: (time) => toInstant({ milliseconds: time }),
+  utcFromTimestamp: (timestamp) => timestamp,
 };
-const defaultCalendarScheme = new DefaultCalendarScheme(identityConverter);
+const defaultCalendarScheme = new DefaultCalendarScheme(identityDates);
 
 /*
  * applyToRuntime only touches what it's documented to (define `.cron`, read `.clock` and

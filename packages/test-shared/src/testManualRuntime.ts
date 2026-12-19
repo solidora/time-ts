@@ -1,9 +1,7 @@
 import { expect, test, describe } from "vite-plus/test";
 import {
   DEFAULT_MOVE_UNTIL_TIMERS_LIMIT,
-  type IDeterministicAdapter,
   type IDeterministicRuntime,
-  type IUtcOnlyDeterministicAdapter,
 } from "@solidora/time/deterministic";
 import { testTimers } from "./helpers/testTimers.ts";
 import { testMicrotasks } from "./helpers/testMicrotasks.ts";
@@ -29,19 +27,18 @@ import {
 import { testAddonCronManual } from "./helpers/testCron.ts";
 import { testAddonEtaManual } from "./helpers/testEta.ts";
 import { testRuntime } from "./helpers/testRuntime.ts";
+import { runtimesFor, type AnyAdapter } from "./helpers/runtimes.ts";
 
 export function testManualRuntime<TDate>(
-  adapter: IDeterministicAdapter<TDate> | IUtcOnlyDeterministicAdapter<TDate>,
+  adapter: AnyAdapter<TDate>,
   parseTimeToUtc: (initialValue: string | number | TDate) => TDate,
   parseTimeToLocal: (initialValue: string | number | TDate) => TDate,
 ): void {
+  const runtimes = runtimesFor(adapter);
   const createManualRuntime = (
     timezone: TimezoneDefinition,
     initialTime: string | number | TDate,
-  ) =>
-    adapter.supportsLocalTime
-      ? adapter.createManualRuntime(timezone, initialTime, DEFAULT_MOVE_UNTIL_TIMERS_LIMIT)
-      : adapter.createManualRuntime(initialTime, DEFAULT_MOVE_UNTIL_TIMERS_LIMIT);
+  ) => runtimes.createManualRuntime(timezone, initialTime, DEFAULT_MOVE_UNTIL_TIMERS_LIMIT);
 
   const createSUT = () => createManualRuntime("Pacific/Kiritimati", "2026-01-01T00:00:00.000Z");
 

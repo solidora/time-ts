@@ -19,7 +19,7 @@ This is the compatibility addon for [`@solidora/time`](https://www.npmjs.com/pac
 Extends the library with a `.compat` facade that exposes low-level-like methods signatures - the native-style timer calls, and the `performance` members under `.compat.performance`. Each global keeps its name, so migrating a call is a pure prefix.
 This is usefull if you want to migrate your codebase to TimeProvider while keeping your native low-level methods signatures.
 
-Just like the adapter packages, this addon is tree-shakable.  
+This addon is tree-shakable.  
 It is split into a default (system/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
 
 - `@solidora/time-addon-compat` - for a **system** (real time) time provider
@@ -34,7 +34,6 @@ It is split into a default (system/real-time) entry point and a deterministic on
 import { createTimeProvider } from "@solidora/time";
 import { createTimeProvider as createDeterministicTimeProvider } from "@solidora/time/deterministic";
 import { adapter } from "@solidora/time-adapter-native";
-import { adapter as deterministicAdapter } from "@solidora/time-adapter-native/deterministic";
 import { addon } from "@solidora/time-addon-compat";
 import { addon as deterministicAddon } from "@solidora/time-addon-compat/deterministic";
 
@@ -60,7 +59,7 @@ console.info(timeProvider.compat.performance.now(), timeProvider.compat.performa
 
 // Deterministic: runs against the runtime's own simulated clock.
 const manual = createDeterministicTimeProvider
-  .for(deterministicAdapter)
+  .for(adapter)
   .use(deterministicAddon)
   .asManual()
   .withInitialTime("2024-01-01T00:00:00.000Z")

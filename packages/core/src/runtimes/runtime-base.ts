@@ -9,7 +9,8 @@ import type {
   IRuntime,
   IScheduler,
   ITimers,
-  ITimeConverter,
+  IDateLibrary,
+  IUtcDateLibrary,
   TimezoneDefinition,
   ITimerOptions,
   EpochMilliseconds,
@@ -68,24 +69,31 @@ export class TimeInputValidator {
   }
 }
 
+/** What a runtime needs of an adapter's date library; local time throws when UTC-only. */
+export type AnyDateLibrary<TDate> = IUtcDateLibrary<TDate> & Partial<IDateLibrary<TDate>>;
+
+function notSupported(): never {
+  throw new Error("Operation not supported");
+}
+
 /** Base runtime coordinating a clock and timers. */
 export abstract class BaseRuntime<TDate> implements IRuntime<TDate> {
   static readonly ABORTED_SIGNAL: AbortSignal = AbortSignal.abort();
   #localTimezone: TimezoneDefinition;
-  #converter: ITimeConverter<TDate>;
+  #library: AnyDateLibrary<TDate>;
   #calendarScheme: ICalendarScheme<TDate>;
   #isDisposed: boolean;
   #abortController?: AbortController;
   #timersHandles: Set<IScheduledHandle>;
   #appliedAddons: Set<IAddon<TDate>>;
-  protected constructor(localTimezone: TimezoneDefinition, converter: ITimeConverter<TDate>) {
+  protected constructor(localTimezone: TimezoneDefinition, library: AnyDateLibrary<TDate>) {
     this.#isDisposed = false;
     this.#abortController = undefined;
     this.#timersHandles = new Set<IScheduledHandle>();
     this.#appliedAddons = new Set<IAddon<TDate>>();
     this.#localTimezone = localTimezone;
-    this.#converter = converter;
-    this.#calendarScheme = converter.calendarScheme ?? new DefaultCalendarScheme(converter);
+    this.#library = library;
+    this.#calendarScheme = library.calendarScheme ?? new DefaultCalendarScheme<TDate>(library);
   }
 
   registerAddon(addon: IAddon<TDate>): void {
@@ -245,17 +253,8 @@ export abstract class BaseRuntime<TDate> implements IRuntime<TDate> {
    * @returns UTC `TDate`.
    */
   convertToUtc = (time: string | EpochMilliseconds | TDate): TDate => {
-    /*
-     * The input is first converted to a TDate (accepting any of the three
-     * input shapes), then round-tripped through a timestamp and back to a
-     * TDate again. This ensures the result is always a fresh, canonical
-     * instance produced the same way regardless of what shape the input was,
-     * rather than potentially returning the original object as-is.
-     */
-
-    return this.convertToUtcDateImpl(
-      this.convertToEpochTimestampImpl(this.convertToUtcDateImpl(time)),
-    );
+    // Through a timestamp: the result is always a fresh, canonical instance, whatever the input.
+    return this.utcFromTimestamp(this.convertToEpochTimestampImpl(time));
   };
 
   /**
@@ -263,34 +262,27 @@ export abstract class BaseRuntime<TDate> implements IRuntime<TDate> {
    * @returns Local `TDate`.
    */
   convertToLocal = (time: string | EpochMilliseconds | TDate): TDate => {
-    /*
-     * The input is first converted to a TDate (accepting any of the three
-     * input shapes), then round-tripped through a timestamp and back to a
-     * TDate again. This ensures the result is always a fresh, canonical
-     * instance produced the same way regardless of what shape the input was,
-     * rather than potentially returning the original object as-is.
-     */
-
-    return this.convertToLocalDateImpl(
-      this.#localTimezone,
-      this.convertToEpochTimestampImpl(this.convertToUtcDateImpl(time)),
-    );
+    // Through a timestamp: the result is always a fresh, canonical instance, whatever the input.
+    return this.localFromTimestamp(this.#localTimezone, this.convertToEpochTimestampImpl(time));
   };
 
-  protected convertToUtcDateImpl(time: string | EpochMilliseconds | TDate): TDate {
-    return this.#converter.convertToUtcDate(time);
+  /** The adapter's date library. */
+  protected get library(): AnyDateLibrary<TDate> {
+    return this.#library;
   }
 
-  protected convertToLocalDateImpl(
-    timezone: TimezoneDefinition,
-    time: string | EpochMilliseconds | TDate,
-  ): TDate {
-    return this.#converter.convertToLocalDate(timezone, time);
+  protected utcFromTimestamp(timestamp: EpochMilliseconds): TDate {
+    return this.#library.utcFromTimestamp(timestamp);
+  }
+
+  /** @throws If the library is UTC-only, or `timezone` is unknown. */
+  protected localFromTimestamp(timezone: TimezoneDefinition, timestamp: EpochMilliseconds): TDate {
+    return this.#library.localFromTimestamp?.(timezone, timestamp) ?? notSupported();
   }
 
   protected convertToEpochTimestampImpl(
     time: string | EpochMilliseconds | number | TDate,
   ): EpochMilliseconds {
-    return this.#converter.convertToTimestamp(time);
+    return this.#library.toTimestamp(time);
   }
 }

@@ -1,17 +1,14 @@
 import { describe, expect, test } from "vite-plus/test";
 import moment from "moment-timezone";
 import { createTimeProvider } from "@solidora/time/deterministic";
-import type { IDeterministicAdapter } from "@solidora/time/deterministic";
+import type { IAdapter } from "@solidora/time";
 import { addon as cronAddon } from "@solidora/time-addon-cron/deterministic";
-import { adapter as momentTimezoneAdapter } from "@solidora/time-adapter-moment-timezone/deterministic";
-import { adapter as luxonAdapter } from "@solidora/time-adapter-luxon/deterministic";
+import { adapter as momentTimezoneAdapter } from "@solidora/time-adapter-moment-timezone";
+import { adapter as luxonAdapter } from "@solidora/time-adapter-luxon";
 
 const ZONE = "Africa/Casablanca";
 
-function firstCronFire<TDate>(
-  adapter: IDeterministicAdapter<TDate>,
-  start: string,
-): number | undefined {
+function firstCronFire<TDate>(adapter: IAdapter<TDate>, start: string): number | undefined {
   const timeProvider = createTimeProvider
     .for(adapter)
     .use(cronAddon)

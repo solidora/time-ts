@@ -4,89 +4,47 @@ import {
   type IAddon,
   type IAddonBuilder,
   type ISystemAddon,
-  type ISystemAdapter,
-  type IUtcOnlySystemAdapter,
+  defineAdapter,
+  defineUtcOnlyAdapter,
+  type IAdapter,
+  type IDateLibrary,
+  type IUtcOnlyAdapter,
 } from "@solidora/time";
 import {
   createTimeProvider as createDeterministicTimeProvider,
-  type IDeterministicAdapter,
   type IDeterministicPluggedRuntimeBuilder,
   type IDeterministicAddon,
 } from "@solidora/time/deterministic";
+import { numberLibrary } from "./number-library.ts";
 
-function fakeSystemAdapter(): IUtcOnlySystemAdapter<unknown> {
-  return {
-    supportsLocalTime: false,
-    createSystemRuntime: () =>
-      ({}) as ReturnType<IUtcOnlySystemAdapter<unknown>["createSystemRuntime"]>,
-  };
+const unknownLibrary = numberLibrary as unknown as IDateLibrary<unknown>;
+
+function fakeSystemAdapter(): IUtcOnlyAdapter<unknown> {
+  return defineUtcOnlyAdapter(unknownLibrary);
 }
 
-function fakeTimezoneCapturingSystemAdapter(): {
-  adapter: ISystemAdapter<unknown>;
+function fakeDeterministicAdapter(): IAdapter<unknown> {
+  return defineAdapter(unknownLibrary);
+}
+
+/** An adapter that records the timezone of the last local time read. */
+function fakeTimezoneCapturingAdapter(): {
+  adapter: IAdapter<unknown>;
   getLastTimezone: () => string | undefined;
 } {
   let lastTimezone: string | undefined;
-  const adapter: ISystemAdapter<unknown> = {
-    supportsLocalTime: true,
-    createSystemRuntime: (timezone) => {
+  const adapter = defineAdapter<unknown>({
+    ...unknownLibrary,
+    localNow: (timezone) => {
       lastTimezone = timezone;
-      return {} as ReturnType<ISystemAdapter<unknown>["createSystemRuntime"]>;
+      return unknownLibrary.localNow(timezone);
     },
-  };
+    localFromTimestamp: (timezone, timestamp) => {
+      lastTimezone = timezone;
+      return unknownLibrary.localFromTimestamp(timezone, timestamp);
+    },
+  });
   return { adapter, getLastTimezone: () => lastTimezone };
-}
-
-function fakeTimezoneCapturingDeterministicAdapter(): {
-  adapter: IDeterministicAdapter<unknown>;
-  getLastTimezone: () => string | undefined;
-} {
-  let lastTimezone: string | undefined;
-  type Adapter = IDeterministicAdapter<unknown>;
-  const adapter: Adapter = {
-    supportsLocalTime: true,
-    createManualRuntime: (timezone) => {
-      lastTimezone = timezone;
-      return {} as ReturnType<Adapter["createManualRuntime"]>;
-    },
-    createFixedRuntime: (timezone) => {
-      lastTimezone = timezone;
-      return {} as ReturnType<Adapter["createFixedRuntime"]>;
-    },
-    createSequentialRuntime: (timezone) => {
-      lastTimezone = timezone;
-      return {} as ReturnType<Adapter["createSequentialRuntime"]>;
-    },
-  };
-  return { adapter, getLastTimezone: () => lastTimezone };
-}
-
-function fakeSequentialTimesCapturingDeterministicAdapter(): {
-  adapter: IDeterministicAdapter<unknown>;
-  getLastSequentialTimes: () => readonly unknown[] | undefined;
-} {
-  let lastSequentialTimes: readonly unknown[] | undefined;
-  type Adapter = IDeterministicAdapter<unknown>;
-  const adapter: Adapter = {
-    supportsLocalTime: true,
-    createManualRuntime: () => ({}) as ReturnType<Adapter["createManualRuntime"]>,
-    createFixedRuntime: () => ({}) as ReturnType<Adapter["createFixedRuntime"]>,
-    createSequentialRuntime: (_timezone, sequentialTimes) => {
-      lastSequentialTimes = sequentialTimes;
-      return {} as ReturnType<Adapter["createSequentialRuntime"]>;
-    },
-  };
-  return { adapter, getLastSequentialTimes: () => lastSequentialTimes };
-}
-
-function fakeDeterministicAdapter(): IDeterministicAdapter<unknown> {
-  type Adapter = IDeterministicAdapter<unknown>;
-  return {
-    supportsLocalTime: true,
-    createManualRuntime: () => ({}) as ReturnType<Adapter["createManualRuntime"]>,
-    createFixedRuntime: () => ({}) as ReturnType<Adapter["createFixedRuntime"]>,
-    createSequentialRuntime: () => ({}) as ReturnType<Adapter["createSequentialRuntime"]>,
-  };
 }
 
 /**
@@ -149,13 +107,13 @@ describe("RuntimeBuilder", () => {
   describe("for", () => {
     test.each([undefined, null])("throws a descriptive error for %s adapter", (undefinedValue) => {
       expect(() => {
-        createTimeProvider.for(undefinedValue as unknown as IUtcOnlySystemAdapter<unknown>);
+        createTimeProvider.for(undefinedValue as unknown as IUtcOnlyAdapter<unknown>);
       }).toThrow("The given adapter is not defined");
     });
 
     test("uses the given timezone by default, not the host's", () => {
-      const { adapter, getLastTimezone } = fakeTimezoneCapturingSystemAdapter();
-      createTimeProvider.for(adapter).create();
+      const { adapter, getLastTimezone } = fakeTimezoneCapturingAdapter();
+      createTimeProvider.for(adapter).create().clock.localNow();
       expect(getLastTimezone()).toBe("Etc/UTC");
     });
   });
@@ -258,8 +216,8 @@ describe("SystemPluggedRuntimeBuilder", () => {
 describe("DeterministicRuntimeBuilder", () => {
   describe("for", () => {
     test("uses the given timezone by default, not the host's", () => {
-      const { adapter, getLastTimezone } = fakeTimezoneCapturingDeterministicAdapter();
-      createDeterministicTimeProvider.for(adapter).asArranged().create();
+      const { adapter, getLastTimezone } = fakeTimezoneCapturingAdapter();
+      createDeterministicTimeProvider.for(adapter).asArranged().create().clock.localNow();
       expect(getLastTimezone()).toBe("Etc/UTC");
     });
   });
@@ -275,41 +233,41 @@ describe("DeterministicPluggedRuntimeBuilder", () => {
 
   describe("asArranged().withTimeSequence()", () => {
     test("keeps the times as they were declared", () => {
-      const { adapter, getLastSequentialTimes } =
-        fakeSequentialTimesCapturingDeterministicAdapter();
       const times: (number | { time: number; as: "sleep" })[] = [0, { time: 10, as: "sleep" }];
-      const builder = createDeterministicTimeProvider.for(adapter).asArranged();
+      const builder = createDeterministicTimeProvider.for(fakeDeterministicAdapter()).asArranged();
       builder.withTimeSequence(times, { whenExhausted: "cycle" });
       times.push(20);
-      builder.create();
-      expect(getLastSequentialTimes()).toEqual([{ time: 0 }, { time: 10, as: "sleep" }]);
+      const provider = builder.create();
+      expect([provider.clock.utcNow(), provider.clock.utcNow(), provider.clock.utcNow()]).toEqual([
+        0, 10, 0,
+      ]);
     });
 
     test("treats a class instance as a time, not as a step", () => {
-      const { adapter, getLastSequentialTimes } =
-        fakeSequentialTimesCapturingDeterministicAdapter();
-      const date = new Date(0);
-      createDeterministicTimeProvider.for(adapter).asArranged().withTimeSequence([date]).create();
-      expect(getLastSequentialTimes()).toEqual([{ time: date }]);
+      const date = new Date(7);
+      const provider = createDeterministicTimeProvider
+        .for(fakeDeterministicAdapter())
+        .asArranged()
+        .withTimeSequence([date])
+        .create();
+      expect(provider.clock.utcNow()).toBe(7);
     });
 
     test("the last of withFixedTime() and withTimeSequence() wins", () => {
-      const { adapter, getLastSequentialTimes } =
-        fakeSequentialTimesCapturingDeterministicAdapter();
-      createDeterministicTimeProvider
-        .for(adapter)
+      const sequenceThenFixed = createDeterministicTimeProvider
+        .for(fakeDeterministicAdapter())
         .asArranged()
         .withTimeSequence([5])
         .withFixedTime(0)
         .create();
-      expect(getLastSequentialTimes()).toBe(undefined);
-      createDeterministicTimeProvider
-        .for(adapter)
+      expect(sequenceThenFixed.clock.utcNow()).toBe(0);
+      const fixedThenSequence = createDeterministicTimeProvider
+        .for(fakeDeterministicAdapter())
         .asArranged()
         .withFixedTime(0)
         .withTimeSequence([5])
         .create();
-      expect(getLastSequentialTimes()).toEqual([{ time: 5 }]);
+      expect(fixedThenSequence.clock.utcNow()).toBe(5);
     });
   });
 

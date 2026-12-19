@@ -1,5 +1,5 @@
 import { createTimeProvider } from "../../../../core/dist/deterministic.mjs";
-import { adapter } from "../../../../adapter-luxon/dist/deterministic.mjs";
+import { adapter } from "../../../../adapter-luxon/dist/index.mjs";
 
 const builder = createTimeProvider.for(adapter);
 

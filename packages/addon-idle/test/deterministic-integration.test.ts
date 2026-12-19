@@ -1,40 +1,47 @@
 import { describe, expect, test } from "vite-plus/test";
-import {
-  BaseManualRuntime,
-  DEFAULT_MOVE_UNTIL_TIMERS_LIMIT,
-  toInstant,
-} from "@solidora/time/deterministic";
-import type { ITimeConverter } from "@solidora/time";
+import { createTimeProvider, type IManualRuntime } from "@solidora/time/deterministic";
+import { defineUtcOnlyAdapter, toInstant } from "@solidora/time";
 import { addon as addonBuilderFactory } from "../src/deterministic.ts";
 import type { IIdleDeadline, WithDeterministicIdleApi } from "../src/types.ts";
 
 /*
- * A real manual runtime (same shape as core's own FakeManualRuntime test double), not the
+ * A real manual runtime, built through the public builder, not the
  * recorded-calls fake used in deterministic.test.ts / deterministic-idle-scheduler.test.ts,
  * since a request `timeout` runs on the runtime's own timers.
  */
-const identityConverter: ITimeConverter<number> = {
-  convertToTimestamp: (time) => toInstant({ milliseconds: Number(time) }),
-  convertToUtcDate: (time) => Number(time),
-  convertToLocalDate: (_timezone, time) => Number(time),
-};
+const DAY = 24 * 60 * 60 * 1000;
+const numberAdapter = defineUtcOnlyAdapter<number>({
+  utcNow: () => Date.now(),
+  timestampNow: () => toInstant({ milliseconds: Date.now() }),
+  utcFromTimestamp: (timestamp) => timestamp,
+  toTimestamp: (time) => toInstant({ milliseconds: Number(time) }),
+  addYears: (time, years) => time + years * 365 * DAY,
+  addMonths: (time, months) => time + months * 30 * DAY,
+});
 
-class RealManualRuntime extends BaseManualRuntime<number> {
-  constructor(initialTime: number) {
-    super("Etc/UTC", initialTime, DEFAULT_MOVE_UNTIL_TIMERS_LIMIT, identityConverter);
-  }
-  protected advanceYears(time: number, years: number): number {
-    return time + years * 365 * 24 * 60 * 60 * 1000;
-  }
-  protected advanceMonths(time: number, months: number): number {
-    return time + months * 30 * 24 * 60 * 60 * 1000;
-  }
+/** Builds a manual provider at time 0 with the addon, and hands back the runtime behind it. */
+function createManualRuntime(): IManualRuntime<number> {
+  let runtime: IManualRuntime<number> | undefined;
+  const capture = () => ({
+    create: () => ({
+      applyToRuntime: (captured: IManualRuntime<number>) => (runtime = captured),
+      dispose: () => {},
+      isDisposed: false,
+    }),
+  });
+  createTimeProvider
+    .for(numberAdapter)
+    .use(addonBuilderFactory)
+    .use(capture as never)
+    .asManual()
+    .withInitialTime(0)
+    .create();
+  return runtime!;
 }
 
-function createIdleRuntime(): RealManualRuntime & WithDeterministicIdleApi {
-  const runtime = new RealManualRuntime(0);
-  addonBuilderFactory().create().applyToRuntime(runtime);
-  return runtime as RealManualRuntime & WithDeterministicIdleApi;
+function createIdleRuntime(): IManualRuntime<number> & WithDeterministicIdleApi {
+  const runtime = createManualRuntime();
+  return runtime as IManualRuntime<number> & WithDeterministicIdleApi;
 }
 
 describe("idleAddon (deterministic, real due-heap engine)", () => {

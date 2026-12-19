@@ -3,16 +3,16 @@ import type {
   EpochMilliseconds,
   IManualRuntime,
   TimezoneDefinition,
-  ITimeConverter,
   IManualClock,
   IMoveSpec,
   IMoveOptions,
 } from "../../types/types.ts";
+import type { AnyDateLibrary } from "../runtime-base.ts";
 import { BaseSequentialRuntime, REPEAT_LAST } from "./BaseSequentialRuntime.ts";
 
 /** Base class for deterministic manual runtimes. */
 
-export abstract class BaseManualRuntime<TDate>
+export class BaseManualRuntime<TDate>
   extends BaseSequentialRuntime<TDate>
   implements IManualRuntime<TDate>
 {
@@ -21,15 +21,15 @@ export abstract class BaseManualRuntime<TDate>
   /**
    * @param localTimezone The runtime timezone.
    * @param fixedTime The initial clock time.
-   * @param converter The runtime time converter.
+   * @param library The adapter's date library.
    */
   constructor(
     localTimezone: TimezoneDefinition,
     fixedTime: string | EpochMilliseconds | number | TDate,
     moveUntilTimersLimit: number,
-    converter: ITimeConverter<TDate>,
+    library: AnyDateLibrary<TDate>,
   ) {
-    super(localTimezone, [{ time: fixedTime }], converter, REPEAT_LAST);
+    super(localTimezone, [{ time: fixedTime }], library, REPEAT_LAST);
     this.#moveUntilTimersLimit = moveUntilTimersLimit;
   }
 
@@ -117,16 +117,12 @@ export abstract class BaseManualRuntime<TDate>
 
   /** Returns the current time shifted by the `years` and `months` of `spec`. */
   #calendarShifted(spec: IMoveSpec): number {
-    let time = this.convertToUtcDateImpl(this.timestampNow() as EpochMilliseconds);
+    const library = this.library;
+    let time = library.utcFromTimestamp(this.timestampNow());
 
-    if (spec.years) time = this.advanceYears(time, spec.years);
-    if (spec.months) time = this.advanceMonths(time, spec.months);
+    if (spec.years) time = library.addYears(time, spec.years);
+    if (spec.months) time = library.addMonths(time, spec.months);
 
-    return this.convertToEpochTimestampImpl(time);
+    return library.toTimestamp(time);
   }
-
-  /** Returns `time` shifted by `years`. */
-  protected abstract advanceYears(time: TDate, years: number): TDate;
-  /** Returns `time` shifted by `months`. */
-  protected abstract advanceMonths(time: TDate, months: number): TDate;
 }

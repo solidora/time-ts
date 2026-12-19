@@ -23,7 +23,6 @@ This is the [Luxon](https://moment.github.io/luxon/) adapter for [`@solidora/tim
 import { createTimeProvider } from "@solidora/time";
 import { createTimeProvider as createDeterministicTimeProvider } from "@solidora/time/deterministic";
 import { adapter } from "@solidora/time-adapter-luxon";
-import { adapter as deterministicAdapter } from "@solidora/time-adapter-luxon/deterministic";
 
 // System: real clock and timers, in the given timezone.
 const timeProvider = createTimeProvider.for(adapter).withTimezone("Europe/Paris").create();
@@ -31,7 +30,7 @@ timeProvider.clock.localNow(); // a Luxon DateTime
 
 // Deterministic: a simulated clock that only moves when you move it.
 using manual = createDeterministicTimeProvider
-  .for(deterministicAdapter)
+  .for(adapter)
   .asManual()
   .withInitialTime("2026-01-01T00:00:00.000Z")
   .create();

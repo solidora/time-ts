@@ -7,14 +7,13 @@ export type {
   DurationMilliseconds,
   EpochMilliseconds,
   MonotonicMilliseconds,
-  IDeterministicAdapter,
-  IUtcOnlyDeterministicAdapter,
   IDeterministicMicrotasks,
   IDeterministicScheduler,
   IDeterministicTimers,
   IDeterministicRuntime,
   IDeterministicTimeProvider,
   IUtcOnlyDeterministicTimeProvider,
+  IManualRuntime,
   IManualTimeProvider,
   IUtcOnlyManualTimeProvider,
   CalendarSchemeFields,
@@ -27,13 +26,6 @@ export type {
 export type { ISequenceOptions, SequenceExhaustionBehavior } from "@solidora/core";
 export * from "./helpers/branded-types.ts";
 export { DEFAULT_MOVE_UNTIL_TIMERS_LIMIT } from "./types/types.ts";
-export {
-  BaseDeterministicAdapter,
-  BaseUtcOnlyDeterministicAdapter,
-} from "./adapters/deterministic-adapter.ts";
-export { BaseFixedRuntime } from "./runtimes/deterministic/BaseFixedRuntime.ts";
-export { BaseManualRuntime } from "./runtimes/deterministic/BaseManualRuntime.ts";
-export { BaseSequentialRuntime } from "./runtimes/deterministic/BaseSequentialRuntime.ts";
 export { createDeterministicTimeProvider as createTimeProvider } from "./builders/deterministic-builder.ts";
 export type {
   IAddon,

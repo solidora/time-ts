@@ -1,8 +1,8 @@
 import type {
   IRuntime,
-  ISystemAdapter,
+  IAdapter,
   ITimeProvider,
-  IUtcOnlySystemAdapter,
+  IUtcOnlyAdapter,
   TimezoneDefinition,
 } from "../types/types.ts";
 import type {
@@ -15,8 +15,9 @@ import type {
   IUtcOnlySystemPluggedRuntimeBuilder,
 } from "./builders.ts";
 import { BaseRuntimeBuilder } from "./builder-base.ts";
+import { SystemRuntime } from "../runtimes/system-runtime.ts";
 
-type AnySystemAdapter<TDate> = ISystemAdapter<TDate> | IUtcOnlySystemAdapter<TDate>;
+type AnySystemAdapter<TDate> = IAdapter<TDate> | IUtcOnlyAdapter<TDate>;
 
 class SystemPluggedRuntimeBuilder<TDate>
   extends BaseRuntimeBuilder<AnySystemAdapter<TDate>>
@@ -40,9 +41,11 @@ class SystemPluggedRuntimeBuilder<TDate>
   }
 
   create(): ITimeProvider<TDate> {
-    const runtime = this.adapter.supportsLocalTime
-      ? this.adapter.createSystemRuntime(this.localTimezone)
-      : (this.adapter.createSystemRuntime() as unknown as IRuntime<TDate>);
+    const adapter = this.adapter;
+    const runtime: IRuntime<TDate> = new SystemRuntime(
+      adapter.supportsLocalTime ? this.localTimezone : "Etc/UTC",
+      adapter.library,
+    );
     for (const addonBuilder of this.#addonBuilders) {
       addonBuilder.create().applyToRuntime(runtime);
     }
@@ -54,10 +57,10 @@ class SystemPluggedRuntimeBuilder<TDate>
 export class RuntimeBuilder implements IRuntimeBuilder {
   /*
     The underlying runtime objects always have the full capability regardless of which overload matched.
-    Only the declared type at this boundary is restricted for IUtcOnlySystemAdapter adapters, so this widening is safe.
+    Only the declared type at this boundary is restricted for IUtcOnlyAdapter adapters, so this widening is safe.
   */
-  for<TDate>(adapter: IUtcOnlySystemAdapter<TDate>): IUtcOnlySystemPluggedRuntimeBuilder<TDate>;
-  for<TDate>(adapter: ISystemAdapter<TDate>): ISystemPluggedRuntimeBuilder<TDate>;
+  for<TDate>(adapter: IUtcOnlyAdapter<TDate>): IUtcOnlySystemPluggedRuntimeBuilder<TDate>;
+  for<TDate>(adapter: IAdapter<TDate>): ISystemPluggedRuntimeBuilder<TDate>;
   for<TDate>(
     adapter: AnySystemAdapter<TDate>,
   ): ISystemPluggedRuntimeBuilder<TDate> | IUtcOnlySystemPluggedRuntimeBuilder<TDate> {

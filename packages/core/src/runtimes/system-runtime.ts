@@ -2,7 +2,6 @@ import { toDuration, type IDurationSpec } from "../helpers/branded-types.ts";
 import { SystemTimings } from "../timings/system-timings.ts";
 import type {
   EpochMilliseconds,
-  ITimeConverter,
   ITimings,
   IScheduledHandle,
   ITimerOptions,
@@ -14,7 +13,7 @@ import {
   SCHEDULED_TIMER_KIND_RECURRING,
   SCHEDULED_TIMER_KIND_TIMEOUT,
 } from "../types/types.ts";
-import { BaseRuntime } from "./runtime-base.ts";
+import { type AnyDateLibrary, BaseRuntime } from "./runtime-base.ts";
 import { ScheduledHandle } from "./scheduled-handle.ts";
 
 type ReturnTypeOfSetInterval = ReturnType<typeof setInterval>;
@@ -39,16 +38,33 @@ function armTimeout(
   }, MAX_NATIVE_DELAY);
 }
 
-/** Base class for system runtimes. */
-export abstract class BaseSystemRuntime<TDate> extends BaseRuntime<TDate> {
+/** The system runtime: real wall clock from the adapter's library, native timers. */
+export class SystemRuntime<TDate> extends BaseRuntime<TDate> {
   #timings = new SystemTimings();
+  #library: AnyDateLibrary<TDate>;
 
   /**
    * @param localTimezone The runtime timezone.
-   * @param converter The runtime time converter.
+   * @param library The adapter's date library.
    */
-  constructor(localTimezone: TimezoneDefinition, converter: ITimeConverter<TDate>) {
-    super(localTimezone, converter);
+  constructor(localTimezone: TimezoneDefinition, library: AnyDateLibrary<TDate>) {
+    super(localTimezone, library);
+    this.#library = library;
+  }
+
+  utcNow(): TDate {
+    return this.#library.utcNow();
+  }
+
+  /** @throws If the library is UTC-only, or the timezone is unknown. */
+  localNow(): TDate {
+    const library = this.#library;
+    if (library.localNow === undefined) throw new Error("Operation not supported");
+    return library.localNow(this.localTimezone);
+  }
+
+  timestampNow(): EpochMilliseconds {
+    return this.#library.timestampNow();
   }
 
   get timings(): ITimings {

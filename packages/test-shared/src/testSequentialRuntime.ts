@@ -19,19 +19,19 @@ import {
 } from "./helpers/testHelpers.ts";
 import type {
   EpochMilliseconds,
-  IDeterministicAdapter,
   ITimeSequenceOptions,
-  IUtcOnlyDeterministicAdapter,
   TimeSequenceItem,
 } from "@solidora/time/deterministic";
 import { testAddonCronSequential } from "./helpers/testCron.ts";
 import { testRuntime } from "./helpers/testRuntime.ts";
+import { runtimesFor, type AnyAdapter } from "./helpers/runtimes.ts";
 
 export function testSequentialRuntime<TDate>(
-  adapter: IDeterministicAdapter<TDate> | IUtcOnlyDeterministicAdapter<TDate>,
+  adapter: AnyAdapter<TDate>,
   parseTimeToUtc: (initialValue: string | number | TDate) => TDate,
   parseTimeToLocal: (initialValue: string | number | TDate) => TDate,
 ): void {
+  const runtimes = runtimesFor(adapter);
   const createSequentialRuntime = (
     timezone: TimezoneDefinition,
     sequentialMoves: {
@@ -40,10 +40,7 @@ export function testSequentialRuntime<TDate>(
     }[],
     // Most tests read past the last time; the whenExhausted tests below cover the other ends.
     options: ITimeSequenceOptions = { whenExhausted: "repeatLast" },
-  ) =>
-    adapter.supportsLocalTime
-      ? adapter.createSequentialRuntime(timezone, sequentialMoves, options)
-      : adapter.createSequentialRuntime(sequentialMoves, options);
+  ) => runtimes.createSequentialRuntime(timezone, sequentialMoves, options);
 
   const createSUT = () =>
     createSequentialRuntime("Pacific/Kiritimati", [

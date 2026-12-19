@@ -5,31 +5,18 @@ import {
   DEFAULT_MOVE_UNTIL_TIMERS_LIMIT,
   ScheduledHandleKind,
   type IScheduledHandle,
-  type ITimeConverter,
 } from "../src/types/types.ts";
-import { toInstant } from "../src/helpers/branded-types.ts";
-
-const identityConverter: ITimeConverter<number> = {
-  convertToTimestamp: (time) => toInstant({ milliseconds: Number(time) }),
-  convertToUtcDate: (time) => Number(time),
-  convertToLocalDate: (_timezone, time) => Number(time),
-};
+import { numberLibrary } from "./number-library.ts";
 
 class FakeManualRuntime extends BaseManualRuntime<number> {
   constructor(initialTime: number, moveUntilTimersLimit = DEFAULT_MOVE_UNTIL_TIMERS_LIMIT) {
-    super("Etc/UTC", initialTime, moveUntilTimersLimit, identityConverter);
-  }
-  protected advanceYears(time: number, years: number): number {
-    return time + years * 365 * 24 * 60 * 60 * 1000;
-  }
-  protected advanceMonths(time: number, months: number): number {
-    return time + months * 30 * 24 * 60 * 60 * 1000;
+    super("Etc/UTC", initialTime, moveUntilTimersLimit, numberLibrary);
   }
 }
 
 class FakeSequentialRuntime extends BaseSequentialRuntime<number> {
   constructor(moves: { time: number; as?: "flow" | "sleep" | "snap" }[], pausedFromDepth?: number) {
-    super("Etc/UTC", moves, identityConverter, { pausedFromDepth, whenExhausted: "repeatLast" });
+    super("Etc/UTC", moves, numberLibrary, { pausedFromDepth, whenExhausted: "repeatLast" });
   }
 }
 

@@ -1,38 +1,28 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
-import { BaseSystemRuntime } from "../src/runtimes/system-runtime.ts";
-import {
-  type EpochMilliseconds,
-  type IScheduledHandle,
-  type ITimeConverter,
-} from "../src/types/types.ts";
+import { SystemRuntime } from "../src/runtimes/system-runtime.ts";
+import { type EpochMilliseconds, type IScheduledHandle } from "../src/types/types.ts";
 import { ScheduledHandle } from "../src/runtimes/scheduled-handle.ts";
 
-// Mirrors the chunk size BaseSystemRuntime arms long delays in - the largest delay a native timer
+// Mirrors the chunk size SystemRuntime arms long delays in - the largest delay a native timer
 // can hold. See MAX_NATIVE_DELAY in system-runtime.ts.
 const MAX_NATIVE_DELAY = 2_147_483_647;
 
-const noopConverter: ITimeConverter<unknown> = {
-  convertToTimestamp: () => 0 as EpochMilliseconds,
-  convertToUtcDate: (time) => time,
-  convertToLocalDate: (_timezone, time) => time,
-};
-
-class FakeSystemRuntime extends BaseSystemRuntime<unknown> {
+class FakeSystemRuntime extends SystemRuntime<unknown> {
   constructor() {
-    super("Etc/UTC", noopConverter);
-  }
-  timestampNow(): EpochMilliseconds {
-    return 0 as EpochMilliseconds;
-  }
-  localNow(): unknown {
-    return 0;
-  }
-  utcNow(): unknown {
-    return 0;
+    super("Etc/UTC", {
+      utcNow: () => 0,
+      localNow: () => 0,
+      timestampNow: () => 0 as EpochMilliseconds,
+      utcFromTimestamp: (timestamp) => timestamp,
+      localFromTimestamp: (_timezone, timestamp) => timestamp,
+      toTimestamp: () => 0 as EpochMilliseconds,
+      addYears: (time) => time,
+      addMonths: (time) => time,
+    });
   }
 }
 
-describe("BaseSystemRuntime", () => {
+describe("SystemRuntime", () => {
   let sut: FakeSystemRuntime;
 
   beforeEach(() => {
@@ -478,7 +468,7 @@ describe("BaseSystemRuntime", () => {
 
     test("still runs even after the runtime that queued it is disposed", async () => {
       // Unlike a deterministic runtime, dispose() has no way to reach into the host's own
-      // microtask queue and cancel this - see BaseSystemRuntime.queue.
+      // microtask queue and cancel this - see SystemRuntime.queue.
       let called = false;
       sut.queue(() => (called = true));
       sut.dispose();

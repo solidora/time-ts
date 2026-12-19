@@ -3,17 +3,26 @@ import type {
   EpochMilliseconds,
   IMoveOptions,
   ITimeSequenceOptions,
+  ITimeSequenceStep,
+  TimeSequenceItem,
   TimezoneDefinition,
-  ITimeConverter,
   MoveKind,
   MonotonicKind,
 } from "../../types/types.ts";
+import type { AnyDateLibrary } from "../runtime-base.ts";
 import { BaseDeterministicRuntime } from "./BaseDeterministicRuntime.ts";
 
 /** A sequence time, with how the clock reaches it. */
 interface ISequenceStep {
   readonly time: number;
   readonly as: MoveKind;
+}
+
+function isSequenceStep<TDate>(item: TimeSequenceItem<TDate>): item is ITimeSequenceStep<TDate> {
+  // A plain object is a step; a date-library value (a class instance) is a time.
+  return (
+    typeof item === "object" && item !== null && Object.getPrototypeOf(item) === Object.prototype
+  );
 }
 
 /** The options of a single-time sequence that keeps its time: shared, so no clock allocates them. */
@@ -29,7 +38,7 @@ const DEFAULT_MONOTONIC: Record<MoveKind, MonotonicKind> = {
 
 /** Base class for deterministic sequential runtimes. */
 
-export abstract class BaseSequentialRuntime<TDate> extends BaseDeterministicRuntime<TDate> {
+export class BaseSequentialRuntime<TDate> extends BaseDeterministicRuntime<TDate> {
   /** The clock time: the last time read, or where a move or a due callback left it. */
   #now: number;
   #reader: ISequenceReader<ISequenceStep>;
@@ -39,22 +48,19 @@ export abstract class BaseSequentialRuntime<TDate> extends BaseDeterministicRunt
 
   /**
    * @param localTimezone The runtime timezone.
-   * @param sequentialMoves Timestamps consumed one per clock read.
-   * @param converter The runtime time converter.
+   * @param times The times consumed one per clock read: a time, or a `{ time, as }` step.
+   * @param library The adapter's date library.
    * @param options When time pauses and what happens once every timestamp was read.
    */
   constructor(
     localTimezone: TimezoneDefinition,
-    sequentialMoves: {
-      time: string | EpochMilliseconds | number | TDate;
-      as?: IMoveOptions["as"];
-    }[],
-    converter: ITimeConverter<TDate>,
+    times: readonly TimeSequenceItem<TDate>[],
+    library: AnyDateLibrary<TDate>,
     { pausedFromDepth = Infinity, whenExhausted = "throw" }: ITimeSequenceOptions = {},
   ) {
-    super(localTimezone, converter);
+    super(localTimezone, library);
     this.#pausedFromDepth = pausedFromDepth;
-    const steps = this.initializeSteps(sequentialMoves, whenExhausted === "cycle");
+    const steps = this.initializeSteps(times, whenExhausted === "cycle");
     // steps is this runtime's own array and createSequenceReader validates whenExhausted itself:
     // no declareSequence() copy and freeze on each provider creation.
     this.#reader = createSequenceReader("time", { values: steps, whenExhausted });
@@ -63,16 +69,14 @@ export abstract class BaseSequentialRuntime<TDate> extends BaseDeterministicRunt
   }
 
   private initializeSteps(
-    sequentialMoves: {
-      time: string | EpochMilliseconds | number | TDate;
-      as?: IMoveOptions["as"];
-    }[],
+    times: readonly TimeSequenceItem<TDate>[],
     cycles: boolean,
   ): ISequenceStep[] {
-    const steps: { time: number; as: IMoveOptions["as"] }[] = sequentialMoves.map((move) => ({
-      time: this.convertToEpochTimestampImpl(move.time) as number,
-      as: move.as,
-    }));
+    const steps: { time: number; as: IMoveOptions["as"] }[] = times.map((item) =>
+      isSequenceStep(item)
+        ? { time: this.convertToEpochTimestampImpl(item.time), as: item.as }
+        : { time: this.convertToEpochTimestampImpl(item), as: undefined },
+    );
 
     for (let i = 1; i < steps.length; i++) {
       this.validateSequentialMove(steps[i], steps[i - 1]);
@@ -104,13 +108,13 @@ export abstract class BaseSequentialRuntime<TDate> extends BaseDeterministicRunt
     this.mayRunDueCallbacks();
     // Already a validated epoch-milliseconds value (see timestampNowImpl below) - no need to
     // round-trip it back through toInstant()'s spec-object validation.
-    return this.convertToLocalDateImpl(this.localTimezone, this.#now as EpochMilliseconds);
+    return this.localFromTimestamp(this.localTimezone, this.#now as EpochMilliseconds);
   }
 
   utcNowImpl(): TDate {
     this.consumeNextSequentialMove();
     this.mayRunDueCallbacks();
-    return this.convertToUtcDateImpl(this.#now as EpochMilliseconds);
+    return this.utcFromTimestamp(this.#now as EpochMilliseconds);
   }
 
   /** Returns the current sequence value without consuming it or running callbacks. */

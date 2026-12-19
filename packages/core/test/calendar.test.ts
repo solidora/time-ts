@@ -1,15 +1,10 @@
 import { describe, expect, test } from "vite-plus/test";
 import { CalendarSchemeFieldsHelper } from "../src/calendar/calendar-fields-helper.ts";
 import { DefaultCalendarScheme } from "../src/calendar/default-calendar-scheme.ts";
-import type { CalendarSchemeFields, ITimeConverter } from "../src/types/types.ts";
+import type { CalendarSchemeFields } from "../src/types/types.ts";
 import { IntlFormatterCache } from "../src/calendar/intl-formatter-cache.ts";
 import { toInstant } from "../src/helpers/branded-types.ts";
-
-const identityConverter: ITimeConverter<number> = {
-  convertToTimestamp: (time) => toInstant({ milliseconds: Number(time) }),
-  convertToUtcDate: (time) => Number(time),
-  convertToLocalDate: (_timezone, time) => Number(time),
-};
+import { numberLibrary } from "./number-library.ts";
 
 describe("CalendarSchemeFieldsHelper", () => {
   const base = { year: 2024, month: 3, day: 31, hour: 2, minute: 30 };
@@ -61,7 +56,7 @@ describe("IntlFormatterCache", () => {
 });
 
 describe("DefaultCalendarScheme", () => {
-  const sut = new DefaultCalendarScheme(identityConverter);
+  const sut = new DefaultCalendarScheme(numberLibrary);
 
   test("reports the Gregorian calendar's unit sizes", () => {
     expect(sut.minutesPerHour()).toBe(60);

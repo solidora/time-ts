@@ -10,7 +10,6 @@ import type {
   IDeterministicTimers,
   DurationMilliseconds,
   TimezoneDefinition,
-  ITimeConverter,
   ITimings,
   IScheduledHandle,
   ITimerOptions,
@@ -20,7 +19,7 @@ import type { DueEntry } from "./DueEntry.ts";
 import { DueHeap } from "./DueHeap.ts";
 import { MicrotaskQueue } from "./MicrotaskQueue.ts";
 import { MicrotasksFacade } from "./MicrotasksFacade.ts";
-import { BaseRuntime } from "../runtime-base.ts";
+import { type AnyDateLibrary, BaseRuntime } from "../runtime-base.ts";
 
 /** Base class for deterministic runtimes. */
 
@@ -37,8 +36,8 @@ export abstract class BaseDeterministicRuntime<TDate>
   #monotonicOrigin!: EpochMilliseconds;
   #wallClockTimeOffset = 0;
 
-  constructor(localTimezone: TimezoneDefinition, converter: ITimeConverter<TDate>) {
-    super(localTimezone, converter);
+  constructor(localTimezone: TimezoneDefinition, library: AnyDateLibrary<TDate>) {
+    super(localTimezone, library);
     this.#dueQueue = new DueHeap<TDate>();
     this.#microtasks = new MicrotaskQueue();
     this.#rethrowTimerErrors = shouldRethrowTimerErrors();

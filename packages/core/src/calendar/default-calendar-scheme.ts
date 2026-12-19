@@ -4,7 +4,6 @@ import type {
   ComposableCalendarSchemeFields,
   EpochMilliseconds,
   ICalendarScheme,
-  ITimeConverter,
   TimezoneDefinition,
 } from "../types/types.ts";
 import { CalendarSchemeFieldsHelper } from "./calendar-fields-helper.ts";
@@ -15,6 +14,14 @@ import {
   type DefaultCalendarSchemeWeekdayName,
 } from "./default-calendar-scheme-names.ts";
 import { IntlFormatterCache } from "./intl-formatter-cache.ts";
+
+/** The conversions a calendar scheme needs; any {@link IUtcDateLibrary} has them. */
+export interface ICalendarSchemeDates<TDate> {
+  /** Converts `date` to epoch milliseconds. */
+  toTimestamp(date: TDate): EpochMilliseconds;
+  /** Returns the UTC date at `timestamp`. */
+  utcFromTimestamp(timestamp: EpochMilliseconds): TDate;
+}
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -27,22 +34,23 @@ export class DefaultCalendarScheme<TDate> implements ICalendarScheme<
   /*
     Note: `Date` is only used here to perform pure calendar arithmetics.
   */
-  #converter: ITimeConverter<TDate>;
+  #dates: ICalendarSchemeDates<TDate>;
 
   readonly monthNames: readonly DefaultCalendarSchemeMonthName[] =
     DEFAULT_CALENDAR_SCHEME_MONTH_NAMES;
   readonly weekdayNames: readonly DefaultCalendarSchemeWeekdayName[] =
     DEFAULT_CALENDAR_SCHEME_WEEKDAY_NAMES;
 
-  constructor(converter: ITimeConverter<TDate>) {
-    this.#converter = converter;
+  /** @param dates Converts between dates and timestamps: an adapter's date library. */
+  constructor(dates: ICalendarSchemeDates<TDate>) {
+    this.#dates = dates;
   }
 
   toTimestamp(date: TDate): EpochMilliseconds {
-    return this.#converter.convertToTimestamp(date);
+    return this.#dates.toTimestamp(date);
   }
   fromTimestamp(timestampMs: EpochMilliseconds): TDate {
-    return this.#converter.convertToUtcDate(timestampMs);
+    return this.#dates.utcFromTimestamp(timestampMs);
   }
   minutesPerHour(): number {
     return 60;
@@ -73,11 +81,11 @@ export class DefaultCalendarScheme<TDate> implements ICalendarScheme<
   }
 
   decompose(date: TDate, timezone: TimezoneDefinition): CalendarSchemeFields {
-    return DefaultCalendarScheme.#decomposeAt(this.#converter.convertToTimestamp(date), timezone);
+    return DefaultCalendarScheme.#decomposeAt(this.#dates.toTimestamp(date), timezone);
   }
 
   compose(fields: ComposableCalendarSchemeFields, timezone: TimezoneDefinition): TDate {
-    return this.#converter.convertToUtcDate(DefaultCalendarScheme.#composeAt(fields, timezone));
+    return this.#dates.utcFromTimestamp(DefaultCalendarScheme.#composeAt(fields, timezone));
   }
 
   /** Treats `fields` as UTC and applies Gregorian overflow. */

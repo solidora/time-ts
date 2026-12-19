@@ -1,11 +1,12 @@
-/** Moment.js adapter for @solidora/time's system runtime.
+/** Moment.js adapter for @solidora/time.
  * @module */
-import type { IUtcOnlySystemAdapter } from "@solidora/time";
-import { SystemAdapter } from "./adapter/system.ts";
+import { defineUtcOnlyAdapter, type IUtcOnlyAdapter } from "@solidora/time";
 import type { Moment } from "moment";
+import { library } from "./adapter/library.ts";
 
-/** Moment.js adapter for the system (real time) time provider. UTC only; use
- * `@solidora/time-adapter-moment-timezone` for timezone/local time support.
- * Use with `createTimeProvider.for(adapter)`.
+/**
+ * Moment.js adapter, for `createTimeProvider.for(adapter)` from `@solidora/time` and
+ * `@solidora/time/deterministic` alike. UTC only; use `@solidora/time-adapter-moment-timezone`
+ * for timezone/local time support.
  */
-export const adapter: IUtcOnlySystemAdapter<Moment> = new SystemAdapter();
+export const adapter: IUtcOnlyAdapter<Moment> = defineUtcOnlyAdapter(library);

@@ -72,7 +72,7 @@ class UserService {
 ```typescript
 // TEST: import the deterministic runtime
 import { createTimeProvider } from "@solidora/time/deterministic";
-import { adapter } from "@solidora/time-adapter-native/deterministic";
+import { adapter } from "@solidora/time-adapter-native";
 
 // create a deterministic runtime
 it("sets the creation date to now", () => {

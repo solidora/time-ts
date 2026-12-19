@@ -3,7 +3,7 @@ import {
   DefaultCalendarScheme,
   type IScheduledHandle,
   type ITimers,
-  type ITimeConverter,
+  type ICalendarSchemeDates,
   toInstant,
   type IDurationSpec,
   asEpochMilliseconds,
@@ -18,12 +18,11 @@ import { CronScheduler } from "../src/cron-scheduler.ts";
  * CronScheduler works purely in epoch milliseconds here too - see cron-parser.test.ts's identity
  * converter/default adapter note.
  */
-const identityConverter: ITimeConverter<number> = {
-  convertToTimestamp: (time) => toInstant({ milliseconds: Number(time) }),
-  convertToUtcDate: (time) => Number(time),
-  convertToLocalDate: (_timezone, time) => Number(time),
+const identityDates: ICalendarSchemeDates<number> = {
+  toTimestamp: (time) => toInstant({ milliseconds: time }),
+  utcFromTimestamp: (timestamp) => timestamp,
 };
-const defaultCalendarScheme = new DefaultCalendarScheme(identityConverter);
+const defaultCalendarScheme = new DefaultCalendarScheme(identityDates);
 
 function fakeRuntime(
   timezoneDelegate: () => string,

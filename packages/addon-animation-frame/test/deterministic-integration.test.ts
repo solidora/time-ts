@@ -1,42 +1,52 @@
 import { describe, expect, test } from "vite-plus/test";
-import {
-  BaseManualRuntime,
-  DEFAULT_MOVE_UNTIL_TIMERS_LIMIT,
-  toInstant,
-} from "@solidora/time/deterministic";
-import type { ITimeConverter } from "@solidora/time";
+import { createTimeProvider, type IManualRuntime } from "@solidora/time/deterministic";
+import { defineUtcOnlyAdapter, toInstant } from "@solidora/time";
 import { addon as addonBuilderFactory } from "../src/deterministic.ts";
 import type { WithDeterministicAnimationFrameApi } from "../src/types.ts";
 
 /*
- * A real manual runtime (same shape as core's own FakeManualRuntime test double), not the
+ * A real manual runtime, built through the public builder, not the
  * recorded-calls fake used in deterministic.test.ts / deterministic-animation-frame.test.ts.
  * The addon's own unit tests only check delegation, so a genuinely self-rescheduling
  * requestAnimationFrame loop advanced across real time needs the real due-heap/advance()
  * engine underneath it to be exercised at all.
  */
-const identityConverter: ITimeConverter<number> = {
-  convertToTimestamp: (time) => toInstant({ milliseconds: Number(time) }),
-  convertToUtcDate: (time) => Number(time),
-  convertToLocalDate: (_timezone, time) => Number(time),
-};
+const DAY = 24 * 60 * 60 * 1000;
+const numberAdapter = defineUtcOnlyAdapter<number>({
+  utcNow: () => Date.now(),
+  timestampNow: () => toInstant({ milliseconds: Date.now() }),
+  utcFromTimestamp: (timestamp) => timestamp,
+  toTimestamp: (time) => toInstant({ milliseconds: Number(time) }),
+  addYears: (time, years) => time + years * 365 * DAY,
+  addMonths: (time, months) => time + months * 30 * DAY,
+});
 
-class RealManualRuntime extends BaseManualRuntime<number> {
-  constructor(initialTime: number) {
-    super("Etc/UTC", initialTime, DEFAULT_MOVE_UNTIL_TIMERS_LIMIT, identityConverter);
-  }
-  protected advanceYears(time: number, years: number): number {
-    return time + years * 365 * 24 * 60 * 60 * 1000;
-  }
-  protected advanceMonths(time: number, months: number): number {
-    return time + months * 30 * 24 * 60 * 60 * 1000;
-  }
+/** Builds a manual provider at time 0 with the addon, and hands back the runtime behind it. */
+function createManualRuntime(
+  addon: typeof addonBuilderFactory = addonBuilderFactory,
+): IManualRuntime<number> {
+  let runtime: IManualRuntime<number> | undefined;
+  const capture = () => ({
+    create: () => ({
+      applyToRuntime: (captured: IManualRuntime<number>) => (runtime = captured),
+      dispose: () => {},
+      isDisposed: false,
+    }),
+  });
+  createTimeProvider
+    .for(numberAdapter)
+    .use(addon)
+    .use(capture as never)
+    .asManual()
+    .withInitialTime(0)
+    .create();
+  return runtime!;
 }
 
-function createAnimatedRuntime(): RealManualRuntime & WithDeterministicAnimationFrameApi<unknown> {
-  const runtime = new RealManualRuntime(0);
-  addonBuilderFactory().create().applyToRuntime(runtime);
-  return runtime as RealManualRuntime & WithDeterministicAnimationFrameApi<unknown>;
+function createAnimatedRuntime(): IManualRuntime<number> &
+  WithDeterministicAnimationFrameApi<unknown> {
+  const runtime = createManualRuntime();
+  return runtime as IManualRuntime<number> & WithDeterministicAnimationFrameApi<unknown>;
 }
 
 describe("animationFrameAddon (deterministic, real due-heap engine)", () => {
@@ -98,10 +108,11 @@ describe("animationFrameAddon (deterministic, real due-heap engine)", () => {
   });
 
   test("respects a configured hostFramesRate for the frame count, not just the scheduled delay", () => {
-    const runtime = new RealManualRuntime(0);
-    const configured = addonBuilderFactory().withHostFramesRate(90).create();
-    configured.applyToRuntime(runtime);
-    const timeProvider = runtime as RealManualRuntime & WithDeterministicAnimationFrameApi<unknown>;
+    const runtime = createManualRuntime(<TDate>() =>
+      addonBuilderFactory<TDate>().withHostFramesRate(90),
+    );
+    const timeProvider = runtime as IManualRuntime<number> &
+      WithDeterministicAnimationFrameApi<unknown>;
     let frameCount = 0;
     function loop() {
       frameCount++;

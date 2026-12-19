@@ -1,7 +1,6 @@
 import { describe } from "vite-plus/test";
 import { testAll } from "@solidora/time-test-shared";
-import { adapter as systemAdapter } from "@solidora/time-adapter-temporal";
-import { adapter as deterministicAdapter } from "@solidora/time-adapter-temporal/deterministic";
+import { adapter } from "@solidora/time-adapter-temporal";
 import { Temporal } from "@js-temporal/polyfill";
 
 /*
@@ -13,5 +12,5 @@ if (!("Temporal" in globalThis)) {
 }
 
 describe("adapter-temporal", () => {
-  testAll<Temporal.ZonedDateTime>(systemAdapter, deterministicAdapter);
+  testAll<Temporal.ZonedDateTime>(adapter);
 });

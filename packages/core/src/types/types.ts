@@ -540,21 +540,6 @@ interface IWithDeterministicScheduler {
 // Runtime
 // ---------------------------------------------------------------------------
 
-/** Handles Runtime time conversions; used by adapters. */
-export interface ITimeConverter<TDate> {
-  /** Converts `time` to epoch milliseconds. */
-  convertToTimestamp(time: string | EpochMilliseconds | number | TDate): EpochMilliseconds;
-
-  /** Converts `time` to UTC `TDate`. */
-  convertToUtcDate(time: string | EpochMilliseconds | TDate): TDate;
-
-  /** Converts `time` to local `TDate`. */
-  convertToLocalDate(timezone: TimezoneDefinition, time: string | EpochMilliseconds | TDate): TDate;
-
-  /** This adapter's {@link ICalendarScheme}, when provided. */
-  readonly calendarScheme?: ICalendarScheme<TDate>;
-}
-
 /** Provides the runtime's calendar scheme. */
 export interface IWithCalendarScheme<TDate> {
   /** This runtime's calendar scheme; see {@link ICalendarScheme}. */
@@ -628,24 +613,6 @@ export interface IUtcOnlyRuntime<TDate>
   assertIsNotDisposed(): void;
 }
 
-/** A deterministic runtime backed by a UTC-only clock. */
-export interface IUtcOnlyDeterministicRuntime<TDate>
-  extends
-    IDisposable,
-    IHasAbortSignal,
-    IDeterministicTimers,
-    IClearTimers,
-    Omit<IDeterministicMicrotasks, "pendingCount">,
-    IUtcOnlyClock<TDate>,
-    IUtcOnlyConverter<TDate>,
-    IUtcOnlyDeterministicTimeProvider<TDate>,
-    IWithCalendarScheme<TDate> {
-  registerAddon(addon: IAddon<TDate>): void;
-
-  /** @throws If this runtime is disposed. */
-  assertIsNotDisposed(): void;
-}
-
 /** A runtime backed by a manual clock. */
 export interface IManualRuntime<TDate>
   extends
@@ -682,28 +649,6 @@ export interface IManualRuntime<TDate>
   countSpecific(tag: unknown): number;
 }
 
-/** A runtime backed by a UTC-only manual clock. */
-export interface IUtcOnlyManualRuntime<TDate>
-  extends
-    IDisposable,
-    IHasAbortSignal,
-    IUtcOnlyManualClock<TDate>,
-    IWithClock<IUtcOnlyManualClock<TDate>>,
-    IDeterministicTimers,
-    IClearTimers,
-    Omit<IDeterministicMicrotasks, "pendingCount">,
-    IUtcOnlyClock<TDate>,
-    IUtcOnlyConverter<TDate>,
-    IUtcOnlyManualTimeProvider<TDate>,
-    IWithCalendarScheme<TDate> {
-  /** Timers {@link IManualClock.moveUntil} may fire before it throws. */
-  moveUntilTimersLimit: number;
-
-  registerAddon(addon: IAddon<TDate>): void;
-
-  /** @throws If this runtime is disposed. */
-  assertIsNotDisposed(): void;
-}
 //#endregion
 
 //#region Time provider facades
@@ -777,84 +722,58 @@ export interface IUtcOnlyManualTimeProvider<TDate>
 // Adapters
 // ---------------------------------------------------------------------------
 
-/** An adapter producing system runtimes with a timezone-aware date library. */
-export interface ISystemAdapter<TDate> {
+/**
+ * What a UTC-only date library provides to @solidora/time: its wall clock and conversions.
+ * The `utc`/`local` prefix tells the date returned; `FromTimestamp` what goes in.
+ * Pass it to {@link defineUtcOnlyAdapter}.
+ */
+export interface IUtcDateLibrary<TDate> {
+  /** Returns the current UTC time. */
+  utcNow(): TDate;
+  /** Returns the current time as epoch milliseconds; the hot path, keep it direct. */
+  timestampNow(): EpochMilliseconds;
+  /** Returns the UTC date at `timestamp`. */
+  utcFromTimestamp(timestamp: EpochMilliseconds): TDate;
+  /**
+   * Converts `time` to epoch milliseconds.
+   * @throws If `time` is not a valid time for this library.
+   */
+  toTimestamp(time: string | number | TDate): EpochMilliseconds;
+  /** Returns `time` moved by `years` (calendar years). */
+  addYears(time: TDate, years: number): TDate;
+  /** Returns `time` moved by `months` (calendar months). */
+  addMonths(time: TDate, months: number): TDate;
+  /** The library's {@link ICalendarScheme}; {@link DefaultCalendarScheme} when omitted. */
+  readonly calendarScheme?: ICalendarScheme<TDate>;
+}
+
+/** A timezone-aware date library: {@link IUtcDateLibrary} plus local time. Pass it to {@link defineAdapter}. */
+export interface IDateLibrary<TDate> extends IUtcDateLibrary<TDate> {
+  /**
+   * Returns the current time in `timezone`.
+   * @throws If `timezone` is unknown.
+   */
+  localNow(timezone: TimezoneDefinition): TDate;
+  /**
+   * Returns the date at `timestamp` in `timezone`.
+   * @throws If `timezone` is unknown.
+   */
+  localFromTimestamp(timezone: TimezoneDefinition, timestamp: EpochMilliseconds): TDate;
+}
+
+/** An adapter for a timezone-aware date library; made by {@link defineAdapter}. */
+export interface IAdapter<TDate> {
   /** Whether the adapter supports timezones and local time. */
   readonly supportsLocalTime: true;
-
-  /** Creates a system-time runtime. */
-  createSystemRuntime(localTimezone: TimezoneDefinition): IRuntime<TDate>;
+  /** The date library. */
+  readonly library: IDateLibrary<TDate>;
 }
 
-/** An adapter producing UTC-only system runtimes. */
-export interface IUtcOnlySystemAdapter<TDate> {
+/** An adapter for a UTC-only date library; made by {@link defineUtcOnlyAdapter}. */
+export interface IUtcOnlyAdapter<TDate> {
   /** Whether the adapter supports timezones and local time. */
   readonly supportsLocalTime: false;
-
-  /** Creates a UTC-only system-time runtime. */
-  createSystemRuntime(): IUtcOnlyRuntime<TDate>;
-}
-
-/** An adapter producing deterministic timezone-aware runtimes. */
-export interface IDeterministicAdapter<TDate> {
-  /** Whether the adapter supports timezones and local time. */
-  readonly supportsLocalTime: true;
-
-  /** Creates a manual-time runtime. */
-  createManualRuntime(
-    localTimezone: TimezoneDefinition,
-    initialTime: string | EpochMilliseconds | number | TDate,
-    moveUntilTimersLimit: number,
-  ): IManualRuntime<TDate>;
-
-  /** Creates a fixed-time runtime. */
-  createFixedRuntime(
-    localTimezone: TimezoneDefinition,
-    initialTime: string | EpochMilliseconds | number | TDate,
-  ): IDeterministicRuntime<TDate>;
-
-  /**
-   * Creates a sequential-time runtime.
-   * @param sequentialMoves Timestamps consumed one per clock read.
-   * @param options When time pauses and what happens once every timestamp was read.
-   */
-  createSequentialRuntime(
-    localTimezone: TimezoneDefinition,
-    sequentialMoves: {
-      time: string | EpochMilliseconds | number | TDate;
-      as?: IMoveOptions["as"];
-    }[],
-    options?: ITimeSequenceOptions,
-  ): IDeterministicRuntime<TDate>;
-}
-
-/** An adapter producing deterministic UTC-only runtimes. */
-export interface IUtcOnlyDeterministicAdapter<TDate> {
-  /** Whether the adapter supports timezones and local time. */
-  readonly supportsLocalTime: false;
-
-  /** Creates a manual-time runtime. */
-  createManualRuntime(
-    initialTime: string | EpochMilliseconds | number | TDate,
-    moveUntilTimersLimit: number,
-  ): IUtcOnlyManualRuntime<TDate>;
-
-  /** Creates a fixed-time runtime. */
-  createFixedRuntime(
-    initialTime: string | EpochMilliseconds | number | TDate,
-  ): IUtcOnlyDeterministicRuntime<TDate>;
-
-  /**
-   * Creates a sequential-time runtime.
-   * @param sequentialMoves Timestamps consumed one per clock read.
-   * @param options When time pauses and what happens once every timestamp was read.
-   */
-  createSequentialRuntime(
-    sequentialMoves: {
-      time: string | EpochMilliseconds | number | TDate;
-      as?: IMoveOptions["as"];
-    }[],
-    options?: ITimeSequenceOptions,
-  ): IUtcOnlyDeterministicRuntime<TDate>;
+  /** The date library. */
+  readonly library: IUtcDateLibrary<TDate>;
 }
 //#endregion

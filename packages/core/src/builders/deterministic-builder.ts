@@ -1,14 +1,11 @@
 import { declareSequence } from "@solidora/core";
 import type {
-  IDeterministicAdapter,
+  IAdapter,
   IDeterministicRuntime,
   IDeterministicTimeProvider,
-  IManualRuntime,
   IManualTimeProvider,
   ITimeSequenceOptions,
-  ITimeSequenceStep,
-  IUtcOnlyDeterministicAdapter,
-  MoveKind,
+  IUtcOnlyAdapter,
   TimeSequenceItem,
   TimezoneDefinition,
 } from "../types/types.ts";
@@ -25,10 +22,19 @@ import type {
   IUtcOnlyDeterministicPluggedRuntimeBuilder,
 } from "./builders.ts";
 import { BaseRuntimeBuilder } from "./builder-base.ts";
+import { BaseFixedRuntime } from "../runtimes/deterministic/BaseFixedRuntime.ts";
+import { BaseManualRuntime } from "../runtimes/deterministic/BaseManualRuntime.ts";
+import { BaseSequentialRuntime } from "../runtimes/deterministic/BaseSequentialRuntime.ts";
 
-type AnyDeterministicAdapter<TDate> =
-  | IDeterministicAdapter<TDate>
-  | IUtcOnlyDeterministicAdapter<TDate>;
+type AnyDeterministicAdapter<TDate> = IAdapter<TDate> | IUtcOnlyAdapter<TDate>;
+
+/** UTC-only adapters have no timezone: their runtimes run on UTC. */
+function timezoneOf<TDate>(
+  adapter: AnyDeterministicAdapter<TDate>,
+  localTimezone: TimezoneDefinition,
+): TimezoneDefinition {
+  return adapter.supportsLocalTime ? localTimezone : "Etc/UTC";
+}
 
 function applyAddonBuilders<TDate>(
   addonBuilders: readonly IAddonBuilder<IDeterministicAddon<TDate>>[],
@@ -74,22 +80,16 @@ class ManualRuntimeBuilder<TDate>
   create(): IManualTimeProvider<TDate> {
     const initialTime = this.#initialDateTime ?? 0;
     const moveUntilTimersLimit = this.#moveUntilTimersLimit;
-    const runtime = this.adapter.supportsLocalTime
-      ? this.adapter.createManualRuntime(this.localTimezone, initialTime, moveUntilTimersLimit)
-      : (this.adapter.createManualRuntime(
-          initialTime,
-          moveUntilTimersLimit,
-        ) as unknown as IManualRuntime<TDate>);
+    const adapter = this.adapter;
+    const runtime = new BaseManualRuntime(
+      timezoneOf(adapter, this.localTimezone),
+      initialTime,
+      moveUntilTimersLimit,
+      adapter.library,
+    );
     applyAddonBuilders(this.#addonBuilders, runtime);
     return Object.freeze(runtime);
   }
-}
-
-function isSequenceStep<TDate>(item: TimeSequenceItem<TDate>): item is ITimeSequenceStep<TDate> {
-  // A plain object is a step; a date-library value (a class instance) is a time.
-  return (
-    typeof item === "object" && item !== null && Object.getPrototypeOf(item) === Object.prototype
-  );
 }
 
 function validatePausedFromDepth(depth: number = Infinity): void {
@@ -104,7 +104,7 @@ class ArrangedRuntimeBuilder<TDate>
 {
   #fixedTime: string | number | TDate = 0;
   #sequence?: {
-    moves: { time: string | number | TDate; as?: MoveKind }[];
+    times: readonly TimeSequenceItem<TDate>[];
     options: ITimeSequenceOptions;
   };
   #addonBuilders: readonly IAddonBuilder<IDeterministicAddon<TDate>>[];
@@ -130,10 +130,9 @@ class ArrangedRuntimeBuilder<TDate>
   ): IArrangedRuntimeBuilder<TDate> {
     const { values, whenExhausted } = declareSequence("time", times, options);
     validatePausedFromDepth(options?.pausedFromDepth);
+    // The runtime reads the items as they are: no per-creation copy into steps here.
     this.#sequence = {
-      moves: values.map((item) =>
-        isSequenceStep(item) ? { time: item.time, as: item.as } : { time: item },
-      ),
+      times: values,
       options: { whenExhausted, pausedFromDepth: options?.pausedFromDepth },
     };
     return this;
@@ -142,28 +141,28 @@ class ArrangedRuntimeBuilder<TDate>
   create(): IDeterministicTimeProvider<TDate> {
     const sequence = this.#sequence;
     const runtime = sequence
-      ? this.#createSequentialRuntime(sequence.moves, sequence.options)
+      ? this.#createSequentialRuntime(sequence.times, sequence.options)
       : this.#createFixedRuntime(this.#fixedTime);
     applyAddonBuilders(this.#addonBuilders, runtime);
     return Object.freeze(runtime);
   }
 
   #createFixedRuntime(time: string | number | TDate): IDeterministicRuntime<TDate> {
-    return this.adapter.supportsLocalTime
-      ? this.adapter.createFixedRuntime(this.localTimezone, time)
-      : (this.adapter.createFixedRuntime(time) as unknown as IDeterministicRuntime<TDate>);
+    const adapter = this.adapter;
+    return new BaseFixedRuntime(timezoneOf(adapter, this.localTimezone), time, adapter.library);
   }
 
   #createSequentialRuntime(
-    moves: { time: string | number | TDate; as?: MoveKind }[],
+    times: readonly TimeSequenceItem<TDate>[],
     options: ITimeSequenceOptions,
   ): IDeterministicRuntime<TDate> {
-    return this.adapter.supportsLocalTime
-      ? this.adapter.createSequentialRuntime(this.localTimezone, moves, options)
-      : (this.adapter.createSequentialRuntime(
-          moves,
-          options,
-        ) as unknown as IDeterministicRuntime<TDate>);
+    const adapter = this.adapter;
+    return new BaseSequentialRuntime(
+      timezoneOf(adapter, this.localTimezone),
+      times,
+      adapter.library,
+      options,
+    );
   }
 }
 
@@ -204,13 +203,11 @@ class DeterministicPluggedRuntimeBuilder<TDate>
 class DeterministicRuntimeBuilder implements IDeterministicRuntimeBuilder {
   /*
     The underlying runtime objects always have the full capability regardless of which overload matched.
-    Only the declared type at this boundary is restricted for IUtcOnlyDeterministicAdapter adapters, so this widening is safe.
+    Only the declared type at this boundary is restricted for IUtcOnlyAdapter adapters, so this widening is safe.
   */
-  for<TDate>(
-    adapter: IUtcOnlyDeterministicAdapter<TDate>,
-  ): IUtcOnlyDeterministicPluggedRuntimeBuilder<TDate>;
+  for<TDate>(adapter: IUtcOnlyAdapter<TDate>): IUtcOnlyDeterministicPluggedRuntimeBuilder<TDate>;
 
-  for<TDate>(adapter: IDeterministicAdapter<TDate>): IDeterministicPluggedRuntimeBuilder<TDate>;
+  for<TDate>(adapter: IAdapter<TDate>): IDeterministicPluggedRuntimeBuilder<TDate>;
 
   for<TDate>(
     adapter: AnyDeterministicAdapter<TDate>,
