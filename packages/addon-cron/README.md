@@ -1,20 +1,17 @@
+# @solidora/time-addon-cron
+
 [![npm](https://img.shields.io/npm/v/@solidora%2Ftime-addon-cron.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-cron)
 [![jsr](https://img.shields.io/jsr/v/@solidora/time-addon-cron?cacheSeconds=43200)](https://jsr.io/@solidora/time-addon-cron)
-[![jsr score](https://jsr.io/badges/@solidora/time-addon-cron/score)](https://jsr.io/@solidora/time-addon-cron/score)
-[![types](https://img.shields.io/npm/types/@solidora/time-addon-cron?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-cron?activeTab=code)
-[![module ESM + CJS](https://img.shields.io/badge/module-ESM%20%2B%20CJS-blue?logo=javascript&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/addon-cron/package.json)
-[![CodeQL](https://img.shields.io/badge/CodeQL-enabled-blue?logo=github&cacheSeconds=43200)](https://github.com/solidora/time-ts)
-[![check](https://github.com/solidora/time-ts/actions/workflows/push.yml/badge.svg)](https://github.com/solidora/time-ts/actions/workflows/push.yml)
-[![codecov](https://codecov.io/gh/solidora/time-ts/graph/badge.svg)](https://codecov.io/gh/solidora/time-ts)
-[![socket](https://badge.socket.dev/npm/package/@solidora/time-addon-cron/latest)](https://socket.dev/npm/package/@solidora/time-addon-cron)
-[![npm downloads](https://img.shields.io/npm/dm/@solidora/time-addon-cron?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-cron)
-[![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-cron?activeTab=dependencies)
-[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-addon-cron?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-addon-cron)
-[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-addon-cron?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-addon-cron)
-[![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
 [![license](https://img.shields.io/npm/l/@solidora/time-addon-cron?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
-# [@solidora/time ~ Cron Addon](https://github.com/solidora/time-ts)
+<p align="center">
+  <a href="https://solidora.github.io">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://solidora.github.io/solidora-mark-dark.svg">
+      <img alt="Solidora" src="https://solidora.github.io/solidora-mark-light.svg" height="128">
+    </picture>
+  </a>
+</p>
 
 ## Description
 
