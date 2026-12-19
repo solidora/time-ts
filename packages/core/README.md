@@ -2,22 +2,16 @@
 
 [![npm](https://img.shields.io/npm/v/@solidora%2Ftime.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time)
 [![jsr](https://img.shields.io/jsr/v/@solidora/time?cacheSeconds=43200)](https://jsr.io/@solidora/time)
-[![jsr score](https://jsr.io/badges/@solidora/time/score)](https://jsr.io/@solidora/time/score)
-[![types](https://img.shields.io/npm/types/@solidora/time?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time?activeTab=code)
-[![module ESM + CJS](https://img.shields.io/badge/module-ESM%20%2B%20CJS-blue?logo=javascript&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/core/package.json)
-[![CodeQL](https://img.shields.io/badge/CodeQL-enabled-blue?logo=github&cacheSeconds=43200)](https://github.com/solidora/time-ts)
-[![check](https://github.com/solidora/time-ts/actions/workflows/push.yml/badge.svg)](https://github.com/solidora/time-ts/actions/workflows/push.yml)
-[![codecov](https://codecov.io/gh/solidora/time-ts/graph/badge.svg)](https://codecov.io/gh/solidora/time-ts)
-[![tests](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/jaenyf/5c996e614c598efb1231d96c28444493/raw/time-provider-tests-count-badge.json&cacheSeconds=43200)](https://github.com/solidora/time-ts/actions/workflows/push.yml)
-[![mutation score](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/jaenyf/5c996e614c598efb1231d96c28444493/raw/time-provider-mutation-score-badge.json&cacheSeconds=43200)](https://github.com/solidora/time-ts/actions/workflows/push.yml)
-[![CRAP score](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/jaenyf/5c996e614c598efb1231d96c28444493/raw/time-provider-crap-score-badge.json&cacheSeconds=43200)](https://github.com/solidora/time-ts/actions/workflows/push.yml)
-[![socket](https://badge.socket.dev/npm/package/@solidora/time/latest)](https://socket.dev/npm/package/@solidora/time)
-[![npm downloads](https://img.shields.io/npm/dm/@solidora/time?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time)
-[![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time?activeTab=dependencies)
-[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime)
-[![minified size](https://img.shields.io/bundlejs/size/@solidora/time?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime)
-[![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
 [![license](https://img.shields.io/npm/l/@solidora/time?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
+
+<p align="center">
+  <a href="https://solidora.github.io">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://solidora.github.io/solidora-mark-dark.svg">
+      <img alt="Solidora" src="https://solidora.github.io/solidora-mark-light.svg" height="128">
+    </picture>
+  </a>
+</p>
 
 <div align="center">
    <small>Tree-shakable</small>&nbsp;&nbsp;&nbsp;<b>·</b>&nbsp;&nbsp;

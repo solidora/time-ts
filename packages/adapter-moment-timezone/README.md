@@ -1,20 +1,17 @@
+# @solidora/time-adapter-moment-timezone
+
 [![npm](https://img.shields.io/npm/v/@solidora%2Ftime-adapter-moment-timezone.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-adapter-moment-timezone)
 [![jsr](https://img.shields.io/jsr/v/@solidora/time-adapter-moment-timezone?cacheSeconds=43200)](https://jsr.io/@solidora/time-adapter-moment-timezone)
-[![jsr score](https://jsr.io/badges/@solidora/time-adapter-moment-timezone/score)](https://jsr.io/@solidora/time-adapter-moment-timezone/score)
-[![types](https://img.shields.io/npm/types/@solidora/time-adapter-moment-timezone?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-adapter-moment-timezone?activeTab=code)
-[![module ESM + CJS](https://img.shields.io/badge/module-ESM%20%2B%20CJS-blue?logo=javascript&logoColor=white&cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/packages/adapter-moment-timezone/package.json)
-[![CodeQL](https://img.shields.io/badge/CodeQL-enabled-blue?logo=github&cacheSeconds=43200)](https://github.com/solidora/time-ts)
-[![check](https://github.com/solidora/time-ts/actions/workflows/push.yml/badge.svg)](https://github.com/solidora/time-ts/actions/workflows/push.yml)
-[![codecov](https://codecov.io/gh/solidora/time-ts/graph/badge.svg)](https://codecov.io/gh/solidora/time-ts)
-[![socket](https://badge.socket.dev/npm/package/@solidora/time-adapter-moment-timezone/latest)](https://socket.dev/npm/package/@solidora/time-adapter-moment-timezone)
-[![npm downloads](https://img.shields.io/npm/dm/@solidora/time-adapter-moment-timezone?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-adapter-moment-timezone)
-[![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-adapter-moment-timezone?activeTab=dependencies)
-[![unpacked-size](https://img.shields.io/npm/unpacked-size/@solidora/time-adapter-moment-timezone?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-adapter-moment-timezone)
-[![minified size](https://img.shields.io/bundlejs/size/@solidora/time-adapter-moment-timezone?cacheSeconds=43200)](https://bundlejs.com/?q=%40solidora%2Ftime-adapter-moment-timezone)
-[![openssf best practices](https://www.bestpractices.dev/projects/13697/badge)](https://www.bestpractices.dev/en/projects/13697)
 [![license](https://img.shields.io/npm/l/@solidora/time-adapter-moment-timezone?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
-# [@solidora/time ~ Moment.js (moment-timezone) adapter](https://github.com/solidora/time-ts)
+<p align="center">
+  <a href="https://solidora.github.io">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://solidora.github.io/solidora-mark-dark.svg">
+      <img alt="Solidora" src="https://solidora.github.io/solidora-mark-light.svg" height="128">
+    </picture>
+  </a>
+</p>
 
 ## Description
 
