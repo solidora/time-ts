@@ -8,12 +8,12 @@ import type {
   IMoveOptions,
 } from "../../types/types.ts";
 import type { AnyDateLibrary } from "../runtime-base.ts";
-import { BaseSequentialRuntime, REPEAT_LAST } from "./BaseSequentialRuntime.ts";
+import { StayingClock } from "./clock-strategies.ts";
+import { DeterministicRuntime } from "./DeterministicRuntime.ts";
 
-/** Base class for deterministic manual runtimes. */
-
-export class BaseManualRuntime<TDate>
-  extends BaseSequentialRuntime<TDate>
+/** A deterministic runtime whose clock moves only when told to. */
+export class ManualRuntime<TDate>
+  extends DeterministicRuntime<TDate>
   implements IManualRuntime<TDate>
 {
   #moveUntilTimersLimit: number;
@@ -29,7 +29,7 @@ export class BaseManualRuntime<TDate>
     moveUntilTimersLimit: number,
     library: AnyDateLibrary<TDate>,
   ) {
-    super(localTimezone, [{ time: fixedTime }], library, REPEAT_LAST);
+    super(localTimezone, library, new StayingClock(library.toTimestamp(fixedTime), true));
     this.#moveUntilTimersLimit = moveUntilTimersLimit;
   }
 
@@ -38,16 +38,6 @@ export class BaseManualRuntime<TDate>
   }
 
   get clock(): IManualClock<TDate> {
-    return this;
-  }
-
-  /**
-   * Advances the clock by the given fields in {@link IAdvanceOptions} order.
-   * @deprecated Use {@link moveBy}
-   */
-  advance(advanceConfiguration: IMoveSpec): IManualRuntime<TDate> {
-    this.assertIsNotDisposed();
-    this.flowTo(this.#targetOf(advanceConfiguration));
     return this;
   }
 

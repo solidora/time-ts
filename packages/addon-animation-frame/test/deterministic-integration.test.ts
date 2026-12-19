@@ -86,7 +86,7 @@ describe("animationFrameAddon (deterministic, real due-heap engine)", () => {
     }
     timeProvider.scheduler.animation.scheduleFrame(loop);
 
-    timeProvider.advance({ milliseconds: 1000 }); // ~60 frames at the default 60fps
+    timeProvider.moveBy({ milliseconds: 1000 }); // ~60 frames at the default 60fps
 
     expect(frameCount).toBe(60);
   });
@@ -101,7 +101,7 @@ describe("animationFrameAddon (deterministic, real due-heap engine)", () => {
     timeProvider.scheduler.animation.scheduleFrame(loop);
 
     for (let i = 0; i < 5; i++) {
-      timeProvider.advance({ milliseconds: 200 });
+      timeProvider.moveBy({ milliseconds: 200 });
     }
 
     expect(frameCount).toBe(60);
@@ -120,7 +120,7 @@ describe("animationFrameAddon (deterministic, real due-heap engine)", () => {
     }
     timeProvider.scheduler.animation.scheduleFrame(loop);
 
-    runtime.advance({ milliseconds: 1000 }); // ~90 frames at 90fps
+    runtime.moveBy({ milliseconds: 1000 }); // ~90 frames at 90fps
 
     expect(frameCount).toBe(90);
   });

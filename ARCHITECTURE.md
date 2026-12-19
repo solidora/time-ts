@@ -69,8 +69,9 @@ Adapter
                                     core/src/builders/deterministic-builder.ts)
   -> a PluggedRuntimeBuilder
   -> .create() / .asArranged() / .asManual()
-  -> a core Runtime (system-runtime.ts, or a deterministic/Base*Runtime.ts),
-     handed the adapter's date library
+  -> a core Runtime handed the adapter's date library: SystemRuntime, or a
+     DeterministicRuntime with a clock strategy (StayingClock for a fixed time,
+     SequenceClock for a sequence), or a ManualRuntime
   -> ITimeProvider { clock, converter, scheduler, timings }  (core/src/runtimes/runtime-base.ts)
 ```
 
@@ -247,10 +248,8 @@ Timers provide low-level time-based callback primitives. They arm callbacks for 
 
 Schedulers build higher-level execution policies on top of such primitives. A scheduler determines which work should execute and when according to domain-specific rules, such as cron expressions, ETA progression, or animation-frame opportunities.
 
-`BaseDeterministicRuntime` (`core/src/runtimes/deterministic-runtime.ts`, not
-re-exported - only `BaseFixedRuntime`/`BaseManualRuntime`/
-`BaseSequentialRuntime` are part of the public `deterministic.ts` surface)
-backs the fixed, manual, and sequential runtimes. Timers insert into a `Heap` and then check only the just-inserted handle for
+`BaseDeterministicRuntime` (`core/src/runtimes/deterministic/`, like every
+runtime class not exported) backs the deterministic runtimes. Timers insert into a `Heap` and then check only the just-inserted handle for
 firing immediately (a zero or negative delay fires synchronously on
 registration) - not the whole pending set, since nothing already pending can
 have newly become due from an insert alone. Moving time (via `moveBy()`,

@@ -42,7 +42,7 @@ export class TimeProviderManualAdapter implements ITimerAdapter {
       utcNow(): unknown;
       monotonicNow(): unknown;
       timestampNow(): number;
-      advance(config: { milliseconds: number }): unknown;
+      moveBy(spec: { milliseconds: number }): unknown;
       moveBy(spec: { milliseconds: number }, options: { as: "snap" | "sleep" }): unknown;
       moveTo(time: "nextTimer" | "lastTimer" | EpochMilliseconds): unknown;
       moveUntil(until: "noTimers", options?: { as: "sleep" }): unknown;
@@ -116,7 +116,7 @@ export class TimeProviderManualAdapter implements ITimerAdapter {
     this.#runtime.scheduler.microtasks.queue(callback);
   }
   advance(): void {
-    this.#runtime.clock.advance({ milliseconds: this.#delays.next() });
+    this.#runtime.clock.moveBy({ milliseconds: this.#delays.next() });
   }
   advanceTo(timestamp: number): void {
     this.#runtime.clock.moveTo(timestamp as EpochMilliseconds);

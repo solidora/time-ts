@@ -17,16 +17,16 @@ const ADAPTER_PACKAGES = [
 ] as const;
 
 /*
- * Names that only exist on the deterministic runtime hierarchy
- * (BaseFixedRuntime/BaseManualRuntime/BaseSequentialRuntime all extend
- * BaseDeterministicRuntime). A production bundle that never calls
- * .asArranged()/.asManual() should contain none of them.
+ * Names that only exist on the deterministic runtimes (DeterministicRuntime and ManualRuntime
+ * extend BaseDeterministicRuntime; StayingClock and SequenceClock are their clock strategies).
+ * A production bundle that never calls .asArranged()/.asManual() should contain none of them.
  */
 const DETERMINISTIC_MARKERS = [
   "BaseDeterministicRuntime",
-  "BaseFixedRuntime",
-  "BaseManualRuntime",
-  "BaseSequentialRuntime",
+  "DeterministicRuntime",
+  "ManualRuntime",
+  "StayingClock",
+  "SequenceClock",
   "DeterministicTimings",
 ];
 
@@ -189,7 +189,7 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
       for (const marker of CRON_ADDON_MARKERS) {
         expect(code).toContain(marker);
       }
-      expect(code).toContain("BaseManualRuntime");
+      expect(code).toContain("ManualRuntime");
     });
 
     test("neither cron entry point drags in the animation addon", async () => {
@@ -259,7 +259,7 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
       for (const marker of COMPAT_ADDON_MARKERS) {
         expect(code).toContain(marker);
       }
-      expect(code).toContain("BaseManualRuntime");
+      expect(code).toContain("ManualRuntime");
     });
 
     test("neither compat entry point drags in the animation addon", async () => {
@@ -299,7 +299,7 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
       for (const marker of ETA_ADDON_MARKERS) {
         expect(code).toContain(marker);
       }
-      expect(code).toContain("BaseManualRuntime");
+      expect(code).toContain("ManualRuntime");
     });
 
     test("neither eta entry point drags in the animation addon", async () => {

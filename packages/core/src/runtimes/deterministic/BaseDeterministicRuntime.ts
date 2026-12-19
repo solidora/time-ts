@@ -69,26 +69,11 @@ export abstract class BaseDeterministicRuntime<TDate>
     this.#wallClockTimeOffset += delta;
   }
 
-  /** Produces the local date for a clock read. */
-  protected abstract localNowImpl(): TDate;
+  abstract timestampNow(): EpochMilliseconds;
 
-  /** Produces the UTC date for a clock read. */
-  protected abstract utcNowImpl(): TDate;
+  abstract localNow(): TDate;
 
-  /** Produces the timestamp for {@link timestampNow}. */
-  protected abstract timestampNowImpl(): EpochMilliseconds;
-
-  timestampNow(): EpochMilliseconds {
-    return this.timestampNowImpl();
-  }
-
-  localNow(): TDate {
-    return this.localNowImpl();
-  }
-
-  utcNow(): TDate {
-    return this.utcNowImpl();
-  }
+  abstract utcNow(): TDate;
 
   /** Number of callbacks running, nested. */
   protected get callbackDepth(): number {

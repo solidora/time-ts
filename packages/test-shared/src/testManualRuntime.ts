@@ -54,7 +54,7 @@ export function testManualRuntime<TDate>(
     test("advancing a disposed clock throws", () => {
       const sut = createSUT();
       sut.dispose();
-      expect(() => sut.clock.advance({ milliseconds: 10 })).toThrow(
+      expect(() => sut.clock.moveBy({ milliseconds: 10 })).toThrow(
         "Invalid operation on a disposed runtime",
       );
     });
@@ -76,94 +76,94 @@ export function testManualRuntime<TDate>(
       );
     });
 
-    describe("advance", () => {
+    describe("moveBy", () => {
       test("returns itself", () => {
         const sut = createSUT();
-        const instance = sut.advance({});
+        const instance = sut.moveBy({});
         expect(instance).toBe(sut);
       });
 
       test("moves up years", () => {
         const sut = createSUT();
-        sut.advance({ years: 1 });
+        sut.moveBy({ years: 1 });
         expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("2027-01-01T00:00:00.000Z"));
       });
 
       test("moves down years", () => {
         const sut = createSUT();
-        sut.advance({ years: -1 });
+        sut.moveBy({ years: -1 }, { as: "snap" });
         expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("2025-01-01T00:00:00.000Z"));
       });
 
       test("moves up months", () => {
         const sut = createSUT();
-        sut.advance({ months: 1 });
+        sut.moveBy({ months: 1 });
         expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("2026-02-01T00:00:00.000Z"));
       });
 
       test("moves down months", () => {
         const sut = createSUT();
-        sut.advance({ months: -1 });
+        sut.moveBy({ months: -1 }, { as: "snap" });
         expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("2025-12-01T00:00:00.000Z"));
       });
 
       test("moves up days", () => {
         const sut = createSUT();
-        sut.advance({ days: 1 });
+        sut.moveBy({ days: 1 });
         expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("2026-01-02T00:00:00.000Z"));
       });
 
       test("moves down days", () => {
         const sut = createSUT();
-        sut.advance({ days: -1 });
+        sut.moveBy({ days: -1 }, { as: "snap" });
         expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("2025-12-31T00:00:00.000Z"));
       });
 
       test("moves up hours", () => {
         const sut = createSUT();
-        sut.advance({ hours: 1 });
+        sut.moveBy({ hours: 1 });
         expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("2026-01-01T01:00:00.000Z"));
       });
 
       test("moves down hours", () => {
         const sut = createSUT();
-        sut.advance({ hours: -1 });
+        sut.moveBy({ hours: -1 }, { as: "snap" });
         expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("2025-12-31T23:00:00.000Z"));
       });
 
       test("moves up minutes", () => {
         const sut = createSUT();
-        sut.advance({ minutes: 1 });
+        sut.moveBy({ minutes: 1 });
         expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("2026-01-01T00:01:00.000Z"));
       });
 
       test("moves down minutes", () => {
         const sut = createSUT();
-        sut.advance({ minutes: -1 });
+        sut.moveBy({ minutes: -1 }, { as: "snap" });
         expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("2025-12-31T23:59:00.000Z"));
       });
 
       test("moves up seconds", () => {
         const sut = createSUT();
-        sut.advance({ seconds: 1 });
+        sut.moveBy({ seconds: 1 });
         expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("2026-01-01T00:00:01.000Z"));
       });
 
       test("moves down seconds", () => {
         const sut = createSUT();
-        sut.advance({ seconds: -1 });
+        sut.moveBy({ seconds: -1 }, { as: "snap" });
         expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("2025-12-31T23:59:59.000Z"));
       });
 
       test("moves up milliseconds", () => {
         const sut = createSUT();
-        sut.advance({ milliseconds: 1 });
+        sut.moveBy({ milliseconds: 1 });
         expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("2026-01-01T00:00:00.001Z"));
       });
 
       test("moves down milliseconds", () => {
         const sut = createSUT();
-        sut.advance({ milliseconds: -1 });
+        sut.moveBy({ milliseconds: -1 }, { as: "snap" });
         expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("2025-12-31T23:59:59.999Z"));
       });
 
@@ -184,7 +184,7 @@ export function testManualRuntime<TDate>(
               sut.scheduler.timers.once({ milliseconds: 1 }, () => {
                 ++callbackCount;
               });
-              sut.advance(advanceConfiguration);
+              sut.moveBy(advanceConfiguration, { as: "snap" });
               expect(callbackCount).toBe(0);
             },
           );
@@ -203,7 +203,7 @@ export function testManualRuntime<TDate>(
               sut.scheduler.timers.every({ milliseconds: 1 }, () => {
                 ++callbackCount;
               });
-              sut.advance(advanceConfiguration);
+              sut.moveBy(advanceConfiguration, { as: "snap" });
               expect(callbackCount).toBe(0);
             },
           );
@@ -212,25 +212,25 @@ export function testManualRuntime<TDate>(
       describe("issue#122", () => {
         test("advancing by a month from Jan 31 lands on Feb 28 in a non-leap year", () => {
           const sut = createManualRuntime("Pacific/Kiritimati", "2026-01-31T00:00:00.000Z");
-          sut.advance({ months: 1 });
+          sut.moveBy({ months: 1 });
           expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("2026-02-28T00:00:00.000Z"));
         });
 
         test("going back by a month from Feb 28 still lands on Jan 28", () => {
           const sut = createManualRuntime("Pacific/Kiritimati", "2026-02-28T00:00:00.000Z");
-          sut.advance({ months: -1 });
+          sut.moveBy({ months: -1 }, { as: "snap" });
           expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("2026-01-28T00:00:00.000Z"));
         });
 
         test("advancing by a year from Feb 29 in a leap year lands on Feb 28 the next year", () => {
           const sut = createManualRuntime("Pacific/Kiritimati", "2024-02-29T00:00:00.000Z");
-          sut.advance({ years: 1 });
+          sut.moveBy({ years: 1 });
           expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("2025-02-28T00:00:00.000Z"));
         });
 
         test("going back by a year from Feb 28 in a non leap year still lands on Feb 28 the previous leap year", () => {
           const sut = createManualRuntime("Pacific/Kiritimati", "2025-02-28T00:00:00.000Z");
-          sut.advance({ years: -1 });
+          sut.moveBy({ years: -1 }, { as: "snap" });
           expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("2024-02-28T00:00:00.000Z"));
         });
       });
@@ -238,14 +238,14 @@ export function testManualRuntime<TDate>(
       test("does not move back after a callback advanced the clock further", () => {
         const sut = createSUT();
         const start = sut.timestampNow();
-        sut.scheduler.timers.once({ milliseconds: 10 }, () => sut.advance({ milliseconds: 500 }));
-        sut.advance({ milliseconds: 100 });
+        sut.scheduler.timers.once({ milliseconds: 10 }, () => sut.moveBy({ milliseconds: 500 }));
+        sut.moveBy({ milliseconds: 100 });
         expect(sut.timestampNow() - start).toBe(510);
       });
 
       describe("issue#147", () => {
         describe("self-rescheduling timeout chains", () => {
-          test("fires once per delay across a single large advance(), not once total", () => {
+          test("fires once per delay across a single large moveBy(), not once total", () => {
             const sut = createSUT(); // 2026-01-01T00:00:00.000Z
             let fireCount = 0;
             const delay = 100;
@@ -255,7 +255,7 @@ export function testManualRuntime<TDate>(
             }
             sut.scheduler.timers.once({ milliseconds: delay }, tick);
 
-            sut.advance({ seconds: 1 }); // 1000ms at 100ms/tick
+            sut.moveBy({ seconds: 1 }); // 1000ms at 100ms/tick
 
             expect(fireCount).toBe(10);
           });
@@ -271,7 +271,7 @@ export function testManualRuntime<TDate>(
             sut.scheduler.timers.once({ milliseconds: delay }, tick);
 
             for (let i = 0; i < 5; i++) {
-              sut.advance({ milliseconds: 200 });
+              sut.moveBy({ milliseconds: 200 });
             }
 
             expect(fireCount).toBe(10);
@@ -699,7 +699,7 @@ export function testManualRuntime<TDate>(
               const callbackB = () => (callbackBCalled = true);
               sut.once({ milliseconds: futureDelay }, callbackA);
               sut.once({ milliseconds: futureDelay }, callbackB);
-              sut.advance({ milliseconds: futureDelay });
+              sut.moveBy({ milliseconds: futureDelay });
               expect(callbackACalled).toBe(true);
               expect(callbackBCalled).toBe(true);
             },
@@ -714,7 +714,7 @@ export function testManualRuntime<TDate>(
               const callbackB = () => (callbackBCalled = true);
               sut.once({ milliseconds: futureDelay * 2 }, callbackA);
               sut.once({ milliseconds: futureDelay * 2 }, callbackB);
-              sut.advance({ milliseconds: futureDelay });
+              sut.moveBy({ milliseconds: futureDelay });
               expect(callbackACalled).toBe(false);
               expect(callbackBCalled).toBe(false);
             },
@@ -731,7 +731,7 @@ export function testManualRuntime<TDate>(
               const timeoutHandleB = sut.once({ milliseconds: futureDelay }, callbackB);
               timeoutHandleA.dispose();
               timeoutHandleB.dispose();
-              sut.advance({ milliseconds: futureDelay });
+              sut.moveBy({ milliseconds: futureDelay });
               expect(callbackACalled).toBe(false);
               expect(callbackBCalled).toBe(false);
             },
@@ -753,7 +753,7 @@ export function testManualRuntime<TDate>(
               const timeoutHandleB = sut.once({ milliseconds: 20 }, callbackB);
               const callbackA = () => timeoutHandleB.dispose();
               sut.once({ milliseconds: 10 }, callbackA);
-              sut.advance({ milliseconds: 30 });
+              sut.moveBy({ milliseconds: 30 });
               expect(callbackBCalled).toBe(false);
             });
           });
@@ -777,7 +777,7 @@ export function testManualRuntime<TDate>(
               const callbackB = () => (callbackBCalled = true);
               sut.every({ milliseconds: futureDelay }, callbackA);
               sut.every({ milliseconds: futureDelay }, callbackB);
-              sut.advance({ milliseconds: futureDelay });
+              sut.moveBy({ milliseconds: futureDelay });
               expect(callbackACalled).toBe(true);
               expect(callbackBCalled).toBe(true);
             },
@@ -792,7 +792,7 @@ export function testManualRuntime<TDate>(
               const callbackB = () => (callbackBCalled = true);
               sut.every({ milliseconds: futureDelay * 2 }, callbackA);
               sut.every({ milliseconds: futureDelay * 2 }, callbackB);
-              sut.advance({ milliseconds: futureDelay });
+              sut.moveBy({ milliseconds: futureDelay });
               expect(callbackACalled).toBe(false);
               expect(callbackBCalled).toBe(false);
             },
@@ -809,7 +809,7 @@ export function testManualRuntime<TDate>(
               const timeoutHandleB = sut.every({ milliseconds: futureDelay }, callbackB);
               timeoutHandleA.dispose();
               timeoutHandleB.dispose();
-              sut.advance({ milliseconds: futureDelay });
+              sut.moveBy({ milliseconds: futureDelay });
               expect(callbackACalled).toBe(false);
               expect(callbackBCalled).toBe(false);
             },
@@ -824,10 +824,10 @@ export function testManualRuntime<TDate>(
               const callbackB = () => (callbackBCalled = true);
               sut.every({ milliseconds: futureDelay }, callbackA);
               sut.every({ milliseconds: futureDelay }, callbackB);
-              sut.advance({ milliseconds: futureDelay });
+              sut.moveBy({ milliseconds: futureDelay });
               callbackACalled = false;
               callbackBCalled = false;
-              sut.advance({ milliseconds: futureDelay });
+              sut.moveBy({ milliseconds: futureDelay });
               expect(callbackACalled).toBe(true);
               expect(callbackBCalled).toBe(true);
             },
@@ -842,10 +842,10 @@ export function testManualRuntime<TDate>(
               const callbackB = () => (callbackBCalled = true);
               sut.every({ milliseconds: futureDelay }, callbackA);
               sut.every({ milliseconds: futureDelay }, callbackB);
-              sut.advance({ milliseconds: futureDelay });
+              sut.moveBy({ milliseconds: futureDelay });
               callbackACalled = false;
               callbackBCalled = false;
-              sut.advance({ milliseconds: futureDelay / 2 });
+              sut.moveBy({ milliseconds: futureDelay / 2 });
               expect(callbackACalled).toBe(false);
               expect(callbackBCalled).toBe(false);
             },
@@ -858,7 +858,7 @@ export function testManualRuntime<TDate>(
               sut.scheduler.timers.every({ milliseconds: 1000 }, () => {
                 retries++;
               });
-              sut.advance({
+              sut.moveBy({
                 seconds: expectedRetries,
               });
               expect(retries).toBe(expectedRetries);
@@ -874,7 +874,7 @@ export function testManualRuntime<TDate>(
               sut.scheduler.timers.every({ milliseconds: 15 }, () => {
                 buffer += "B";
               });
-              sut.advance({
+              sut.moveBy({
                 milliseconds: 15 * 5,
               });
               expect(buffer).toBe("ABABAABABAAB");
@@ -888,7 +888,7 @@ export function testManualRuntime<TDate>(
               const intervalHandleB = sut.every({ milliseconds: 20 }, callbackB);
               const callbackA = () => intervalHandleB.dispose();
               sut.every({ milliseconds: 10 }, callbackA);
-              sut.advance({ milliseconds: 30 });
+              sut.moveBy({ milliseconds: 30 });
               expect(callbackBCallCount).toBe(0);
             });
           });
@@ -897,7 +897,7 @@ export function testManualRuntime<TDate>(
             const order: string[] = [];
             sut.every({ milliseconds: 3 }, () => order.push("A"));
             sut.every(asap(), () => order.push("B"));
-            sut.advance({ milliseconds: 5 });
+            sut.moveBy({ milliseconds: 5 });
             expect(order.join(",")).toBe("B,B,B,A,B,B,B");
           });
           test("does not double-fire when the callback reentrantly advances time itself", () => {
@@ -908,10 +908,10 @@ export function testManualRuntime<TDate>(
               fireCount++;
               if (!reentered) {
                 reentered = true;
-                sut.advance({ milliseconds: 1 });
+                sut.moveBy({ milliseconds: 1 });
               }
             });
-            sut.advance({ milliseconds: 100 });
+            sut.moveBy({ milliseconds: 100 });
             expect(fireCount).toBe(1);
           });
           test("keeps correct tie-break order across a reentrant time advance from within a callback", () => {
@@ -922,11 +922,11 @@ export function testManualRuntime<TDate>(
               order.push("A");
               if (!reentered) {
                 reentered = true;
-                sut.advance({ milliseconds: 1 });
+                sut.moveBy({ milliseconds: 1 });
               }
             });
             sut.every({ milliseconds: 10 }, () => order.push("B"));
-            sut.advance({ milliseconds: 41 });
+            sut.moveBy({ milliseconds: 41 });
             expect(order.join(",")).toBe("A,B,A,B,A,B,A,B");
           });
         });
@@ -951,7 +951,7 @@ export function testManualRuntime<TDate>(
                 },
                 { milliseconds: futureDelay },
               );
-              sut.advance({ milliseconds: futureDelay });
+              sut.moveBy({ milliseconds: futureDelay });
               expect(callbackACalled).toBe(true);
               expect(callbackBCalled).toBe(true);
             },
@@ -976,7 +976,7 @@ export function testManualRuntime<TDate>(
                 },
                 { milliseconds: futureDelay * 2 },
               );
-              sut.advance({ milliseconds: futureDelay });
+              sut.moveBy({ milliseconds: futureDelay });
               expect(callbackACalled).toBe(false);
               expect(callbackBCalled).toBe(false);
             },
@@ -1003,7 +1003,7 @@ export function testManualRuntime<TDate>(
               );
               handleA.dispose();
               handleB.dispose();
-              sut.advance({ milliseconds: futureDelay });
+              sut.moveBy({ milliseconds: futureDelay });
               expect(callbackACalled).toBe(false);
               expect(callbackBCalled).toBe(false);
             },
@@ -1018,7 +1018,7 @@ export function testManualRuntime<TDate>(
               },
               { milliseconds: 10 },
             );
-            sut.advance({ milliseconds: 1000 });
+            sut.moveBy({ milliseconds: 1000 });
             expect(runs).toBe(3);
           });
           test("recomputes a fresh delay before every run, replaying every boundary a jump crosses", () => {
@@ -1033,7 +1033,7 @@ export function testManualRuntime<TDate>(
               },
               { milliseconds: delays[0] },
             );
-            sut.advance({ milliseconds: 16 });
+            sut.moveBy({ milliseconds: 16 });
             expect(runs).toBe(3);
           });
           describe("issue#131", () => {
@@ -1054,7 +1054,7 @@ export function testManualRuntime<TDate>(
                 },
                 { milliseconds: 10 },
               );
-              sut.advance({ milliseconds: 30 });
+              sut.moveBy({ milliseconds: 30 });
               expect(callbackBCallCount).toBe(0);
             });
             test("a dispose() reentrant to its own callback stops the schedule immediately", () => {
@@ -1069,7 +1069,7 @@ export function testManualRuntime<TDate>(
                 },
                 { milliseconds: 10 },
               );
-              sut.advance({ milliseconds: 100 });
+              sut.moveBy({ milliseconds: 100 });
               expect(runs).toBe(1);
             });
             test("reentrantly draining other due work from inside a run does not see its own entry as still due", () => {
@@ -1089,7 +1089,7 @@ export function testManualRuntime<TDate>(
                 }
                 return recurringRunCalls < 3 ? asap() : false;
               }, asap());
-              sut.advance({ milliseconds: 2 });
+              sut.moveBy({ milliseconds: 2 });
               expect(recurringRunCallsSeenByReentrantWork).toBe(2);
               expect(recurringRunCalls).toBe(3);
             });
@@ -1109,7 +1109,7 @@ export function testManualRuntime<TDate>(
             for (let i = 0; i < handles.length; i += 2) {
               handles[i].dispose();
             }
-            sut.advance({ milliseconds: 100 + total });
+            sut.moveBy({ milliseconds: 100 + total });
             expect(fireCount).toBe(total / 2);
           });
           test("disposing most of many pending intervals still fires exactly the survivors", () => {
@@ -1122,7 +1122,7 @@ export function testManualRuntime<TDate>(
             for (let i = 0; i < handles.length; i += 2) {
               handles[i].dispose();
             }
-            sut.advance({ milliseconds: 100 + total });
+            sut.moveBy({ milliseconds: 100 + total });
             expect(fireCount).toBe(total / 2);
           });
           test("clearing a non-root, non-last heap entry sifts the replacement up when it belongs higher", () => {
@@ -1136,7 +1136,7 @@ export function testManualRuntime<TDate>(
             sut.once({ milliseconds: 3 }, () => order.push("3"));
             sut.once({ milliseconds: 4 }, () => order.push("4"));
             toClear.dispose();
-            sut.advance({ milliseconds: 61 });
+            sut.moveBy({ milliseconds: 61 });
             sut.utcNow();
             expect(order).toEqual(["1", "2", "3", "4", "5", "60"]);
           });
@@ -1147,12 +1147,12 @@ export function testManualRuntime<TDate>(
     describe("microtasks", () => {
       testMicrotasks(createSUT);
 
-      test("advance() drains pending microtasks even when nothing ends up due", () => {
+      test("moveBy() drains pending microtasks even when nothing ends up due", () => {
         const sut = createSUT();
         let ran = false;
         sut.scheduler.microtasks.queue(() => (ran = true));
 
-        sut.advance({ milliseconds: 100 });
+        sut.moveBy({ milliseconds: 100 });
 
         expect(ran).toBe(true);
       });
@@ -1164,7 +1164,7 @@ export function testManualRuntime<TDate>(
       test("monotonicOrigin is the clock at creation, not at the first monotonic read", () => {
         const sut = createSUT();
         const createdAt = sut.clock.timestampNow();
-        sut.advance({ hours: 1 });
+        sut.moveBy({ hours: 1 });
         expect(sut.clock.monotonicOrigin).toBe(createdAt);
         expect(sut.clock.monotonicNow()).toBe(3_600_000);
       });

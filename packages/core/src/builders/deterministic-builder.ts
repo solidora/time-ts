@@ -1,4 +1,4 @@
-import { declareSequence } from "@solidora/core";
+import { declareSequence, type SequenceExhaustionBehavior } from "@solidora/core";
 import type {
   IAdapter,
   IDeterministicRuntime,
@@ -22,9 +22,9 @@ import type {
   IUtcOnlyDeterministicPluggedRuntimeBuilder,
 } from "./builders.ts";
 import { BaseRuntimeBuilder } from "./builder-base.ts";
-import { BaseFixedRuntime } from "../runtimes/deterministic/BaseFixedRuntime.ts";
-import { BaseManualRuntime } from "../runtimes/deterministic/BaseManualRuntime.ts";
-import { BaseSequentialRuntime } from "../runtimes/deterministic/BaseSequentialRuntime.ts";
+import { SequenceClock, StayingClock } from "../runtimes/deterministic/clock-strategies.ts";
+import { DeterministicRuntime } from "../runtimes/deterministic/DeterministicRuntime.ts";
+import { ManualRuntime } from "../runtimes/deterministic/ManualRuntime.ts";
 
 type AnyDeterministicAdapter<TDate> = IAdapter<TDate> | IUtcOnlyAdapter<TDate>;
 
@@ -81,7 +81,7 @@ class ManualRuntimeBuilder<TDate>
     const initialTime = this.#initialDateTime ?? 0;
     const moveUntilTimersLimit = this.#moveUntilTimersLimit;
     const adapter = this.adapter;
-    const runtime = new BaseManualRuntime(
+    const runtime = new ManualRuntime(
       timezoneOf(adapter, this.localTimezone),
       initialTime,
       moveUntilTimersLimit,
@@ -105,7 +105,7 @@ class ArrangedRuntimeBuilder<TDate>
   #fixedTime: string | number | TDate = 0;
   #sequence?: {
     times: readonly TimeSequenceItem<TDate>[];
-    options: ITimeSequenceOptions;
+    options: ITimeSequenceOptions & { whenExhausted: SequenceExhaustionBehavior };
   };
   #addonBuilders: readonly IAddonBuilder<IDeterministicAddon<TDate>>[];
 
@@ -149,19 +149,24 @@ class ArrangedRuntimeBuilder<TDate>
 
   #createFixedRuntime(time: string | number | TDate): IDeterministicRuntime<TDate> {
     const adapter = this.adapter;
-    return new BaseFixedRuntime(timezoneOf(adapter, this.localTimezone), time, adapter.library);
+    const { library } = adapter;
+    return new DeterministicRuntime(
+      timezoneOf(adapter, this.localTimezone),
+      library,
+      new StayingClock(library.toTimestamp(time), false),
+    );
   }
 
   #createSequentialRuntime(
     times: readonly TimeSequenceItem<TDate>[],
-    options: ITimeSequenceOptions,
+    options: ITimeSequenceOptions & { whenExhausted: SequenceExhaustionBehavior },
   ): IDeterministicRuntime<TDate> {
     const adapter = this.adapter;
-    return new BaseSequentialRuntime(
+    const { library } = adapter;
+    return new DeterministicRuntime(
       timezoneOf(adapter, this.localTimezone),
-      times,
-      adapter.library,
-      options,
+      library,
+      new SequenceClock(times, library, options),
     );
   }
 }

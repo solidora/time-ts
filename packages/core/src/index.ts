@@ -16,7 +16,6 @@ export type {
   MonotonicMilliseconds,
   TimezoneDefinition,
   IClock,
-  IAdvanceOptions,
   IMoveSpec,
   IMoveOptions,
   IConverter,

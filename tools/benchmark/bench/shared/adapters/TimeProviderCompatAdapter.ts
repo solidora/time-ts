@@ -35,7 +35,7 @@ export class TimeProviderCompatAdapter implements ITimerAdapter {
     clock: {
       utcNow(): unknown;
       timestampNow(): number;
-      advance(config: { milliseconds: number }): unknown;
+      moveBy(spec: { milliseconds: number }): unknown;
     };
   };
 
@@ -94,7 +94,7 @@ export class TimeProviderCompatAdapter implements ITimerAdapter {
     this.#runtime.scheduler.microtasks.drain();
   }
   advance(): void {
-    this.#runtime.clock.advance({ milliseconds: this.#delays.next() });
+    this.#runtime.clock.moveBy({ milliseconds: this.#delays.next() });
   }
   setTimeoutWithSignal(callback: () => void, delayMs: number, signal: AbortSignal): void {
     timeoutWithSignal(this, callback, delayMs, signal);

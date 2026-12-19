@@ -21,10 +21,10 @@ function firstCronFire<TDate>(adapter: IAdapter<TDate>, start: string): number |
   let firstFireAt: number | undefined;
   timeProvider.scheduler.cron.schedule("0 9 * * *", () => fires++);
 
-  // Step an hour at a time so the instant of a fire is knowable - a single big advance() would
+  // Step an hour at a time so the instant of a fire is knowable - a single big moveBy() would
   // drain the whole batch with the clock already parked at its final target.
   for (let hour = 1; hour <= 24 && firstFireAt === undefined; hour++) {
-    timeProvider.clock.advance({ hours: 1 });
+    timeProvider.clock.moveBy({ hours: 1 });
     if (fires > 0) firstFireAt = Date.parse(start) + hour * 3_600_000;
   }
   return firstFireAt;

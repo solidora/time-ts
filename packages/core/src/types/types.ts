@@ -158,9 +158,6 @@ export interface IMoveSpec {
   milliseconds?: number;
 }
 
-/** @deprecated Use {@link IMoveSpec}. */
-export type IAdvanceOptions = IMoveSpec;
-
 /** Describe a clock move. `"flow"` (default): time passes; `"sleep"`: overdue timers fire once; `"snap"`: only the wall clock moves. */
 export type MoveKind = "flow" | "sleep" | "snap";
 /** Describe a monotonic kind. Either `"paused"` or `"running"`. */
@@ -215,12 +212,6 @@ interface IMovable<TSelf, TDate> {
    * @throws If timers are still pending after the limit set by `withMoveUntilTimersLimit()`, `as` is `"snap"`, or the runtime is disposed.
    */
   moveUntil(until: "noTimers", options?: { as?: "flow" | "sleep" }): TSelf;
-
-  /**
-   * @deprecated Use {@link moveBy}.
-   * @throws If the runtime is disposed.
-   */
-  advance(advanceOptions: IMoveSpec): TSelf;
 }
 
 interface IWithClock<TClock> {
@@ -623,7 +614,6 @@ export interface IManualRuntime<TDate>
     IDeterministicTimers,
     IClearTimers,
     Omit<IDeterministicMicrotasks, "pendingCount">,
-    IClock<TDate>,
     IConverter<TDate>,
     IManualTimeProvider<TDate>,
     IWithCalendarScheme<TDate> {
