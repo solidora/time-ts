@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.2.0](https://github.com/solidora/time-ts/compare/time-adapter-moment-v0.1.0...time-adapter-moment-v0.2.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* `asFixed()`, `asSequential()`, `withSequentialTime()` and `withTimePausedFromDepth()` are removed. Use `asArranged()`, `withTimeSequence([...], { pausedFromDepth })` and `{ time, as }` items. A sequence now throws a RangeError on the read after its last time unless `whenExhausted` is "cycle" or "repeatLast". The adapters' `createSequentialRuntime()` and `BaseSequentialRuntime` take an options object instead of `timePausedFromDepth`.
+* require Bun 1.1.27 and link the requirements to the website ([#260](https://github.com/solidora/time-ts/issues/260))
+* Node 18 and Deno before 1.43 are no longer supported.
+
+### Features
+
+* replace asFixed() and asSequential() with asArranged() ([#263](https://github.com/solidora/time-ts/issues/263)) ([ed8d564](https://github.com/solidora/time-ts/commit/ed8d5647dbca58ad483dbdb5c3d7b72c5bc0f228))
+* require Bun 1.1.27 and link the requirements to the website ([#260](https://github.com/solidora/time-ts/issues/260)) ([dd00597](https://github.com/solidora/time-ts/commit/dd00597cc37dbb81f0adca5f88d87b0f57388e3f))
+* require Node 20.4, Deno 1.43 or Bun 1.0.23 ([#242](https://github.com/solidora/time-ts/issues/242)) ([49630e8](https://github.com/solidora/time-ts/commit/49630e88ca677d9503390db76a5853512fda7e4b))
+
+### Dependencies
+
+* accept @solidora/time ^0.2.0 as peer dependency
+
 ## 0.1.0 (2026-12-07)
 
 
