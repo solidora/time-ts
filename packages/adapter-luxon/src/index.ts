@@ -1,8 +1,11 @@
-/** Luxon adapter for @solidora/time's system runtime.
+/** Luxon adapter for @solidora/time.
  * @module */
-import type { ISystemAdapter } from "@solidora/time";
-import { SystemAdapter } from "./adapter/system.ts";
-import { DateTime } from "luxon";
+import { defineAdapter, type IAdapter } from "@solidora/time";
+import type { DateTime } from "luxon";
+import { library } from "./adapter/library.ts";
 
-/** Luxon adapter for the system (real time) time provider. Supports timezones and local time. */
-export const adapter: ISystemAdapter<DateTime> = new SystemAdapter();
+/**
+ * Luxon adapter, for `createTimeProvider(adapter)` from `@solidora/time` and
+ * `@solidora/time/deterministic` alike. Supports timezones and local time.
+ */
+export const adapter: IAdapter<DateTime> = defineAdapter(library);

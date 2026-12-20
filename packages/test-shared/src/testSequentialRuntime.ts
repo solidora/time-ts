@@ -19,19 +19,19 @@ import {
 } from "./helpers/testHelpers.ts";
 import type {
   EpochMilliseconds,
-  IDeterministicAdapter,
   ITimeSequenceOptions,
-  IUtcOnlyDeterministicAdapter,
   TimeSequenceItem,
 } from "@solidora/time/deterministic";
 import { testAddonCronSequential } from "./helpers/testCron.ts";
 import { testRuntime } from "./helpers/testRuntime.ts";
+import { runtimesFor, type AnyAdapter } from "./helpers/runtimes.ts";
 
 export function testSequentialRuntime<TDate>(
-  adapter: IDeterministicAdapter<TDate> | IUtcOnlyDeterministicAdapter<TDate>,
+  adapter: AnyAdapter<TDate>,
   parseTimeToUtc: (initialValue: string | number | TDate) => TDate,
   parseTimeToLocal: (initialValue: string | number | TDate) => TDate,
 ): void {
+  const runtimes = runtimesFor(adapter);
   const createSequentialRuntime = (
     timezone: TimezoneDefinition,
     sequentialMoves: {
@@ -40,10 +40,7 @@ export function testSequentialRuntime<TDate>(
     }[],
     // Most tests read past the last time; the whenExhausted tests below cover the other ends.
     options: ITimeSequenceOptions = { whenExhausted: "repeatLast" },
-  ) =>
-    adapter.supportsLocalTime
-      ? adapter.createSequentialRuntime(timezone, sequentialMoves, options)
-      : adapter.createSequentialRuntime(sequentialMoves, options);
+  ) => runtimes.createSequentialRuntime(timezone, sequentialMoves, options);
 
   const createSUT = () =>
     createSequentialRuntime("Pacific/Kiritimati", [
@@ -76,12 +73,6 @@ export function testSequentialRuntime<TDate>(
         const sut = createSUT();
         expect((sut.clock as IClock<TDate>).localNow()).toEqual(
           parseTimeToLocal("2026-01-01T14:00:01+14:00"),
-        );
-      });
-      test("returns epoch time when no added value", () => {
-        const sut = createSequentialRuntime("Pacific/Kiritimati", []);
-        expect((sut.clock as IClock<TDate>).localNow()).toEqual(
-          parseTimeToLocal("1970-01-01T14:00+14:00"),
         );
       });
       test("multiple calls returns sequentially defined times", () => {
@@ -124,10 +115,6 @@ export function testSequentialRuntime<TDate>(
       test("returns first added value", () => {
         const sut = createSUT();
         expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("2026-01-01T00:00:01.000Z"));
-      });
-      test("returns epoch time when no added value", () => {
-        const sut = createSequentialRuntime("Pacific/Kiritimati", []);
-        expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("1970-01-01T00:00:00.000Z"));
       });
       test("multiple calls returns sequentially defined times", () => {
         const sut = createSUT();
@@ -1029,17 +1016,22 @@ export function testSequentialRuntime<TDate>(
         },
       );
 
-      test('createSequentialRuntime() throws a RangeError for an empty sequence with "cycle"', () => {
-        expect(() =>
-          createSequentialRuntime("Pacific/Kiritimati", [], { whenExhausted: "cycle" }),
-        ).toThrow(new RangeError(`An empty time sequence can't use whenExhausted "cycle"`));
-      });
+      test.each(["cycle", "repeatLast"] as const)(
+        "createSequentialRuntime() throws a RangeError for an empty sequence with %s",
+        (whenExhausted) => {
+          expect(() =>
+            createSequentialRuntime("Pacific/Kiritimati", [], { whenExhausted }),
+          ).toThrow(
+            new RangeError(`An empty time sequence can't use whenExhausted "${whenExhausted}"`),
+          );
+        },
+      );
 
       test("an unknown whenExhausted throws a TypeError at declaration", () => {
         expect(() =>
           getDeterministicBuilderFor(adapter)
             .asArranged()
-            // @ts-expect-error - not a SequenceEnd
+            // @ts-expect-error - not a SequenceExhaustionBehavior
             .withTimeSequence([t0], { whenExhausted: "loop" }),
         ).toThrow(
           new TypeError(
@@ -1081,7 +1073,7 @@ export function testSequentialRuntime<TDate>(
         expect(sut.clock.utcNow()).toEqual(parseTimeToUtc("2026-01-01T00:00:03.000Z"));
       });
       test("monotonicNow() falls back to 0 when no sequential time is configured", () => {
-        const sut = createSequentialRuntime("Pacific/Kiritimati", []);
+        const sut = createSequentialRuntime("Pacific/Kiritimati", [], { whenExhausted: "throw" });
         expect(sut.clock.monotonicNow()).toBe(0);
       });
     });

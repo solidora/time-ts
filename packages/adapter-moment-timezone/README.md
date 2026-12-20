@@ -23,15 +23,13 @@ This is the [Moment.js](https://momentjs.com/) + [Moment-Timezone](https://momen
 import { createTimeProvider } from "@solidora/time";
 import { createTimeProvider as createDeterministicTimeProvider } from "@solidora/time/deterministic";
 import { adapter } from "@solidora/time-adapter-moment-timezone";
-import { adapter as deterministicAdapter } from "@solidora/time-adapter-moment-timezone/deterministic";
 
 // System: real clock and timers, in the given timezone.
-const timeProvider = createTimeProvider.for(adapter).withTimezone("Europe/Paris").create();
+const timeProvider = createTimeProvider(adapter).asNative().withTimezone("Europe/Paris").create();
 timeProvider.clock.localNow(); // a Moment.js Moment
 
 // Deterministic: a simulated clock that only moves when you move it.
-using manual = createDeterministicTimeProvider
-  .for(deterministicAdapter)
+using manual = createDeterministicTimeProvider(adapter)
   .asManual()
   .withInitialTime("2026-01-01T00:00:00.000Z")
   .create();

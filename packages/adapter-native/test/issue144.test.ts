@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "vite-plus/test";
 import type { IMoveSpec } from "@solidora/time";
-import { adapter } from "../src/deterministic.ts";
-import { DEFAULT_MOVE_UNTIL_TIMERS_LIMIT } from "@solidora/time/deterministic";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { adapter } from "../src/index.ts";
 
 /*
   This adapter is UTC-only, time `advance` is expected to be host-timezone-free.
@@ -14,10 +14,10 @@ describe("issue#144", () => {
     afterAll(() => (process.env.TZ = originalTimezone));
 
     const elapsedAfterAdvance = (initialTime: string, options: IMoveSpec) => {
-      const runtime = adapter.createManualRuntime(initialTime, DEFAULT_MOVE_UNTIL_TIMERS_LIMIT);
-      const before = runtime.timestampNow();
-      runtime.moveBy(options);
-      return runtime.timestampNow() - before;
+      const provider = createTimeProvider(adapter).asManual().withInitialTime(initialTime).create();
+      const before = provider.clock.timestampNow();
+      provider.clock.moveBy(options);
+      return provider.clock.timestampNow() - before;
     };
 
     test("a day stays 24 hours across the host's spring-forward", () => {

@@ -34,12 +34,12 @@ Your codebase is decoupled from any date library or environment's timers, allowi
 
 ## Features
 
-- **Clock strategies**: system, arranged (a fixed instant or a sequence) and manual - same API for production and tests.
+- **Clock strategies**: native, arranged (a fixed instant or a sequence) and manual - same API for production and tests.
 - **Time flow and wall clock steps**: make time flow, simulate a host sleep or a wall-clock correction. Also step from timer to timer.
 - **Deterministic timers**: driven by the clock strategy and run synchronously.
 - **Date-library agnostic**: choose between multiple [date library adapters](#available-adapters) or bring your own. Your code keeps working with the date type it already uses.
 - **Timezone support**: backed by the underlying library of your choice.
-- **Tree-shakable**: no deterministic runtimes bundled when not imported.
+- **Tree-shakable**: no deterministic time providers bundled when not imported.
 - **Extensible**: add features with ready-made [addons](#available-addons), or write your own.
 
 ## Install
@@ -53,12 +53,12 @@ Swap `adapter-native` for `adapter-dayjs`, `adapter-luxon`, `adapter-moment`, `a
 ## Usage
 
 ```typescript
-// PROD: import the default production runtime
+// PROD: import the default production time provider
 import { createTimeProvider } from "@solidora/time";
 import { adapter } from "@solidora/time-adapter-native";
 
-// create a production runtime
-const timeProvider = createTimeProvider.for(adapter).create();
+// create a production time provider
+const timeProvider = createTimeProvider(adapter).asNative().create();
 
 class UserService {
   constructor(private readonly timeProvider: ITimeProvider<Date>) {}
@@ -70,14 +70,14 @@ class UserService {
 ```
 
 ```typescript
-// TEST: import the deterministic runtime
+// TEST: import the deterministic time provider
 import { createTimeProvider } from "@solidora/time/deterministic";
-import { adapter } from "@solidora/time-adapter-native/deterministic";
+import { adapter } from "@solidora/time-adapter-native";
 
-// create a deterministic runtime
+// create a deterministic time provider
 it("sets the creation date to now", () => {
   const now = "2026-01-01T00:00:00.000Z";
-  using timeProvider = createTimeProvider.for(adapter).asManual().withInitialTime(now).create();
+  using timeProvider = createTimeProvider(adapter).asManual().withInitialTime(now).create();
 
   expect(new UserService(timeProvider).createUser().createdAt).toEqual(new Date(now));
 });
@@ -111,7 +111,7 @@ new RetryingOperation(timeProvider).run(sendRequest, pageOnCallEngineer);
 // TEST: same service, injected with a manual provider instead
 describe("RetryingOperation ~ run", () => {
   it("retries until it succeeds", () => {
-    using timeProvider = createTimeProvider.for(adapter).asManual().create();
+    using timeProvider = createTimeProvider(adapter).asManual().create();
     let attempts = 0;
     let gaveUp = false;
     new RetryingOperation(timeProvider).run(
@@ -132,19 +132,19 @@ describe("RetryingOperation ~ run", () => {
 
 | Strategy          | Behavior                                    | Typical use                               | Note                                 |
 | ----------------- | ------------------------------------------- | ----------------------------------------- | ------------------------------------ |
-| System            | Real time, real timers                      | Production                                |                                      |
+| Native            | Real time, real timers                      | Production                                |                                      |
 | Arranged, fixed   | Always the same instant                     | Deterministic frozen single-instant tests | Timers never fire                    |
 | Arranged sequence | Returns the instants you declared, in order | Tests asserting on changing timestamps    | Each time read moves to the next one |
 | Manual            | Advances only when told to                  | Simulations, timer/retry logic tests      |                                      |
 
 ```typescript
-createTimeProvider.for(adapter).asArranged().withFixedTime("2026-01-01T00:00Z").create();
-createTimeProvider
-  .for(adapter)
+createTimeProvider(adapter).asNative().create(); // from "@solidora/time"
+createTimeProvider(adapter).asArranged().withFixedTime("2026-01-01T00:00Z").create();
+createTimeProvider(adapter)
   .asArranged()
   .withTimeSequence(["2026-01-01T00:01Z", { time: 1767225720000, as: "sleep" }])
   .create();
-createTimeProvider.for(adapter).asManual().withInitialTime("2026-01-01T00:00Z").create();
+createTimeProvider(adapter).asManual().withInitialTime("2026-01-01T00:00Z").create();
 ```
 
 A sequence reaches a later instant with a flow (due timers fire on the way) and an earlier one with a snap; give an item as `{ time, as }` to pick `"flow"`, `"sleep"` or `"snap"` yourself. Its options:

@@ -1,20 +1,28 @@
 import type { TimezoneDefinition } from "../types/types.ts";
 import { SystemHelper } from "../runtimes/runtime-base.ts";
 
-/** Shared timezone builder base. */
-export abstract class BaseRuntimeBuilder<TAdapter> {
+/**
+ * Checks that `adapter` is given.
+ * @throws If `adapter` is not defined.
+ */
+export function assertAdapter<TAdapter>(adapter: TAdapter): TAdapter {
+  if (!adapter) {
+    throw new Error("The given adapter is not defined");
+  }
+  return adapter;
+}
+
+/** Shared base of the mode builders: adapter and timezone settings. */
+export abstract class BaseModeBuilder<TAdapter> {
   #adapter: TAdapter;
   #localTimezone: TimezoneDefinition;
   #shouldUseHostLocalTimezone: boolean;
 
   static defaultTimezone: TimezoneDefinition = "Etc/UTC";
 
-  constructor(adapter: TAdapter, localTimezone: TimezoneDefinition) {
-    if (!adapter) {
-      throw new Error("The given adapter is not defined");
-    }
+  constructor(adapter: TAdapter) {
     this.#adapter = adapter;
-    this.#localTimezone = localTimezone;
+    this.#localTimezone = BaseModeBuilder.defaultTimezone;
     this.#shouldUseHostLocalTimezone = false;
   }
 
@@ -39,7 +47,7 @@ export abstract class BaseRuntimeBuilder<TAdapter> {
   }
 
   withDefaultTimezone(): this {
-    this.localTimezone = BaseRuntimeBuilder.defaultTimezone;
+    this.localTimezone = BaseModeBuilder.defaultTimezone;
     this.#shouldUseHostLocalTimezone = false;
     return this;
   }
@@ -48,30 +56,28 @@ export abstract class BaseRuntimeBuilder<TAdapter> {
     this.#shouldUseHostLocalTimezone = true;
     return this;
   }
+}
 
-  /** Required addon-builder members excluded from collision checks. */
-  private static readonly REQUIRED_ADDON_BUILDER_MEMBERS = new Set(["create"]);
+/** Addons added by `use()`, in order. */
+export class AddonList<TAddon extends { readonly name: string }> {
+  readonly #addons: TAddon[] = [];
 
-  /**
-   * Checks for addon-builder property collisions.
-   * @throws If `addonBuilder` defines a non-required own property already on `target`.
-   */
-  protected static assertNoAddonCollision(target: object, addonBuilder: object): void {
-    for (const key of Object.keys(addonBuilder)) {
-      if (BaseRuntimeBuilder.REQUIRED_ADDON_BUILDER_MEMBERS.has(key)) continue;
-      if (key in target) {
-        throw new Error(
-          `Addon defines a property named '${key}' that collides with an existing builder property of the same name`,
-        );
-      }
-    }
+  get addons(): readonly TAddon[] {
+    return this.#addons;
   }
 
-  /** Copies addon-builder extras onto `target`. */
-  protected static spliceAddonExtras(target: object, addonBuilder: object): void {
-    for (const key of Object.keys(addonBuilder)) {
-      if (BaseRuntimeBuilder.REQUIRED_ADDON_BUILDER_MEMBERS.has(key)) continue;
-      (target as Record<string, unknown>)[key] = (addonBuilder as Record<string, unknown>)[key];
+  /**
+   * Adds `addon`.
+   * @throws {TypeError} If `addon` is a function: its factory was passed uncalled.
+   * @throws If an addon of the same name was already added.
+   */
+  add(addon: TAddon): void {
+    if (typeof addon === "function") {
+      throw new TypeError("use() takes an addon: call the addon factory, e.g. use(addon())");
     }
+    if (this.#addons.some((existing) => existing.name === addon.name)) {
+      throw new Error(`Addon '${addon.name}' is already used`);
+    }
+    this.#addons.push(addon);
   }
 }

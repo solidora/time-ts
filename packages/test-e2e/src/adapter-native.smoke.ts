@@ -1,8 +1,7 @@
-import { adapter as systemAdapter } from "@solidora/time-adapter-native";
-import { adapter as deterministicAdapter } from "@solidora/time-adapter-native/deterministic";
+import { adapter } from "@solidora/time-adapter-native";
 import { runScenario } from "./scenario.ts";
 
-runScenario(systemAdapter, deterministicAdapter, {
+runScenario(adapter, {
   utcOnly: true,
   isoString: () => new Date().toISOString(),
   toMs: (time) => time.getTime(),

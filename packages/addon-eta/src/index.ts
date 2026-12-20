@@ -19,7 +19,6 @@ export type {
   IProgressEtaTrackBuilder,
   WithEtaApi,
 } from "./types.ts";
-export { EtaScheduler } from "./eta-scheduler.ts";
 
 export { addon };
 export default addon;

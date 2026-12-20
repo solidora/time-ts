@@ -8,40 +8,43 @@ import "./polyfills.ts";
 import {
   asap,
   createTimeProvider as createSystemTimeProvider,
-  type ISystemAdapter,
+  type IAdapter,
   type ITimeProvider,
-  type IUtcOnlySystemAdapter,
+  type IUtcOnlyAdapter,
   type IUtcOnlyTimeProvider,
 } from "@solidora/time";
 import {
   createTimeProvider as createDeterministicTimeProvider,
-  type IDeterministicAdapter,
   type IDeterministicTimeProvider,
-  type IUtcOnlyDeterministicAdapter,
   type IUtcOnlyDeterministicTimeProvider,
 } from "@solidora/time/deterministic";
 import {
   addon as systemAnimationFrame,
+  type IAnimationFrameApi,
   type WithAnimationFrameApi,
 } from "@solidora/time-addon-animation-frame";
 import { addon as deterministicAnimationFrame } from "@solidora/time-addon-animation-frame/deterministic";
 import { addon as systemCompat } from "@solidora/time-addon-compat";
 import {
   addon as deterministicCompat,
+  type WithCompatAnimationFrameAliases,
   type WithCompatApi,
+  type WithCompatIdleAliases,
 } from "@solidora/time-addon-compat/deterministic";
 import { addon as systemCron, type WithCronApi } from "@solidora/time-addon-cron";
 import { addon as deterministicCron } from "@solidora/time-addon-cron/deterministic";
 import { addon as systemEta, type WithEtaApi } from "@solidora/time-addon-eta";
 import { addon as deterministicEta } from "@solidora/time-addon-eta/deterministic";
-import { addon as systemIdle, type WithIdleApi } from "@solidora/time-addon-idle";
+import { addon as systemIdle, type IIdleApi, type WithIdleApi } from "@solidora/time-addon-idle";
 import { addon as deterministicIdle } from "@solidora/time-addon-idle/deterministic";
 
 type Addons<TDate> = WithAnimationFrameApi<TDate> &
   WithCompatApi<TDate> &
   WithCronApi<TDate> &
   WithEtaApi<TDate> &
-  WithIdleApi;
+  WithIdleApi &
+  WithCompatIdleAliases<IIdleApi["request"]> &
+  WithCompatAnimationFrameAliases<IAnimationFrameApi<TDate>["scheduleFrame"]>;
 type AnyProvider<TDate> = (ITimeProvider<TDate> | IUtcOnlyTimeProvider<TDate>) & Addons<TDate>;
 type AnyDeterministic<TDate> = (
   | IDeterministicTimeProvider<TDate>
@@ -69,33 +72,29 @@ const step = (name: string, run: () => void) => {
 };
 
 export function runScenario<TDate>(
-  systemAdapter: ISystemAdapter<TDate> | IUtcOnlySystemAdapter<TDate>,
-  deterministicAdapter: IDeterministicAdapter<TDate> | IUtcOnlyDeterministicAdapter<TDate>,
+  adapter: IAdapter<TDate> | IUtcOnlyAdapter<TDate>,
   underlying: Underlying<TDate>,
 ): void {
   step("Symbol.dispose", () => check(typeof Symbol.dispose === "symbol", "Symbol.dispose exists"));
 
-  const system = createSystemTimeProvider
-    // oxlint-disable-next-line typescript/no-explicit-any -- one scenario for both adapter kinds
-    .for(systemAdapter as any)
-    // compat first: the animation and idle addons add their aliases to its facade
-    .use(systemCompat)
-    .use(systemAnimationFrame)
-    .use(systemCron)
-    .use(systemEta)
-    .use(systemIdle);
-  const deterministic = createDeterministicTimeProvider
-    // oxlint-disable-next-line typescript/no-explicit-any -- one scenario for both adapter kinds
-    .for(deterministicAdapter as any)
-    .use(deterministicCompat)
-    .use(deterministicAnimationFrame)
-    .withHostFramesRate(50)
-    .use(deterministicCron)
-    .use(deterministicEta)
-    .use(deterministicIdle);
+  // oxlint-disable-next-line typescript/no-explicit-any -- one scenario for both adapter kinds
+  const system = createSystemTimeProvider(adapter as any)
+    .use(systemAnimationFrame())
+    .use(systemCron())
+    .use(systemEta())
+    .use(systemIdle())
+    // last: compat adds the aliases of the animation and idle addons in any order
+    .use(systemCompat());
+  // oxlint-disable-next-line typescript/no-explicit-any -- one scenario for both adapter kinds
+  const deterministic = createDeterministicTimeProvider(adapter as any)
+    .use(deterministicCompat())
+    .use(deterministicAnimationFrame({ hostFramesRate: 50 }))
+    .use(deterministicCron())
+    .use(deterministicEta())
+    .use(deterministicIdle());
 
   {
-    using provider = system.create() as AnyProvider<TDate>;
+    using provider = system.asNative().create() as AnyProvider<TDate>;
     step("system provider", () => exercise(provider, underlying));
   }
   const deterministicKinds = {

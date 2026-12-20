@@ -17,16 +17,16 @@ const ADAPTER_PACKAGES = [
 ] as const;
 
 /*
- * Names that only exist on the deterministic runtime hierarchy
- * (BaseFixedRuntime/BaseManualRuntime/BaseSequentialRuntime all extend
- * BaseDeterministicRuntime). A production bundle that never calls
- * .asArranged()/.asManual() should contain none of them.
+ * Names that only exist on the deterministic time providers (DeterministicRuntime and ManualRuntime
+ * extend BaseDeterministicRuntime; StayingClock and SequenceClock are their clock strategies).
+ * A production bundle that never calls .asArranged()/.asManual() should contain none of them.
  */
 const DETERMINISTIC_MARKERS = [
   "BaseDeterministicRuntime",
-  "BaseFixedRuntime",
-  "BaseManualRuntime",
-  "BaseSequentialRuntime",
+  "DeterministicRuntime",
+  "ManualRuntime",
+  "StayingClock",
+  "SequenceClock",
   "DeterministicTimings",
 ];
 
@@ -35,45 +35,42 @@ const DETERMINISTIC_MARKERS = [
  * core or by any adapter - a bundle that never imports and `.use()`s it should
  * contain none of its code.
  */
-const ANIMATION_ADDON_MARKERS = [
-  "DeterministicAnimationFrameScheduler",
-  "SystemAnimationFrameScheduler",
-];
+const ANIMATION_ADDON_MARKERS = ["DeterministicAnimationFrameApi", "SystemAnimationFrameHandle"];
 
 /*
  * Like the adapter packages, @solidora/time-addon-animation-frame is itself split
  * into a system entry point and a deterministic entry point - each should
- * only ever pull in its own scheduler class, never the other's.
+ * only ever pull in its own api class, never the other's.
  */
-const SYSTEM_ANIMATION_MARKER = "SystemAnimationFrameScheduler";
-const DETERMINISTIC_ANIMATION_MARKER = "DeterministicAnimationFrameScheduler";
+const SYSTEM_ANIMATION_MARKER = "SystemAnimationFrameHandle";
+const DETERMINISTIC_ANIMATION_MARKER = "DeterministicAnimationFrameApi";
 
 /*
  * Same story for @solidora/time-addon-cron: never imported by core or by any adapter, so a bundle
  * that doesn't `.use()` it should carry none of its converter or scheduler.
  */
-const CRON_ADDON_MARKERS = ["CronScheduler", "Invalid cron expression"];
+const CRON_ADDON_MARKERS = ["CronApi", "Invalid cron expression"];
 
 /*
- * Like the animation addon, @solidora/time-addon-idle is split into two distinct scheduler
+ * Like the animation addon, @solidora/time-addon-idle is split into two distinct api
  * classes, one per entry point - never imported by core or by any adapter, so a bundle that
  * doesn't `.use()` it should carry neither.
  */
-const IDLE_ADDON_MARKERS = ["DeterministicIdleScheduler", "SystemIdleScheduler"];
-const SYSTEM_IDLE_MARKER = "SystemIdleScheduler";
-const DETERMINISTIC_IDLE_MARKER = "DeterministicIdleScheduler";
+const IDLE_ADDON_MARKERS = ["DeterministicIdleApi", "SystemIdleHandle"];
+const SYSTEM_IDLE_MARKER = "SystemIdleHandle";
+const DETERMINISTIC_IDLE_MARKER = "DeterministicIdleApi";
 
 /*
- * Like @solidora/time-addon-cron, @solidora/time-addon-compat shares one CompatRuntime class
+ * Like @solidora/time-addon-cron, @solidora/time-addon-compat shares one compat api
  * between both entry points - the split that matters is which *runtime* each one drags in.
  */
-const COMPAT_ADDON_MARKERS = ["CompatRuntime"];
+const COMPAT_ADDON_MARKERS = ["CompatPerformance"];
 
 /*
- * Like @solidora/time-addon-cron, @solidora/time-addon-eta shares one EtaScheduler class
+ * Like @solidora/time-addon-cron, @solidora/time-addon-eta shares one eta api
  * between both entry points - the split that matters is which *runtime* each one drags in.
  */
-const ETA_ADDON_MARKERS = ["EtaScheduler"];
+const ETA_ADDON_MARKERS = ["EtaTrackBuilder"];
 
 /*
  * Every published package ships an ESM and a CJS build. The fixtures import the ESM files; for
@@ -125,7 +122,7 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
         expect(code).not.toContain(marker);
       }
     });
-    test("deterministic runtimes are all included when used", async () => {
+    test("deterministic time providers are all included when used", async () => {
       const code = await bundle(`./fixtures/deterministic/${adapterPackage}.ts`, format);
       for (const marker of DETERMINISTIC_MARKERS) {
         expect(code).toContain(marker);
@@ -171,7 +168,7 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
     });
 
     /*
-     * Unlike the animation addon, both cron entry points share one CronScheduler - the split that
+     * Unlike the animation addon, both cron entry points share one CronApi - the split that
      * matters here is which *runtime* each one drags in, since the converter is the same either way.
      */
     test("system entry point pulls in the cron scheduler but no deterministic runtime", async () => {
@@ -189,7 +186,7 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
       for (const marker of CRON_ADDON_MARKERS) {
         expect(code).toContain(marker);
       }
-      expect(code).toContain("BaseManualRuntime");
+      expect(code).toContain("ManualRuntime");
     });
 
     test("neither cron entry point drags in the animation addon", async () => {
@@ -241,7 +238,7 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
     });
 
     /*
-     * Unlike the animation/idle addons, both compat entry points share one CompatRuntime - the
+     * Unlike the animation/idle addons, both compat entry points share one compat api - the
      * split that matters here is which *runtime* each one drags in.
      */
     test("system entry point pulls in the compat runtime but no deterministic runtime", async () => {
@@ -259,7 +256,7 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
       for (const marker of COMPAT_ADDON_MARKERS) {
         expect(code).toContain(marker);
       }
-      expect(code).toContain("BaseManualRuntime");
+      expect(code).toContain("ManualRuntime");
     });
 
     test("neither compat entry point drags in the animation addon", async () => {
@@ -281,7 +278,7 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
     });
 
     /*
-     * Unlike the animation/idle addons, both eta entry points share one EtaScheduler - the split
+     * Unlike the animation/idle addons, both eta entry points share one eta api - the split
      * that matters here is which *runtime* each one drags in.
      */
     test("system entry point pulls in the eta scheduler but no deterministic runtime", async () => {
@@ -299,7 +296,7 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
       for (const marker of ETA_ADDON_MARKERS) {
         expect(code).toContain(marker);
       }
-      expect(code).toContain("BaseManualRuntime");
+      expect(code).toContain("ManualRuntime");
     });
 
     test("neither eta entry point drags in the animation addon", async () => {

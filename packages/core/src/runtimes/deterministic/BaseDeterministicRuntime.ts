@@ -8,21 +8,20 @@ import type {
   MonotonicMilliseconds,
   IDeterministicScheduler,
   IDeterministicTimers,
-  DurationMilliseconds,
   TimezoneDefinition,
-  ITimeConverter,
   ITimings,
   IScheduledHandle,
   ITimerOptions,
-  ScheduledHandleKind,
 } from "../../types/types.ts";
+import { SCHEDULED_TIMER_KIND_TIMEOUT } from "../../types/types.ts";
+import type { IAddonQueue } from "../../addons/addon.ts";
 import type { DueEntry } from "./DueEntry.ts";
 import { DueHeap } from "./DueHeap.ts";
 import { MicrotaskQueue } from "./MicrotaskQueue.ts";
 import { MicrotasksFacade } from "./MicrotasksFacade.ts";
-import { BaseRuntime } from "../runtime-base.ts";
+import { type AnyDateLibrary, BaseRuntime } from "../runtime-base.ts";
 
-/** Base class for deterministic runtimes. */
+/** Base class for deterministic time providers. */
 
 export abstract class BaseDeterministicRuntime<TDate>
   extends BaseRuntime<TDate>
@@ -37,8 +36,8 @@ export abstract class BaseDeterministicRuntime<TDate>
   #monotonicOrigin!: EpochMilliseconds;
   #wallClockTimeOffset = 0;
 
-  constructor(localTimezone: TimezoneDefinition, converter: ITimeConverter<TDate>) {
-    super(localTimezone, converter);
+  constructor(localTimezone: TimezoneDefinition, library: AnyDateLibrary<TDate>) {
+    super(localTimezone, library);
     this.#dueQueue = new DueHeap<TDate>();
     this.#microtasks = new MicrotaskQueue();
     this.#rethrowTimerErrors = shouldRethrowTimerErrors();
@@ -70,26 +69,11 @@ export abstract class BaseDeterministicRuntime<TDate>
     this.#wallClockTimeOffset += delta;
   }
 
-  /** Produces the local date for a clock read. */
-  protected abstract localNowImpl(): TDate;
+  abstract timestampNow(): EpochMilliseconds;
 
-  /** Produces the UTC date for a clock read. */
-  protected abstract utcNowImpl(): TDate;
+  abstract localNow(): TDate;
 
-  /** Produces the timestamp for {@link timestampNow}. */
-  protected abstract timestampNowImpl(): EpochMilliseconds;
-
-  timestampNow(): EpochMilliseconds {
-    return this.timestampNowImpl();
-  }
-
-  localNow(): TDate {
-    return this.localNowImpl();
-  }
-
-  utcNow(): TDate {
-    return this.utcNowImpl();
-  }
+  abstract utcNow(): TDate;
 
   /** Number of callbacks running, nested. */
   protected get callbackDepth(): number {
@@ -246,33 +230,54 @@ export abstract class BaseDeterministicRuntime<TDate>
     return entry;
   }
 
-  specific(
-    tag: unknown,
-    kind: ScheduledHandleKind,
-    initialDelay: IDurationSpec,
-    callback: () => void,
-    intervalDelay?: number,
-  ): IScheduledHandle {
+  /** Creates an addon queue: its entries are tagged with a symbol nobody else holds. */
+  createAddonQueue(): IAddonQueue {
+    const tag = Symbol("addon queue");
+    return new AddonQueue(tag, this.#dueQueue, (delay, callback) =>
+      this.#scheduleTagged(tag, delay, callback),
+    );
+  }
+
+  #scheduleTagged(tag: symbol, delay: IDurationSpec, callback: () => void): IScheduledHandle {
     this.assertIsNotDisposed();
-    let msDelay = toDuration(initialDelay);
-    if (msDelay < 0) msDelay = 0 as DurationMilliseconds;
+    const msDelay = Math.max(toDuration(delay), 0);
     const now = this.#dueTimestampNow();
     const entry = this.#dueQueue.registerSpecific(
       tag,
-      kind,
+      SCHEDULED_TIMER_KIND_TIMEOUT,
       now + msDelay,
-      intervalDelay ?? 0,
+      0,
       callback,
     );
     this.#drainIfIdle(now);
     return entry;
   }
+}
 
-  takeOutSpecificCallbacks(tag: unknown, maxCount: number): (() => void)[] {
-    return this.#dueQueue.takeOutCallbacksByTag(tag, maxCount);
+class AddonQueue<TDate> implements IAddonQueue {
+  readonly #tag: symbol;
+  readonly #dueQueue: DueHeap<TDate>;
+  readonly #schedule: (delay: IDurationSpec, callback: () => void) => IScheduledHandle;
+
+  constructor(
+    tag: symbol,
+    dueQueue: DueHeap<TDate>,
+    schedule: (delay: IDurationSpec, callback: () => void) => IScheduledHandle,
+  ) {
+    this.#tag = tag;
+    this.#dueQueue = dueQueue;
+    this.#schedule = schedule;
   }
 
-  countSpecific(tag: unknown): number {
-    return this.#dueQueue.countTagged(tag);
+  schedule(delay: IDurationSpec, callback: () => void): IScheduledHandle {
+    return this.#schedule(delay, callback);
+  }
+
+  get pendingCount(): number {
+    return this.#dueQueue.countTagged(this.#tag);
+  }
+
+  takeOut(maxCount: number): (() => void)[] {
+    return this.#dueQueue.takeOutCallbacksByTag(this.#tag, maxCount);
   }
 }

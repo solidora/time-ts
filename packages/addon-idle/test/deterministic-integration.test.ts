@@ -1,40 +1,27 @@
 import { describe, expect, test } from "vite-plus/test";
-import {
-  BaseManualRuntime,
-  DEFAULT_MOVE_UNTIL_TIMERS_LIMIT,
-  toInstant,
-} from "@solidora/time/deterministic";
-import type { ITimeConverter } from "@solidora/time";
-import { addon as addonBuilderFactory } from "../src/deterministic.ts";
-import type { IIdleDeadline, WithDeterministicIdleApi } from "../src/types.ts";
+import { createTimeProvider } from "@solidora/time/deterministic";
+import { defineUtcOnlyAdapter, toInstant } from "@solidora/time";
+import { addon } from "../src/deterministic.ts";
+import type { IIdleDeadline } from "../src/types.ts";
 
 /*
- * A real manual runtime (same shape as core's own FakeManualRuntime test double), not the
- * recorded-calls fake used in deterministic.test.ts / deterministic-idle-scheduler.test.ts,
+ * A real manual runtime, built through the public builder, not the
+ * recorded-calls fake used in deterministic-idle-api.test.ts,
  * since a request `timeout` runs on the runtime's own timers.
  */
-const identityConverter: ITimeConverter<number> = {
-  convertToTimestamp: (time) => toInstant({ milliseconds: Number(time) }),
-  convertToUtcDate: (time) => Number(time),
-  convertToLocalDate: (_timezone, time) => Number(time),
-};
+const DAY = 24 * 60 * 60 * 1000;
+const numberAdapter = defineUtcOnlyAdapter<number>({
+  utcNow: () => Date.now(),
+  timestampNow: () => toInstant({ milliseconds: Date.now() }),
+  utcFromTimestamp: (timestamp) => timestamp,
+  toTimestamp: (time) => toInstant({ milliseconds: Number(time) }),
+  addYears: (time, years) => time + years * 365 * DAY,
+  addMonths: (time, months) => time + months * 30 * DAY,
+});
 
-class RealManualRuntime extends BaseManualRuntime<number> {
-  constructor(initialTime: number) {
-    super("Etc/UTC", initialTime, DEFAULT_MOVE_UNTIL_TIMERS_LIMIT, identityConverter);
-  }
-  protected advanceYears(time: number, years: number): number {
-    return time + years * 365 * 24 * 60 * 60 * 1000;
-  }
-  protected advanceMonths(time: number, months: number): number {
-    return time + months * 30 * 24 * 60 * 60 * 1000;
-  }
-}
-
-function createIdleRuntime(): RealManualRuntime & WithDeterministicIdleApi {
-  const runtime = new RealManualRuntime(0);
-  addonBuilderFactory().create().applyToRuntime(runtime);
-  return runtime as RealManualRuntime & WithDeterministicIdleApi;
+/** Builds a manual provider at time 0 with the addon. */
+function createIdleRuntime() {
+  return createTimeProvider(numberAdapter).use(addon()).asManual().withInitialTime(0).create();
 }
 
 describe("idleAddon (deterministic, real due-heap engine)", () => {
@@ -42,7 +29,7 @@ describe("idleAddon (deterministic, real due-heap engine)", () => {
     const runtime = createIdleRuntime();
     let called = false;
     runtime.scheduler.idle.request(() => (called = true));
-    runtime.moveBy({ days: 365 });
+    runtime.clock.moveBy({ days: 365 });
     expect(called).toBe(false);
   });
 
@@ -58,9 +45,9 @@ describe("idleAddon (deterministic, real due-heap engine)", () => {
     const runtime = createIdleRuntime();
     const deadlines: IIdleDeadline[] = [];
     runtime.scheduler.idle.request((deadline) => deadlines.push(deadline), { timeout: 100 });
-    runtime.moveBy({ milliseconds: 99 });
+    runtime.clock.moveBy({ milliseconds: 99 });
     expect(deadlines).toEqual([]);
-    runtime.moveBy({ milliseconds: 1 });
+    runtime.clock.moveBy({ milliseconds: 1 });
     expect(deadlines.map((d) => [d.didTimeout, d.timeRemaining()])).toEqual([[true, 0]]);
     expect(runtime.scheduler.idle.drain()).toBe(0);
   });
@@ -70,7 +57,7 @@ describe("idleAddon (deterministic, real due-heap engine)", () => {
     let runs = 0;
     runtime.scheduler.idle.request(() => runs++, { timeout: 100 });
     runtime.scheduler.idle.drain();
-    runtime.moveBy({ milliseconds: 100 });
+    runtime.clock.moveBy({ milliseconds: 100 });
     expect([runs, runtime.scheduler.timers.pendingCount]).toEqual([1, 0]);
   });
 
@@ -78,7 +65,7 @@ describe("idleAddon (deterministic, real due-heap engine)", () => {
     const runtime = createIdleRuntime();
     let runs = 0;
     runtime.scheduler.idle.request(() => runs++, { timeout: 100 }).dispose();
-    runtime.moveBy({ milliseconds: 100 });
+    runtime.clock.moveBy({ milliseconds: 100 });
     expect([runs, runtime.scheduler.timers.pendingCount]).toEqual([0, 0]);
   });
 
@@ -86,7 +73,7 @@ describe("idleAddon (deterministic, real due-heap engine)", () => {
     const runtime = createIdleRuntime();
     let runs = 0;
     runtime.scheduler.idle.request(() => runs++, { timeout });
-    runtime.moveBy({ days: 1 });
+    runtime.clock.moveBy({ days: 1 });
     expect([runs, runtime.scheduler.idle.pendingCount]).toEqual([0, 1]);
   });
 });

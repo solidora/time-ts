@@ -3,16 +3,11 @@ import type { IScheduledHandle, MonotonicMilliseconds } from "@solidora/time";
 /** Receives the frame time, on the `clock.monotonicNow()` timeline. */
 export type AnimationFrameCallback = (time: MonotonicMilliseconds) => void;
 
-/** Adds `scheduler.animation` and optional native-shaped animation aliases. */
+/** Adds `scheduler.animation`. */
 export type WithAnimationFrameApi<TDate> = {
   scheduler: {
     /** Schedules work before the next frame. */
     animation: IAnimationFrameScheduler<TDate>;
-  };
-  /** Optional native-shaped animation aliases. */
-  compat?: {
-    requestAnimationFrame(callback: AnimationFrameCallback): IScheduledHandle;
-    cancelAnimationFrame(handle: IScheduledHandle): void;
   };
 };
 
@@ -25,14 +20,14 @@ export interface IAnimationFrameScheduler<TDate> {
   scheduleFrame(callback: AnimationFrameCallback): IScheduledHandle;
 }
 
-/** Adds `scheduler.animation` for deterministic runtimes. */
+/** Adds `scheduler.animation` for deterministic time providers. */
 export type WithDeterministicAnimationFrameApi<TDate> = WithAnimationFrameApi<TDate> & {
   scheduler: {
     animation: IDeterministicAnimationFrameScheduler<TDate>;
   };
 };
 
-/** {@link IAnimationFrameScheduler} for deterministic runtimes. */
+/** {@link IAnimationFrameScheduler} for deterministic time providers. */
 export interface IDeterministicAnimationFrameScheduler<
   TDate,
 > extends IAnimationFrameScheduler<TDate> {

@@ -30,48 +30,49 @@ packages/
   test-treeshake/          per-adapter and per-addon bundle assertions - see "Tree-shaking" below
 ```
 
-`core` has no runtime dependencies. Each adapter depends only on `core` and
-its own date library; each addon depends only on `core`.
+Each adapter depends only on `core` and its own date library; each addon
+depends only on `core`.
 
 ## File layout
 
 `core`, every adapter package and every addon package split their `src/` into
 exactly two kinds of file, and no more than that:
 
-- **`index.ts` / `deterministic.ts`** - the two public entry points (see
-  "Tree-shaking" below). Thin: a handful of re-exports plus, for an adapter,
-  the date-library setup (e.g. `dayjs.extend(...)`) and the exported
-  `adapter` const.
+- **`index.ts` / `deterministic.ts`** - the two public entry points of core
+  and of every addon (see "Tree-shaking" below). Thin: a handful of
+  re-exports. An adapter has only `index.ts`, which exports its `adapter`
+  const, made by `defineAdapter()`/`defineUtcOnlyAdapter()` from its library.
 - Everything else is grouped by what it actually _is_, not by how many
   interfaces or classes happen to be in it:
   - `types.ts` (core) holds every pure `interface`/`type` declaration -
-    `IClock`, `IRuntime`, `ISystemAdapter`, the builder contracts, all of it. A
+    `IClock`, `IRuntime`, `IAdapter`, `IDateLibrary`, the builder contracts, all of it. A
     TypeScript type is erased entirely at compile time, so which file it's
     declared in has zero effect on a bundle: one interface per file adds
     navigation overhead without buying anything, so core keeps them in one
     place instead. `builders.ts` holds the builder/fluent-API contracts
-    specifically (`IRuntimeBuilder` and friends) - kept apart from
+    specifically (`ITimeProviderBuilder` and friends) - kept apart from
     `types.ts` only because it was already a single cohesive file before
     this reorganization and splitting it further wouldn't help readability.
   - Runtime code (classes) is split by which entry point actually needs it,
     because _that_ split is the one that matters for tree-shaking:
     `runtime-base.ts` / `builder-base.ts` hold what both entry points share;
     `system-*.ts` files hold what only `index.ts` reaches; `deterministic-*.ts`
-    files hold what only `deterministic.ts` reaches. An adapter follows the
-    same split: `runtime-helper.ts` (the shared `RuntimeHelper`), `system.ts`
-    (`SystemAdapter` + `SystemRuntime`), `deterministic-runtimes.ts`
-    (`DeterministicAdapter` + `Fixed`/`Manual`/`SequentialRuntime`).
+    files hold what only `deterministic.ts` reaches. An adapter holds no
+    runtime code at all: its `library.ts` is a plain object of date-library
+    functions, the same for the system and the deterministic providers.
 
 ## Pipeline
 
 ```
 Adapter
-  -> RuntimeBuilder.for(adapter)   (core/src/builders/system-builder.ts,
+  -> createTimeProvider(adapter)   (core/src/builders/system-builder.ts,
                                     core/src/builders/deterministic-builder.ts)
-  -> a PluggedRuntimeBuilder
-  -> .create() / .asArranged() / .asManual()
-  -> a Runtime (adapter's system.ts/deterministic-runtimes.ts, extending a
-     core Base* class from system-runtime.ts/deterministic-runtime.ts)
+  -> an entry builder: .use(addon()) for each addon
+  -> a mode: .asNative() (system entry), .asArranged() / .asManual() (deterministic entry)
+  -> mode settings (.withTimezone(), .withInitialTime(), ...), then .create()
+  -> a core Runtime handed the adapter's date library: SystemRuntime, or a
+     DeterministicRuntime with a clock strategy (StayingClock for a fixed time,
+     SequenceClock for a sequence), or a ManualRuntime
   -> ITimeProvider { clock, converter, scheduler, timings }  (core/src/runtimes/runtime-base.ts)
 ```
 
@@ -82,63 +83,58 @@ properties. The four runtime kinds (system, fixed, manual, sequential) share
 this shape and differ only in where `timestamp()` comes from and, for
 manual, how it moves.
 
-## How we avoid duplication in adapters codebase
+## What an adapter is
 
-Every adapter needs the same three conversions between its date library's
-value and `@solidora/time`'s internal representation: to a timestamp, to a UTC
-value, to a local value for a given timezone.
-
-In order to share this behavior, `core/src/types/types.ts` declares that shape once, as `ITimeConverter`:
+An adapter is data, not code: a date library described as a plain object of
+functions, which core's runtimes call. `core/src/types/types.ts` declares
+that shape once, as `IUtcDateLibrary` (and `IDateLibrary`, which adds local
+time):
 
 ```typescript
-interface ITimeConverter<TDate> {
-  convertToTimestamp(time: string | number | TDate): number;
-  convertToUtcDate(time: string | number | TDate): TDate;
-  convertToLocalDate(timezone: TimezoneDefinition, time: string | number | TDate): TDate;
+interface IUtcDateLibrary<TDate> {
+  utcNow(): TDate;
+  timestampNow(): EpochMilliseconds; // the hot path: never derived from utcNow()
+  utcFromTimestamp(timestamp: EpochMilliseconds): TDate;
+  toTimestamp(time: string | number | TDate): EpochMilliseconds;
+  addYears(time: TDate, years: number): TDate;
+  addMonths(time: TDate, months: number): TDate;
+  readonly calendarScheme?: ICalendarScheme<TDate>;
+}
+
+interface IDateLibrary<TDate> extends IUtcDateLibrary<TDate> {
+  localNow(timezone: TimezoneDefinition): TDate;
+  localFromTimestamp(timezone: TimezoneDefinition, timestamp: EpochMilliseconds): TDate;
 }
 ```
 
-`BaseRuntime` takes an `ITimeConverter<TDate>` in its constructor and
-implements the three conversion hooks by delegating to it. Each adapter
-writes the conversions exactly once, as a `RuntimeHelper` class (in its own
-`runtime-helper.ts`) whose static methods happen to match `ITimeConverter`'s
-shape - a class value structurally satisfies the interface via its static
-side, so no wrapping is needed. Each of the adapter's four runtime classes
-(`SystemRuntime` in `system.ts`; `FixedRuntime`/`ManualRuntime`/
-`SequentialRuntime` in `deterministic-runtimes.ts`) then does nothing but
-forward its own constructor arguments plus `RuntimeHelper` into the matching
-`Base*Runtime` constructor:
-
-```typescript
-export class FixedRuntime extends BaseFixedRuntime<Date> {
-  constructor(localTimezone: TimezoneDefinition, fixedTime: string | number | Date) {
-    super(localTimezone, fixedTime, RuntimeHelper);
-  }
-}
-```
+Each adapter writes its library once, in `library.ts`, and exports
+`defineAdapter(library)` (or `defineUtcOnlyAdapter(library)`), which checks
+the members are there and freezes the result. Core owns everything else:
+the monotonic clock, the timers, and which runtime reads the library. One
+adapter therefore serves `createTimeProvider` from `@solidora/time` and from
+`@solidora/time/deterministic` alike, and a library function never mutates a
+date it is given.
 
 ## Why "full" and "UTC-only" adapters are two separate interface hierarchies
 
 Not every date library can represent an arbitrary IANA timezone. Native
 `Date` and plain `Moment.js` cannot; Day.js, Luxon, Moment.js +
 moment-timezone, and Temporal can. `@solidora/time` reflects this with two
-parallel hierarchies (`ISystemAdapter`/`IRuntime`/`IClock` vs.
-`IUtcOnlySystemAdapter`/`IUtcOnlyRuntime`/`IUtcOnlyClock`, and the same pair for
-the deterministic adapters) rather than one interface with an optional
-or runtime-checked `localNow()`.
+parallel hierarchies (`IAdapter`/`IDateLibrary`/`ITimeProvider`/`IClock` vs.
+`IUtcOnlyAdapter`/`IUtcDateLibrary`/`IUtcOnlyTimeProvider`/`IUtcOnlyClock`) rather
+than one interface with an optional or runtime-checked `localNow()`.
 
 This is deliberate.  
-The two hierarchies must stay separate rather than being merged behind a single `IRuntime<TDate>`
+The two hierarchies must stay separate rather than being merged behind a single `ITimeProvider<TDate>`
 with an optional method:
 
-- **It's a real, user-facing arity difference.** A "full" adapter's
-  `createSystemRuntime(localTimezone)` requires a timezone argument; a
-  UTC-only adapter's `createSystemRuntime()` takes none. Collapsing the two
-  into one signature would force one side to accept a parameter it can't
-  honor or silently ignore one it needs.
+- **It's a real, user-facing difference.** A "full" adapter's builder has
+  `withTimezone()` and its clock `localNow()`; a UTC-only adapter's have
+  neither. Collapsing the two into one signature would force one side to
+  accept a timezone it can't honor or silently ignore one it needs.
 - **The two are not distinguishable by a boolean check that TypeScript can
-  narrow.** `ISystemAdapter<TDate>` structurally satisfies
-  `IUtcOnlySystemAdapter<TDate>`
+  narrow.** `IAdapter<TDate>` structurally satisfies
+  `IUtcOnlyAdapter<TDate>`
   (a "full" adapter has every member a "UTC-only" one needs, plus more), so a
   conditional type or overload keyed only on the union of the two, without
   narrowing through the `supportsLocalTime` discriminant property first,
@@ -147,78 +143,83 @@ with an optional method:
   supportsLocalTime: false` as a literal-typed discriminant, and any code
   that needs to treat the two differently must narrow on it explicitly
   (`adapter.supportsLocalTime ? ... : ...`), even when, as in
-  `RuntimeBuilder.for()`, both branches happen to call the same
+  `createTimeProvider()`, both branches happen to call the same
   underlying expression - the branching still exists to make the _type_
   resolve correctly, not for the runtime value.
 
-A UTC-only adapter's `Runtime` still has to satisfy `BaseRuntime`'s abstract
-`localNow()`, because `BaseRuntime` is shared by both hierarchies; it does so
-with an implementation that throws, which is correct (nothing reachable
-through the adapter's public `IUtcOnlyRuntime`-typed surface can call it) but
-also means that method is intentionally never exercised by the test suite.
-If you're looking at coverage and wondering why `adapter-native` and
-`adapter-moment` aren't at 100%, this is why.
+A UTC-only library has no `localNow()`/`localFromTimestamp()`; the runtime
+throws "Operation not supported" when one would be needed, which nothing
+reachable through the `IUtcOnlyTimeProvider`-typed surface can do.
 
 ## Addons
 
 An adapter adapts a date library. An addon adds a capability the core knows
 nothing about: cron schedules, idle callbacks, animation frames, ETA
 estimates, or a native-shaped `compat` surface. A consumer composes one with
-`.use(addon)` on the builder, before choosing the strategy:
+`.use(addon())` on the builder, before choosing the mode, or
+`.use(addon(options))` to configure it:
 
 ```typescript
-createTimeProvider.for(adapter).use(cronAddon).asManual().create();
+createTimeProvider(adapter).use(cronAddon()).asManual().create();
+createTimeProvider(adapter)
+  .use(animationFrameAddon({ hostFramesRate: 90 }))
+  .asManual()
+  .create();
 ```
 
-Each addon package exports an `addon()` factory from both entry points -
-`addon.ts` behind `index.ts` for the system one, `deterministic.ts` for the
-deterministic one - returning an `IAddonBuilder` whose `create()` builds the
-addon instance. The two build the same class when the behavior is identical
-either way (`CronScheduler`, `CompatRuntime`, `EtaScheduler`), and different
-ones when it isn't: the idle and animation addons need the host's real
-`requestIdleCallback` on a system runtime and a drainable queue on a
-deterministic one, so they ship a `system-*-scheduler.ts` and a
-`deterministic-*-scheduler.ts` side by side.
+`use()` takes the addon itself, never its factory: passing `addon` uncalled
+would leave a generic factory's date type unknown, so it is a type error, and
+a `TypeError` at run time. `.use(addon())` takes the addon's defaults. Each addon package exports an `addon()` factory from
+both entry points - `addon.ts` behind `index.ts` for the system one,
+`deterministic.ts` for the deterministic one. The two return the same addon
+when the behavior is identical either way (cron and eta re-export it; compat
+only differs in where `performance.getEntries()` reads), and different ones
+when it isn't: the idle and animation addons need the host's real
+`requestIdleCallback` on a system provider and a drainable queue on a
+deterministic one, so they ship a `system-*-api.ts` and a
+`deterministic-*-api.ts` side by side.
 
-An addon extends `AddonBase` and does its work in `applyToRuntimeImpl`, which
-calls `AddonHelper.extendRuntimeWithProperty` once per property it
-contributes:
+An addon is a plain object (`IAddon`, in core's `addons/addon.ts`): a `name`
+(`use()` throws on a second addon of the same name) and an `attach(host)` that
+runs once per created provider and returns what the addon adds:
 
 ```typescript
-applyToRuntimeImpl(runtime: IRuntime<TDate>): void {
-  AddonHelper.extendRuntimeWithProperty(
-    runtime,
-    "scheduler.cron",
-    { schedule: this.schedule.bind(this) },
-    this,
-  );
+export function addon<TDate>(): IAddon<TDate, WithCronApi<TDate>> {
+  return { name: "cron", attach: (host) => ({ scheduler: { cron: new CronApi<TDate>(host) } }) };
 }
 ```
 
-Three things about that call decide how the addon behaves:
+Three things decide how the addon behaves:
 
-- **The path is dotted, and where it points is not a style choice.**
-  `scheduler` groups the members that return an `IScheduledHandle`, so cron,
-  idle and animation pass `"scheduler.cron"`, `"scheduler.idle"` and
-  `"scheduler.animation"`, landing beside `timers` and `microtasks`. ETA
-  returns no handle, and `compat` mirrors what a host global already offers,
-  so both pass a bare name and stay at the root.
-- **The facade is not the addon.** The third argument is the object a
-  consumer reaches through `runtime.scheduler.cron`. The addon instance
-  itself also carries `.runtime`, `.applyToRuntime` and `.dispose`, which a
-  consumer has no business calling, so it goes in separately as the fourth
-  argument - which is also what registers it to be disposed with the runtime.
-- **One addon can contribute to another's facade**, via the optional fifth
-  argument. The animation and idle addons add native-shaped aliases to
-  `compat` (`requestAnimationFrame`, `requestIdleCallback`), passing `true` so
-  the call turns into a no-op when the compat addon was not composed, or was
-  composed after them. A property added that way is declared optional
-  (`compat?:`) in the addon's public type, since whether it exists depends on
-  what else the consumer composed.
+- **The host is not the provider.** `IAddonHost` holds only what an addon
+  may use: the clock, timers, microtasks, timings, calendar scheme and
+  `assertIsNotDisposed()`. A deterministic provider's host
+  (`IDeterministicAddonHost`) also creates addon queues (`createQueue()`):
+  entries that fire with the clock like timers, but that timers'
+  `pendingCount`/`nextDueTime` and `moveUntil()` skip. Each queue is tagged
+  with a symbol only it holds, so no addon can read another's entries; the
+  idle addon drains its own, the animation addon counts its own frames.
+- **Nested objects merge, and where they land is not a style choice.**
+  Core merges a returned plain object into the provider's existing object of
+  the same name, and adds anything else read-only; adding a member the
+  provider already has throws. `scheduler` groups the members that return an
+  `IScheduledHandle`, so cron, idle and animation return
+  `{ scheduler: { cron } }` and so on, landing beside `timers` and
+  `microtasks`. ETA returns no handle, and `compat` mirrors what a host
+  global already offers, so both stay at the root.
+- **One addon can extend what others added, in any order.** After every
+  addon is attached, core calls each one's optional `complete(provider)` and
+  merges its result the same way. Compat uses it to alias the idle and
+  animation addons (`requestIdleCallback`, `requestAnimationFrame`) when the
+  provider has them; those addons know nothing about compat. The created
+  provider's type follows through a type-level rule the addon declares
+  (`IAddonTypeRule`, a `this`-typed interface: TypeScript has no generic type
+  parameters of its own): the builder collects the rules of every `use()` and
+  `create()` applies them to the final type, so the aliases are typed exactly,
+  never optional.
 
-`AddonBase` caches `runtime.scheduler.timers`, `.clock`,
-`.scheduler.microtasks` and `.timings` behind protected getters, so an
-addon scheduling on a hot path doesn't walk the facet chain on every call.
+An addon has no lifecycle of its own: what it schedules goes through the
+host's timers or queues, which the provider disposes with itself.
 
 ## Tree-shaking
 
@@ -229,17 +230,20 @@ are the _only_ boundary that matter for bundle size.
 Every package is tested to be tree-shakable by `packages/test-treeshake` which checks against each of them, for every runtime, and asserts two things per adapter:
 
 - A system-only consumer's bundle (`fixtures/system-only/<adapter>.ts`,
-  built against `index.ts`) contains none of deterministic code markers.
-- A deterministic consumer's bundle (`fixtures/deterministic/<adapter>.ts`, built against `deterministic.ts`,
+  built against core's `index.ts`) contains none of deterministic code markers.
+- A deterministic consumer's bundle (`fixtures/deterministic/<adapter>.ts`, built against core's `deterministic.ts`,
   using `.asArranged()`/`.asManual()`) contains every one of
   those same markers.
+
+An adapter has a single entry point: it holds no runtime code, so which
+runtimes end up in a bundle depends only on which core entry is imported.
 
 Those checks also ensure the core package itself is correctly tree-shaked.
 
 Addons are checked from their own fixtures (`fixtures/with-<addon>-addon/`,
 one `system.ts` and one `deterministic.ts` each). An addon that splits its
-scheduler in two - animation and idle - has to contribute only the class its
-entry point names; one that shares a single class between both entries - cron,
+api in two - animation and idle - has to contribute only the class its
+entry point names; one that shares a single api between both entries - cron,
 eta and compat - still has to drag in only the matching runtime. The adapter
 fixtures carry the reverse assertion: none of them imports an addon, so their
 bundles must contain none of an addon's code.
@@ -254,10 +258,8 @@ Timers provide low-level time-based callback primitives. They arm callbacks for 
 
 Schedulers build higher-level execution policies on top of such primitives. A scheduler determines which work should execute and when according to domain-specific rules, such as cron expressions, ETA progression, or animation-frame opportunities.
 
-`BaseDeterministicRuntime` (`core/src/runtimes/deterministic-runtime.ts`, not
-re-exported - only `BaseFixedRuntime`/`BaseManualRuntime`/
-`BaseSequentialRuntime` are part of the public `deterministic.ts` surface)
-backs the fixed, manual, and sequential runtimes. Timers insert into a `Heap` and then check only the just-inserted handle for
+`BaseDeterministicRuntime` (`core/src/runtimes/deterministic/`, like every
+runtime class not exported) backs the deterministic runtimes. Timers insert into a `Heap` and then check only the just-inserted handle for
 firing immediately (a zero or negative delay fires synchronously on
 registration) - not the whole pending set, since nothing already pending can
 have newly become due from an insert alone. Moving time (via `moveBy()`,
@@ -278,7 +280,8 @@ on monotonic time plus a wall offset, so a `snap` only shifts that offset.
   against both kinds of adapter without duplicating it.
 - `packages/test` has one file per adapter (`packages/test/src/adapter-*/all.test.ts`)
   that imports the built adapter and hands it to `testAll` from
-  `test-shared`.
+  `test-shared`, which builds every runtime from it through the public
+  builders.
 - `packages/test-e2e` has one smoke test per adapter, run against the built
   `dist` output rather than source, to catch packaging/export mistakes that
   a source-level test wouldn't.
@@ -342,11 +345,12 @@ reaches the library from JavaScript, from `any`, or across a network boundary.
 
 ### Dependencies
 
-Every published package declares **no runtime dependencies**. An adapter or addon declares only
-peer dependencies - `@solidora/time`, and the date library it adapts - which your application
-installs and picks the version of. Nothing this repository installs to build and test itself is
-reachable from a published package. `vp run verify-packages` enforces that: it fails if a
-publishable package declares `dependencies` or `optionalDependencies`, and it runs in CI and
+The only runtime dependency a published package may declare is `@solidora/core`, which declares
+none itself. An adapter or addon declares only peer dependencies - `@solidora/time`, and the date
+library it adapts - which your application installs and picks the version of. Nothing this
+repository installs to build and test itself is reachable from a published package.
+`vp run verify-packages` enforces that: it fails if a publishable package declares
+`optionalDependencies` or any `dependencies` other than `@solidora/core`, and it runs in CI and
 again before publishing.
 
 The known advisories in the tree are in build and test tooling (`vite` and `esbuild` through

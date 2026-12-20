@@ -23,15 +23,13 @@ This is the native [Date](https://developer.mozilla.org/en-US/docs/Web/JavaScrip
 import { createTimeProvider } from "@solidora/time";
 import { createTimeProvider as createDeterministicTimeProvider } from "@solidora/time/deterministic";
 import { adapter } from "@solidora/time-adapter-native";
-import { adapter as deterministicAdapter } from "@solidora/time-adapter-native/deterministic";
 
 // System: real clock and timers. This adapter is UTC-only.
-const timeProvider = createTimeProvider.for(adapter).create();
+const timeProvider = createTimeProvider(adapter).asNative().create();
 timeProvider.clock.utcNow(); // a native Date
 
 // Deterministic: a simulated clock that only moves when you move it.
-using manual = createDeterministicTimeProvider
-  .for(deterministicAdapter)
+using manual = createDeterministicTimeProvider(adapter)
   .asManual()
   .withInitialTime("2026-01-01T00:00:00.000Z")
   .create();

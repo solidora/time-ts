@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vite-plus/test";
-import type { IDeterministicPluggedRuntimeBuilder } from "@solidora/time/deterministic";
-import type { ISystemPluggedRuntimeBuilder } from "@solidora/time";
+import type { IDeterministicTimeProviderBuilder } from "@solidora/time/deterministic";
+import type { ITimeProviderBuilder } from "@solidora/time";
 import { addon as deterministicCronAddon } from "@solidora/time-addon-cron/deterministic";
 import { addon as systemCronAddon } from "@solidora/time-addon-cron";
 
@@ -19,22 +19,22 @@ const WALL_STEP_CASES: [string, string, string[]][] = [
 ];
 
 /*
- * Drives occurrences with .asManual()/clock.advance(), the only deterministic kind that can move
+ * Drives occurrences with .asManual()/clock.moveBy(), the only deterministic kind that can move
  * its own clock forward.
  */
 export function testAddonCronManual<TDate>(
-  getBuilder: () => IDeterministicPluggedRuntimeBuilder<TDate>,
+  getBuilder: () => IDeterministicTimeProviderBuilder<TDate>,
 ): void {
   const createSUT = function () {
     return getBuilder()
-      .use(deterministicCronAddon)
+      .use(deterministicCronAddon())
       .asManual()
       .withInitialTime("2026-01-01T00:00:00.000Z") // a Thursday
       .create();
   };
 
-  describe("CronScheduler integration (manual)", () => {
-    test("fires every occurrence a single advance() crosses, not just the first", () => {
+  describe("cron addon integration (manual)", () => {
+    test("fires every occurrence a single moveBy() crosses, not just the first", () => {
       using sut = createSUT();
 
       let fires = 0;
@@ -43,7 +43,7 @@ export function testAddonCronManual<TDate>(
       });
 
       // Crosses Friday 2026-01-02 and Monday 2026-01-05 - 9 hourly occurrences each.
-      sut.clock.advance({ days: 5 });
+      sut.clock.moveBy({ days: 5 });
 
       expect(fires).toBe(18);
     });
@@ -56,10 +56,10 @@ export function testAddonCronManual<TDate>(
         fires++;
       });
 
-      sut.clock.advance({ days: 3 });
+      sut.clock.moveBy({ days: 3 });
       expect(fires).toBe(3); // 2026-01-01, -02, -03 at noon
 
-      sut.clock.advance({ days: 2 });
+      sut.clock.moveBy({ days: 2 });
       expect(fires).toBe(5); // + 2026-01-04, -05 at noon
     });
 
@@ -74,7 +74,7 @@ export function testAddonCronManual<TDate>(
         }
       });
 
-      sut.clock.advance({ hours: 10 });
+      sut.clock.moveBy({ hours: 10 });
 
       expect(fires).toBe(3);
     });
@@ -96,22 +96,22 @@ export function testAddonCronManual<TDate>(
 }
 
 /*
- * A fixed clock never advances (BaseFixedRuntime.mayRunDueCallbacks is a no-op), so a scheduled
+ * A fixed clock never advances (a fixed DeterministicRuntime never drains due timers), so a scheduled
  * occurrence can never become due - this only verifies scheduling doesn't fire prematurely or
  * throw on a frozen clock.
  */
 export function testAddonCronFixed<TDate>(
-  getBuilder: () => IDeterministicPluggedRuntimeBuilder<TDate>,
+  getBuilder: () => IDeterministicTimeProviderBuilder<TDate>,
 ): void {
   const createSUT = function () {
     return getBuilder()
-      .use(deterministicCronAddon)
+      .use(deterministicCronAddon())
       .asArranged()
       .withFixedTime("2026-01-01T00:00:00.000Z")
       .create();
   };
 
-  describe("CronScheduler integration (fixed)", () => {
+  describe("cron addon integration (fixed)", () => {
     test("never fires: a fixed clock never advances", () => {
       using sut = createSUT();
 
@@ -130,19 +130,19 @@ export function testAddonCronFixed<TDate>(
 
 /*
  * An arranged time sequence only advances by being read via utcNow()/localNow() - one preset timestamp
- * consumed per read - so occurrences are driven by reading the clock instead of calling advance().
- * timestampNow() (what CronScheduler itself uses) never consumes a step, so the starting instant
+ * consumed per read - so occurrences are driven by reading the clock instead of calling moveBy().
+ * timestampNow() (what the cron addon itself uses) never consumes a step, so the starting instant
  * given to schedule() is whatever the sequence's first entry is; every sequence here starts with
  * that starting instant as its own first entry, and the reads that actually matter for the
  * assertions come after it.
  */
 export function testAddonCronSequential<TDate>(
-  getBuilder: () => IDeterministicPluggedRuntimeBuilder<TDate>,
+  getBuilder: () => IDeterministicTimeProviderBuilder<TDate>,
 ): void {
-  describe("CronScheduler integration (sequential)", () => {
+  describe("cron addon integration (sequential)", () => {
     test("fires every occurrence a single read crosses, not just the first", () => {
       using sut = getBuilder()
-        .use(deterministicCronAddon)
+        .use(deterministicCronAddon())
         .asArranged()
         .withTimeSequence([
           "2026-01-01T00:00:00.000Z", // a Thursday - the starting instant
@@ -165,7 +165,7 @@ export function testAddonCronSequential<TDate>(
 
     test("keeps firing correctly across further reads, not just the first batch", () => {
       using sut = getBuilder()
-        .use(deterministicCronAddon)
+        .use(deterministicCronAddon())
         .asArranged()
         .withTimeSequence([
           "2026-01-01T00:00:00.000Z", // the starting instant
@@ -191,7 +191,7 @@ export function testAddonCronSequential<TDate>(
 
     test("disposing scheduled handle stops further occurrences mid-batch", () => {
       using sut = getBuilder()
-        .use(deterministicCronAddon)
+        .use(deterministicCronAddon())
         .asArranged()
         .withTimeSequence([
           "2026-01-01T00:00:00.000Z", // the starting instant
@@ -218,15 +218,13 @@ export function testAddonCronSequential<TDate>(
 
 /*
  * A system runtime runs on the real clock, so occurrences are driven with fake timers instead of
- * clock.advance()/reading the sequence - vi.advanceTimersByTime() plays the same role here that
- * clock.advance() plays for the manual runtime.
+ * clock.moveBy()/reading the sequence - vi.advanceTimersByTime() plays the same role here that
+ * clock.moveBy() plays for the manual runtime.
  */
-export function testAddonCronSystem<TDate>(
-  getBuilder: () => ISystemPluggedRuntimeBuilder<TDate>,
-): void {
-  const createSUT = () => getBuilder().use(systemCronAddon).create();
+export function testAddonCronSystem<TDate>(getBuilder: () => ITimeProviderBuilder<TDate>): void {
+  const createSUT = () => getBuilder().use(systemCronAddon()).asNative().create();
 
-  describe("CronScheduler integration (system)", () => {
+  describe("cron addon integration (system)", () => {
     beforeEach(() => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date("2026-01-01T00:00:00.000Z")); // a Thursday

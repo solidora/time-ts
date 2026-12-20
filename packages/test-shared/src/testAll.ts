@@ -7,57 +7,51 @@ import { testTimeProvider } from "./testTimeProvider.ts";
 import { testRuntimeBuilders } from "./testRuntimeBuilders.ts";
 import { testCalendarSchemeDst } from "./helpers/testCalendarSchemeDst.ts";
 import { getBuilderFor, getDeterministicBuilderFor } from "./helpers/testHelpers.ts";
-import type { ISystemAdapter, IUtcOnlySystemAdapter } from "@solidora/time";
-import type {
-  IDeterministicAdapter,
-  IUtcOnlyDeterministicAdapter,
-} from "@solidora/time/deterministic";
+import { runtimesFor, type AnyAdapter } from "./helpers/runtimes.ts";
 
-export function testAll<TDate>(
-  systemAdapter: ISystemAdapter<TDate> | IUtcOnlySystemAdapter<TDate>,
-  deterministicAdapter: IDeterministicAdapter<TDate> | IUtcOnlyDeterministicAdapter<TDate>,
-): void {
+export function testAll<TDate>(adapter: AnyAdapter<TDate>): void {
+  const runtimes = runtimesFor(adapter);
   const throwInvalidOperation = function () {
     throw new Error("Invalid operation");
   };
 
   const parseTimeToUtc = (initialValue: number | string | TDate) =>
-    systemAdapter.supportsLocalTime
-      ? systemAdapter.createSystemRuntime("Pacific/Kiritimati").convertToUtc(initialValue)
-      : systemAdapter.createSystemRuntime().convertToUtc(initialValue);
+    adapter.supportsLocalTime
+      ? runtimes.createSystemRuntime("Pacific/Kiritimati").convertToUtc(initialValue)
+      : runtimes.createSystemRuntime().convertToUtc(initialValue);
   const parseTimeToLocal = (initialValue: number | string | TDate) =>
-    systemAdapter.supportsLocalTime
-      ? systemAdapter.createSystemRuntime("Pacific/Kiritimati").convertToLocal(initialValue)
+    adapter.supportsLocalTime
+      ? runtimes.createSystemRuntime("Pacific/Kiritimati").convertToLocal(initialValue)
       : throwInvalidOperation();
 
   describe("Runtimes", () => {
-    testSystemRuntime(systemAdapter, parseTimeToUtc, parseTimeToLocal);
-    testFixedRuntime(deterministicAdapter, parseTimeToUtc, parseTimeToLocal);
-    testManualRuntime(deterministicAdapter, parseTimeToUtc, parseTimeToLocal);
-    testSequentialRuntime(deterministicAdapter, parseTimeToUtc, parseTimeToLocal);
+    testSystemRuntime(adapter, parseTimeToUtc, parseTimeToLocal);
+    testFixedRuntime(adapter, parseTimeToUtc, parseTimeToLocal);
+    testManualRuntime(adapter, parseTimeToUtc, parseTimeToLocal);
+    testSequentialRuntime(adapter, parseTimeToUtc, parseTimeToLocal);
   });
 
   describe("Calendar", () => {
-    testCalendarSchemeDst(systemAdapter.supportsLocalTime, () =>
-      systemAdapter.supportsLocalTime
-        ? systemAdapter.createSystemRuntime("Europe/Paris").calendarScheme
+    testCalendarSchemeDst(adapter.supportsLocalTime, () =>
+      adapter.supportsLocalTime
+        ? runtimes.createSystemRuntime("Europe/Paris").calendarScheme
         : throwInvalidOperation(),
     );
   });
 
   describe("RuntimeBuilders", () => {
-    testRuntimeBuilders(systemAdapter, deterministicAdapter);
+    testRuntimeBuilders(adapter);
   });
 
   describe("TimeProviders", () => {
     describe("system", () => {
-      testTimeProvider(() => getBuilderFor(systemAdapter).create());
+      testTimeProvider(() => getBuilderFor(adapter).asNative().create());
     });
 
     describe("arranged, fixed", () => {
       testTimeProvider(
         () =>
-          getDeterministicBuilderFor(deterministicAdapter)
+          getDeterministicBuilderFor(adapter)
             .asArranged()
             .withFixedTime("2026-01-01T00:00:00.000Z")
             .create(),
@@ -68,7 +62,7 @@ export function testAll<TDate>(
     describe("manual", () => {
       testTimeProvider(
         () =>
-          getDeterministicBuilderFor(deterministicAdapter)
+          getDeterministicBuilderFor(adapter)
             .asManual()
             .withInitialTime("2026-01-01T00:00:00.000Z")
             .create(),
@@ -79,7 +73,7 @@ export function testAll<TDate>(
     describe("arranged, sequence", () => {
       testTimeProvider(
         () =>
-          getDeterministicBuilderFor(deterministicAdapter)
+          getDeterministicBuilderFor(adapter)
             .asArranged()
             .withTimeSequence(["2026-01-01T00:00:00.000Z"], { whenExhausted: "repeatLast" })
             .create(),

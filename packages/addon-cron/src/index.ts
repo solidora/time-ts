@@ -3,7 +3,6 @@
 import { addon } from "./addon.ts";
 
 export type { ICronApi, WithCronApi } from "./types.ts";
-export { CronScheduler } from "./cron-scheduler.ts";
 export {
   parseCronExpression,
   computeNextOccurrence,

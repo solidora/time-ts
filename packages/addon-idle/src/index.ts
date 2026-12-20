@@ -1,9 +1,8 @@
-/** Idle addon for @solidora/time's system runtime.
+/** Idle addon for @solidora/time's system time providers.
  * @module */
 import { addon } from "./addon.ts";
 
 export type { IIdleApi, IIdleDeadline, IIdleRequestOptions, WithIdleApi } from "./types.ts";
-export { SystemIdleScheduler } from "./system-idle-scheduler.ts";
 
 export { addon };
 export default addon;

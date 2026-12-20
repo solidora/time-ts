@@ -1,76 +1,79 @@
+import type { IAdapter, ITimeProvider, IUtcOnlyAdapter } from "../types/types.ts";
 import type {
-  IRuntime,
-  ISystemAdapter,
-  ITimeProvider,
-  IUtcOnlySystemAdapter,
-  TimezoneDefinition,
-} from "../types/types.ts";
-import type {
-  AddonBuilderFactory,
-  PublicBuilderSurface,
-  IAddonBuilder,
-  ISystemPluggedRuntimeBuilder,
-  ISystemAddon,
-  IRuntimeBuilder,
-  IUtcOnlySystemPluggedRuntimeBuilder,
+  INativeTimeProviderBuilder,
+  ITimeProviderBuilder,
+  IUtcOnlyTimeProviderBuilder,
 } from "./builders.ts";
-import { BaseRuntimeBuilder } from "./builder-base.ts";
+import { AddonHost, attachAddons, type IAddon, type IAddonTypeRule } from "../addons/addon.ts";
+import { AddonList, assertAdapter, BaseModeBuilder } from "./builder-base.ts";
+import { SystemRuntime } from "../runtimes/system-runtime.ts";
 
-type AnySystemAdapter<TDate> = ISystemAdapter<TDate> | IUtcOnlySystemAdapter<TDate>;
+type AnySystemAdapter<TDate> = IAdapter<TDate> | IUtcOnlyAdapter<TDate>;
 
-class SystemPluggedRuntimeBuilder<TDate>
-  extends BaseRuntimeBuilder<AnySystemAdapter<TDate>>
-  implements ISystemPluggedRuntimeBuilder<TDate>
+class NativeTimeProviderBuilder<TDate>
+  extends BaseModeBuilder<AnySystemAdapter<TDate>>
+  implements INativeTimeProviderBuilder<TDate>
 {
-  #addonBuilders: IAddonBuilder<ISystemAddon<TDate>>[] = [];
+  readonly #addons: readonly IAddon<TDate, object>[];
 
-  constructor(adapter: AnySystemAdapter<TDate>, localTimezone: TimezoneDefinition) {
-    super(adapter, localTimezone);
-  }
-
-  use<TAddon extends ISystemAddon<TDate>, TBuilderExtra = unknown>(
-    addonBuilderFactory: AddonBuilderFactory<TDate, TAddon, TBuilderExtra>,
-  ): ISystemPluggedRuntimeBuilder<TDate, TAddon> & PublicBuilderSurface<TBuilderExtra> {
-    const addonBuilder: IAddonBuilder<ISystemAddon<TDate>> = addonBuilderFactory();
-    BaseRuntimeBuilder.assertNoAddonCollision(this, addonBuilder);
-    this.#addonBuilders.push(addonBuilder);
-    BaseRuntimeBuilder.spliceAddonExtras(this, addonBuilder);
-    return this as unknown as ISystemPluggedRuntimeBuilder<TDate, TAddon> &
-      PublicBuilderSurface<TBuilderExtra>;
+  constructor(adapter: AnySystemAdapter<TDate>, addons: readonly IAddon<TDate, object>[]) {
+    super(adapter);
+    this.#addons = addons;
   }
 
   create(): ITimeProvider<TDate> {
-    const runtime = this.adapter.supportsLocalTime
-      ? this.adapter.createSystemRuntime(this.localTimezone)
-      : (this.adapter.createSystemRuntime() as unknown as IRuntime<TDate>);
-    for (const addonBuilder of this.#addonBuilders) {
-      addonBuilder.create().applyToRuntime(runtime);
-    }
+    const adapter = this.adapter;
+    const runtime = new SystemRuntime(
+      adapter.supportsLocalTime ? this.localTimezone : "Etc/UTC",
+      adapter.library,
+    );
+    const addons = this.#addons;
+    if (addons.length > 0) attachAddons(runtime, new AddonHost(runtime), addons);
     return Object.freeze(runtime);
   }
 }
 
-/** Default {@link IRuntimeBuilder} implementation. */
-export class RuntimeBuilder implements IRuntimeBuilder {
-  /*
-    The underlying runtime objects always have the full capability regardless of which overload matched.
-    Only the declared type at this boundary is restricted for IUtcOnlySystemAdapter adapters, so this widening is safe.
-  */
-  for<TDate>(adapter: IUtcOnlySystemAdapter<TDate>): IUtcOnlySystemPluggedRuntimeBuilder<TDate>;
-  for<TDate>(adapter: ISystemAdapter<TDate>): ISystemPluggedRuntimeBuilder<TDate>;
-  for<TDate>(
-    adapter: AnySystemAdapter<TDate>,
-  ): ISystemPluggedRuntimeBuilder<TDate> | IUtcOnlySystemPluggedRuntimeBuilder<TDate> {
-    return new SystemPluggedRuntimeBuilder(adapter, "Etc/UTC");
+class TimeProviderBuilder<TDate> implements ITimeProviderBuilder<TDate> {
+  readonly #adapter: AnySystemAdapter<TDate>;
+  readonly #addons = new AddonList<IAddon<TDate, object>>();
+
+  constructor(adapter: AnySystemAdapter<TDate>) {
+    this.#adapter = assertAdapter(adapter);
+  }
+
+  use<TSurface extends object, TRule extends IAddonTypeRule>(
+    addon: IAddon<TDate, TSurface, TRule>,
+  ): ITimeProviderBuilder<TDate, TSurface, TRule> {
+    this.#addons.add(addon);
+    return this as unknown as ITimeProviderBuilder<TDate, TSurface, TRule>;
+  }
+
+  asNative(): INativeTimeProviderBuilder<TDate> {
+    return Object.freeze(new NativeTimeProviderBuilder(this.#adapter, [...this.#addons.addons]));
   }
 }
 
 /**
- * Entry point for building a system time provider.
- *
+ * Starts building a system time provider on `adapter`.
+ * @param adapter The adapter.
+ * @returns The builder.
  * @example
  * ```ts
- * const timeProvider = createTimeProvider.for(dayjsAdapter).create();
+ * const timeProvider = createTimeProvider(adapter).asNative().create();
  * ```
  */
-export const createTimeProvider: IRuntimeBuilder = new RuntimeBuilder();
+export function createTimeProvider<TDate>(
+  adapter: IUtcOnlyAdapter<TDate>,
+): IUtcOnlyTimeProviderBuilder<TDate>;
+/**
+ * Starts building a system time provider on `adapter`.
+ * @param adapter The adapter.
+ * @returns The builder.
+ */
+export function createTimeProvider<TDate>(adapter: IAdapter<TDate>): ITimeProviderBuilder<TDate>;
+export function createTimeProvider<TDate>(
+  adapter: AnySystemAdapter<TDate>,
+): ITimeProviderBuilder<TDate> | IUtcOnlyTimeProviderBuilder<TDate> {
+  // The runtime always has every capability: only the declared type narrows for UTC-only adapters.
+  return new TimeProviderBuilder(adapter);
+}

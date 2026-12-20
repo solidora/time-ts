@@ -2,6 +2,7 @@ import type { ITimerAdapter } from "./ITimerAdapter.ts";
 import * as headKit from "./kit.ts";
 import { BASELINE_SUFFIX, type TimeProviderKit } from "../baseline.ts";
 import { AdvanceDelayQueue } from "./AdvanceDelayQueue.ts";
+import { addonFor, builderFor } from "./arranged.ts";
 import * as mimic from "./mimic.ts";
 
 // Read once: the bench module runner turns every imported-name use into a counted getter call.
@@ -35,7 +36,7 @@ export class TimeProviderCompatAdapter implements ITimerAdapter {
     clock: {
       utcNow(): unknown;
       timestampNow(): number;
-      advance(config: { milliseconds: number }): unknown;
+      moveBy(spec: { milliseconds: number }): unknown;
     };
   };
 
@@ -49,11 +50,10 @@ export class TimeProviderCompatAdapter implements ITimerAdapter {
     this.#delays.reset();
     const { createTimeProvider, adapter, compatAddon, idleAddon, animationFrameAddon } = this.#kit;
     // The idle and frame addons add their compat functions only when composed after compat.
-    this.#runtime = createTimeProvider
-      .for(adapter)
-      .use(compatAddon)
-      .use(idleAddon)
-      .use(animationFrameAddon)
+    this.#runtime = builderFor(createTimeProvider, adapter)
+      .use(addonFor(createTimeProvider, compatAddon))
+      .use(addonFor(createTimeProvider, idleAddon))
+      .use(addonFor(createTimeProvider, animationFrameAddon))
       .asManual()
       .create();
   }
@@ -62,11 +62,10 @@ export class TimeProviderCompatAdapter implements ITimerAdapter {
   }
   createAndDispose(): void {
     const { createTimeProvider, adapter, compatAddon, idleAddon, animationFrameAddon } = this.#kit;
-    createTimeProvider
-      .for(adapter)
-      .use(compatAddon)
-      .use(idleAddon)
-      .use(animationFrameAddon)
+    builderFor(createTimeProvider, adapter)
+      .use(addonFor(createTimeProvider, compatAddon))
+      .use(addonFor(createTimeProvider, idleAddon))
+      .use(addonFor(createTimeProvider, animationFrameAddon))
       .asManual()
       .create()
       .dispose();
@@ -94,7 +93,7 @@ export class TimeProviderCompatAdapter implements ITimerAdapter {
     this.#runtime.scheduler.microtasks.drain();
   }
   advance(): void {
-    this.#runtime.clock.advance({ milliseconds: this.#delays.next() });
+    this.#runtime.clock.moveBy({ milliseconds: this.#delays.next() });
   }
   setTimeoutWithSignal(callback: () => void, delayMs: number, signal: AbortSignal): void {
     timeoutWithSignal(this, callback, delayMs, signal);

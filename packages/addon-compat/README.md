@@ -19,14 +19,14 @@ This is the compatibility addon for [`@solidora/time`](https://npmx.dev/package/
 Extends the library with a `.compat` facade that exposes low-level-like methods signatures - the native-style timer calls, and the `performance` members under `.compat.performance`. Each global keeps its name, so migrating a call is a pure prefix.
 This is usefull if you want to migrate your codebase to TimeProvider while keeping your native low-level methods signatures.
 
-Just like the adapter packages, this addon is tree-shakable.  
+This addon is tree-shakable.  
 It is split into a default (system/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
 
 - `@solidora/time-addon-compat` - for a **system** (real time) time provider
   created via `@solidora/time`. Timers run on real native timers.
 - `@solidora/time-addon-compat/deterministic` - for a **deterministic**
   time provider (arranged or manual) created via
-  `@solidora/time/deterministic`. Timers run against that runtime's own simulated clock.
+  `@solidora/time/deterministic`. Timers run against that provider's own simulated clock.
 
 ## Usage
 
@@ -34,12 +34,11 @@ It is split into a default (system/real-time) entry point and a deterministic on
 import { createTimeProvider } from "@solidora/time";
 import { createTimeProvider as createDeterministicTimeProvider } from "@solidora/time/deterministic";
 import { adapter } from "@solidora/time-adapter-native";
-import { adapter as deterministicAdapter } from "@solidora/time-adapter-native/deterministic";
 import { addon } from "@solidora/time-addon-compat";
 import { addon as deterministicAddon } from "@solidora/time-addon-compat/deterministic";
 
-// System: runs on real native timers, in the runtime's local timezone.
-const timeProvider = createTimeProvider.for(adapter).use(addon).create();
+// System: runs on real native timers, in the provider's local timezone.
+const timeProvider = createTimeProvider(adapter).use(addon()).asNative().create();
 const handle = timeProvider.compat.setTimeout(() => {
   console.info("Native setTimeout call style");
 }, 500);
@@ -58,10 +57,9 @@ timeProvider.compat.setTimeout((name) => console.info(`Hello ${name}`), 500, "Ad
 timeProvider.compat.performance.mark("request-start");
 console.info(timeProvider.compat.performance.now(), timeProvider.compat.performance.timeOrigin);
 
-// Deterministic: runs against the runtime's own simulated clock.
-const manual = createDeterministicTimeProvider
-  .for(deterministicAdapter)
-  .use(deterministicAddon)
+// Deterministic: runs against the provider's own simulated clock.
+const manual = createDeterministicTimeProvider(adapter)
+  .use(deterministicAddon())
   .asManual()
   .withInitialTime("2024-01-01T00:00:00.000Z")
   .create();
@@ -75,7 +73,14 @@ manual.compat.clearTimeout(handle);
 
 ## Members other addons add
 
-Composing `@solidora/time-addon-animation-frame` or `@solidora/time-addon-idle` **after** this addon adds their native-shaped aliases to the same `.compat` facade: `requestAnimationFrame`/`cancelAnimationFrame` and `requestIdleCallback`/`cancelIdleCallback`. Each `cancel*` takes the handle its `request*` returned. Compose this addon first - the facade has to exist by the time they are applied, and composed the other way round the aliases are simply absent.
+Using `@solidora/time-addon-animation-frame` or `@solidora/time-addon-idle` too, in any order, adds their native-shaped aliases to the same `.compat` facade: `requestAnimationFrame`/`cancelAnimationFrame` and `requestIdleCallback`/`cancelIdleCallback`. Each `cancel*` takes the handle its `request*` returned. The created provider's type has the aliases only when both addons are used; code that receives the provider names them with `WithCompatAnimationFrameAliases` and `WithCompatIdleAliases`:
+
+```ts
+import type { IIdleApi, WithIdleApi } from "@solidora/time-addon-idle";
+import type { WithCompatApi, WithCompatIdleAliases } from "@solidora/time-addon-compat";
+
+type Provider = WithIdleApi & WithCompatApi<Date> & WithCompatIdleAliases<IIdleApi["request"]>;
+```
 
 ## Compatibility
 

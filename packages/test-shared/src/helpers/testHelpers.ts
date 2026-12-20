@@ -3,41 +3,36 @@ import {
   createTimeProvider,
   type EpochMilliseconds,
   type IClock,
-  type ISystemAdapter,
-  type ISystemPluggedRuntimeBuilder,
-  type IUtcOnlySystemAdapter,
+  type ITimeProviderBuilder,
   type TimezoneDefinition,
 } from "@solidora/time";
 import {
   createTimeProvider as createDeterministicTimeProvider,
-  type IDeterministicAdapter,
-  type IDeterministicPluggedRuntimeBuilder,
-  type IUtcOnlyDeterministicAdapter,
+  type IDeterministicTimeProviderBuilder,
 } from "@solidora/time/deterministic";
+import type { AnyAdapter } from "./runtimes.ts";
 
 /**
  * Helps getting a wide builder by casting over a discriminant.
- * `createTimeProvider.for()`'s overloads collapse to the narrower IUtcOnlySystemAdapter one which is wrong.
+ * `createTimeProvider()`'s overloads collapse to the narrower IUtcOnlyAdapter one which is wrong.
  */
-export function getBuilderFor<TDate>(
-  adapter: ISystemAdapter<TDate> | IUtcOnlySystemAdapter<TDate>,
-): ISystemPluggedRuntimeBuilder<TDate> {
+export function getBuilderFor<TDate>(adapter: AnyAdapter<TDate>): ITimeProviderBuilder<TDate> {
   return (
-    adapter.supportsLocalTime ? createTimeProvider.for(adapter) : createTimeProvider.for(adapter)
-  ) as ISystemPluggedRuntimeBuilder<TDate>;
+    adapter.supportsLocalTime ? createTimeProvider(adapter) : createTimeProvider(adapter)
+  ) as ITimeProviderBuilder<TDate>;
 }
 
 /**
  * Same widening as `getBuilderFor`, for the deterministic builder.
  */
 export function getDeterministicBuilderFor<TDate>(
-  adapter: IDeterministicAdapter<TDate> | IUtcOnlyDeterministicAdapter<TDate>,
-): IDeterministicPluggedRuntimeBuilder<TDate> {
+  adapter: AnyAdapter<TDate>,
+): IDeterministicTimeProviderBuilder<TDate> {
   return (
     adapter.supportsLocalTime
-      ? createDeterministicTimeProvider.for(adapter)
-      : createDeterministicTimeProvider.for(adapter)
-  ) as IDeterministicPluggedRuntimeBuilder<TDate>;
+      ? createDeterministicTimeProvider(adapter)
+      : createDeterministicTimeProvider(adapter)
+  ) as IDeterministicTimeProviderBuilder<TDate>;
 }
 
 export function testCreatedValue<T>(getSut: () => T): void {

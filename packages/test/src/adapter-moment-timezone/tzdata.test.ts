@@ -1,22 +1,18 @@
 import { describe, expect, test } from "vite-plus/test";
 import moment from "moment-timezone";
 import { createTimeProvider } from "@solidora/time/deterministic";
-import type { IDeterministicAdapter } from "@solidora/time/deterministic";
+import type { IAdapter } from "@solidora/time";
 import { addon as cronAddon } from "@solidora/time-addon-cron/deterministic";
-import { adapter as momentTimezoneAdapter } from "@solidora/time-adapter-moment-timezone/deterministic";
-import { adapter as luxonAdapter } from "@solidora/time-adapter-luxon/deterministic";
+import { adapter as momentTimezoneAdapter } from "@solidora/time-adapter-moment-timezone";
+import { adapter as luxonAdapter } from "@solidora/time-adapter-luxon";
 
 const ZONE = "Africa/Casablanca";
 
-function firstCronFire<TDate>(
-  adapter: IDeterministicAdapter<TDate>,
-  start: string,
-): number | undefined {
-  const timeProvider = createTimeProvider
-    .for(adapter)
-    .use(cronAddon)
-    .withTimezone(ZONE)
+function firstCronFire<TDate>(adapter: IAdapter<TDate>, start: string): number | undefined {
+  const timeProvider = createTimeProvider(adapter)
+    .use(cronAddon())
     .asManual()
+    .withTimezone(ZONE)
     .withInitialTime(start)
     .create();
 
@@ -24,10 +20,10 @@ function firstCronFire<TDate>(
   let firstFireAt: number | undefined;
   timeProvider.scheduler.cron.schedule("0 9 * * *", () => fires++);
 
-  // Step an hour at a time so the instant of a fire is knowable - a single big advance() would
+  // Step an hour at a time so the instant of a fire is knowable - a single big moveBy() would
   // drain the whole batch with the clock already parked at its final target.
   for (let hour = 1; hour <= 24 && firstFireAt === undefined; hour++) {
-    timeProvider.clock.advance({ hours: 1 });
+    timeProvider.clock.moveBy({ hours: 1 });
     if (fires > 0) firstFireAt = Date.parse(start) + hour * 3_600_000;
   }
   return firstFireAt;
@@ -42,7 +38,7 @@ function icuLocalHour(epochMs: number, timeZone: string): number {
 }
 
 /*
- * `createTimeProvider.for(momentTimezoneAdapter)` promises the library behaves the way
+ * `createTimeProvider(momentTimezoneAdapter)` promises the library behaves the way
  * moment-timezone does, and that has to include *which* timezone database decides a wall-clock
  * time - `luxonAdapter` here stands in for "the host's ICU", since Luxon has no bundled tzdata of
  * its own. The two genuinely disagree for zones whose rules changed recently - Morocco suspends

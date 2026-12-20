@@ -1,19 +1,16 @@
-import { AddonBuilderBase, type IAddonBuilder, type ISystemAddon } from "@solidora/time";
-import { CompatRuntime } from "./compat-runtime.ts";
-import type { WithCompatApi } from "./types.ts";
-
-type CompatAddon<TDate> = WithCompatApi<TDate> & ISystemAddon<TDate>;
-
-class CompatAddonBuilder<TDate> extends AddonBuilderBase<TDate, CompatAddon<TDate>> {
-  create(): CompatAddon<TDate> {
-    return new CompatRuntime<TDate>(true) as unknown as CompatAddon<TDate>;
-  }
-}
+import type { IAddon } from "@solidora/time";
+import { compatAliases, createCompatApi } from "./compat-api.ts";
+import type { ICompatAliasesRule, WithCompatApi } from "./types.ts";
 
 /**
- * Compat addon builder.
- * @param typeHint Infers `TDate`; unused.
+ * Compat addon. Adds `compat`, plus native-shaped aliases of the idle and animation-frame addons
+ * when the provider has them.
+ * @returns The addon.
  */
-export function addon<TDate>(typeHint?: TDate): IAddonBuilder<CompatAddon<TDate>> {
-  return new CompatAddonBuilder<TDate>(typeHint);
+export function addon<TDate>(): IAddon<TDate, WithCompatApi<TDate>, ICompatAliasesRule> {
+  return {
+    name: "compat",
+    attach: (host) => ({ compat: createCompatApi(host, true) }),
+    complete: compatAliases,
+  };
 }

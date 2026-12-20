@@ -1,13 +1,13 @@
 import { describe, expect, test } from "vite-plus/test";
 import { DefaultCalendarScheme } from "@solidora/time";
 import moment from "moment-timezone";
-import { RuntimeHelper } from "../src/adapter/runtime-helper.ts";
+import { library } from "../src/adapter/library.ts";
 import { MomentTimezoneCalendarScheme } from "../src/adapter/calendar-scheme.ts";
 import { toInstant } from "@solidora/time";
 
-const sut = RuntimeHelper.calendarScheme;
+const sut = library.calendarScheme!;
 /** What a runtime would have used before this adapter supplied its own - the host's ICU. */
-const defaultCalendarScheme = new DefaultCalendarScheme(RuntimeHelper);
+const defaultCalendarScheme = new DefaultCalendarScheme(library);
 
 /*
  * A zone where moment-timezone's bundled tzdata and the host's ICU can genuinely disagree -
@@ -37,7 +37,7 @@ const DIVERGENT_INSTANT =
   foundDivergence ?? toInstant({ milliseconds: Date.UTC(2026, 10, 15, 12, 0, 0) });
 
 describe("MomentTimezoneCalendarScheme", () => {
-  test("is the adapter the adapter's converter hands to a runtime", () => {
+  test("is the calendar scheme the adapter's library hands to a runtime", () => {
     expect(sut).toBeInstanceOf(MomentTimezoneCalendarScheme);
   });
 
@@ -102,7 +102,7 @@ describe("MomentTimezoneCalendarScheme", () => {
       });
     });
 
-    test("toTimestamp/fromTimestamp go through the adapter's own converter", () => {
+    test("toTimestamp/fromTimestamp go through the adapter's own library", () => {
       expect(sut.toTimestamp(moment.utc(DIVERGENT_INSTANT))).toBe(DIVERGENT_INSTANT);
       expect(sut.fromTimestamp(DIVERGENT_INSTANT).valueOf()).toBe(DIVERGENT_INSTANT);
     });

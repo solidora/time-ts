@@ -1,35 +1,31 @@
 /** Deterministic compatibility addon.
  * @module */
-import { AddonBuilderBase, type IAddonBuilder } from "@solidora/time";
-import type { IDeterministicAddon } from "@solidora/time/deterministic";
-import { CompatRuntime } from "./compat-runtime.ts";
-import type { WithCompatApi } from "./types.ts";
+import type { IAddon } from "@solidora/time";
+import { compatAliases, createCompatApi } from "./compat-api.ts";
+import type { ICompatAliasesRule, WithCompatApi } from "./types.ts";
 
 export type {
+  ICompatAliasesRule,
   ICompatApi,
   ICompatPerformance,
   IPerformanceEntry,
   PerformanceEntryType,
+  WithCompatAnimationFrameAliases,
   WithCompatApi,
+  WithCompatIdleAliases,
 } from "./types.ts";
-export { CompatRuntime } from "./compat-runtime.ts";
-
-type DeterministicCompatAddon<TDate> = WithCompatApi<TDate> & IDeterministicAddon<TDate>;
-
-class DeterministicCompatAddonBuilder<TDate> extends AddonBuilderBase<
-  TDate,
-  DeterministicCompatAddon<TDate>
-> {
-  create(): DeterministicCompatAddon<TDate> {
-    return new CompatRuntime<TDate>(false) as unknown as DeterministicCompatAddon<TDate>;
-  }
-}
 
 /**
- * Deterministic compat addon builder.
- * @param typeHint Infers `TDate`; unused.
+ * Compat addon for deterministic time providers. Adds `compat`, plus native-shaped aliases of the
+ * idle and animation-frame addons when the provider has them.
+ * @returns The addon.
  */
-export function addon<TDate>(typeHint?: TDate): IAddonBuilder<DeterministicCompatAddon<TDate>> {
-  return new DeterministicCompatAddonBuilder<TDate>(typeHint);
+export function addon<TDate>(): IAddon<TDate, WithCompatApi<TDate>, ICompatAliasesRule> {
+  return {
+    name: "compat",
+    // performance.getEntries() reads the provider's own timings: the host's would not be deterministic.
+    attach: (host) => ({ compat: createCompatApi(host, false) }),
+    complete: compatAliases,
+  };
 }
 export default addon;

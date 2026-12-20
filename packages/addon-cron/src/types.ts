@@ -8,7 +8,7 @@ export type WithCronApi<
   TWeekdayName extends string = DayOfWeekName,
 > = {
   scheduler: {
-    /** Cron scheduling API using the runtime's local timezone. */
+    /** Cron scheduling API using the provider's local timezone. */
     cron: ICronApi<TDate, TMonthName, TWeekdayName>;
   };
 };

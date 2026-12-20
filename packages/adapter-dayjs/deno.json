@@ -2,8 +2,7 @@
   "name": "@solidora/time-adapter-dayjs",
   "version": "0.1.0",
   "exports": {
-    ".": "./src/index.ts",
-    "./deterministic": "./src/deterministic.ts"
+    ".": "./src/index.ts"
   },
   "publish": {
     "include": [

@@ -1,10 +1,5 @@
 import { describe, expect, test } from "vite-plus/test";
-import type { ISystemAdapter, IUtcOnlySystemAdapter } from "@solidora/time";
-import { createTimeProvider } from "@solidora/time";
-import type {
-  IDeterministicAdapter,
-  IUtcOnlyDeterministicAdapter,
-} from "@solidora/time/deterministic";
+import { createTimeProvider, type IUtcOnlyAdapter } from "@solidora/time";
 import {
   getBuilderFor,
   getDeterministicBuilderFor,
@@ -12,65 +7,49 @@ import {
   testBuilder,
   testDefaultEpochTime,
 } from "./helpers/testHelpers.ts";
+import type { AnyAdapter } from "./helpers/runtimes.ts";
 
-export function testRuntimeBuilders<TDate>(
-  systemAdapter: ISystemAdapter<TDate> | IUtcOnlySystemAdapter<TDate>,
-  deterministicAdapter: IDeterministicAdapter<TDate> | IUtcOnlyDeterministicAdapter<TDate>,
-): void {
-  describe("for", () => {
+export function testRuntimeBuilders<TDate>(adapter: AnyAdapter<TDate>): void {
+  describe("createTimeProvider", () => {
     test.each([undefined, null])(
       "throws when forcing an undefined adapter",
       (undefinedValue: unknown) => {
         expect(() => {
-          createTimeProvider.for(undefinedValue as IUtcOnlySystemAdapter<Date>);
+          createTimeProvider(undefinedValue as IUtcOnlyAdapter<Date>);
         }).toThrow();
       },
     );
   });
 
   describe("system", () => {
-    testBuilder(systemAdapter.supportsLocalTime, () => getBuilderFor(systemAdapter));
-    testCreatedValue(() => getBuilderFor(systemAdapter).create());
+    testBuilder(adapter.supportsLocalTime, () => getBuilderFor(adapter).asNative());
+    testCreatedValue(() => getBuilderFor(adapter).asNative().create());
   });
 
   describe("arranged, fixed", () => {
-    testBuilder(deterministicAdapter.supportsLocalTime, () =>
-      getDeterministicBuilderFor(deterministicAdapter).asArranged(),
-    );
+    testBuilder(adapter.supportsLocalTime, () => getDeterministicBuilderFor(adapter).asArranged());
     testCreatedValue(() =>
-      getDeterministicBuilderFor(deterministicAdapter)
-        .asArranged()
-        .withFixedTime("2026-01-01T00:00Z")
-        .create(),
+      getDeterministicBuilderFor(adapter).asArranged().withFixedTime("2026-01-01T00:00Z").create(),
     );
-    testDefaultEpochTime(() =>
-      getDeterministicBuilderFor(deterministicAdapter).asArranged().create(),
-    );
+    testDefaultEpochTime(() => getDeterministicBuilderFor(adapter).asArranged().create());
   });
 
   describe("manual", () => {
-    testBuilder(deterministicAdapter.supportsLocalTime, () =>
-      getDeterministicBuilderFor(deterministicAdapter).asManual(),
-    );
+    testBuilder(adapter.supportsLocalTime, () => getDeterministicBuilderFor(adapter).asManual());
     testCreatedValue(() =>
-      getDeterministicBuilderFor(deterministicAdapter)
-        .asManual()
-        .withInitialTime("2026-01-01T00:00Z")
-        .create(),
+      getDeterministicBuilderFor(adapter).asManual().withInitialTime("2026-01-01T00:00Z").create(),
     );
-    testDefaultEpochTime(() =>
-      getDeterministicBuilderFor(deterministicAdapter).asManual().create(),
-    );
+    testDefaultEpochTime(() => getDeterministicBuilderFor(adapter).asManual().create());
   });
 
   describe("arranged, sequence", () => {
-    testBuilder(deterministicAdapter.supportsLocalTime, () =>
-      getDeterministicBuilderFor(deterministicAdapter)
+    testBuilder(adapter.supportsLocalTime, () =>
+      getDeterministicBuilderFor(adapter)
         .asArranged()
         .withTimeSequence([0], { whenExhausted: "repeatLast" }),
     );
     testCreatedValue(() =>
-      getDeterministicBuilderFor(deterministicAdapter)
+      getDeterministicBuilderFor(adapter)
         .asArranged()
         .withTimeSequence(["2026-01-01T00:00Z"], { whenExhausted: "repeatLast" })
         .create(),

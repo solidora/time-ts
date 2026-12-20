@@ -18,7 +18,7 @@
 This is the [Animation Frame API](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame) addon for [`@solidora/time`](https://npmx.dev/package/@solidora/time).  
 Extends the library by exposing the animation frame API (`scheduleFrame`) through a dedicated (`scheduler.animation`) facade.
 
-Just like the adapter packages, this addon is tree-shakable.  
+This addon is tree-shakable.  
 It is split into a default (system/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
 
 - `@solidora/time-addon-animation-frame` - for a **system** (real time) time provider
@@ -27,8 +27,8 @@ It is split into a default (system/real-time) entry point and a deterministic on
 - `@solidora/time-addon-animation-frame/deterministic` - for a **deterministic**
   time provider (arranged or manual) created via
   `@solidora/time/deterministic`. `scheduler.animation` is simulated against that
-  runtime's own clock.  
-  Registered callbacks fires once this runtime's own
+  provider's own clock.  
+  Registered callbacks fires once this provider's own
   "now" has moved forward by at least one simulated frame duration.
 
 Like the native `requestAnimationFrame`, each callback receives the frame time, on the `clock.monotonicNow()` timeline.
@@ -39,32 +39,27 @@ Like the native `requestAnimationFrame`, each callback receives the frame time, 
 import { createTimeProvider } from "@solidora/time";
 import { createTimeProvider as createDeterministicTimeProvider } from "@solidora/time/deterministic";
 import { adapter } from "@solidora/time-adapter-native";
-import { adapter as deterministicAdapter } from "@solidora/time-adapter-native/deterministic";
 import { addon } from "@solidora/time-addon-animation-frame";
 import { addon as deterministicAddon } from "@solidora/time-addon-animation-frame/deterministic";
 
 // System: real requestAnimationFrame (or a clear error outside a browser)
-const timeProvider = createTimeProvider.for(adapter).use(addon).create();
+const timeProvider = createTimeProvider(adapter).use(addon()).asNative().create();
 timeProvider.scheduler.animation.scheduleFrame(() => console.log("Frame!"));
 
-// Deterministic: simulated against the runtime's own clock
-const manual = createDeterministicTimeProvider
-  .for(deterministicAdapter)
-  .use(deterministicAddon)
+// Deterministic: simulated against the provider's own clock
+const manual = createDeterministicTimeProvider(adapter)
+  .use(deterministicAddon())
   .asManual()
   .create();
 manual.scheduler.animation.scheduleFrame(() => console.log("Frame!"));
 manual.clock.moveBy({ milliseconds: 20 });
 ```
 
-You can configure the simulated frame rate by chaining `.withHostFramesRate(...)` on
-the builder right after `.use(...)`:
+You can configure the simulated frame rate by passing `hostFramesRate` to the deterministic addon:
 
 ```ts
-const manual = createDeterministicTimeProvider
-  .for(deterministicAdapter)
-  .use(deterministicAddon)
-  .withHostFramesRate(90) //now simulating an animation frame API with 90 FPS
+const manual = createDeterministicTimeProvider(adapter)
+  .use(deterministicAddon({ hostFramesRate: 90 })) //now simulating an animation frame API with 90 FPS
   .asManual()
   .create();
 ```

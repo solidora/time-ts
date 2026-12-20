@@ -35,7 +35,7 @@ notification by itself. Notifications are delivered strictly on the configured i
 (`withNotificationInterval`, defaulting to 1000ms), decoupling how often progress is reported from
 how often a consumer is notified.
 
-Just like the adapter packages, this addon is tree-shakable.  
+This addon is tree-shakable.  
 It is split into a default (system/real-time) entry point and a deterministic one, so each import
 pulls in only the code it needs:
 
@@ -43,7 +43,7 @@ pulls in only the code it needs:
   `@solidora/time`. Notifications run on real native timers.
 - `@solidora/time-addon-eta/deterministic` - for a **deterministic** `@solidora/time`
   (arranged or manual) created via `@solidora/time/deterministic`. Notifications run
-  against that runtime's own simulated clock.
+  against that provider's own simulated clock.
 
 ## Usage
 
@@ -52,7 +52,7 @@ import { createTimeProvider } from "@solidora/time";
 import { adapter } from "@solidora/time-adapter-native";
 import { addon } from "@solidora/time-addon-eta";
 
-const timeProvider = createTimeProvider.for(adapter).use(addon).create();
+const timeProvider = createTimeProvider(adapter).use(addon()).asNative().create();
 
 const tracker = timeProvider.eta
   .estimate()

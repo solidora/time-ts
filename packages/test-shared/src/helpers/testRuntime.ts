@@ -1,5 +1,6 @@
 import { expect, test, describe } from "vite-plus/test";
-import { asap, type IRuntime, type IScheduledHandle, type IUtcOnlyRuntime } from "@solidora/time";
+import { asap, type IScheduledHandle } from "@solidora/time";
+import type { IRuntime, IUtcOnlyRuntime } from "./runtimes.ts";
 
 export function testRuntime<TDate>(
   createSUT: () => IRuntime<TDate> | IUtcOnlyRuntime<TDate>,
@@ -130,9 +131,9 @@ export function testRuntime<TDate>(
       sut.dispose();
       expect(() => sut.scheduler.microtasks.queue(() => {})).toThrow(DISPOSED);
     });
-    test("assertIsNotDisposed is on the runtime itself, for an addon to call", () => {
+    test("assertIsNotDisposed is on the runtime itself, for the addon host to call", () => {
       // Addons that arm the host directly reach it this way, so it is part of the runtime
-      // interface rather than something internal - see SystemIdleScheduler.request().
+      // interface rather than something internal - see createSystemIdleApi().
       const sut = createSUT();
       expect(() => sut.assertIsNotDisposed()).not.toThrow();
       sut.dispose();

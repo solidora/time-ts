@@ -1,28 +1,10 @@
 import { describe, expect, test } from "vite-plus/test";
-import {
-  type IScheduledHandle,
-  type IRuntime,
-  type ITimers,
-  toDuration,
-  type IAddon,
-} from "@solidora/time";
-import { addon as addonBuilderFactory } from "../src/index.ts";
-import { EtaScheduler } from "../src/eta-scheduler.ts";
+import { type IAddonHost, type IScheduledHandle, type ITimers, toDuration } from "@solidora/time";
+import { addon } from "../src/index.ts";
 
-const addon = addonBuilderFactory().create();
-
-type FakeRuntime = IRuntime<unknown> & {
-  eta?: unknown;
-  registerAddon(addon: IAddon<unknown>): void;
-};
-
-/*
- * applyToRuntime only touches what it's documented to (define `.eta`, read `.clock` and
- * `.scheduler.timers`), so a minimal object satisfies it for a focused unit test without needing a real
- * adapter/runtime.
- */
-function fakeSystemRuntime(now: number): {
-  runtime: FakeRuntime;
+/* The eta addon reads only the host's clock and timers. */
+function fakeHost(now: number): {
+  host: IAddonHost<unknown>;
   intervals: { callback: () => void; delay: number | undefined }[];
 } {
   const intervals: { callback: () => void; delay: number | undefined }[] = [];
@@ -43,50 +25,37 @@ function fakeSystemRuntime(now: number): {
   };
   const clock = { timestampNow: () => now, monotonicNow: () => now };
   return {
-    runtime: {
-      scheduler: { timers },
-      clock,
-      timestampNow: () => now,
-      registerAddon: (_addon: IAddon<unknown>) => {},
-    } as unknown as FakeRuntime,
+    host: { timers, clock } as unknown as IAddonHost<unknown>,
     intervals,
   };
 }
 
-describe("etaAddon (system)", () => {
-  test("applyToRuntime defines .eta with an estimate() facade", () => {
-    const { runtime } = fakeSystemRuntime(0);
-    addon.applyToRuntime(runtime);
-    expect(runtime.eta).toStrictEqual({ estimate: expect.any(Function) });
+describe("eta addon (system)", () => {
+  test("is named eta", () => {
+    expect(addon().name).toBe("eta");
   });
 
-  test("applyToRuntime's defined property is enumerable but not writable", () => {
-    const { runtime } = fakeSystemRuntime(0);
-    addon.applyToRuntime(runtime);
-    const descriptor = Object.getOwnPropertyDescriptor(runtime, "eta");
-    expect(descriptor?.enumerable).toBe(true);
-    expect(descriptor?.writable).toBe(false);
+  test("attach adds eta with an estimate function", () => {
+    const { host } = fakeHost(0);
+    expect(addon().attach(host)).toStrictEqual({ eta: { estimate: expect.any(Function) } });
   });
 
-  test("wires .eta to the runtime's own scheduler and clock", () => {
-    const { runtime, intervals } = fakeSystemRuntime(1000);
-    addon.applyToRuntime(runtime);
+  test("estimate runs on the host's timers and clock", () => {
+    const { host, intervals } = fakeHost(1000);
     const snapshots: { startTime: number }[] = [];
-    (runtime.eta as EtaScheduler<unknown>)
-      .estimate()
+    addon()
+      .attach(host)
+      .eta.estimate()
       .withEstimatedDuration(5000)
-      .start((s) => snapshots.push(s));
+      .start((snapshot) => snapshots.push(snapshot));
     expect(intervals).toHaveLength(1);
     intervals[0]!.callback();
     expect(snapshots[0]!.startTime).toBe(1000);
   });
 
-  test("addon() returns an independent builder each call", () => {
-    const first = addonBuilderFactory().create();
-    const second = addonBuilderFactory().create();
-    expect(first).not.toBe(second);
-    const { runtime } = fakeSystemRuntime(0);
-    second.applyToRuntime(runtime);
-    expect(runtime.eta).toStrictEqual({ estimate: expect.any(Function) });
+  test("attach gives each provider its own api", () => {
+    const sut = addon();
+    const { host } = fakeHost(0);
+    expect(sut.attach(host).eta).not.toBe(sut.attach(host).eta);
   });
 });

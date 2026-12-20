@@ -18,7 +18,7 @@
 This is the [Idle](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestIdleCallback) addon for [`@solidora/time`](https://npmx.dev/package/@solidora/time).  
 It adds a `scheduler.idle` facade exposing the idle callback API (`request`, cancelled via `dispose()` on the returned handle), beside the `scheduler.timers` and `scheduler.microtasks` that core already provides.
 
-Just like the adapter packages, this addon is tree-shakable.  
+This addon is tree-shakable.  
 It is split into a default (system/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
 
 - `@solidora/time-addon-idle` - for a **system** (real time) time provider
@@ -29,7 +29,7 @@ It is split into a default (system/real-time) entry point and a deterministic on
 - `@solidora/time-addon-idle/deterministic` - for a **deterministic**
   time provider (arranged or manual) created via
   `@solidora/time/deterministic`. Requests made through `.scheduler.idle.request` stay
-  pending until a test declares the runtime idle via `.scheduler.idle.drain()`.
+  pending until a test declares the provider idle via `.scheduler.idle.drain()`.
 
 ## Usage
 
@@ -37,18 +37,16 @@ It is split into a default (system/real-time) entry point and a deterministic on
 import { createTimeProvider } from "@solidora/time";
 import { createTimeProvider as createDeterministicTimeProvider } from "@solidora/time/deterministic";
 import { adapter } from "@solidora/time-adapter-native";
-import { adapter as deterministicAdapter } from "@solidora/time-adapter-native/deterministic";
 import { addon } from "@solidora/time-addon-idle";
 import { addon as deterministicAddon } from "@solidora/time-addon-idle/deterministic";
 
 // System: real requestIdleCallback under the hood (or a clear error if not available)
-const timeProvider = createTimeProvider.for(adapter).use(addon).create();
+const timeProvider = createTimeProvider(adapter).use(addon()).asNative().create();
 timeProvider.scheduler.idle.request(() => console.log("Idle!"));
 
-// Deterministic: requests stay pending until you declare the runtime idle
-const manual = createDeterministicTimeProvider
-  .for(deterministicAdapter)
-  .use(deterministicAddon)
+// Deterministic: requests stay pending until you declare the provider idle
+const manual = createDeterministicTimeProvider(adapter)
+  .use(deterministicAddon())
   .asManual()
   .create();
 manual.scheduler.idle.request(() => console.log("Idle!"));
@@ -61,9 +59,9 @@ manual.clock.moveBy({ seconds: 1 }); // true: still pending at its timeout, so i
 
 ### Simulated idle periods
 
-There is no such thing as a real idle period on a deterministic runtime - unlike a timeout,
-nothing about elapsed simulated time says the runtime has spare capacity - so `request()` just
-registers the callback under this addon's own tag in the runtime's shared due-heap. Clock moves and
+There is no such thing as a real idle period on a deterministic time provider - unlike a timeout,
+nothing about elapsed simulated time says the provider has spare capacity - so `request()` just
+registers the callback under this addon's own tag in the provider's shared due-heap. Clock moves and
 reads never fire it on their own; only `drain()` does, by retrieving up to `maxCount`
 pending requests (oldest first) directly through that tag - without scanning any other pending
 timer/interval/recurring entry sharing the heap:

@@ -2,7 +2,7 @@
  * Type-only contracts.
  */
 
-import type { IAddon } from "../builders/builders.ts";
+import type { ISequenceOptions } from "@solidora/core";
 import type {
   DefaultCalendarSchemeMonthName,
   DefaultCalendarSchemeWeekdayName,
@@ -157,9 +157,6 @@ export interface IMoveSpec {
   milliseconds?: number;
 }
 
-/** @deprecated Use {@link IMoveSpec}. */
-export type IAdvanceOptions = IMoveSpec;
-
 /** Describe a clock move. `"flow"` (default): time passes; `"sleep"`: overdue timers fire once; `"snap"`: only the wall clock moves. */
 export type MoveKind = "flow" | "sleep" | "snap";
 /** Describe a monotonic kind. Either `"paused"` or `"running"`. */
@@ -170,15 +167,6 @@ export interface IMoveOptions {
   as?: MoveKind;
   /** Defaults to `"paused"` for `"snap"`, `"running"` otherwise; only `"sleep"` accepts either. */
   monotonic?: MonotonicKind;
-}
-
-/** What a sequence does once every value was read: throw a `RangeError`, start over, or keep the last value. */
-export type SequenceEnd = "throw" | "cycle" | "repeatLast";
-
-/** Options shared by every arranged sequence. */
-export interface ISequenceOptions {
-  /** What happens once every value was read; defaults to `"throw"`. */
-  readonly whenExhausted?: SequenceEnd;
 }
 
 /** Options of an arranged time sequence. */
@@ -205,13 +193,13 @@ export type TimeSequenceItem<TDate> = string | number | TDate | ITimeSequenceSte
 interface IMovable<TSelf, TDate> {
   /**
    * Moves the clock by `spec`.
-   * @throws If the move is negative without `as: "snap"`, the options conflict, or the runtime is disposed.
+   * @throws If the move is negative without `as: "snap"`, the options conflict, or the time provider is disposed.
    */
   moveBy(spec: IMoveSpec, options?: IMoveOptions): TSelf;
 
   /**
    * Moves the clock to `time`, or to the next or last pending timer.
-   * @throws If the move is negative without `as: "snap"`, the options conflict, no timer is pending for `"nextTimer"`/`"lastTimer"`, or the runtime is disposed.
+   * @throws If the move is negative without `as: "snap"`, the options conflict, no timer is pending for `"nextTimer"`/`"lastTimer"`, or the time provider is disposed.
    */
   moveTo(
     time: "nextTimer" | "lastTimer" | (string & {}) | EpochMilliseconds | TDate,
@@ -220,15 +208,9 @@ interface IMovable<TSelf, TDate> {
 
   /**
    * Moves the clock from timer to timer until none is pending.
-   * @throws If timers are still pending after the limit set by `withMoveUntilTimersLimit()`, `as` is `"snap"`, or the runtime is disposed.
+   * @throws If timers are still pending after the limit set by `withMoveUntilTimersLimit()`, `as` is `"snap"`, or the time provider is disposed.
    */
   moveUntil(until: "noTimers", options?: { as?: "flow" | "sleep" }): TSelf;
-
-  /**
-   * @deprecated Use {@link moveBy}.
-   * @throws If the runtime is disposed.
-   */
-  advance(advanceOptions: IMoveSpec): TSelf;
 }
 
 interface IWithClock<TClock> {
@@ -252,7 +234,7 @@ interface IMonotonicClock {
 }
 
 /** A clock exposing UTC time only. */
-interface IUtcOnlyClock<TDate> extends ITimestampClock, IMonotonicClock {
+export interface IUtcOnlyClock<TDate> extends ITimestampClock, IMonotonicClock {
   /** Returns the current UTC time. */
   utcNow(): TDate;
 }
@@ -432,25 +414,25 @@ export interface ITimerOptions {
 export interface ITimers {
   /**
    * One-shot timer.
-   * @throws If the runtime is disposed.
+   * @throws If the time provider is disposed.
    */
   once(delay: IDurationSpec, callback: () => void, options?: ITimerOptions): IScheduledHandle;
 
   /**
    * Promise variant of {@link ITimers.once}.
-   * @throws If the runtime is disposed.
+   * @throws If the time provider is disposed.
    */
   wait(delay: IDurationSpec, options?: ITimerOptions): Promise<void>;
 
   /**
    * Fixed-interval timer.
-   * @throws If the runtime is disposed.
+   * @throws If the time provider is disposed.
    */
   every(delay: IDurationSpec, callback: () => void, options?: ITimerOptions): IScheduledHandle;
 
   /**
    * Dynamic recurrence; `false` stops it.
-   * @throws If the runtime is disposed.
+   * @throws If the time provider is disposed.
    */
   recurring(
     callback: () => IDurationSpec | false,
@@ -495,7 +477,7 @@ export interface IMicrotasks {
   /**
    * Queues `callback` for the next checkpoint.
    * @param callback The callback to run.
-   * @throws If the runtime is disposed.
+   * @throws If the time provider is disposed.
    */
   queue(callback: () => void): void;
 }
@@ -548,21 +530,6 @@ interface IWithDeterministicScheduler {
 // Runtime
 // ---------------------------------------------------------------------------
 
-/** Handles Runtime time conversions; used by adapters. */
-export interface ITimeConverter<TDate> {
-  /** Converts `time` to epoch milliseconds. */
-  convertToTimestamp(time: string | EpochMilliseconds | number | TDate): EpochMilliseconds;
-
-  /** Converts `time` to UTC `TDate`. */
-  convertToUtcDate(time: string | EpochMilliseconds | TDate): TDate;
-
-  /** Converts `time` to local `TDate`. */
-  convertToLocalDate(timezone: TimezoneDefinition, time: string | EpochMilliseconds | TDate): TDate;
-
-  /** This adapter's {@link ICalendarScheme}, when provided. */
-  readonly calendarScheme?: ICalendarScheme<TDate>;
-}
-
 /** Provides the runtime's calendar scheme. */
 export interface IWithCalendarScheme<TDate> {
   /** This runtime's calendar scheme; see {@link ICalendarScheme}. */
@@ -581,8 +548,6 @@ export interface IRuntime<TDate>
     IConverter<TDate>,
     ITimeProvider<TDate>,
     IWithCalendarScheme<TDate> {
-  registerAddon(addon: IAddon<TDate>): void;
-
   /** @throws If this runtime is disposed. */
   assertIsNotDisposed(): void;
 }
@@ -599,57 +564,6 @@ export interface IDeterministicRuntime<TDate>
     IConverter<TDate>,
     IDeterministicTimeProvider<TDate>,
     IWithCalendarScheme<TDate> {
-  registerAddon(addon: IAddon<TDate>): void;
-
-  /** @throws If this runtime is disposed. */
-  assertIsNotDisposed(): void;
-
-  specific(
-    tag: unknown,
-    kind: ScheduledHandleKind,
-    initialDelay: IDurationSpec,
-    callback: () => void,
-    intervalDelay?: number,
-  ): IScheduledHandle;
-
-  takeOutSpecificCallbacks(tag: unknown, maxCount: number): (() => void)[];
-
-  /** Number of pending entries registered under `tag`. */
-  countSpecific(tag: unknown): number;
-}
-
-/** A runtime backed by a UTC-only clock. */
-export interface IUtcOnlyRuntime<TDate>
-  extends
-    IDisposable,
-    IHasAbortSignal,
-    ITimers,
-    IClearTimers,
-    IMicrotasks,
-    IUtcOnlyClock<TDate>,
-    IUtcOnlyConverter<TDate>,
-    IUtcOnlyTimeProvider<TDate>,
-    IWithCalendarScheme<TDate> {
-  registerAddon(addon: IAddon<TDate>): void;
-
-  /** @throws If this runtime is disposed. */
-  assertIsNotDisposed(): void;
-}
-
-/** A deterministic runtime backed by a UTC-only clock. */
-export interface IUtcOnlyDeterministicRuntime<TDate>
-  extends
-    IDisposable,
-    IHasAbortSignal,
-    IDeterministicTimers,
-    IClearTimers,
-    Omit<IDeterministicMicrotasks, "pendingCount">,
-    IUtcOnlyClock<TDate>,
-    IUtcOnlyConverter<TDate>,
-    IUtcOnlyDeterministicTimeProvider<TDate>,
-    IWithCalendarScheme<TDate> {
-  registerAddon(addon: IAddon<TDate>): void;
-
   /** @throws If this runtime is disposed. */
   assertIsNotDisposed(): void;
 }
@@ -664,54 +578,16 @@ export interface IManualRuntime<TDate>
     IDeterministicTimers,
     IClearTimers,
     Omit<IDeterministicMicrotasks, "pendingCount">,
-    IClock<TDate>,
     IConverter<TDate>,
     IManualTimeProvider<TDate>,
     IWithCalendarScheme<TDate> {
   /** Timers {@link IManualClock.moveUntil} may fire before it throws. */
   moveUntilTimersLimit: number;
 
-  registerAddon(addon: IAddon<TDate>): void;
-
-  /** @throws If this runtime is disposed. */
-  assertIsNotDisposed(): void;
-
-  specific(
-    tag: unknown,
-    kind: ScheduledHandleKind,
-    initialDelay: IDurationSpec,
-    callback: () => void,
-    intervalDelay?: number,
-  ): IScheduledHandle;
-
-  takeOutSpecificCallbacks(tag: unknown, maxCount: number): (() => void)[];
-
-  /** Number of pending entries registered under `tag`. */
-  countSpecific(tag: unknown): number;
-}
-
-/** A runtime backed by a UTC-only manual clock. */
-export interface IUtcOnlyManualRuntime<TDate>
-  extends
-    IDisposable,
-    IHasAbortSignal,
-    IUtcOnlyManualClock<TDate>,
-    IWithClock<IUtcOnlyManualClock<TDate>>,
-    IDeterministicTimers,
-    IClearTimers,
-    Omit<IDeterministicMicrotasks, "pendingCount">,
-    IUtcOnlyClock<TDate>,
-    IUtcOnlyConverter<TDate>,
-    IUtcOnlyManualTimeProvider<TDate>,
-    IWithCalendarScheme<TDate> {
-  /** Timers {@link IManualClock.moveUntil} may fire before it throws. */
-  moveUntilTimersLimit: number;
-
-  registerAddon(addon: IAddon<TDate>): void;
-
   /** @throws If this runtime is disposed. */
   assertIsNotDisposed(): void;
 }
+
 //#endregion
 
 //#region Time provider facades
@@ -785,84 +661,58 @@ export interface IUtcOnlyManualTimeProvider<TDate>
 // Adapters
 // ---------------------------------------------------------------------------
 
-/** An adapter producing system runtimes with a timezone-aware date library. */
-export interface ISystemAdapter<TDate> {
+/**
+ * What a UTC-only date library provides to @solidora/time: its wall clock and conversions.
+ * The `utc`/`local` prefix tells the date returned; `FromTimestamp` what goes in.
+ * Pass it to {@link defineUtcOnlyAdapter}.
+ */
+export interface IUtcDateLibrary<TDate> {
+  /** Returns the current UTC time. */
+  utcNow(): TDate;
+  /** Returns the current time as epoch milliseconds; the hot path, keep it direct. */
+  timestampNow(): EpochMilliseconds;
+  /** Returns the UTC date at `timestamp`. */
+  utcFromTimestamp(timestamp: EpochMilliseconds): TDate;
+  /**
+   * Converts `time` to epoch milliseconds.
+   * @throws If `time` is not a valid time for this library.
+   */
+  toTimestamp(time: string | number | TDate): EpochMilliseconds;
+  /** Returns `time` moved by `years` (calendar years). */
+  addYears(time: TDate, years: number): TDate;
+  /** Returns `time` moved by `months` (calendar months). */
+  addMonths(time: TDate, months: number): TDate;
+  /** The library's {@link ICalendarScheme}; {@link DefaultCalendarScheme} when omitted. */
+  readonly calendarScheme?: ICalendarScheme<TDate>;
+}
+
+/** A timezone-aware date library: {@link IUtcDateLibrary} plus local time. Pass it to {@link defineAdapter}. */
+export interface IDateLibrary<TDate> extends IUtcDateLibrary<TDate> {
+  /**
+   * Returns the current time in `timezone`.
+   * @throws If `timezone` is unknown.
+   */
+  localNow(timezone: TimezoneDefinition): TDate;
+  /**
+   * Returns the date at `timestamp` in `timezone`.
+   * @throws If `timezone` is unknown.
+   */
+  localFromTimestamp(timezone: TimezoneDefinition, timestamp: EpochMilliseconds): TDate;
+}
+
+/** An adapter for a timezone-aware date library; made by {@link defineAdapter}. */
+export interface IAdapter<TDate> {
   /** Whether the adapter supports timezones and local time. */
   readonly supportsLocalTime: true;
-
-  /** Creates a system-time runtime. */
-  createSystemRuntime(localTimezone: TimezoneDefinition): IRuntime<TDate>;
+  /** The date library. */
+  readonly library: IDateLibrary<TDate>;
 }
 
-/** An adapter producing UTC-only system runtimes. */
-export interface IUtcOnlySystemAdapter<TDate> {
+/** An adapter for a UTC-only date library; made by {@link defineUtcOnlyAdapter}. */
+export interface IUtcOnlyAdapter<TDate> {
   /** Whether the adapter supports timezones and local time. */
   readonly supportsLocalTime: false;
-
-  /** Creates a UTC-only system-time runtime. */
-  createSystemRuntime(): IUtcOnlyRuntime<TDate>;
-}
-
-/** An adapter producing deterministic timezone-aware runtimes. */
-export interface IDeterministicAdapter<TDate> {
-  /** Whether the adapter supports timezones and local time. */
-  readonly supportsLocalTime: true;
-
-  /** Creates a manual-time runtime. */
-  createManualRuntime(
-    localTimezone: TimezoneDefinition,
-    initialTime: string | EpochMilliseconds | number | TDate,
-    moveUntilTimersLimit: number,
-  ): IManualRuntime<TDate>;
-
-  /** Creates a fixed-time runtime. */
-  createFixedRuntime(
-    localTimezone: TimezoneDefinition,
-    initialTime: string | EpochMilliseconds | number | TDate,
-  ): IDeterministicRuntime<TDate>;
-
-  /**
-   * Creates a sequential-time runtime.
-   * @param sequentialMoves Timestamps consumed one per clock read.
-   * @param options When time pauses and what happens once every timestamp was read.
-   */
-  createSequentialRuntime(
-    localTimezone: TimezoneDefinition,
-    sequentialMoves: {
-      time: string | EpochMilliseconds | number | TDate;
-      as?: IMoveOptions["as"];
-    }[],
-    options?: ITimeSequenceOptions,
-  ): IDeterministicRuntime<TDate>;
-}
-
-/** An adapter producing deterministic UTC-only runtimes. */
-export interface IUtcOnlyDeterministicAdapter<TDate> {
-  /** Whether the adapter supports timezones and local time. */
-  readonly supportsLocalTime: false;
-
-  /** Creates a manual-time runtime. */
-  createManualRuntime(
-    initialTime: string | EpochMilliseconds | number | TDate,
-    moveUntilTimersLimit: number,
-  ): IUtcOnlyManualRuntime<TDate>;
-
-  /** Creates a fixed-time runtime. */
-  createFixedRuntime(
-    initialTime: string | EpochMilliseconds | number | TDate,
-  ): IUtcOnlyDeterministicRuntime<TDate>;
-
-  /**
-   * Creates a sequential-time runtime.
-   * @param sequentialMoves Timestamps consumed one per clock read.
-   * @param options When time pauses and what happens once every timestamp was read.
-   */
-  createSequentialRuntime(
-    sequentialMoves: {
-      time: string | EpochMilliseconds | number | TDate;
-      as?: IMoveOptions["as"];
-    }[],
-    options?: ITimeSequenceOptions,
-  ): IUtcOnlyDeterministicRuntime<TDate>;
+  /** The date library. */
+  readonly library: IUtcDateLibrary<TDate>;
 }
 //#endregion

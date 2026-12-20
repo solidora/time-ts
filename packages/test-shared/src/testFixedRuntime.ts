@@ -1,8 +1,4 @@
 import { type TimezoneDefinition } from "@solidora/time";
-import type {
-  IDeterministicAdapter,
-  IUtcOnlyDeterministicAdapter,
-} from "@solidora/time/deterministic";
 import { describe, test, expect } from "vite-plus/test";
 import {
   testConstructorArgs,
@@ -19,16 +15,16 @@ import { testTimers } from "./helpers/testTimers.ts";
 import { testMicrotasks } from "./helpers/testMicrotasks.ts";
 import { testMonotonicClock, testTimings } from "./helpers/testTimings.ts";
 import { testAddonCronFixed } from "./helpers/testCron.ts";
+import { runtimesFor, type AnyAdapter } from "./helpers/runtimes.ts";
 
 export function testFixedRuntime<TDate>(
-  adapter: IDeterministicAdapter<TDate> | IUtcOnlyDeterministicAdapter<TDate>,
+  adapter: AnyAdapter<TDate>,
   parseTimeToUtc: (initialValue: string | number | TDate) => TDate,
   parseTimeToLocal: (initialValue: string | number | TDate) => TDate,
 ): void {
+  const runtimes = runtimesFor(adapter);
   const createFixedRuntime = (timezone: TimezoneDefinition, initialTime: string | number | TDate) =>
-    adapter.supportsLocalTime
-      ? adapter.createFixedRuntime(timezone, initialTime)
-      : adapter.createFixedRuntime(initialTime);
+    runtimes.createFixedRuntime(timezone, initialTime);
 
   const createSUT = () => createFixedRuntime("Pacific/Kiritimati", "2026-01-01T00:00:00.000Z");
 

@@ -1,7 +1,7 @@
 import type { ITimerAdapter } from "./ITimerAdapter.ts";
 import type { IDurationSpec } from "@solidora/time/deterministic";
 import * as headKit from "./kit.ts";
-import { createArranged } from "./arranged.ts";
+import { addonFor, builderFor, createArranged } from "./arranged.ts";
 import { BASELINE_SUFFIX, type TimeProviderKit } from "../baseline.ts";
 import { AdvanceDelayQueue } from "./AdvanceDelayQueue.ts";
 
@@ -32,7 +32,7 @@ export class TimeProviderSequentialAdapter implements ITimerAdapter {
         The idle addon's placeholder `drain()` only fires anything on a manual runtime (it needs
         an on-demand `advance()`, which sequential doesn't have - its future instants are fixed up
         front via withTimeSequence()). So drainIdleCallbacks() below is a documented no-op here
-        for now - see DeterministicIdleScheduler.drain.
+        for now - see DeterministicIdleApi.drain.
       */
       idle: {
         request(callback: () => void, options?: { timeout: number }): unknown;
@@ -63,7 +63,10 @@ export class TimeProviderSequentialAdapter implements ITimerAdapter {
     this.#delays.reset();
     const { createTimeProvider, adapter, idleAddon, animationFrameAddon, cronAddon } = this.#kit;
     this.#runtime = createArranged(
-      createTimeProvider.for(adapter).use(idleAddon).use(animationFrameAddon).use(cronAddon),
+      builderFor(createTimeProvider, adapter)
+        .use(addonFor(createTimeProvider, idleAddon))
+        .use(addonFor(createTimeProvider, animationFrameAddon))
+        .use(addonFor(createTimeProvider, cronAddon)),
       [0, ...this.#plannedTimestamps],
     );
   }
@@ -73,7 +76,9 @@ export class TimeProviderSequentialAdapter implements ITimerAdapter {
   createAndDispose(): void {
     const { createTimeProvider, adapter, idleAddon, animationFrameAddon } = this.#kit;
     createArranged(
-      createTimeProvider.for(adapter).use(idleAddon).use(animationFrameAddon),
+      builderFor(createTimeProvider, adapter)
+        .use(addonFor(createTimeProvider, idleAddon))
+        .use(addonFor(createTimeProvider, animationFrameAddon)),
       [0],
     ).dispose();
   }

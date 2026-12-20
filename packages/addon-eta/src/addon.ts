@@ -1,19 +1,11 @@
-import { AddonBuilderBase, type IAddonBuilder, type ISystemAddon } from "@solidora/time";
-import { EtaScheduler } from "./eta-scheduler.ts";
+import type { IAddon } from "@solidora/time";
+import { createEtaApi } from "./eta-api.ts";
 import type { WithEtaApi } from "./types.ts";
 
-type EtaAddon<TDate> = WithEtaApi<TDate> & ISystemAddon<TDate>;
-
-class EtaAddonBuilder<TDate> extends AddonBuilderBase<TDate, EtaAddon<TDate>> {
-  create(): EtaAddon<TDate> {
-    return new EtaScheduler<TDate>() as unknown as EtaAddon<TDate>;
-  }
-}
-
 /**
- * ETA addon builder.
- * @param typeHint Infers `TDate`; unused.
+ * ETA addon. Adds `eta`.
+ * @returns The addon.
  */
-export function addon<TDate>(typeHint?: TDate): IAddonBuilder<EtaAddon<TDate>> {
-  return new EtaAddonBuilder<TDate>(typeHint);
+export function addon<TDate>(): IAddon<TDate, WithEtaApi<TDate>> {
+  return { name: "eta", attach: (host) => ({ eta: createEtaApi(host) }) };
 }

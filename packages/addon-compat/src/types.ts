@@ -1,6 +1,7 @@
 import type {
   DurationMilliseconds,
   EpochMilliseconds,
+  IAddonTypeRule,
   IScheduledHandle,
   ITimingMark,
   ITimingMarkOptions,
@@ -36,6 +37,44 @@ export type WithCompatApi<TDate> = {
   /** Compatibility API facade. */
   compat: ICompatApi<TDate>;
 };
+
+/**
+ * Adds `compat.requestIdleCallback`/`cancelIdleCallback`, present when the provider has both the
+ * compat and the idle addons.
+ * @typeParam TRequest The idle addon's `request`.
+ */
+export type WithCompatIdleAliases<TRequest> = {
+  compat: {
+    /** The idle addon's `scheduler.idle.request`. */
+    readonly requestIdleCallback: TRequest;
+    /** Cancels an idle callback; a no-op after it ran. */
+    readonly cancelIdleCallback: (handle: IScheduledHandle) => void;
+  };
+};
+
+/**
+ * Adds `compat.requestAnimationFrame`/`cancelAnimationFrame`, present when the provider has both
+ * the compat and the animation-frame addons.
+ * @typeParam TScheduleFrame The animation-frame addon's `scheduleFrame`.
+ */
+export type WithCompatAnimationFrameAliases<TScheduleFrame> = {
+  compat: {
+    /** The animation-frame addon's `scheduler.animation.scheduleFrame`. */
+    readonly requestAnimationFrame: TScheduleFrame;
+    /** Cancels an animation frame callback; a no-op after it ran. */
+    readonly cancelAnimationFrame: (handle: IScheduledHandle) => void;
+  };
+};
+
+/** Gives the created provider's type the aliases its addons get, in any `use()` order. */
+export interface ICompatAliasesRule extends IAddonTypeRule {
+  readonly result: (this["provider"] extends { scheduler: { idle: { request: infer TRequest } } }
+    ? WithCompatIdleAliases<TRequest>
+    : unknown) &
+    (this["provider"] extends { scheduler: { animation: { scheduleFrame: infer TScheduleFrame } } }
+      ? WithCompatAnimationFrameAliases<TScheduleFrame>
+      : unknown);
+}
 
 /** Native-shaped `performance` members backed by the time provider clock and timings. */
 export interface ICompatPerformance {

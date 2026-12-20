@@ -1,9 +1,7 @@
 /** Deterministic ETA estimation addon.
  * @module */
-import { AddonBuilderBase, type IAddonBuilder } from "@solidora/time";
-import type { IDeterministicAddon } from "@solidora/time/deterministic";
-import { EtaScheduler } from "./eta-scheduler.ts";
-import type { WithEtaApi } from "./types.ts";
+// The same addon as the system entry's: ETA only needs timers and the clock.
+import { addon } from "./addon.ts";
 
 export type {
   EtaRateAlgorithm,
@@ -22,24 +20,6 @@ export type {
   IProgressEtaTrackBuilder,
   WithEtaApi,
 } from "./types.ts";
-export { EtaScheduler } from "./eta-scheduler.ts";
 
-type DeterministicEtaAddon<TDate> = WithEtaApi<TDate> & IDeterministicAddon<TDate>;
-
-class DeterministicEtaAddonBuilder<TDate> extends AddonBuilderBase<
-  TDate,
-  DeterministicEtaAddon<TDate>
-> {
-  create(): DeterministicEtaAddon<TDate> {
-    return new EtaScheduler<TDate>() as unknown as DeterministicEtaAddon<TDate>;
-  }
-}
-
-/**
- * Deterministic ETA addon builder.
- * @param typeHint Infers `TDate`; unused.
- */
-export function addon<TDate>(typeHint?: TDate): IAddonBuilder<DeterministicEtaAddon<TDate>> {
-  return new DeterministicEtaAddonBuilder<TDate>(typeHint);
-}
+export { addon };
 export default addon;
