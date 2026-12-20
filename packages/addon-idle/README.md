@@ -1,6 +1,6 @@
 # @solidora/time-addon-idle
 
-[![npm](https://img.shields.io/npm/v/@solidora%2Ftime-addon-idle.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-idle)
+[![npm](https://img.shields.io/npm/v/@solidora%2Ftime-addon-idle.svg?cacheSeconds=43200)](https://npmx.dev/package/@solidora/time-addon-idle)
 [![jsr](https://img.shields.io/jsr/v/@solidora/time-addon-idle?cacheSeconds=43200)](https://jsr.io/@solidora/time-addon-idle)
 [![license](https://img.shields.io/npm/l/@solidora/time-addon-idle?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
@@ -15,7 +15,7 @@
 
 ## Description
 
-This is the [Idle](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestIdleCallback) addon for [`@solidora/time`](https://www.npmjs.com/package/@solidora/time).  
+This is the [Idle](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestIdleCallback) addon for [`@solidora/time`](https://npmx.dev/package/@solidora/time).  
 It adds a `scheduler.idle` facade exposing the idle callback API (`request`, cancelled via `dispose()` on the returned handle), beside the `scheduler.timers` and `scheduler.microtasks` that core already provides.
 
 This addon is tree-shakable.  
@@ -84,7 +84,7 @@ manual.scheduler.idle.drain(1); // "first" - "second" stays pending for the next
 
 ## With the compat addon
 
-Use [`@solidora/time-addon-compat`](https://www.npmjs.com/package/@solidora/time-addon-compat) too, in any order, and its `.compat` facade also gets `requestIdleCallback`/`cancelIdleCallback`, delegating to `request` and to the handle's `dispose()`. The created provider's type has them only when both addons are used; code that receives the provider names them with compat's `WithCompatIdleAliases`.
+Compose [`@solidora/time-addon-compat`](https://npmx.dev/package/@solidora/time-addon-compat) **before** this addon and its `.compat` facade also gets `requestIdleCallback`/`cancelIdleCallback`, delegating to `request` and to the handle's `dispose()`. They are declared as an optional `compat?` on `WithIdleApi`, since they are only there when both addons are composed.
 
 ## Compatibility
 

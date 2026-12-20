@@ -1,6 +1,6 @@
 # @solidora/time-addon-animation-frame
 
-[![npm](https://img.shields.io/npm/v/@solidora%2Ftime-addon-animation-frame.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-animation-frame)
+[![npm](https://img.shields.io/npm/v/@solidora%2Ftime-addon-animation-frame.svg?cacheSeconds=43200)](https://npmx.dev/package/@solidora/time-addon-animation-frame)
 [![jsr](https://img.shields.io/jsr/v/@solidora/time-addon-animation-frame?cacheSeconds=43200)](https://jsr.io/@solidora/time-addon-animation-frame)
 [![license](https://img.shields.io/npm/l/@solidora/time-addon-animation-frame?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
@@ -15,7 +15,7 @@
 
 ## Description
 
-This is the [Animation Frame API](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame) addon for [`@solidora/time`](https://www.npmjs.com/package/@solidora/time).  
+This is the [Animation Frame API](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame) addon for [`@solidora/time`](https://npmx.dev/package/@solidora/time).  
 Extends the library by exposing the animation frame API (`scheduleFrame`) through a dedicated (`scheduler.animation`) facade.
 
 This addon is tree-shakable.  
@@ -66,7 +66,7 @@ const manual = createDeterministicTimeProvider(adapter)
 
 ## With the compat addon
 
-Use [`@solidora/time-addon-compat`](https://www.npmjs.com/package/@solidora/time-addon-compat) too, in any order, and its `.compat` facade also gets `requestAnimationFrame`/`cancelAnimationFrame`, delegating to `scheduleFrame` and to the handle's `dispose()`. The created provider's type has them only when both addons are used; code that receives the provider names them with compat's `WithCompatAnimationFrameAliases`.
+Compose [`@solidora/time-addon-compat`](https://npmx.dev/package/@solidora/time-addon-compat) **before** this addon and its `.compat` facade also gets `requestAnimationFrame`/`cancelAnimationFrame`, delegating to `scheduleFrame` and to the handle's `dispose()`. They are declared as an optional `compat?` on `WithAnimationFrameApi`, since they are only there when both addons are composed.
 
 ## Compatibility
 

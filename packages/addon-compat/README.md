@@ -1,6 +1,6 @@
 # @solidora/time-addon-compat
 
-[![npm](https://img.shields.io/npm/v/@solidora%2Ftime-addon-compat.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-compat)
+[![npm](https://img.shields.io/npm/v/@solidora%2Ftime-addon-compat.svg?cacheSeconds=43200)](https://npmx.dev/package/@solidora/time-addon-compat)
 [![jsr](https://img.shields.io/jsr/v/@solidora/time-addon-compat?cacheSeconds=43200)](https://jsr.io/@solidora/time-addon-compat)
 [![license](https://img.shields.io/npm/l/@solidora/time-addon-compat?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
@@ -15,7 +15,7 @@
 
 ## Description
 
-This is the compatibility addon for [`@solidora/time`](https://www.npmjs.com/package/@solidora/time).  
+This is the compatibility addon for [`@solidora/time`](https://npmx.dev/package/@solidora/time).  
 Extends the library with a `.compat` facade that exposes low-level-like methods signatures - the native-style timer calls, and the `performance` members under `.compat.performance`. Each global keeps its name, so migrating a call is a pure prefix.
 This is usefull if you want to migrate your codebase to TimeProvider while keeping your native low-level methods signatures.
 

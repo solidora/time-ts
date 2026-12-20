@@ -1,6 +1,6 @@
 # @solidora/time-adapter-moment
 
-[![npm](https://img.shields.io/npm/v/@solidora%2Ftime-adapter-moment.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-adapter-moment)
+[![npm](https://img.shields.io/npm/v/@solidora%2Ftime-adapter-moment.svg?cacheSeconds=43200)](https://npmx.dev/package/@solidora/time-adapter-moment)
 [![jsr](https://img.shields.io/jsr/v/@solidora/time-adapter-moment?cacheSeconds=43200)](https://jsr.io/@solidora/time-adapter-moment)
 [![license](https://img.shields.io/npm/l/@solidora/time-adapter-moment?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
@@ -15,7 +15,7 @@
 
 ## Description
 
-This is the [Moment.js](https://momentjs.com/) adapter for [`@solidora/time`](https://www.npmjs.com/package/@solidora/time).
+This is the [Moment.js](https://momentjs.com/) adapter for [`@solidora/time`](https://npmx.dev/package/@solidora/time).
 
 ## Usage
 
@@ -41,10 +41,10 @@ manual.clock.utcNow(); // 2026-01-01T01:00:00.000Z
 
 When used **without** the [Moment-Timezone](https://momentjs.com/timezone/) extension, [Moment.js](https://momentjs.com/) does not provide support for IANA time zones or daylight saving time (DST)-aware time zone conversions.
 
-As a result, [`@solidora/time`](https://www.npmjs.com/package/@solidora/time) intentionally does not expose time zone or local-time APIs for `Moment`.  
+As a result, [`@solidora/time`](https://npmx.dev/package/@solidora/time) intentionally does not expose time zone or local-time APIs for `Moment`.  
 **This adapter provides a UTC-only facade.**
 
-If you need true local time or first-class time zone support, consider extending [Moment.js](https://momentjs.com/) with [Moment-Timezone](https://momentjs.com/timezone/) and using the [`@solidora/time` Moment-Timezone adapter](https://www.npmjs.com/package/@solidora/time-adapter-moment-timezone).
+If you need true local time or first-class time zone support, consider extending [Moment.js](https://momentjs.com/) with [Moment-Timezone](https://momentjs.com/timezone/) and using the [`@solidora/time` Moment-Timezone adapter](https://npmx.dev/package/@solidora/time-adapter-moment-timezone).
 
 ## Changelog
 

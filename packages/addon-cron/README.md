@@ -1,6 +1,6 @@
 # @solidora/time-addon-cron
 
-[![npm](https://img.shields.io/npm/v/@solidora%2Ftime-addon-cron.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-cron)
+[![npm](https://img.shields.io/npm/v/@solidora%2Ftime-addon-cron.svg?cacheSeconds=43200)](https://npmx.dev/package/@solidora/time-addon-cron)
 [![jsr](https://img.shields.io/jsr/v/@solidora/time-addon-cron?cacheSeconds=43200)](https://jsr.io/@solidora/time-addon-cron)
 [![license](https://img.shields.io/npm/l/@solidora/time-addon-cron?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
@@ -15,7 +15,7 @@
 
 ## Description
 
-This is the cron scheduling addon for [`@solidora/time`](https://www.npmjs.com/package/@solidora/time).  
+This is the cron scheduling addon for [`@solidora/time`](https://npmx.dev/package/@solidora/time).  
 Extends the library with a `scheduler.cron` facade that runs a callback on a schedule described by a
 standard 5-field cron expression (`minute hour day-of-month month day-of-week`), evaluated in the
 provider's own local timezone.

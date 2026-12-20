@@ -1,6 +1,6 @@
 # @solidora/time-adapter-luxon
 
-[![npm](https://img.shields.io/npm/v/@solidora%2Ftime-adapter-luxon.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-adapter-luxon)
+[![npm](https://img.shields.io/npm/v/@solidora%2Ftime-adapter-luxon.svg?cacheSeconds=43200)](https://npmx.dev/package/@solidora/time-adapter-luxon)
 [![jsr](https://img.shields.io/jsr/v/@solidora/time-adapter-luxon?cacheSeconds=43200)](https://jsr.io/@solidora/time-adapter-luxon)
 [![license](https://img.shields.io/npm/l/@solidora/time-adapter-luxon?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
@@ -15,7 +15,7 @@
 
 ## Description
 
-This is the [Luxon](https://moment.github.io/luxon/) adapter for [`@solidora/time`](https://www.npmjs.com/package/@solidora/time).
+This is the [Luxon](https://moment.github.io/luxon/) adapter for [`@solidora/time`](https://npmx.dev/package/@solidora/time).
 
 ## Usage
 

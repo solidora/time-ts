@@ -1,6 +1,6 @@
 # @solidora/time-adapter-temporal
 
-[![npm](https://img.shields.io/npm/v/@solidora%2Ftime-adapter-temporal.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-adapter-temporal)
+[![npm](https://img.shields.io/npm/v/@solidora%2Ftime-adapter-temporal.svg?cacheSeconds=43200)](https://npmx.dev/package/@solidora/time-adapter-temporal)
 [![jsr](https://img.shields.io/jsr/v/@solidora/time-adapter-temporal?cacheSeconds=43200)](https://jsr.io/@solidora/time-adapter-temporal)
 [![license](https://img.shields.io/npm/l/@solidora/time-adapter-temporal?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
@@ -15,7 +15,7 @@
 
 ## Description
 
-This is the [Temporal](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal) adapter for [`@solidora/time`](https://www.npmjs.com/package/@solidora/time).
+This is the [Temporal](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal) adapter for [`@solidora/time`](https://npmx.dev/package/@solidora/time).
 
 ## Notes
 
@@ -23,7 +23,7 @@ This adapter assumes a global `Temporal` namespace is already available.
 
 As of now, [Temporal](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal) is a [TC39 proposal](https://tc39.es/proposal-temporal/docs/) expected to eventually become a native JavaScript global. Until every environment you target ships it, load a `Temporal` implementation yourself before using this adapter.
 
-For example, with [`@js-temporal/polyfill`](https://www.npmjs.com/package/@js-temporal/polyfill):
+For example, with [`@js-temporal/polyfill`](https://npmx.dev/package/@js-temporal/polyfill):
 
 ```typescript
 import { Temporal } from "@js-temporal/polyfill";
