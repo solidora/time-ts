@@ -1,6 +1,6 @@
 # @solidora/time
 
-[![npm](https://img.shields.io/npm/v/@solidora%2Ftime.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time)
+[![npm](https://img.shields.io/npm/v/@solidora%2Ftime.svg?cacheSeconds=43200)](https://npmx.dev/package/@solidora/time)
 [![jsr](https://img.shields.io/jsr/v/@solidora/time?cacheSeconds=43200)](https://jsr.io/@solidora/time)
 [![license](https://img.shields.io/npm/l/@solidora/time?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
@@ -165,20 +165,20 @@ Within the scope of this library, these two terms refer to different concepts.
 
 ### Available addons
 
-- [Animation-frame API addon](https://www.npmjs.com/package/@solidora/time-addon-animation-frame) - access browser-specific animation frame timers
-- [Compat addon](https://www.npmjs.com/package/@solidora/time-addon-compat) - keep calling native-style setTimeout/setInterval/queueMicrotask/performance while you migrate
-- [Cron addon](https://www.npmjs.com/package/@solidora/time-addon-cron) - schedule recurring callbacks with the cron syntax or a JSON-friendlier one
-- [ETA addon](https://www.npmjs.com/package/@solidora/time-addon-eta) - get the ETA (estimated time of arrival) for a task by notifying its progression
-- [Idle addon](https://www.npmjs.com/package/@solidora/time-addon-idle) - run callbacks when the host reports itself idle, drained on demand on a deterministic clock
+- [Animation-frame API addon](https://npmx.dev/package/@solidora/time-addon-animation-frame) - access browser-specific animation frame timers
+- [Compat addon](https://npmx.dev/package/@solidora/time-addon-compat) - keep calling native-style setTimeout/setInterval/queueMicrotask/performance while you migrate
+- [Cron addon](https://npmx.dev/package/@solidora/time-addon-cron) - schedule recurring callbacks with the cron syntax or a JSON-friendlier one
+- [ETA addon](https://npmx.dev/package/@solidora/time-addon-eta) - get the ETA (estimated time of arrival) for a task by notifying its progression
+- [Idle addon](https://npmx.dev/package/@solidora/time-addon-idle) - run callbacks when the host reports itself idle, drained on demand on a deterministic clock
 
 ### Available adapters
 
-- [Day.js adapter](https://www.npmjs.com/package/@solidora/time-adapter-dayjs) - use Day.js Dayjs objects
-- [Luxon adapter](https://www.npmjs.com/package/@solidora/time-adapter-luxon) - use Luxon DateTime objects
-- [Moment.js adapter](https://www.npmjs.com/package/@solidora/time-adapter-moment) - use Moment.js Moment objects
-- [Moment.js (with timezones) adapter](https://www.npmjs.com/package/@solidora/time-adapter-moment-timezone) - use Moment.js Moment objects with local time or time zone support
-- [Native JS Date adapter](https://www.npmjs.com/package/@solidora/time-adapter-native) - use native JS Date objects
-- [Temporal adapter](https://www.npmjs.com/package/@solidora/time-adapter-temporal) - use Temporal ZonedDateTime objects
+- [Day.js adapter](https://npmx.dev/package/@solidora/time-adapter-dayjs) - use Day.js Dayjs objects
+- [Luxon adapter](https://npmx.dev/package/@solidora/time-adapter-luxon) - use Luxon DateTime objects
+- [Moment.js adapter](https://npmx.dev/package/@solidora/time-adapter-moment) - use Moment.js Moment objects
+- [Moment.js (with timezones) adapter](https://npmx.dev/package/@solidora/time-adapter-moment-timezone) - use Moment.js Moment objects with local time or time zone support
+- [Native JS Date adapter](https://npmx.dev/package/@solidora/time-adapter-native) - use native JS Date objects
+- [Temporal adapter](https://npmx.dev/package/@solidora/time-adapter-temporal) - use Temporal ZonedDateTime objects
 
 ## Baseline API
 

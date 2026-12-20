@@ -1,6 +1,6 @@
 # @solidora/time-addon-eta
 
-[![npm](https://img.shields.io/npm/v/@solidora%2Ftime-addon-eta.svg?cacheSeconds=43200)](https://www.npmjs.com/package/@solidora/time-addon-eta)
+[![npm](https://img.shields.io/npm/v/@solidora%2Ftime-addon-eta.svg?cacheSeconds=43200)](https://npmx.dev/package/@solidora/time-addon-eta)
 [![jsr](https://img.shields.io/jsr/v/@solidora/time-addon-eta?cacheSeconds=43200)](https://jsr.io/@solidora/time-addon-eta)
 [![license](https://img.shields.io/npm/l/@solidora/time-addon-eta?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)
 
@@ -16,7 +16,7 @@
 ## Description
 
 This is the ETA (estimated time of arrival) addon for
-[`@solidora/time`](https://www.npmjs.com/package/@solidora/time). Extends the library with an
+[`@solidora/time`](https://npmx.dev/package/@solidora/time). Extends the library with an
 `.eta` facade that periodically reports progress and a projected completion time for a long-running task.
 
 Three mutually exclusive ways to start a schedule:
