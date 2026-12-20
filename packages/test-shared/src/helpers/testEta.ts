@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vite-plus/test";
-import type { IDeterministicPluggedRuntimeBuilder } from "@solidora/time/deterministic";
-import { toDuration, type ISystemPluggedRuntimeBuilder } from "@solidora/time";
+import type { IDeterministicTimeProviderBuilder } from "@solidora/time/deterministic";
+import { toDuration, type ITimeProviderBuilder } from "@solidora/time";
 import { addon as deterministicEtaAddon } from "@solidora/time-addon-eta/deterministic";
 import {
   addon as systemEtaAddon,
@@ -54,7 +54,7 @@ function testEtaAcrossBackwardStep(setup: () => Harness) {
 }
 
 export function testAddonEtaManual<TDate>(
-  getBuilder: () => IDeterministicPluggedRuntimeBuilder<TDate>,
+  getBuilder: () => IDeterministicTimeProviderBuilder<TDate>,
 ): void {
   testEtaAcrossBackwardStep(() => {
     const timeProvider = getBuilder()
@@ -70,9 +70,7 @@ export function testAddonEtaManual<TDate>(
   });
 }
 
-export function testAddonEtaSystem<TDate>(
-  getBuilder: () => ISystemPluggedRuntimeBuilder<TDate>,
-): void {
+export function testAddonEtaSystem<TDate>(getBuilder: () => ITimeProviderBuilder<TDate>): void {
   describe("system", () => {
     beforeEach(() => {
       vi.useFakeTimers();

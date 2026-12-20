@@ -10,10 +10,10 @@ import type {
 } from "../types/types.ts";
 import { DEFAULT_MOVE_UNTIL_TIMERS_LIMIT } from "../types/types.ts";
 import type {
-  IArrangedRuntimeBuilder,
-  IDeterministicPluggedRuntimeBuilder,
-  IManualRuntimeBuilder,
-  IUtcOnlyDeterministicPluggedRuntimeBuilder,
+  IArrangedTimeProviderBuilder,
+  IDeterministicTimeProviderBuilder,
+  IManualTimeProviderBuilder,
+  IUtcOnlyDeterministicTimeProviderBuilder,
 } from "./builders.ts";
 import {
   attachAddons,
@@ -21,7 +21,7 @@ import {
   type IAddonTypeRule,
   type IDeterministicAddon,
 } from "../addons/addon.ts";
-import { AddonList, assertAdapter, BaseRuntimeBuilder } from "./builder-base.ts";
+import { AddonList, assertAdapter, BaseModeBuilder } from "./builder-base.ts";
 import type { BaseDeterministicRuntime } from "../runtimes/deterministic/BaseDeterministicRuntime.ts";
 import { SequenceClock, StayingClock } from "../runtimes/deterministic/clock-strategies.ts";
 import { DeterministicRuntime } from "../runtimes/deterministic/DeterministicRuntime.ts";
@@ -46,9 +46,9 @@ function applyAddons<TDate>(
   if (addons.length > 0) attachAddons(runtime, new DeterministicAddonHost(runtime), addons);
 }
 
-class ManualRuntimeBuilder<TDate>
-  extends BaseRuntimeBuilder<AnyDeterministicAdapter<TDate>>
-  implements IManualRuntimeBuilder<TDate>
+class ManualTimeProviderBuilder<TDate>
+  extends BaseModeBuilder<AnyDeterministicAdapter<TDate>>
+  implements IManualTimeProviderBuilder<TDate>
 {
   #initialDateTime?: string | number | TDate;
   #moveUntilTimersLimit: number;
@@ -64,12 +64,12 @@ class ManualRuntimeBuilder<TDate>
     this.#moveUntilTimersLimit = DEFAULT_MOVE_UNTIL_TIMERS_LIMIT;
   }
 
-  withInitialTime(initialDateTime: string | number | TDate): IManualRuntimeBuilder<TDate> {
+  withInitialTime(initialDateTime: string | number | TDate): IManualTimeProviderBuilder<TDate> {
     this.#initialDateTime = initialDateTime;
     return this;
   }
 
-  withMoveUntilTimersLimit(limit: number): IManualRuntimeBuilder<TDate> {
+  withMoveUntilTimersLimit(limit: number): IManualTimeProviderBuilder<TDate> {
     if (!Number.isInteger(limit) || limit < 1) {
       throw new Error(`Invalid moveUntil timers limit: ${limit}`);
     }
@@ -98,9 +98,9 @@ function validatePausedFromDepth(depth: number = Infinity): void {
   }
 }
 
-class ArrangedRuntimeBuilder<TDate>
-  extends BaseRuntimeBuilder<AnyDeterministicAdapter<TDate>>
-  implements IArrangedRuntimeBuilder<TDate>
+class ArrangedTimeProviderBuilder<TDate>
+  extends BaseModeBuilder<AnyDeterministicAdapter<TDate>>
+  implements IArrangedTimeProviderBuilder<TDate>
 {
   #fixedTime: string | number | TDate = 0;
   #sequence?: {
@@ -117,7 +117,7 @@ class ArrangedRuntimeBuilder<TDate>
     this.#addons = addons;
   }
 
-  withFixedTime(time: string | number | TDate): IArrangedRuntimeBuilder<TDate> {
+  withFixedTime(time: string | number | TDate): IArrangedTimeProviderBuilder<TDate> {
     this.#fixedTime = time;
     this.#sequence = undefined;
     return this;
@@ -126,7 +126,7 @@ class ArrangedRuntimeBuilder<TDate>
   withTimeSequence(
     times: readonly TimeSequenceItem<TDate>[],
     options?: ITimeSequenceOptions,
-  ): IArrangedRuntimeBuilder<TDate> {
+  ): IArrangedTimeProviderBuilder<TDate> {
     const { values, whenExhausted } = declareSequence("time", times, options);
     validatePausedFromDepth(options?.pausedFromDepth);
     // The runtime reads the items as they are: no per-creation copy into steps here.
@@ -170,9 +170,7 @@ class ArrangedRuntimeBuilder<TDate>
   }
 }
 
-class DeterministicPluggedRuntimeBuilder<
-  TDate,
-> implements IDeterministicPluggedRuntimeBuilder<TDate> {
+class DeterministicTimeProviderBuilder<TDate> implements IDeterministicTimeProviderBuilder<TDate> {
   readonly #adapter: AnyDeterministicAdapter<TDate>;
   readonly #addons = new AddonList<AnyDeterministicAddon<TDate>>();
 
@@ -182,17 +180,17 @@ class DeterministicPluggedRuntimeBuilder<
 
   use<TSurface extends object, TRule extends IAddonTypeRule>(
     addon: IDeterministicAddon<TDate, TSurface, TRule>,
-  ): IDeterministicPluggedRuntimeBuilder<TDate, TSurface, TRule> {
+  ): IDeterministicTimeProviderBuilder<TDate, TSurface, TRule> {
     this.#addons.add(addon);
-    return this as unknown as IDeterministicPluggedRuntimeBuilder<TDate, TSurface, TRule>;
+    return this as unknown as IDeterministicTimeProviderBuilder<TDate, TSurface, TRule>;
   }
 
-  asManual(): IManualRuntimeBuilder<TDate> {
-    return Object.freeze(new ManualRuntimeBuilder(this.#adapter, [...this.#addons.addons]));
+  asManual(): IManualTimeProviderBuilder<TDate> {
+    return Object.freeze(new ManualTimeProviderBuilder(this.#adapter, [...this.#addons.addons]));
   }
 
-  asArranged(): IArrangedRuntimeBuilder<TDate> {
-    return Object.freeze(new ArrangedRuntimeBuilder(this.#adapter, [...this.#addons.addons]));
+  asArranged(): IArrangedTimeProviderBuilder<TDate> {
+    return Object.freeze(new ArrangedTimeProviderBuilder(this.#adapter, [...this.#addons.addons]));
   }
 }
 
@@ -207,7 +205,7 @@ class DeterministicPluggedRuntimeBuilder<
  */
 export function createDeterministicTimeProvider<TDate>(
   adapter: IUtcOnlyAdapter<TDate>,
-): IUtcOnlyDeterministicPluggedRuntimeBuilder<TDate>;
+): IUtcOnlyDeterministicTimeProviderBuilder<TDate>;
 /**
  * Starts building a deterministic time provider on `adapter`.
  * @param adapter The adapter.
@@ -215,10 +213,10 @@ export function createDeterministicTimeProvider<TDate>(
  */
 export function createDeterministicTimeProvider<TDate>(
   adapter: IAdapter<TDate>,
-): IDeterministicPluggedRuntimeBuilder<TDate>;
+): IDeterministicTimeProviderBuilder<TDate>;
 export function createDeterministicTimeProvider<TDate>(
   adapter: AnyDeterministicAdapter<TDate>,
-): IDeterministicPluggedRuntimeBuilder<TDate> | IUtcOnlyDeterministicPluggedRuntimeBuilder<TDate> {
+): IDeterministicTimeProviderBuilder<TDate> | IUtcOnlyDeterministicTimeProviderBuilder<TDate> {
   // The runtime always has every capability: only the declared type narrows for UTC-only adapters.
-  return new DeterministicPluggedRuntimeBuilder(adapter);
+  return new DeterministicTimeProviderBuilder(adapter);
 }

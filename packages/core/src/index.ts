@@ -51,11 +51,10 @@ export { ScheduledHandleKind } from "./types/types.ts";
 export * from "./helpers/branded-types.ts";
 export { defineAdapter, defineUtcOnlyAdapter } from "./adapters/define-adapter.ts";
 export { TimeInputValidator } from "./runtimes/runtime-base.ts";
-export { ScheduledHandle } from "./runtimes/scheduled-handle.ts";
 export { createTimeProvider } from "./builders/system-builder.ts";
 export type {
-  INativeRuntimeBuilder,
-  ISystemPluggedRuntimeBuilder,
-  IUtcOnlyNativeRuntimeBuilder,
-  IUtcOnlySystemPluggedRuntimeBuilder,
+  INativeTimeProviderBuilder,
+  ITimeProviderBuilder,
+  IUtcOnlyNativeTimeProviderBuilder,
+  IUtcOnlyTimeProviderBuilder,
 } from "./builders/builders.ts";

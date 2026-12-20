@@ -21,7 +21,7 @@ import { MicrotaskQueue } from "./MicrotaskQueue.ts";
 import { MicrotasksFacade } from "./MicrotasksFacade.ts";
 import { type AnyDateLibrary, BaseRuntime } from "../runtime-base.ts";
 
-/** Base class for deterministic runtimes. */
+/** Base class for deterministic time providers. */
 
 export abstract class BaseDeterministicRuntime<TDate>
   extends BaseRuntime<TDate>

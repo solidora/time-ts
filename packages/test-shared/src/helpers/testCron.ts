@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vite-plus/test";
-import type { IDeterministicPluggedRuntimeBuilder } from "@solidora/time/deterministic";
-import type { ISystemPluggedRuntimeBuilder } from "@solidora/time";
+import type { IDeterministicTimeProviderBuilder } from "@solidora/time/deterministic";
+import type { ITimeProviderBuilder } from "@solidora/time";
 import { addon as deterministicCronAddon } from "@solidora/time-addon-cron/deterministic";
 import { addon as systemCronAddon } from "@solidora/time-addon-cron";
 
@@ -23,7 +23,7 @@ const WALL_STEP_CASES: [string, string, string[]][] = [
  * its own clock forward.
  */
 export function testAddonCronManual<TDate>(
-  getBuilder: () => IDeterministicPluggedRuntimeBuilder<TDate>,
+  getBuilder: () => IDeterministicTimeProviderBuilder<TDate>,
 ): void {
   const createSUT = function () {
     return getBuilder()
@@ -101,7 +101,7 @@ export function testAddonCronManual<TDate>(
  * throw on a frozen clock.
  */
 export function testAddonCronFixed<TDate>(
-  getBuilder: () => IDeterministicPluggedRuntimeBuilder<TDate>,
+  getBuilder: () => IDeterministicTimeProviderBuilder<TDate>,
 ): void {
   const createSUT = function () {
     return getBuilder()
@@ -137,7 +137,7 @@ export function testAddonCronFixed<TDate>(
  * assertions come after it.
  */
 export function testAddonCronSequential<TDate>(
-  getBuilder: () => IDeterministicPluggedRuntimeBuilder<TDate>,
+  getBuilder: () => IDeterministicTimeProviderBuilder<TDate>,
 ): void {
   describe("cron addon integration (sequential)", () => {
     test("fires every occurrence a single read crosses, not just the first", () => {
@@ -221,9 +221,7 @@ export function testAddonCronSequential<TDate>(
  * clock.moveBy()/reading the sequence - vi.advanceTimersByTime() plays the same role here that
  * clock.moveBy() plays for the manual runtime.
  */
-export function testAddonCronSystem<TDate>(
-  getBuilder: () => ISystemPluggedRuntimeBuilder<TDate>,
-): void {
+export function testAddonCronSystem<TDate>(getBuilder: () => ITimeProviderBuilder<TDate>): void {
   const createSUT = () => getBuilder().use(systemCronAddon()).asNative().create();
 
   describe("cron addon integration (system)", () => {

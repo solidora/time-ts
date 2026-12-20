@@ -39,7 +39,7 @@ Your codebase is decoupled from any date library or environment's timers, allowi
 - **Deterministic timers**: driven by the clock strategy and run synchronously.
 - **Date-library agnostic**: choose between multiple [date library adapters](#available-adapters) or bring your own. Your code keeps working with the date type it already uses.
 - **Timezone support**: backed by the underlying library of your choice.
-- **Tree-shakable**: no deterministic runtimes bundled when not imported.
+- **Tree-shakable**: no deterministic time providers bundled when not imported.
 - **Extensible**: add features with ready-made [addons](#available-addons), or write your own.
 
 ## Install
@@ -53,11 +53,11 @@ Swap `adapter-native` for `adapter-dayjs`, `adapter-luxon`, `adapter-moment`, `a
 ## Usage
 
 ```typescript
-// PROD: import the default production runtime
+// PROD: import the default production time provider
 import { createTimeProvider } from "@solidora/time";
 import { adapter } from "@solidora/time-adapter-native";
 
-// create a production runtime
+// create a production time provider
 const timeProvider = createTimeProvider(adapter).asNative().create();
 
 class UserService {
@@ -70,11 +70,11 @@ class UserService {
 ```
 
 ```typescript
-// TEST: import the deterministic runtime
+// TEST: import the deterministic time provider
 import { createTimeProvider } from "@solidora/time/deterministic";
 import { adapter } from "@solidora/time-adapter-native";
 
-// create a deterministic runtime
+// create a deterministic time provider
 it("sets the creation date to now", () => {
   const now = "2026-01-01T00:00:00.000Z";
   using timeProvider = createTimeProvider(adapter).asManual().withInitialTime(now).create();

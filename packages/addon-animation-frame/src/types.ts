@@ -20,14 +20,14 @@ export interface IAnimationFrameScheduler<TDate> {
   scheduleFrame(callback: AnimationFrameCallback): IScheduledHandle;
 }
 
-/** Adds `scheduler.animation` for deterministic runtimes. */
+/** Adds `scheduler.animation` for deterministic time providers. */
 export type WithDeterministicAnimationFrameApi<TDate> = WithAnimationFrameApi<TDate> & {
   scheduler: {
     animation: IDeterministicAnimationFrameScheduler<TDate>;
   };
 };
 
-/** {@link IAnimationFrameScheduler} for deterministic runtimes. */
+/** {@link IAnimationFrameScheduler} for deterministic time providers. */
 export interface IDeterministicAnimationFrameScheduler<
   TDate,
 > extends IAnimationFrameScheduler<TDate> {

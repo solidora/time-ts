@@ -27,8 +27,8 @@ It is split into a default (system/real-time) entry point and a deterministic on
 - `@solidora/time-addon-animation-frame/deterministic` - for a **deterministic**
   time provider (arranged or manual) created via
   `@solidora/time/deterministic`. `scheduler.animation` is simulated against that
-  runtime's own clock.  
-  Registered callbacks fires once this runtime's own
+  provider's own clock.  
+  Registered callbacks fires once this provider's own
   "now" has moved forward by at least one simulated frame duration.
 
 Like the native `requestAnimationFrame`, each callback receives the frame time, on the `clock.monotonicNow()` timeline.
@@ -46,7 +46,7 @@ import { addon as deterministicAddon } from "@solidora/time-addon-animation-fram
 const timeProvider = createTimeProvider(adapter).use(addon()).asNative().create();
 timeProvider.scheduler.animation.scheduleFrame(() => console.log("Frame!"));
 
-// Deterministic: simulated against the runtime's own clock
+// Deterministic: simulated against the provider's own clock
 const manual = createDeterministicTimeProvider(adapter)
   .use(deterministicAddon())
   .asManual()

@@ -6,7 +6,7 @@ import {
   type IConverter,
   type IMicrotasks,
   type IScheduledHandle,
-  type ISystemPluggedRuntimeBuilder,
+  type ITimeProviderBuilder,
   type ITimeProvider,
   type ITimers,
   type IUtcOnlyAdapter,
@@ -19,7 +19,7 @@ import {
   DEFAULT_MOVE_UNTIL_TIMERS_LIMIT,
   type IAddonQueue,
   type IDeterministicMicrotasks,
-  type IDeterministicPluggedRuntimeBuilder,
+  type IDeterministicTimeProviderBuilder,
   type IDeterministicTimeProvider,
   type IDeterministicTimers,
   type IManualTimeProvider,
@@ -83,16 +83,16 @@ export type IManualRuntime<TDate> = IManualTimeProvider<TDate> &
   };
 
 /** Widens `createTimeProvider()`, whose overloads collapse to the UTC-only one. */
-function systemBuilder<TDate>(adapter: AnyAdapter<TDate>): ISystemPluggedRuntimeBuilder<TDate> {
-  return createTimeProvider(adapter as IAdapter<TDate>) as ISystemPluggedRuntimeBuilder<TDate>;
+function systemBuilder<TDate>(adapter: AnyAdapter<TDate>): ITimeProviderBuilder<TDate> {
+  return createTimeProvider(adapter as IAdapter<TDate>) as ITimeProviderBuilder<TDate>;
 }
 
 function deterministicBuilder<TDate>(
   adapter: AnyAdapter<TDate>,
-): IDeterministicPluggedRuntimeBuilder<TDate> {
+): IDeterministicTimeProviderBuilder<TDate> {
   return createDeterministicTimeProvider(
     adapter as IAdapter<TDate>,
-  ) as IDeterministicPluggedRuntimeBuilder<TDate>;
+  ) as IDeterministicTimeProviderBuilder<TDate>;
 }
 
 /**

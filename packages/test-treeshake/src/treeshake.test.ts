@@ -17,7 +17,7 @@ const ADAPTER_PACKAGES = [
 ] as const;
 
 /*
- * Names that only exist on the deterministic runtimes (DeterministicRuntime and ManualRuntime
+ * Names that only exist on the deterministic time providers (DeterministicRuntime and ManualRuntime
  * extend BaseDeterministicRuntime; StayingClock and SequenceClock are their clock strategies).
  * A production bundle that never calls .asArranged()/.asManual() should contain none of them.
  */
@@ -122,7 +122,7 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
         expect(code).not.toContain(marker);
       }
     });
-    test("deterministic runtimes are all included when used", async () => {
+    test("deterministic time providers are all included when used", async () => {
       const code = await bundle(`./fixtures/deterministic/${adapterPackage}.ts`, format);
       for (const marker of DETERMINISTIC_MARKERS) {
         expect(code).toContain(marker);

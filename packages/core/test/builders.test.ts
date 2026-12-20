@@ -10,7 +10,7 @@ import {
 } from "@solidora/time";
 import {
   createTimeProvider as createDeterministicTimeProvider,
-  type IDeterministicPluggedRuntimeBuilder,
+  type IDeterministicTimeProviderBuilder,
 } from "@solidora/time/deterministic";
 import { numberLibrary } from "./number-library.ts";
 
@@ -72,7 +72,7 @@ describe("RuntimeBuilder", () => {
   });
 });
 
-describe("SystemPluggedRuntimeBuilder", () => {
+describe("TimeProviderBuilder", () => {
   describe("use", () => {
     test("does not attach the addon yet", () => {
       const addon = fakeAddon();
@@ -122,7 +122,7 @@ describe("DeterministicRuntimeBuilder", () => {
   });
 });
 
-describe("DeterministicPluggedRuntimeBuilder", () => {
+describe("DeterministicTimeProviderBuilder", () => {
   describe("asManual().withMoveUntilTimersLimit", () => {
     test("accepts the smallest limit, 1", () => {
       const builder = createDeterministicTimeProvider(fakeDeterministicAdapter()).asManual();
@@ -202,15 +202,15 @@ describe("DeterministicPluggedRuntimeBuilder", () => {
   describe.each([
     [
       "asArranged",
-      (builder: IDeterministicPluggedRuntimeBuilder<unknown>) => builder.asArranged().create(),
+      (builder: IDeterministicTimeProviderBuilder<unknown>) => builder.asArranged().create(),
     ],
     [
       "asManual",
-      (builder: IDeterministicPluggedRuntimeBuilder<unknown>) => builder.asManual().create(),
+      (builder: IDeterministicTimeProviderBuilder<unknown>) => builder.asManual().create(),
     ],
     [
       "asArranged().withTimeSequence",
-      (builder: IDeterministicPluggedRuntimeBuilder<unknown>) =>
+      (builder: IDeterministicTimeProviderBuilder<unknown>) =>
         builder.asArranged().withTimeSequence([0]).create(),
     ],
   ] as const)("%s().create()", (_name, create) => {

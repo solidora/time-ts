@@ -50,7 +50,7 @@ exactly two kinds of file, and no more than that:
     declared in has zero effect on a bundle: one interface per file adds
     navigation overhead without buying anything, so core keeps them in one
     place instead. `builders.ts` holds the builder/fluent-API contracts
-    specifically (`ISystemPluggedRuntimeBuilder` and friends) - kept apart from
+    specifically (`ITimeProviderBuilder` and friends) - kept apart from
     `types.ts` only because it was already a single cohesive file before
     this reorganization and splitting it further wouldn't help readability.
   - Runtime code (classes) is split by which entry point actually needs it,
@@ -67,7 +67,7 @@ exactly two kinds of file, and no more than that:
 Adapter
   -> createTimeProvider(adapter)   (core/src/builders/system-builder.ts,
                                     core/src/builders/deterministic-builder.ts)
-  -> a PluggedRuntimeBuilder: .use(addon()) for each addon
+  -> an entry builder: .use(addon()) for each addon
   -> a mode: .asNative() (system entry), .asArranged() / .asManual() (deterministic entry)
   -> mode settings (.withTimezone(), .withInitialTime(), ...), then .create()
   -> a core Runtime handed the adapter's date library: SystemRuntime, or a

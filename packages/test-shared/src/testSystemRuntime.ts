@@ -289,7 +289,7 @@ export function testSystemRuntime<TDate>(
             { milliseconds: 10 },
           );
           /*
-            Unlike the deterministic runtimes (each with its own private heap), System runtimes
+            Unlike the deterministic time providers (each with its own private heap), System time providers
             all share the one real native timer namespace - there's no per-runtime ownership to
             check, so clearing a handle through a *different* System runtime instance still
             cancels the real underlying timer, same as calling the global clearTimeout directly.

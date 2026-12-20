@@ -44,7 +44,7 @@ interface IComposeWithTimezone<TBuilder> {
 }
 
 /** Selects a deterministic runtime strategy. */
-interface IAsRuntimeBuilders<TArranged, TManual> {
+interface IAsModeBuilders<TArranged, TManual> {
   /** Starts a time provider whose clock reads return the times you arrange. */
   asArranged(): TArranged;
   /** Starts a manual time provider, whose clock you move yourself. */
@@ -67,18 +67,18 @@ interface IArrangeTimes<TDate, TSelf> {
 }
 
 /** Builds an arranged deterministic time provider. */
-export interface IArrangedRuntimeBuilder<
+export interface IArrangedTimeProviderBuilder<
   TDate,
   TExtra = unknown,
   TRules extends IAddonTypeRule = INoAddonTypeRule,
 >
   extends
     ICreateTimeProvider<WithAddonTypeRules<IDeterministicTimeProvider<TDate> & TExtra, TRules>>,
-    IComposeWithTimezone<IArrangedRuntimeBuilder<TDate, TExtra, TRules>>,
-    IArrangeTimes<TDate, IArrangedRuntimeBuilder<TDate, TExtra, TRules>> {}
+    IComposeWithTimezone<IArrangedTimeProviderBuilder<TDate, TExtra, TRules>>,
+    IArrangeTimes<TDate, IArrangedTimeProviderBuilder<TDate, TExtra, TRules>> {}
 
 /** Builds an arranged deterministic UTC-only time provider. */
-export interface IUtcOnlyArrangedRuntimeBuilder<
+export interface IUtcOnlyArrangedTimeProviderBuilder<
   TDate,
   TExtra = unknown,
   TRules extends IAddonTypeRule = INoAddonTypeRule,
@@ -87,30 +87,30 @@ export interface IUtcOnlyArrangedRuntimeBuilder<
     ICreateTimeProvider<
       WithAddonTypeRules<IUtcOnlyDeterministicTimeProvider<TDate> & TExtra, TRules>
     >,
-    IArrangeTimes<TDate, IUtcOnlyArrangedRuntimeBuilder<TDate, TExtra, TRules>> {}
+    IArrangeTimes<TDate, IUtcOnlyArrangedTimeProviderBuilder<TDate, TExtra, TRules>> {}
 
 /** Builds a manual deterministic time provider. */
-export interface IManualRuntimeBuilder<
+export interface IManualTimeProviderBuilder<
   TDate,
   TExtra = unknown,
   TRules extends IAddonTypeRule = INoAddonTypeRule,
 >
   extends
     ICreateTimeProvider<WithAddonTypeRules<IManualTimeProvider<TDate> & TExtra, TRules>>,
-    IComposeWithTimezone<IManualRuntimeBuilder<TDate, TExtra, TRules>> {
+    IComposeWithTimezone<IManualTimeProviderBuilder<TDate, TExtra, TRules>> {
   /** Sets the initial time. */
   withInitialTime(
     initialDateTime: string | number | TDate,
-  ): IManualRuntimeBuilder<TDate, TExtra, TRules>;
+  ): IManualTimeProviderBuilder<TDate, TExtra, TRules>;
   /**
    * Sets how many timers `moveUntil()` may fire; defaults to 1000.
    * @throws If `limit` is not a positive integer.
    */
-  withMoveUntilTimersLimit(limit: number): IManualRuntimeBuilder<TDate, TExtra, TRules>;
+  withMoveUntilTimersLimit(limit: number): IManualTimeProviderBuilder<TDate, TExtra, TRules>;
 }
 
 /** Builds a manual deterministic UTC-only time provider. */
-interface IUtcOnlyManualRuntimeBuilder<
+export interface IUtcOnlyManualTimeProviderBuilder<
   TDate,
   TExtra = unknown,
   TRules extends IAddonTypeRule = INoAddonTypeRule,
@@ -120,33 +120,33 @@ interface IUtcOnlyManualRuntimeBuilder<
   /** Sets the initial time. */
   withInitialTime(
     initialDateTime: string | number | TDate,
-  ): IUtcOnlyManualRuntimeBuilder<TDate, TExtra, TRules>;
+  ): IUtcOnlyManualTimeProviderBuilder<TDate, TExtra, TRules>;
   /**
    * Sets how many timers `moveUntil()` may fire; defaults to 1000.
    * @throws If `limit` is not a positive integer.
    */
-  withMoveUntilTimersLimit(limit: number): IUtcOnlyManualRuntimeBuilder<TDate, TExtra, TRules>;
+  withMoveUntilTimersLimit(limit: number): IUtcOnlyManualTimeProviderBuilder<TDate, TExtra, TRules>;
 }
 
 /** Builds a native time provider: real clock, timers and microtasks. */
-export interface INativeRuntimeBuilder<
+export interface INativeTimeProviderBuilder<
   TDate,
   TExtra = unknown,
   TRules extends IAddonTypeRule = INoAddonTypeRule,
 >
   extends
     ICreateTimeProvider<WithAddonTypeRules<ITimeProvider<TDate> & TExtra, TRules>>,
-    IComposeWithTimezone<INativeRuntimeBuilder<TDate, TExtra, TRules>> {}
+    IComposeWithTimezone<INativeTimeProviderBuilder<TDate, TExtra, TRules>> {}
 
 /** Builds a native UTC-only time provider. */
-export interface IUtcOnlyNativeRuntimeBuilder<
+export interface IUtcOnlyNativeTimeProviderBuilder<
   TDate,
   TExtra = unknown,
   TRules extends IAddonTypeRule = INoAddonTypeRule,
 > extends ICreateTimeProvider<WithAddonTypeRules<IUtcOnlyTimeProvider<TDate> & TExtra, TRules>> {}
 
 /** Entry point for building a system time provider: add addons, then pick the mode. */
-export interface ISystemPluggedRuntimeBuilder<
+export interface ITimeProviderBuilder<
   TDate,
   TExtra = unknown,
   TRules extends IAddonTypeRule = INoAddonTypeRule,
@@ -158,13 +158,13 @@ export interface ISystemPluggedRuntimeBuilder<
    */
   use<TSurface extends object, TRule extends IAddonTypeRule = INoAddonTypeRule>(
     addon: IAddon<TDate, TSurface, TRule>,
-  ): ISystemPluggedRuntimeBuilder<TDate, TExtra & TSurface, TRules | TRule>;
+  ): ITimeProviderBuilder<TDate, TExtra & TSurface, TRules | TRule>;
   /** Starts a native time provider, backed by the host's clock, timers and microtasks. */
-  asNative(): INativeRuntimeBuilder<TDate, TExtra, TRules>;
+  asNative(): INativeTimeProviderBuilder<TDate, TExtra, TRules>;
 }
 
 /** Entry point for building a system UTC-only time provider: add addons, then pick the mode. */
-export interface IUtcOnlySystemPluggedRuntimeBuilder<
+export interface IUtcOnlyTimeProviderBuilder<
   TDate,
   TExtra = unknown,
   TRules extends IAddonTypeRule = INoAddonTypeRule,
@@ -176,19 +176,19 @@ export interface IUtcOnlySystemPluggedRuntimeBuilder<
    */
   use<TSurface extends object, TRule extends IAddonTypeRule = INoAddonTypeRule>(
     addon: IAddon<TDate, TSurface, TRule>,
-  ): IUtcOnlySystemPluggedRuntimeBuilder<TDate, TExtra & TSurface, TRules | TRule>;
+  ): IUtcOnlyTimeProviderBuilder<TDate, TExtra & TSurface, TRules | TRule>;
   /** Starts a native time provider, backed by the host's clock, timers and microtasks. */
-  asNative(): IUtcOnlyNativeRuntimeBuilder<TDate, TExtra, TRules>;
+  asNative(): IUtcOnlyNativeTimeProviderBuilder<TDate, TExtra, TRules>;
 }
 
 /** Entry point for building a deterministic time provider: add addons, then pick the mode. */
-export interface IDeterministicPluggedRuntimeBuilder<
+export interface IDeterministicTimeProviderBuilder<
   TDate,
   TExtra = unknown,
   TRules extends IAddonTypeRule = INoAddonTypeRule,
-> extends IAsRuntimeBuilders<
-  IArrangedRuntimeBuilder<TDate, TExtra, TRules>,
-  IManualRuntimeBuilder<TDate, TExtra, TRules>
+> extends IAsModeBuilders<
+  IArrangedTimeProviderBuilder<TDate, TExtra, TRules>,
+  IManualTimeProviderBuilder<TDate, TExtra, TRules>
 > {
   /**
    * Adds an addon: call its factory, e.g. `use(addon())`.
@@ -197,17 +197,17 @@ export interface IDeterministicPluggedRuntimeBuilder<
    */
   use<TSurface extends object, TRule extends IAddonTypeRule = INoAddonTypeRule>(
     addon: IDeterministicAddon<TDate, TSurface, TRule>,
-  ): IDeterministicPluggedRuntimeBuilder<TDate, TExtra & TSurface, TRules | TRule>;
+  ): IDeterministicTimeProviderBuilder<TDate, TExtra & TSurface, TRules | TRule>;
 }
 
 /** Entry point for building a deterministic UTC-only time provider: add addons, then pick the mode. */
-export interface IUtcOnlyDeterministicPluggedRuntimeBuilder<
+export interface IUtcOnlyDeterministicTimeProviderBuilder<
   TDate,
   TExtra = unknown,
   TRules extends IAddonTypeRule = INoAddonTypeRule,
-> extends IAsRuntimeBuilders<
-  IUtcOnlyArrangedRuntimeBuilder<TDate, TExtra, TRules>,
-  IUtcOnlyManualRuntimeBuilder<TDate, TExtra, TRules>
+> extends IAsModeBuilders<
+  IUtcOnlyArrangedTimeProviderBuilder<TDate, TExtra, TRules>,
+  IUtcOnlyManualTimeProviderBuilder<TDate, TExtra, TRules>
 > {
   /**
    * Adds an addon: call its factory, e.g. `use(addon())`.
@@ -216,5 +216,5 @@ export interface IUtcOnlyDeterministicPluggedRuntimeBuilder<
    */
   use<TSurface extends object, TRule extends IAddonTypeRule = INoAddonTypeRule>(
     addon: IDeterministicAddon<TDate, TSurface, TRule>,
-  ): IUtcOnlyDeterministicPluggedRuntimeBuilder<TDate, TExtra & TSurface, TRules | TRule>;
+  ): IUtcOnlyDeterministicTimeProviderBuilder<TDate, TExtra & TSurface, TRules | TRule>;
 }

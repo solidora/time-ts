@@ -3,12 +3,12 @@ import {
   createTimeProvider,
   type EpochMilliseconds,
   type IClock,
-  type ISystemPluggedRuntimeBuilder,
+  type ITimeProviderBuilder,
   type TimezoneDefinition,
 } from "@solidora/time";
 import {
   createTimeProvider as createDeterministicTimeProvider,
-  type IDeterministicPluggedRuntimeBuilder,
+  type IDeterministicTimeProviderBuilder,
 } from "@solidora/time/deterministic";
 import type { AnyAdapter } from "./runtimes.ts";
 
@@ -16,12 +16,10 @@ import type { AnyAdapter } from "./runtimes.ts";
  * Helps getting a wide builder by casting over a discriminant.
  * `createTimeProvider()`'s overloads collapse to the narrower IUtcOnlyAdapter one which is wrong.
  */
-export function getBuilderFor<TDate>(
-  adapter: AnyAdapter<TDate>,
-): ISystemPluggedRuntimeBuilder<TDate> {
+export function getBuilderFor<TDate>(adapter: AnyAdapter<TDate>): ITimeProviderBuilder<TDate> {
   return (
     adapter.supportsLocalTime ? createTimeProvider(adapter) : createTimeProvider(adapter)
-  ) as ISystemPluggedRuntimeBuilder<TDate>;
+  ) as ITimeProviderBuilder<TDate>;
 }
 
 /**
@@ -29,12 +27,12 @@ export function getBuilderFor<TDate>(
  */
 export function getDeterministicBuilderFor<TDate>(
   adapter: AnyAdapter<TDate>,
-): IDeterministicPluggedRuntimeBuilder<TDate> {
+): IDeterministicTimeProviderBuilder<TDate> {
   return (
     adapter.supportsLocalTime
       ? createDeterministicTimeProvider(adapter)
       : createDeterministicTimeProvider(adapter)
-  ) as IDeterministicPluggedRuntimeBuilder<TDate>;
+  ) as IDeterministicTimeProviderBuilder<TDate>;
 }
 
 export function testCreatedValue<T>(getSut: () => T): void {

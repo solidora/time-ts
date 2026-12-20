@@ -43,7 +43,7 @@ pulls in only the code it needs:
   `@solidora/time`. Notifications run on real native timers.
 - `@solidora/time-addon-eta/deterministic` - for a **deterministic** `@solidora/time`
   (arranged or manual) created via `@solidora/time/deterministic`. Notifications run
-  against that runtime's own simulated clock.
+  against that provider's own simulated clock.
 
 ## Usage
 

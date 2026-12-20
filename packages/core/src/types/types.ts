@@ -193,13 +193,13 @@ export type TimeSequenceItem<TDate> = string | number | TDate | ITimeSequenceSte
 interface IMovable<TSelf, TDate> {
   /**
    * Moves the clock by `spec`.
-   * @throws If the move is negative without `as: "snap"`, the options conflict, or the runtime is disposed.
+   * @throws If the move is negative without `as: "snap"`, the options conflict, or the time provider is disposed.
    */
   moveBy(spec: IMoveSpec, options?: IMoveOptions): TSelf;
 
   /**
    * Moves the clock to `time`, or to the next or last pending timer.
-   * @throws If the move is negative without `as: "snap"`, the options conflict, no timer is pending for `"nextTimer"`/`"lastTimer"`, or the runtime is disposed.
+   * @throws If the move is negative without `as: "snap"`, the options conflict, no timer is pending for `"nextTimer"`/`"lastTimer"`, or the time provider is disposed.
    */
   moveTo(
     time: "nextTimer" | "lastTimer" | (string & {}) | EpochMilliseconds | TDate,
@@ -208,7 +208,7 @@ interface IMovable<TSelf, TDate> {
 
   /**
    * Moves the clock from timer to timer until none is pending.
-   * @throws If timers are still pending after the limit set by `withMoveUntilTimersLimit()`, `as` is `"snap"`, or the runtime is disposed.
+   * @throws If timers are still pending after the limit set by `withMoveUntilTimersLimit()`, `as` is `"snap"`, or the time provider is disposed.
    */
   moveUntil(until: "noTimers", options?: { as?: "flow" | "sleep" }): TSelf;
 }
@@ -414,25 +414,25 @@ export interface ITimerOptions {
 export interface ITimers {
   /**
    * One-shot timer.
-   * @throws If the runtime is disposed.
+   * @throws If the time provider is disposed.
    */
   once(delay: IDurationSpec, callback: () => void, options?: ITimerOptions): IScheduledHandle;
 
   /**
    * Promise variant of {@link ITimers.once}.
-   * @throws If the runtime is disposed.
+   * @throws If the time provider is disposed.
    */
   wait(delay: IDurationSpec, options?: ITimerOptions): Promise<void>;
 
   /**
    * Fixed-interval timer.
-   * @throws If the runtime is disposed.
+   * @throws If the time provider is disposed.
    */
   every(delay: IDurationSpec, callback: () => void, options?: ITimerOptions): IScheduledHandle;
 
   /**
    * Dynamic recurrence; `false` stops it.
-   * @throws If the runtime is disposed.
+   * @throws If the time provider is disposed.
    */
   recurring(
     callback: () => IDurationSpec | false,
@@ -477,7 +477,7 @@ export interface IMicrotasks {
   /**
    * Queues `callback` for the next checkpoint.
    * @param callback The callback to run.
-   * @throws If the runtime is disposed.
+   * @throws If the time provider is disposed.
    */
   queue(callback: () => void): void;
 }

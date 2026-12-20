@@ -19,7 +19,7 @@ export interface IIdleRequestOptions {
  */
 export type WithIdleApi = {
   scheduler: {
-    /** Schedules work for host idle time; deterministic runtimes wait for explicit drain. */
+    /** Schedules work for host idle time; deterministic time providers wait for explicit drain. */
     idle: IIdleApi;
   };
 };
@@ -30,7 +30,7 @@ export type WithIdleApi = {
 export interface IIdleApi {
   /**
    * Schedules `callback` once for idle time.
-   * System runtimes use the host's native implementation; deterministic runtimes wait for
+   * System time providers use the host's native implementation; deterministic time providers wait for
    * {@link IDeterministicIdleApi.drain}.
    * Dispose the returned handle to cancel; disposing an already-run or disposed handle is a no-op.
    */
@@ -50,7 +50,7 @@ export type WithDeterministicIdleApi = {
 };
 
 /**
- * {@link IIdleApi} for deterministic runtimes; pending idle callbacks run only when explicitly
+ * {@link IIdleApi} for deterministic time providers; pending idle callbacks run only when explicitly
  * drained.
  */
 export interface IDeterministicIdleApi extends IIdleApi {

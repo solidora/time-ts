@@ -1,4 +1,4 @@
-/** Idle addon for @solidora/time's system runtime.
+/** Idle addon for @solidora/time's system time providers.
  * @module */
 import { addon } from "./addon.ts";
 

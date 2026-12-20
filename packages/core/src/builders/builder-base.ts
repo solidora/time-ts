@@ -13,7 +13,7 @@ export function assertAdapter<TAdapter>(adapter: TAdapter): TAdapter {
 }
 
 /** Shared base of the mode builders: adapter and timezone settings. */
-export abstract class BaseRuntimeBuilder<TAdapter> {
+export abstract class BaseModeBuilder<TAdapter> {
   #adapter: TAdapter;
   #localTimezone: TimezoneDefinition;
   #shouldUseHostLocalTimezone: boolean;
@@ -22,7 +22,7 @@ export abstract class BaseRuntimeBuilder<TAdapter> {
 
   constructor(adapter: TAdapter) {
     this.#adapter = adapter;
-    this.#localTimezone = BaseRuntimeBuilder.defaultTimezone;
+    this.#localTimezone = BaseModeBuilder.defaultTimezone;
     this.#shouldUseHostLocalTimezone = false;
   }
 
@@ -47,7 +47,7 @@ export abstract class BaseRuntimeBuilder<TAdapter> {
   }
 
   withDefaultTimezone(): this {
-    this.localTimezone = BaseRuntimeBuilder.defaultTimezone;
+    this.localTimezone = BaseModeBuilder.defaultTimezone;
     this.#shouldUseHostLocalTimezone = false;
     return this;
   }

@@ -26,7 +26,7 @@ It is split into a default (system/real-time) entry point and a deterministic on
   created via `@solidora/time`. Timers run on real native timers.
 - `@solidora/time-addon-compat/deterministic` - for a **deterministic**
   time provider (arranged or manual) created via
-  `@solidora/time/deterministic`. Timers run against that runtime's own simulated clock.
+  `@solidora/time/deterministic`. Timers run against that provider's own simulated clock.
 
 ## Usage
 
@@ -37,7 +37,7 @@ import { adapter } from "@solidora/time-adapter-native";
 import { addon } from "@solidora/time-addon-compat";
 import { addon as deterministicAddon } from "@solidora/time-addon-compat/deterministic";
 
-// System: runs on real native timers, in the runtime's local timezone.
+// System: runs on real native timers, in the provider's local timezone.
 const timeProvider = createTimeProvider(adapter).use(addon()).asNative().create();
 const handle = timeProvider.compat.setTimeout(() => {
   console.info("Native setTimeout call style");
@@ -57,7 +57,7 @@ timeProvider.compat.setTimeout((name) => console.info(`Hello ${name}`), 500, "Ad
 timeProvider.compat.performance.mark("request-start");
 console.info(timeProvider.compat.performance.now(), timeProvider.compat.performance.timeOrigin);
 
-// Deterministic: runs against the runtime's own simulated clock.
+// Deterministic: runs against the provider's own simulated clock.
 const manual = createDeterministicTimeProvider(adapter)
   .use(deterministicAddon())
   .asManual()

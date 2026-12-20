@@ -18,7 +18,7 @@
 This is the cron scheduling addon for [`@solidora/time`](https://www.npmjs.com/package/@solidora/time).  
 Extends the library with a `scheduler.cron` facade that runs a callback on a schedule described by a
 standard 5-field cron expression (`minute hour day-of-month month day-of-week`), evaluated in the
-runtime's own local timezone.
+provider's own local timezone.
 
 The expression parser and next-occurrence calculator are hand-rolled. It supports `*`, single values, `a-b` ranges, `.../n` steps and comma-separated
 lists on every field, the usual 3-letter month/day names (`JAN`-`DEC`, `SUN`-`SAT`,
@@ -33,7 +33,7 @@ It is split into a default (system/real-time) entry point and a deterministic on
   created via `@solidora/time`. Schedules run on real native timers.
 - `@solidora/time-addon-cron/deterministic` - for a **deterministic**
   time provider (arranged or manual) created via
-  `@solidora/time/deterministic`. Schedules run against that runtime's own
+  `@solidora/time/deterministic`. Schedules run against that provider's own
   simulated clock.
 
 ## Usage
@@ -45,7 +45,7 @@ import { adapter } from "@solidora/time-adapter-native";
 import { addon } from "@solidora/time-addon-cron";
 import { addon as deterministicAddon } from "@solidora/time-addon-cron/deterministic";
 
-// System: runs on real native timers, in the runtime's local timezone.
+// System: runs on real native timers, in the provider's local timezone.
 const timeProvider = createTimeProvider(adapter)
   .use(addon())
   .asNative()
@@ -57,7 +57,7 @@ const handle = timeProvider.scheduler.cron.schedule("0 9 * * MON-FRI", () =>
 // ...
 handle.dispose();
 
-// Deterministic: runs against the runtime's own simulated clock.
+// Deterministic: runs against the provider's own simulated clock.
 using manual = createDeterministicTimeProvider(adapter)
   .use(deterministicAddon())
   .asManual()
@@ -91,12 +91,12 @@ timeProvider.scheduler.cron.schedule({ minute: { from: 0, to: 45, step: 15 } }, 
 
 ## Timezones and callbacks that throw
 
-Schedules are read in the runtime's own local timezone, captured when `schedule()` is called - so
+Schedules are read in the provider's own local timezone, captured when `schedule()` is called - so
 a schedule created after `clock.withTimezone(...)` uses the new timezone, while one already
 running keeps the timezone it started with. Wall-clock times that a DST transition skips resolve
 to the first instant past the gap, and ones it repeats resolve to the earlier of the two.
 
-A cron callback is an ordinary timer callback, so one that throws follows the runtime's usual
+A cron callback is an ordinary timer callback, so one that throws follows the provider's usual
 rule (see `ITimers`): the exception propagates in a Node-like environment, and is logged in a
 browser-like one. Either way that schedule stops, exactly as a `recurring` timer callback that throws
 does - catch inside your own callback if a failing run shouldn't end the job.
