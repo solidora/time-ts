@@ -15,7 +15,7 @@ describe("adapter-moment", () => {
       );
     });
     test("forcing access to system localNow throws", () => {
-      const sut = createSystemTimeProvider(adapter).create();
+      const sut = createSystemTimeProvider(adapter).asNative().create();
       expect(() => (sut.clock as unknown as IClock<Date>).localNow()).toThrow(
         "Operation not supported",
       );

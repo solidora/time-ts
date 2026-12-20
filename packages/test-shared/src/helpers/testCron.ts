@@ -27,7 +27,7 @@ export function testAddonCronManual<TDate>(
 ): void {
   const createSUT = function () {
     return getBuilder()
-      .use(deterministicCronAddon)
+      .use(deterministicCronAddon())
       .asManual()
       .withInitialTime("2026-01-01T00:00:00.000Z") // a Thursday
       .create();
@@ -105,7 +105,7 @@ export function testAddonCronFixed<TDate>(
 ): void {
   const createSUT = function () {
     return getBuilder()
-      .use(deterministicCronAddon)
+      .use(deterministicCronAddon())
       .asArranged()
       .withFixedTime("2026-01-01T00:00:00.000Z")
       .create();
@@ -142,7 +142,7 @@ export function testAddonCronSequential<TDate>(
   describe("cron addon integration (sequential)", () => {
     test("fires every occurrence a single read crosses, not just the first", () => {
       using sut = getBuilder()
-        .use(deterministicCronAddon)
+        .use(deterministicCronAddon())
         .asArranged()
         .withTimeSequence([
           "2026-01-01T00:00:00.000Z", // a Thursday - the starting instant
@@ -165,7 +165,7 @@ export function testAddonCronSequential<TDate>(
 
     test("keeps firing correctly across further reads, not just the first batch", () => {
       using sut = getBuilder()
-        .use(deterministicCronAddon)
+        .use(deterministicCronAddon())
         .asArranged()
         .withTimeSequence([
           "2026-01-01T00:00:00.000Z", // the starting instant
@@ -191,7 +191,7 @@ export function testAddonCronSequential<TDate>(
 
     test("disposing scheduled handle stops further occurrences mid-batch", () => {
       using sut = getBuilder()
-        .use(deterministicCronAddon)
+        .use(deterministicCronAddon())
         .asArranged()
         .withTimeSequence([
           "2026-01-01T00:00:00.000Z", // the starting instant
@@ -224,7 +224,7 @@ export function testAddonCronSequential<TDate>(
 export function testAddonCronSystem<TDate>(
   getBuilder: () => ISystemPluggedRuntimeBuilder<TDate>,
 ): void {
-  const createSUT = () => getBuilder().use(systemCronAddon).create();
+  const createSUT = () => getBuilder().use(systemCronAddon()).asNative().create();
 
   describe("cron addon integration (system)", () => {
     beforeEach(() => {

@@ -58,7 +58,7 @@ export function testAddonEtaManual<TDate>(
 ): void {
   testEtaAcrossBackwardStep(() => {
     const timeProvider = getBuilder()
-      .use(deterministicEtaAddon)
+      .use(deterministicEtaAddon())
       .asManual()
       .withInitialTime("2026-01-01T12:00:00.000Z")
       .create();
@@ -82,7 +82,7 @@ export function testAddonEtaSystem<TDate>(
       vi.useRealTimers();
     });
     testEtaAcrossBackwardStep(() => ({
-      sut: getBuilder().use(systemEtaAddon).create() as unknown as WithEtaApi<unknown>,
+      sut: getBuilder().use(systemEtaAddon()).asNative().create() as unknown as WithEtaApi<unknown>,
       stepBackAnHour: () => vi.setSystemTime(Date.now() - 3_600_000),
       pass: (milliseconds) => vi.advanceTimersByTime(milliseconds),
     }));

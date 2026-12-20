@@ -1,7 +1,6 @@
 /** System @solidora/time runtime.
  * @module */
 export type {
-  AddonOrFactory,
   IAddon,
   IAddonHost,
   IAddonTypeRule,
@@ -55,6 +54,8 @@ export { TimeInputValidator } from "./runtimes/runtime-base.ts";
 export { ScheduledHandle } from "./runtimes/scheduled-handle.ts";
 export { createTimeProvider } from "./builders/system-builder.ts";
 export type {
+  INativeRuntimeBuilder,
   ISystemPluggedRuntimeBuilder,
+  IUtcOnlyNativeRuntimeBuilder,
   IUtcOnlySystemPluggedRuntimeBuilder,
 } from "./builders/builders.ts";

@@ -45,7 +45,7 @@ export function testAll<TDate>(adapter: AnyAdapter<TDate>): void {
 
   describe("TimeProviders", () => {
     describe("system", () => {
-      testTimeProvider(() => getBuilderFor(adapter).create());
+      testTimeProvider(() => getBuilderFor(adapter).asNative().create());
     });
 
     describe("arranged, fixed", () => {

@@ -21,7 +21,7 @@ const numberAdapter = defineUtcOnlyAdapter<number>({
 
 /** Builds a manual provider at time 0 with the addon. */
 function createIdleRuntime() {
-  return createTimeProvider(numberAdapter).use(addon).asManual().withInitialTime(0).create();
+  return createTimeProvider(numberAdapter).use(addon()).asManual().withInitialTime(0).create();
 }
 
 describe("idleAddon (deterministic, real due-heap engine)", () => {

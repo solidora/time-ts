@@ -25,7 +25,7 @@ import { createTimeProvider as createDeterministicTimeProvider } from "@solidora
 import { adapter } from "@solidora/time-adapter-dayjs";
 
 // System: real clock and timers, in the given timezone.
-const timeProvider = createTimeProvider(adapter).withTimezone("Europe/Paris").create();
+const timeProvider = createTimeProvider(adapter).asNative().withTimezone("Europe/Paris").create();
 timeProvider.clock.localNow(); // a Day.js Dayjs
 
 // Deterministic: a simulated clock that only moves when you move it.

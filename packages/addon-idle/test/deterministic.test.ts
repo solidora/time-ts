@@ -12,7 +12,7 @@ const numberAdapter = defineUtcOnlyAdapter<number>({
   addMonths: (time) => time,
 });
 
-const create = () => createTimeProvider(numberAdapter).use(addon).asManual().create();
+const create = () => createTimeProvider(numberAdapter).use(addon()).asManual().create();
 
 describe("idle addon (deterministic)", () => {
   test("is named idle", () => {

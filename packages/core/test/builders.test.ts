@@ -57,7 +57,7 @@ function fakeAddon(name = "fake"): IAddon<unknown, { [name: string]: { calls: nu
 }
 
 describe("RuntimeBuilder", () => {
-  describe("for", () => {
+  describe("createTimeProvider", () => {
     test.each([undefined, null])("throws a descriptive error for %s adapter", (undefinedValue) => {
       expect(() => {
         createTimeProvider(undefinedValue as unknown as IUtcOnlyAdapter<unknown>);
@@ -66,7 +66,7 @@ describe("RuntimeBuilder", () => {
 
     test("uses the given timezone by default, not the host's", () => {
       const { adapter, getLastTimezone } = fakeTimezoneCapturingAdapter();
-      createTimeProvider(adapter).create().clock.localNow();
+      createTimeProvider(adapter).asNative().create().clock.localNow();
       expect(getLastTimezone()).toBe("Etc/UTC");
     });
   });
@@ -90,13 +90,13 @@ describe("SystemPluggedRuntimeBuilder", () => {
       expect(() => builder.use(fakeAddon())).toThrow("Addon 'fake' is already used");
     });
 
-    test("takes a function returning the addon, called right away", () => {
-      const addon = fakeAddon();
-      let calls = 0;
-      const provider = createTimeProvider(fakeSystemAdapter())
-        .use(() => (++calls, addon))
-        .create();
-      expect([calls, provider.fake.calls]).toEqual([1, 1]);
+    test("throws a TypeError when given an uncalled addon factory", () => {
+      const builder = createTimeProvider(fakeSystemAdapter());
+      const factory = () => fakeAddon();
+      // @ts-expect-error - use() takes the addon, not its factory.
+      expect(() => builder.use(factory)).toThrow(
+        new TypeError("use() takes an addon: call the addon factory, e.g. use(addon())"),
+      );
     });
   });
 
@@ -105,15 +105,15 @@ describe("SystemPluggedRuntimeBuilder", () => {
       const builder = createTimeProvider(fakeSystemAdapter())
         .use(fakeAddon("a"))
         .use(fakeAddon("b"));
-      builder.create();
-      const provider = builder.create();
+      builder.asNative().create();
+      const provider = builder.asNative().create();
       expect([provider.a.calls, provider.b.calls]).toEqual([2, 2]);
     });
   });
 });
 
 describe("DeterministicRuntimeBuilder", () => {
-  describe("for", () => {
+  describe("createTimeProvider", () => {
     test("uses the given timezone by default, not the host's", () => {
       const { adapter, getLastTimezone } = fakeTimezoneCapturingAdapter();
       createDeterministicTimeProvider(adapter).asArranged().create().clock.localNow();
@@ -182,6 +182,20 @@ describe("DeterministicPluggedRuntimeBuilder", () => {
     test("throws when an addon of the same name is already used", () => {
       const builder = createDeterministicTimeProvider(fakeDeterministicAdapter()).use(fakeAddon());
       expect(() => builder.use(fakeAddon())).toThrow("Addon 'fake' is already used");
+    });
+
+    test("throws a TypeError when given an uncalled addon factory", () => {
+      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter());
+      const factory = () => fakeAddon();
+      // @ts-expect-error - use() takes the addon, not its factory.
+      expect(() => builder.use(factory)).toThrow(TypeError);
+    });
+
+    test("leaves the mode builders already started unchanged", () => {
+      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter());
+      const manual = builder.asManual();
+      builder.use(fakeAddon());
+      expect("fake" in manual.create()).toBe(false);
     });
   });
 

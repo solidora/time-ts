@@ -10,9 +10,9 @@ const ZONE = "Africa/Casablanca";
 
 function firstCronFire<TDate>(adapter: IAdapter<TDate>, start: string): number | undefined {
   const timeProvider = createTimeProvider(adapter)
-    .use(cronAddon)
-    .withTimezone(ZONE)
+    .use(cronAddon())
     .asManual()
+    .withTimezone(ZONE)
     .withInitialTime(start)
     .create();
 

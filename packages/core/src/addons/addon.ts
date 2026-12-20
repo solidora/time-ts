@@ -104,14 +104,6 @@ export interface IDeterministicAddon<
   attach(host: IDeterministicAddonHost<TDate>): TSurface;
 }
 
-/** An addon, or a function returning one with its default options. */
-export type AddonOrFactory<TAddon> = TAddon | (() => TAddon);
-
-/** Resolves an {@link AddonOrFactory} to the addon. */
-export function resolveAddon<TAddon>(addon: AddonOrFactory<TAddon>): TAddon {
-  return typeof addon === "function" ? (addon as () => TAddon)() : addon;
-}
-
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return (
     typeof value === "object" && value !== null && Object.getPrototypeOf(value) === Object.prototype

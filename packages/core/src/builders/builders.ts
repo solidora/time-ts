@@ -1,5 +1,4 @@
 import type {
-  AddonOrFactory,
   IAddon,
   IAddonTypeRule,
   IDeterministicAddon,
@@ -129,64 +128,79 @@ interface IUtcOnlyManualRuntimeBuilder<
   withMoveUntilTimersLimit(limit: number): IUtcOnlyManualRuntimeBuilder<TDate, TExtra, TRules>;
 }
 
-/** Builds a system time provider, optionally with addons. */
-export interface ISystemPluggedRuntimeBuilder<
+/** Builds a native time provider: real clock, timers and microtasks. */
+export interface INativeRuntimeBuilder<
   TDate,
   TExtra = unknown,
   TRules extends IAddonTypeRule = INoAddonTypeRule,
 >
   extends
     ICreateTimeProvider<WithAddonTypeRules<ITimeProvider<TDate> & TExtra, TRules>>,
-    IComposeWithTimezone<ISystemPluggedRuntimeBuilder<TDate, TExtra, TRules>> {
+    IComposeWithTimezone<INativeRuntimeBuilder<TDate, TExtra, TRules>> {}
+
+/** Builds a native UTC-only time provider. */
+export interface IUtcOnlyNativeRuntimeBuilder<
+  TDate,
+  TExtra = unknown,
+  TRules extends IAddonTypeRule = INoAddonTypeRule,
+> extends ICreateTimeProvider<WithAddonTypeRules<IUtcOnlyTimeProvider<TDate> & TExtra, TRules>> {}
+
+/** Entry point for building a system time provider: add addons, then pick the mode. */
+export interface ISystemPluggedRuntimeBuilder<
+  TDate,
+  TExtra = unknown,
+  TRules extends IAddonTypeRule = INoAddonTypeRule,
+> {
   /**
-   * Adds an addon, or the addon a function returns with its default options.
+   * Adds an addon: call its factory, e.g. `use(addon())`.
    * @param addon The addon.
    * @throws If an addon of the same name was already added.
    */
   use<TSurface extends object, TRule extends IAddonTypeRule = INoAddonTypeRule>(
-    addon: AddonOrFactory<IAddon<TDate, TSurface, TRule>>,
+    addon: IAddon<TDate, TSurface, TRule>,
   ): ISystemPluggedRuntimeBuilder<TDate, TExtra & TSurface, TRules | TRule>;
+  /** Starts a native time provider, backed by the host's clock, timers and microtasks. */
+  asNative(): INativeRuntimeBuilder<TDate, TExtra, TRules>;
 }
 
-/** Builds a system UTC-only time provider, optionally with addons. */
+/** Entry point for building a system UTC-only time provider: add addons, then pick the mode. */
 export interface IUtcOnlySystemPluggedRuntimeBuilder<
   TDate,
   TExtra = unknown,
   TRules extends IAddonTypeRule = INoAddonTypeRule,
-> extends ICreateTimeProvider<WithAddonTypeRules<IUtcOnlyTimeProvider<TDate> & TExtra, TRules>> {
+> {
   /**
-   * Adds an addon, or the addon a function returns with its default options.
+   * Adds an addon: call its factory, e.g. `use(addon())`.
    * @param addon The addon.
    * @throws If an addon of the same name was already added.
    */
   use<TSurface extends object, TRule extends IAddonTypeRule = INoAddonTypeRule>(
-    addon: AddonOrFactory<IAddon<TDate, TSurface, TRule>>,
+    addon: IAddon<TDate, TSurface, TRule>,
   ): IUtcOnlySystemPluggedRuntimeBuilder<TDate, TExtra & TSurface, TRules | TRule>;
+  /** Starts a native time provider, backed by the host's clock, timers and microtasks. */
+  asNative(): IUtcOnlyNativeRuntimeBuilder<TDate, TExtra, TRules>;
 }
 
-/** Entry point for building a deterministic time provider. */
+/** Entry point for building a deterministic time provider: add addons, then pick the mode. */
 export interface IDeterministicPluggedRuntimeBuilder<
   TDate,
   TExtra = unknown,
   TRules extends IAddonTypeRule = INoAddonTypeRule,
->
-  extends
-    IComposeWithTimezone<IDeterministicPluggedRuntimeBuilder<TDate, TExtra, TRules>>,
-    IAsRuntimeBuilders<
-      IArrangedRuntimeBuilder<TDate, TExtra, TRules>,
-      IManualRuntimeBuilder<TDate, TExtra, TRules>
-    > {
+> extends IAsRuntimeBuilders<
+  IArrangedRuntimeBuilder<TDate, TExtra, TRules>,
+  IManualRuntimeBuilder<TDate, TExtra, TRules>
+> {
   /**
-   * Adds an addon, or the addon a function returns with its default options.
+   * Adds an addon: call its factory, e.g. `use(addon())`.
    * @param addon The addon.
    * @throws If an addon of the same name was already added.
    */
   use<TSurface extends object, TRule extends IAddonTypeRule = INoAddonTypeRule>(
-    addon: AddonOrFactory<IDeterministicAddon<TDate, TSurface, TRule>>,
+    addon: IDeterministicAddon<TDate, TSurface, TRule>,
   ): IDeterministicPluggedRuntimeBuilder<TDate, TExtra & TSurface, TRules | TRule>;
 }
 
-/** Entry point for building a deterministic UTC-only time provider. */
+/** Entry point for building a deterministic UTC-only time provider: add addons, then pick the mode. */
 export interface IUtcOnlyDeterministicPluggedRuntimeBuilder<
   TDate,
   TExtra = unknown,
@@ -196,11 +210,11 @@ export interface IUtcOnlyDeterministicPluggedRuntimeBuilder<
   IUtcOnlyManualRuntimeBuilder<TDate, TExtra, TRules>
 > {
   /**
-   * Adds an addon, or the addon a function returns with its default options.
+   * Adds an addon: call its factory, e.g. `use(addon())`.
    * @param addon The addon.
    * @throws If an addon of the same name was already added.
    */
   use<TSurface extends object, TRule extends IAddonTypeRule = INoAddonTypeRule>(
-    addon: AddonOrFactory<IDeterministicAddon<TDate, TSurface, TRule>>,
+    addon: IDeterministicAddon<TDate, TSurface, TRule>,
   ): IUtcOnlyDeterministicPluggedRuntimeBuilder<TDate, TExtra & TSurface, TRules | TRule>;
 }

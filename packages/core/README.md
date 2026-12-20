@@ -34,7 +34,7 @@ Your codebase is decoupled from any date library or environment's timers, allowi
 
 ## Features
 
-- **Clock strategies**: system, arranged (a fixed instant or a sequence) and manual - same API for production and tests.
+- **Clock strategies**: native, arranged (a fixed instant or a sequence) and manual - same API for production and tests.
 - **Time flow and wall clock steps**: make time flow, simulate a host sleep or a wall-clock correction. Also step from timer to timer.
 - **Deterministic timers**: driven by the clock strategy and run synchronously.
 - **Date-library agnostic**: choose between multiple [date library adapters](#available-adapters) or bring your own. Your code keeps working with the date type it already uses.
@@ -58,7 +58,7 @@ import { createTimeProvider } from "@solidora/time";
 import { adapter } from "@solidora/time-adapter-native";
 
 // create a production runtime
-const timeProvider = createTimeProvider(adapter).create();
+const timeProvider = createTimeProvider(adapter).asNative().create();
 
 class UserService {
   constructor(private readonly timeProvider: ITimeProvider<Date>) {}
@@ -132,12 +132,13 @@ describe("RetryingOperation ~ run", () => {
 
 | Strategy          | Behavior                                    | Typical use                               | Note                                 |
 | ----------------- | ------------------------------------------- | ----------------------------------------- | ------------------------------------ |
-| System            | Real time, real timers                      | Production                                |                                      |
+| Native            | Real time, real timers                      | Production                                |                                      |
 | Arranged, fixed   | Always the same instant                     | Deterministic frozen single-instant tests | Timers never fire                    |
 | Arranged sequence | Returns the instants you declared, in order | Tests asserting on changing timestamps    | Each time read moves to the next one |
 | Manual            | Advances only when told to                  | Simulations, timer/retry logic tests      |                                      |
 
 ```typescript
+createTimeProvider(adapter).asNative().create(); // from "@solidora/time"
 createTimeProvider(adapter).asArranged().withFixedTime("2026-01-01T00:00Z").create();
 createTimeProvider(adapter)
   .asArranged()

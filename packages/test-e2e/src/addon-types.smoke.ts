@@ -13,24 +13,24 @@ function check(condition: boolean, message: string): void {
   if (!condition) throw new Error(`addon types check failed: ${message}`);
 }
 
-const compatFirst = createTimeProvider(adapter).use(compat).use(idle).asManual().create();
-const compatLast = createTimeProvider(adapter).use(idle).use(compat).asArranged().create();
+const compatFirst = createTimeProvider(adapter).use(compat()).use(idle()).asManual().create();
+const compatLast = createTimeProvider(adapter).use(idle()).use(compat()).asArranged().create();
 check(runIdleThroughCompat(compatFirst) === 1, "compat before idle has the idle aliases");
 check(runIdleThroughCompat(compatLast) === 1, "compat after idle has the idle aliases");
 
 const frames = createTimeProvider(adapter)
   .use(animationFrame({ hostFramesRate: 30 }))
-  .use(compat)
+  .use(compat())
   .asManual()
   .create();
 cancelFrameThroughCompat(frames);
 
-const compatOnly = createTimeProvider(adapter).use(compat).asManual().create();
+const compatOnly = createTimeProvider(adapter).use(compat()).asManual().create();
 // @ts-expect-error - without the idle addon, there are no idle aliases.
 check(compatOnly.compat.requestIdleCallback === undefined, "compat alone has no idle aliases");
 runIdleThroughCompatIfTyped();
 
-const idleOnly = createTimeProvider(adapter).use(idle).asManual().create();
+const idleOnly = createTimeProvider(adapter).use(idle()).asManual().create();
 // @ts-expect-error - without the compat addon, there is no compat.
 check(idleOnly.compat === undefined, "idle alone has no compat");
 

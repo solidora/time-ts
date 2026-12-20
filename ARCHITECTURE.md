@@ -67,8 +67,9 @@ exactly two kinds of file, and no more than that:
 Adapter
   -> createTimeProvider(adapter)   (core/src/builders/system-builder.ts,
                                     core/src/builders/deterministic-builder.ts)
-  -> a PluggedRuntimeBuilder
-  -> .create() / .asArranged() / .asManual()
+  -> a PluggedRuntimeBuilder: .use(addon()) for each addon
+  -> a mode: .asNative() (system entry), .asArranged() / .asManual() (deterministic entry)
+  -> mode settings (.withTimezone(), .withInitialTime(), ...), then .create()
   -> a core Runtime handed the adapter's date library: SystemRuntime, or a
      DeterministicRuntime with a clock strategy (StayingClock for a fixed time,
      SequenceClock for a sequence), or a ManualRuntime
@@ -155,19 +156,20 @@ reachable through the `IUtcOnlyTimeProvider`-typed surface can do.
 An adapter adapts a date library. An addon adds a capability the core knows
 nothing about: cron schedules, idle callbacks, animation frames, ETA
 estimates, or a native-shaped `compat` surface. A consumer composes one with
-`.use(addon)` on the builder, before choosing the strategy, or
+`.use(addon())` on the builder, before choosing the mode, or
 `.use(addon(options))` to configure it:
 
 ```typescript
-createTimeProvider(adapter).use(cronAddon).asManual().create();
+createTimeProvider(adapter).use(cronAddon()).asManual().create();
 createTimeProvider(adapter)
   .use(animationFrameAddon({ hostFramesRate: 90 }))
   .asManual()
   .create();
 ```
 
-`use()` calls a function it is given with no arguments, so `.use(addon)` takes
-the addon's defaults. Each addon package exports an `addon()` factory from
+`use()` takes the addon itself, never its factory: passing `addon` uncalled
+would leave a generic factory's date type unknown, so it is a type error, and
+a `TypeError` at run time. `.use(addon())` takes the addon's defaults. Each addon package exports an `addon()` factory from
 both entry points - `addon.ts` behind `index.ts` for the system one,
 `deterministic.ts` for the deterministic one. The two return the same addon
 when the behavior is identical either way (cron and eta re-export it; compat

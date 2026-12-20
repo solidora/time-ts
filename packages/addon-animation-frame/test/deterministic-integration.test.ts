@@ -21,7 +21,7 @@ const numberAdapter = defineUtcOnlyAdapter<number>({
 });
 
 /** Builds a manual provider at time 0 with the addon. */
-function createManualRuntime(used: ReturnType<typeof addon> | typeof addon = addon) {
+function createManualRuntime(used: ReturnType<typeof addon> = addon()) {
   return createTimeProvider(numberAdapter).use(used).asManual().withInitialTime(0).create();
 }
 

@@ -38,7 +38,7 @@ import { addon } from "@solidora/time-addon-compat";
 import { addon as deterministicAddon } from "@solidora/time-addon-compat/deterministic";
 
 // System: runs on real native timers, in the runtime's local timezone.
-const timeProvider = createTimeProvider(adapter).use(addon).create();
+const timeProvider = createTimeProvider(adapter).use(addon()).asNative().create();
 const handle = timeProvider.compat.setTimeout(() => {
   console.info("Native setTimeout call style");
 }, 500);
@@ -59,7 +59,7 @@ console.info(timeProvider.compat.performance.now(), timeProvider.compat.performa
 
 // Deterministic: runs against the runtime's own simulated clock.
 const manual = createDeterministicTimeProvider(adapter)
-  .use(deterministicAddon)
+  .use(deterministicAddon())
   .asManual()
   .withInitialTime("2024-01-01T00:00:00.000Z")
   .create();

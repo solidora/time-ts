@@ -11,7 +11,7 @@ describe("adapter-dayjs", () => {
     describe("issue#125", () => {
       describe("convertToLocal", () => {
         test("throws the library's own error instead of leaking dayjs's raw timezone error (system)", () => {
-          const sut = createTimeProvider(adapter).create();
+          const sut = createTimeProvider(adapter).asNative().create();
           sut.clock.withTimezone("Not/A_Real_Zone");
           expect(() => {
             sut.converter.convertToLocal("2026-01-01T00:00:00.000Z");

@@ -72,7 +72,7 @@ describe("an adapter's library drives the providers", () => {
   test("a system provider reads every clock from the library", () => {
     vi.useFakeTimers({ now: 1234 });
     try {
-      const { clock } = createTimeProvider(defineAdapter(numberLibrary)).create();
+      const { clock } = createTimeProvider(defineAdapter(numberLibrary)).asNative().create();
       expect([clock.utcNow(), clock.localNow(), clock.timestampNow()]).toEqual([1234, 1234, 1234]);
     } finally {
       vi.useRealTimers();

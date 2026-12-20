@@ -52,7 +52,7 @@ import { createTimeProvider } from "@solidora/time";
 import { adapter } from "@solidora/time-adapter-native";
 import { addon } from "@solidora/time-addon-eta";
 
-const timeProvider = createTimeProvider(adapter).use(addon).create();
+const timeProvider = createTimeProvider(adapter).use(addon()).asNative().create();
 
 const tracker = timeProvider.eta
   .estimate()

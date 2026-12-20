@@ -43,11 +43,14 @@ import { addon } from "@solidora/time-addon-animation-frame";
 import { addon as deterministicAddon } from "@solidora/time-addon-animation-frame/deterministic";
 
 // System: real requestAnimationFrame (or a clear error outside a browser)
-const timeProvider = createTimeProvider(adapter).use(addon).create();
+const timeProvider = createTimeProvider(adapter).use(addon()).asNative().create();
 timeProvider.scheduler.animation.scheduleFrame(() => console.log("Frame!"));
 
 // Deterministic: simulated against the runtime's own clock
-const manual = createDeterministicTimeProvider(adapter).use(deterministicAddon).asManual().create();
+const manual = createDeterministicTimeProvider(adapter)
+  .use(deterministicAddon())
+  .asManual()
+  .create();
 manual.scheduler.animation.scheduleFrame(() => console.log("Frame!"));
 manual.clock.moveBy({ milliseconds: 20 });
 ```

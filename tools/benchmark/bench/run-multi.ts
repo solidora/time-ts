@@ -99,7 +99,7 @@ export async function runAllPasses(totalPasses: number, testNamePattern?: string
       sum + scenarios.filter(({ name }) => pattern?.test(name) ?? true).length,
     0,
   );
-  const timeProvider = createTimeProvider(adapter).use(etaAddon).create();
+  const timeProvider = createTimeProvider(adapter).use(etaAddon()).asNative().create();
   let estimate: IEtaProgressSnapshot | undefined;
   const tracker = timeProvider.eta
     .estimate()

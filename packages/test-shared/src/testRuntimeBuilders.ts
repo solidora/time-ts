@@ -10,7 +10,7 @@ import {
 import type { AnyAdapter } from "./helpers/runtimes.ts";
 
 export function testRuntimeBuilders<TDate>(adapter: AnyAdapter<TDate>): void {
-  describe("for", () => {
+  describe("createTimeProvider", () => {
     test.each([undefined, null])(
       "throws when forcing an undefined adapter",
       (undefinedValue: unknown) => {
@@ -22,8 +22,8 @@ export function testRuntimeBuilders<TDate>(adapter: AnyAdapter<TDate>): void {
   });
 
   describe("system", () => {
-    testBuilder(adapter.supportsLocalTime, () => getBuilderFor(adapter));
-    testCreatedValue(() => getBuilderFor(adapter).create());
+    testBuilder(adapter.supportsLocalTime, () => getBuilderFor(adapter).asNative());
+    testCreatedValue(() => getBuilderFor(adapter).asNative().create());
   });
 
   describe("arranged, fixed", () => {

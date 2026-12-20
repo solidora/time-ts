@@ -79,22 +79,22 @@ export function runScenario<TDate>(
 
   // oxlint-disable-next-line typescript/no-explicit-any -- one scenario for both adapter kinds
   const system = createSystemTimeProvider(adapter as any)
-    .use(systemAnimationFrame)
-    .use(systemCron)
-    .use(systemEta)
-    .use(systemIdle)
+    .use(systemAnimationFrame())
+    .use(systemCron())
+    .use(systemEta())
+    .use(systemIdle())
     // last: compat adds the aliases of the animation and idle addons in any order
-    .use(systemCompat);
+    .use(systemCompat());
   // oxlint-disable-next-line typescript/no-explicit-any -- one scenario for both adapter kinds
   const deterministic = createDeterministicTimeProvider(adapter as any)
-    .use(deterministicCompat)
+    .use(deterministicCompat())
     .use(deterministicAnimationFrame({ hostFramesRate: 50 }))
-    .use(deterministicCron)
-    .use(deterministicEta)
-    .use(deterministicIdle);
+    .use(deterministicCron())
+    .use(deterministicEta())
+    .use(deterministicIdle());
 
   {
-    using provider = system.create() as AnyProvider<TDate>;
+    using provider = system.asNative().create() as AnyProvider<TDate>;
     step("system provider", () => exercise(provider, underlying));
   }
   const deterministicKinds = {

@@ -2,7 +2,7 @@ import { createTimeProvider } from "../../../../core/dist/deterministic.mjs";
 import { adapter } from "../../../../adapter-native/dist/index.mjs";
 import { addon } from "../../../../addon-idle/dist/deterministic.mjs";
 
-const manual = createTimeProvider(adapter).use(addon).asManual().create();
+const manual = createTimeProvider(adapter).use(addon()).asManual().create();
 
 manual.scheduler.idle.request(() => console.log("idle"));
 manual.scheduler.idle.drain();

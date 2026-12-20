@@ -11,7 +11,7 @@ describe("adapter-luxon", () => {
       test.each([null, undefined, {}, true, false])(
         "throws when forcing illegal objects",
         (illegal) => {
-          const sut = createTimeProvider(adapter).create();
+          const sut = createTimeProvider(adapter).asNative().create();
           expect(() => {
             sut.converter.convertToLocal(illegal as string | number | DateTime<boolean>);
           }).toThrow(`Invalid time value (value was '${illegal as string}')`);
@@ -22,7 +22,7 @@ describe("adapter-luxon", () => {
       test.each([null, undefined, {}, true, false])(
         "throws when forcing illegal objects",
         (illegal) => {
-          const sut = createTimeProvider(adapter).create();
+          const sut = createTimeProvider(adapter).asNative().create();
           expect(() => {
             sut.converter.convertToUtc(illegal as string | number | DateTime<boolean>);
           }).toThrow(`Invalid time value (value was '${illegal as string}')`);
@@ -32,7 +32,7 @@ describe("adapter-luxon", () => {
     describe("convertToLocal", () => {
       describe("issue#127", () => {
         test("throws timezone-related error when the timezone is invalid", () => {
-          const sut = createTimeProvider(adapter).create();
+          const sut = createTimeProvider(adapter).asNative().create();
           sut.clock.withTimezone("Not/A_Real_Zone");
           expect(() => {
             sut.converter.convertToLocal("2026-01-01T00:00:00.000Z");

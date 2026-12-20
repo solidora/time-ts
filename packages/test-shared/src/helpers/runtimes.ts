@@ -108,7 +108,7 @@ export function runtimesFor<TDate>(adapter: AnyAdapter<TDate>) {
 
   return {
     createSystemRuntime: (timezone?: TimezoneDefinition): IRuntime<TDate> =>
-      zoned(systemBuilder(adapter), timezone).create() as unknown as IRuntime<TDate>,
+      zoned(systemBuilder(adapter).asNative(), timezone).create() as unknown as IRuntime<TDate>,
     createFixedRuntime: (
       timezone: TimezoneDefinition | undefined,
       fixedTime: string | number | TDate,

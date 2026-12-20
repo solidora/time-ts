@@ -21,6 +21,7 @@ describe("addon surfaces", () => {
     const api = { run: () => 1 };
     const provider = createTimeProvider(adapter)
       .use(addon("nested", () => ({ scheduler: { nested: api } })))
+      .asNative()
       .create();
     expect(provider.scheduler.nested).toBe(api);
     expect(provider.scheduler.timers).toBeDefined();
@@ -30,6 +31,7 @@ describe("addon surfaces", () => {
     const provider = createTimeProvider(adapter)
       .use(addon("first", () => ({ shared: { first: 1 } })))
       .use(addon("second", () => ({ shared: { second: 2 } })))
+      .asNative()
       .create();
     expect(provider.shared).toEqual({ first: 1, second: 2 });
   });
@@ -40,6 +42,7 @@ describe("addon surfaces", () => {
     }
     const provider = createTimeProvider(adapter)
       .use(addon("first", () => ({ api: new Api() })))
+      .asNative()
       .create();
     expect(provider.api).toBeInstanceOf(Api);
   });
@@ -47,6 +50,7 @@ describe("addon surfaces", () => {
   test("are read-only on the provider", () => {
     const provider = createTimeProvider(adapter)
       .use(addon("constant", () => ({ constant: 1 })))
+      .asNative()
       .create();
     expect(Object.getOwnPropertyDescriptor(provider, "constant")).toEqual({
       value: 1,
@@ -61,7 +65,7 @@ describe("addon surfaces", () => {
     ["scheduler.timers", () => ({ scheduler: { timers: 1 } })],
   ])("throw when they add a member the provider has (%s)", (path, surface) => {
     const builder = createTimeProvider(adapter).use(addon("clash", surface));
-    expect(() => builder.create()).toThrow(
+    expect(() => builder.asNative().create()).toThrow(
       `Addon 'clash' adds '${path}', which the provider already has`,
     );
   });
@@ -84,12 +88,13 @@ describe("addon complete()", () => {
         (builder, used) => builder.use(used as IAddon<number, object>),
         createTimeProvider(adapter),
       )
+      .asNative()
       .create();
     expect((provider as unknown as { alias: number }).alias).toBe(7);
   });
 
   test("adds nothing when it returns undefined", () => {
-    const provider = createTimeProvider(adapter).use(completing).create();
+    const provider = createTimeProvider(adapter).use(completing).asNative().create();
     expect("alias" in provider).toBe(false);
   });
 });
@@ -119,7 +124,7 @@ describe("addon type rules", () => {
   });
 
   test("add nothing when their condition fails", () => {
-    const provider = createTimeProvider(adapter).use(aliasing).create();
+    const provider = createTimeProvider(adapter).use(aliasing).asNative().create();
     // @ts-expect-error - no `source` addon, so no `alias`.
     expect(provider.alias).toBeUndefined();
   });
@@ -130,6 +135,7 @@ describe("addon host", () => {
     let host: Parameters<IAddon<number, object>["attach"]>[0] | undefined;
     const provider = createTimeProvider(adapter)
       .use({ name: "host", attach: (given) => ((host = given), {}) })
+      .asNative()
       .create();
     expect([host!.clock, host!.timers, host!.microtasks, host!.timings]).toEqual([
       provider.clock,

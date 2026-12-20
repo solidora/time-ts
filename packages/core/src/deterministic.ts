@@ -1,7 +1,6 @@
 /** Deterministic @solidora/time runtimes: arranged and manual.
  * @module */
 export type {
-  AddonOrFactory,
   IAddon,
   IAddonHost,
   IAddonQueue,

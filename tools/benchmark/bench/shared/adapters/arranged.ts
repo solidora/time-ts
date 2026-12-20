@@ -53,3 +53,12 @@ export function builderFor<TAdapter, TBuilder>(
   const legacy = (entry as unknown as { for?: (adapter: TAdapter) => TBuilder }).for;
   return legacy ? legacy.call(entry, adapter) : entry(adapter);
 }
+
+/**
+ * The addon `factory` creates, for `entry`'s builders. The gate's baseline build can predate
+ * `use(addon())`, when `use()` called the factory itself; drop the fallback with the one of
+ * {@link builderFor}.
+ */
+export function addonFor<TAddon>(entry: object, factory: () => TAddon): TAddon {
+  return "for" in entry ? (factory as unknown as TAddon) : factory();
+}

@@ -12,7 +12,7 @@ const numberAdapter = defineUtcOnlyAdapter<number>({
   addMonths: (time) => time,
 });
 
-const create = (used: ReturnType<typeof addon> | typeof addon = addon) =>
+const create = (used: ReturnType<typeof addon> = addon()) =>
   createTimeProvider(numberAdapter).use(used).asManual().create();
 
 /** The whole milliseconds a frame scheduled at 0 takes to fire. */

@@ -1,8 +1,18 @@
-import { resolveAddon, type AddonOrFactory } from "../addons/addon.ts";
 import type { TimezoneDefinition } from "../types/types.ts";
 import { SystemHelper } from "../runtimes/runtime-base.ts";
 
-/** Shared timezone builder base. */
+/**
+ * Checks that `adapter` is given.
+ * @throws If `adapter` is not defined.
+ */
+export function assertAdapter<TAdapter>(adapter: TAdapter): TAdapter {
+  if (!adapter) {
+    throw new Error("The given adapter is not defined");
+  }
+  return adapter;
+}
+
+/** Shared base of the mode builders: adapter and timezone settings. */
 export abstract class BaseRuntimeBuilder<TAdapter> {
   #adapter: TAdapter;
   #localTimezone: TimezoneDefinition;
@@ -10,12 +20,9 @@ export abstract class BaseRuntimeBuilder<TAdapter> {
 
   static defaultTimezone: TimezoneDefinition = "Etc/UTC";
 
-  constructor(adapter: TAdapter, localTimezone: TimezoneDefinition) {
-    if (!adapter) {
-      throw new Error("The given adapter is not defined");
-    }
+  constructor(adapter: TAdapter) {
     this.#adapter = adapter;
-    this.#localTimezone = localTimezone;
+    this.#localTimezone = BaseRuntimeBuilder.defaultTimezone;
     this.#shouldUseHostLocalTimezone = false;
   }
 
@@ -60,14 +67,17 @@ export class AddonList<TAddon extends { readonly name: string }> {
   }
 
   /**
-   * Adds `addon`, or the addon it returns.
+   * Adds `addon`.
+   * @throws {TypeError} If `addon` is a function: its factory was passed uncalled.
    * @throws If an addon of the same name was already added.
    */
-  add(addon: AddonOrFactory<TAddon>): void {
-    const resolved = resolveAddon(addon);
-    if (this.#addons.some((existing) => existing.name === resolved.name)) {
-      throw new Error(`Addon '${resolved.name}' is already used`);
+  add(addon: TAddon): void {
+    if (typeof addon === "function") {
+      throw new TypeError("use() takes an addon: call the addon factory, e.g. use(addon())");
     }
-    this.#addons.push(resolved);
+    if (this.#addons.some((existing) => existing.name === addon.name)) {
+      throw new Error(`Addon '${addon.name}' is already used`);
+    }
+    this.#addons.push(addon);
   }
 }

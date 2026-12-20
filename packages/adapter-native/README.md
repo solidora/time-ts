@@ -25,7 +25,7 @@ import { createTimeProvider as createDeterministicTimeProvider } from "@solidora
 import { adapter } from "@solidora/time-adapter-native";
 
 // System: real clock and timers. This adapter is UTC-only.
-const timeProvider = createTimeProvider(adapter).create();
+const timeProvider = createTimeProvider(adapter).asNative().create();
 timeProvider.clock.utcNow(); // a native Date
 
 // Deterministic: a simulated clock that only moves when you move it.

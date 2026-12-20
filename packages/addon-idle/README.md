@@ -41,11 +41,14 @@ import { addon } from "@solidora/time-addon-idle";
 import { addon as deterministicAddon } from "@solidora/time-addon-idle/deterministic";
 
 // System: real requestIdleCallback under the hood (or a clear error if not available)
-const timeProvider = createTimeProvider(adapter).use(addon).create();
+const timeProvider = createTimeProvider(adapter).use(addon()).asNative().create();
 timeProvider.scheduler.idle.request(() => console.log("Idle!"));
 
 // Deterministic: requests stay pending until you declare the runtime idle
-const manual = createDeterministicTimeProvider(adapter).use(deterministicAddon).asManual().create();
+const manual = createDeterministicTimeProvider(adapter)
+  .use(deterministicAddon())
+  .asManual()
+  .create();
 manual.scheduler.idle.request(() => console.log("Idle!"));
 manual.scheduler.idle.drain(); // the idle callback runs here
 
