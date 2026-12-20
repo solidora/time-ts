@@ -18,6 +18,10 @@ Swap in arranged or manual clocks when you need deterministic time, and bring yo
 
 See [packages/core](./packages/core) for the API and details, and [packages](./packages) for the date library adapters and addons.
 
+## Compatibility
+
+[See compatibility](https://solidora.github.io/typescript/#compatibility)
+
 ## License
 
 [MIT](https://github.com/solidora/time-ts/blob/main/LICENSE)
