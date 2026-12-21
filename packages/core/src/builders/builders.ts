@@ -48,19 +48,19 @@ interface IAsModeBuilders<TDate, TArranged, TManual> {
   /**
    * Starts a time provider whose clock reads return the times you arrange.
    * @param arrange Declares the times with `withFixedTime()` or `withTimeSequence()` and returns the result.
-   * @throws {TypeError} If `arrange` doesn't return the options it was given, with a time declared.
+   * @throws {TypeError} If `arrange` is not a function, or doesn't return the options it was given, with a time declared.
    * @example
    * ```ts
    * createTimeProvider(adapter).asArranged((arrange) => arrange.withFixedTime("2026-01-01")).create();
    * ```
    */
   asArranged(
-    arrange: (arrange: IArrangedTimeOptions<TDate>) => IArrangedTimeOptions<TDate, true>,
+    arrange: (arrange: IArrangedTimeOptions<TDate>) => IDeclaredArrangedTimeOptions<TDate>,
   ): TArranged;
   /**
    * Starts a manual time provider, whose clock you move yourself.
    * @param manual Optionally sets the initial time and the `moveUntil()` timers limit, and returns the result.
-   * @throws {TypeError} If `manual` doesn't return the options it was given.
+   * @throws {TypeError} If `manual` is given but not a function, or doesn't return the options it was given.
    * @example
    * ```ts
    * createTimeProvider(adapter).asManual((manual) => manual.withInitialTime("2026-01-01")).create();
@@ -71,32 +71,49 @@ interface IAsModeBuilders<TDate, TArranged, TManual> {
 
 /** Sets a manual clock's inputs, inside `asManual()`; each has a default. */
 export interface IManualTimeOptions<TDate> {
-  /** Sets the initial time; defaults to the Unix epoch. */
+  /**
+   * Sets the initial time; defaults to the Unix epoch.
+   * @throws If the time is invalid.
+   */
   withInitialTime(initialDateTime: string | number | TDate): IManualTimeOptions<TDate>;
   /**
    * Sets how many timers `moveUntil()` may fire; defaults to 1000.
-   * @throws If `limit` is not a positive integer.
+   * @throws {RangeError} If `limit` is not a positive integer.
    */
   withMoveUntilTimersLimit(limit: number): IManualTimeOptions<TDate>;
 }
 
-declare const timeDeclared: unique symbol;
+declare const arrangeState: unique symbol;
 
 /** Declares the times an arranged clock returns, inside `asArranged()`; the last declaration wins. */
-export interface IArrangedTimeOptions<TDate, TDeclared extends boolean = false> {
-  /** Type-only mark: whether a time was declared, which `asArranged()` requires. */
-  readonly [timeDeclared]?: TDeclared;
-  /** Every clock read returns `time`; timers never fire. */
-  withFixedTime(time: string | number | TDate): IArrangedTimeOptions<TDate, true>;
+export interface IArrangedTimeSetter<TDate> {
+  /**
+   * Every clock read returns `time`; timers never fire.
+   * @throws If `time` is invalid.
+   */
+  withFixedTime(time: string | number | TDate): IDeclaredArrangedTimeOptions<TDate>;
   /**
    * Each clock read returns the next time of `times`, reached by default with a backward snap or a forward flow.
    * @throws {RangeError} If `times` is empty while `whenExhausted` is `"cycle"` or `"repeatLast"`, or `pausedFromDepth` is neither a positive integer nor `Infinity`.
    * @throws {TypeError} If `whenExhausted` is unknown.
+   * @throws If a time is invalid, or a step flows or sleeps backward.
    */
   withTimeSequence(
     times: readonly TimeSequenceItem<TDate>[],
     options?: ITimeSequenceOptions,
-  ): IArrangedTimeOptions<TDate, true>;
+  ): IDeclaredArrangedTimeOptions<TDate>;
+}
+
+/** `asArranged()`'s options, before a time is declared. */
+export interface IArrangedTimeOptions<TDate> extends IArrangedTimeSetter<TDate> {
+  /** Type-only mark: never set at runtime. */
+  readonly [arrangeState]?: "none";
+}
+
+/** `asArranged()`'s options once a time is declared, which its callback must return. */
+export interface IDeclaredArrangedTimeOptions<TDate> extends IArrangedTimeSetter<TDate> {
+  /** Type-only mark: never set at runtime. */
+  readonly [arrangeState]?: "declared";
 }
 
 /** Builds an arranged deterministic time provider. */

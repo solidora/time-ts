@@ -1,5 +1,5 @@
-import { declareSequence, type SequenceExhaustionBehavior } from "@solidora/core";
 import type {
+  EpochMilliseconds,
   IAdapter,
   IDeterministicTimeProvider,
   IManualTimeProvider,
@@ -12,6 +12,8 @@ import { DEFAULT_MOVE_UNTIL_TIMERS_LIMIT } from "../types/types.ts";
 import type {
   IArrangedTimeOptions,
   IArrangedTimeProviderBuilder,
+  IArrangedTimeSetter,
+  IDeclaredArrangedTimeOptions,
   IDeterministicTimeProviderBuilder,
   IManualTimeOptions,
   IManualTimeProviderBuilder,
@@ -23,9 +25,15 @@ import {
   type IAddonTypeRule,
   type IDeterministicAddon,
 } from "../addons/addon.ts";
+import type { AnyDateLibrary } from "../runtimes/runtime-base.ts";
 import { AddonList, assertAdapter, BaseModeBuilder } from "./builder-base.ts";
 import type { BaseDeterministicRuntime } from "../runtimes/deterministic/BaseDeterministicRuntime.ts";
-import { SequenceClock, StayingClock } from "../runtimes/deterministic/clock-strategies.ts";
+import {
+  declareTimeSequence,
+  type IClockStrategy,
+  SequenceClock,
+  StayingClock,
+} from "../runtimes/deterministic/clock-strategies.ts";
 import { DeterministicRuntime } from "../runtimes/deterministic/DeterministicRuntime.ts";
 import { ManualRuntime } from "../runtimes/deterministic/ManualRuntime.ts";
 
@@ -50,30 +58,43 @@ function applyAddons<TDate>(
 
 /** What `asManual()`'s callback sets: the initial time and the `moveUntil()` timers limit. */
 class ManualTimeOptions<TDate> implements IManualTimeOptions<TDate> {
-  initialTime: string | number | TDate = 0;
+  readonly #library: AnyDateLibrary<TDate>;
+  initialTime = 0 as EpochMilliseconds;
   moveUntilTimersLimit = DEFAULT_MOVE_UNTIL_TIMERS_LIMIT;
 
+  constructor(library: AnyDateLibrary<TDate>) {
+    this.#library = library;
+  }
+
   withInitialTime(initialDateTime: string | number | TDate): IManualTimeOptions<TDate> {
-    this.initialTime = initialDateTime;
+    this.initialTime = this.#library.toTimestamp(initialDateTime);
     return this;
   }
 
   withMoveUntilTimersLimit(limit: number): IManualTimeOptions<TDate> {
     if (!Number.isInteger(limit) || limit < 1) {
-      throw new Error(`Invalid moveUntil timers limit: ${limit}`);
+      throw new RangeError(`Invalid moveUntil timers limit: ${String(limit)}`);
     }
     this.moveUntilTimersLimit = limit;
     return this;
   }
 }
 
-/** Runs `asManual()`'s optional callback; plain JavaScript callers get the check the types make. */
+/** Runs `asManual()`'s optional callback; plain JavaScript callers get the checks the types make. */
 function setManualOptions<TDate>(
+  library: AnyDateLibrary<TDate>,
   manual: ((manual: IManualTimeOptions<TDate>) => IManualTimeOptions<TDate>) | undefined,
 ): ManualTimeOptions<TDate> {
-  const options = new ManualTimeOptions<TDate>();
-  if (manual !== undefined && manual(options) !== options) {
-    throw new TypeError("asManual() needs its callback to return the options it was given");
+  const options = new ManualTimeOptions(library);
+  if (manual === undefined) return options;
+  const example = "(manual) => manual.withInitialTime(0)";
+  if (typeof manual !== "function") {
+    throw new TypeError(`asManual() takes nothing, or a callback, e.g. ${example}`);
+  }
+  if (manual(options) !== options) {
+    throw new TypeError(
+      `asManual() needs its callback to return the options it was given, e.g. ${example}`,
+    );
   }
   return options;
 }
@@ -82,7 +103,7 @@ class ManualTimeProviderBuilder<TDate>
   extends BaseModeBuilder<AnyDeterministicAdapter<TDate>>
   implements IManualTimeProviderBuilder<TDate>
 {
-  readonly #initialDateTime: string | number | TDate;
+  readonly #initialTime: EpochMilliseconds;
   readonly #moveUntilTimersLimit: number;
   readonly #addons: readonly AnyDeterministicAddon<TDate>[];
 
@@ -92,19 +113,17 @@ class ManualTimeProviderBuilder<TDate>
     { initialTime, moveUntilTimersLimit }: ManualTimeOptions<TDate>,
   ) {
     super(adapter);
-    this.#initialDateTime = initialTime;
+    this.#initialTime = initialTime;
     this.#addons = addons;
     this.#moveUntilTimersLimit = moveUntilTimersLimit;
   }
 
   create(): IManualTimeProvider<TDate> {
-    const initialTime = this.#initialDateTime;
-    const moveUntilTimersLimit = this.#moveUntilTimersLimit;
     const adapter = this.adapter;
     const runtime = new ManualRuntime(
       timezoneOf(adapter, this.localTimezone),
-      initialTime,
-      moveUntilTimersLimit,
+      this.#initialTime,
+      this.#moveUntilTimersLimit,
       adapter.library,
     );
     applyAddons(this.#addons, runtime);
@@ -112,108 +131,76 @@ class ManualTimeProviderBuilder<TDate>
   }
 }
 
-function validatePausedFromDepth(depth: number = Infinity): void {
-  if (depth !== Infinity && !(Number.isInteger(depth) && depth >= 1)) {
-    throw new RangeError(`Invalid pausedFromDepth: ${depth}`);
-  }
-}
-
-type ArrangedSequence<TDate> = {
-  readonly times: readonly TimeSequenceItem<TDate>[];
-  readonly options: ITimeSequenceOptions & { whenExhausted: SequenceExhaustionBehavior };
-};
-
 /** What `asArranged()`'s callback declares: a fixed time or a sequence, the last call winning. */
-class ArrangedTimeOptions<TDate> implements IArrangedTimeOptions<TDate, boolean> {
-  declared = false;
-  fixedTime: string | number | TDate = 0;
-  sequence?: ArrangedSequence<TDate>;
+class ArrangedTimeOptions<TDate> implements IArrangedTimeSetter<TDate> {
+  readonly #library: AnyDateLibrary<TDate>;
+  /** Makes the clock of a created provider: a sequence's position is its own. */
+  createClock?: () => IClockStrategy;
 
-  withFixedTime(time: string | number | TDate): IArrangedTimeOptions<TDate, true> {
-    this.declared = true;
-    this.fixedTime = time;
-    this.sequence = undefined;
-    return this as IArrangedTimeOptions<TDate, true>;
+  constructor(library: AnyDateLibrary<TDate>) {
+    this.#library = library;
+  }
+
+  withFixedTime(time: string | number | TDate): IDeclaredArrangedTimeOptions<TDate> {
+    const clock = new StayingClock(this.#library.toTimestamp(time), false);
+    this.createClock = () => clock;
+    return this;
   }
 
   withTimeSequence(
     times: readonly TimeSequenceItem<TDate>[],
     options?: ITimeSequenceOptions,
-  ): IArrangedTimeOptions<TDate, true> {
-    const { values, whenExhausted } = declareSequence("time", times, options);
-    validatePausedFromDepth(options?.pausedFromDepth);
-    this.declared = true;
-    // The runtime reads the items as they are: no per-creation copy into steps here.
-    this.sequence = {
-      times: values,
-      options: { whenExhausted, pausedFromDepth: options?.pausedFromDepth },
-    };
-    return this as IArrangedTimeOptions<TDate, true>;
+  ): IDeclaredArrangedTimeOptions<TDate> {
+    const sequence = declareTimeSequence(times, this.#library, options);
+    this.createClock = () => new SequenceClock(sequence);
+    return this;
   }
 }
 
-/** Runs `asArranged()`'s callback; plain JavaScript callers get the check the types make. */
+/** Runs `asArranged()`'s callback; plain JavaScript callers get the checks the types make. */
 function arrangeTimes<TDate>(
-  arrange: (arrange: IArrangedTimeOptions<TDate>) => IArrangedTimeOptions<TDate, true>,
-): ArrangedTimeOptions<TDate> {
-  const options = new ArrangedTimeOptions<TDate>();
-  if (arrange(options) !== options || !options.declared) {
+  library: AnyDateLibrary<TDate>,
+  arrange: (arrange: IArrangedTimeOptions<TDate>) => IDeclaredArrangedTimeOptions<TDate>,
+): () => IClockStrategy {
+  const example = "(arrange) => arrange.withFixedTime(0)";
+  if (typeof arrange !== "function") {
+    throw new TypeError(`asArranged() takes a callback, e.g. ${example}`);
+  }
+  const options = new ArrangedTimeOptions(library);
+  if (arrange(options) !== options || options.createClock === undefined) {
     throw new TypeError(
-      "asArranged() needs its callback to declare a time with withFixedTime() or withTimeSequence() and return it",
+      `asArranged() needs its callback to declare a time and return the result, e.g. ${example}`,
     );
   }
-  return options;
+  return options.createClock;
 }
 
 class ArrangedTimeProviderBuilder<TDate>
   extends BaseModeBuilder<AnyDeterministicAdapter<TDate>>
   implements IArrangedTimeProviderBuilder<TDate>
 {
-  readonly #fixedTime: string | number | TDate;
-  readonly #sequence?: ArrangedSequence<TDate>;
+  readonly #createClock: () => IClockStrategy;
   readonly #addons: readonly AnyDeterministicAddon<TDate>[];
 
   constructor(
     adapter: AnyDeterministicAdapter<TDate>,
     addons: readonly AnyDeterministicAddon<TDate>[],
-    { fixedTime, sequence }: ArrangedTimeOptions<TDate>,
+    createClock: () => IClockStrategy,
   ) {
     super(adapter);
     this.#addons = addons;
-    this.#fixedTime = fixedTime;
-    this.#sequence = sequence;
+    this.#createClock = createClock;
   }
 
   create(): IDeterministicTimeProvider<TDate> {
-    const sequence = this.#sequence;
-    const runtime = sequence
-      ? this.#createSequentialRuntime(sequence.times, sequence.options)
-      : this.#createFixedRuntime(this.#fixedTime);
+    const adapter = this.adapter;
+    const runtime = new DeterministicRuntime(
+      timezoneOf(adapter, this.localTimezone),
+      adapter.library,
+      this.#createClock(),
+    );
     applyAddons(this.#addons, runtime);
     return Object.freeze(runtime);
-  }
-
-  #createFixedRuntime(time: string | number | TDate): DeterministicRuntime<TDate> {
-    const adapter = this.adapter;
-    const { library } = adapter;
-    return new DeterministicRuntime(
-      timezoneOf(adapter, this.localTimezone),
-      library,
-      new StayingClock(library.toTimestamp(time), false),
-    );
-  }
-
-  #createSequentialRuntime(
-    times: readonly TimeSequenceItem<TDate>[],
-    options: ITimeSequenceOptions & { whenExhausted: SequenceExhaustionBehavior },
-  ): DeterministicRuntime<TDate> {
-    const adapter = this.adapter;
-    const { library } = adapter;
-    return new DeterministicRuntime(
-      timezoneOf(adapter, this.localTimezone),
-      library,
-      new SequenceClock(times, library, options),
-    );
   }
 }
 
@@ -235,18 +222,18 @@ class DeterministicTimeProviderBuilder<TDate> implements IDeterministicTimeProvi
   asManual(
     manual?: (manual: IManualTimeOptions<TDate>) => IManualTimeOptions<TDate>,
   ): IManualTimeProviderBuilder<TDate> {
-    const options = setManualOptions(manual);
+    const options = setManualOptions(this.#adapter.library, manual);
     return Object.freeze(
       new ManualTimeProviderBuilder(this.#adapter, [...this.#addons.addons], options),
     );
   }
 
   asArranged(
-    arrange: (arrange: IArrangedTimeOptions<TDate>) => IArrangedTimeOptions<TDate, true>,
+    arrange: (arrange: IArrangedTimeOptions<TDate>) => IDeclaredArrangedTimeOptions<TDate>,
   ): IArrangedTimeProviderBuilder<TDate> {
-    const times = arrangeTimes(arrange);
+    const createClock = arrangeTimes(this.#adapter.library, arrange);
     return Object.freeze(
-      new ArrangedTimeProviderBuilder(this.#adapter, [...this.#addons.addons], times),
+      new ArrangedTimeProviderBuilder(this.#adapter, [...this.#addons.addons], createClock),
     );
   }
 }

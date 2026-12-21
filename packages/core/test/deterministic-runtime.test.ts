@@ -1,15 +1,22 @@
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
-import { SequenceClock } from "../src/runtimes/deterministic/clock-strategies.ts";
+import {
+  declareTimeSequence,
+  SequenceClock,
+} from "../src/runtimes/deterministic/clock-strategies.ts";
 import { DeterministicRuntime } from "../src/runtimes/deterministic/DeterministicRuntime.ts";
 import { ManualRuntime } from "../src/runtimes/deterministic/ManualRuntime.ts";
 import type { IAddonQueue } from "../src/addons/addon.ts";
-import { DEFAULT_MOVE_UNTIL_TIMERS_LIMIT, type IScheduledHandle } from "../src/types/types.ts";
+import {
+  DEFAULT_MOVE_UNTIL_TIMERS_LIMIT,
+  type EpochMilliseconds,
+  type IScheduledHandle,
+} from "../src/types/types.ts";
 import { numberLibrary } from "./number-library.ts";
 
 class FakeManualRuntime extends ManualRuntime<number> {
   readonly #queues = new Map<string, IAddonQueue>();
   constructor(initialTime: number, moveUntilTimersLimit = DEFAULT_MOVE_UNTIL_TIMERS_LIMIT) {
-    super("Etc/UTC", initialTime, moveUntilTimersLimit, numberLibrary);
+    super("Etc/UTC", initialTime as EpochMilliseconds, moveUntilTimersLimit, numberLibrary);
   }
   /** The addon queue named `name`, created on first use. */
   addonQueue(name: string): IAddonQueue {
@@ -24,7 +31,9 @@ class FakeSequentialRuntime extends DeterministicRuntime<number> {
     super(
       "Etc/UTC",
       numberLibrary,
-      new SequenceClock(moves, numberLibrary, { pausedFromDepth, whenExhausted: "repeatLast" }),
+      new SequenceClock(
+        declareTimeSequence(moves, numberLibrary, { pausedFromDepth, whenExhausted: "repeatLast" }),
+      ),
     );
   }
 }

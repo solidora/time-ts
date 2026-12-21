@@ -20,16 +20,16 @@ export class ManualRuntime<TDate>
 
   /**
    * @param localTimezone The runtime timezone.
-   * @param fixedTime The initial clock time.
+   * @param initialTime The initial clock time.
    * @param library The adapter's date library.
    */
   constructor(
     localTimezone: TimezoneDefinition,
-    fixedTime: string | EpochMilliseconds | number | TDate,
+    initialTime: EpochMilliseconds,
     moveUntilTimersLimit: number,
     library: AnyDateLibrary<TDate>,
   ) {
-    super(localTimezone, library, new StayingClock(library.toTimestamp(fixedTime), true));
+    super(localTimezone, library, new StayingClock(initialTime, true));
     this.#moveUntilTimersLimit = moveUntilTimersLimit;
   }
 

@@ -126,6 +126,60 @@ describe("DeterministicRuntimeBuilder", () => {
 });
 
 describe("DeterministicTimeProviderBuilder", () => {
+  describe("declared times", () => {
+    const declare = {
+      "withFixedTime()": (builder: IDeterministicTimeProviderBuilder<unknown>, date: Date) =>
+        builder.asArranged((arrange) => arrange.withFixedTime(date)),
+      "withTimeSequence() with a date": (
+        builder: IDeterministicTimeProviderBuilder<unknown>,
+        date: Date,
+      ) => builder.asArranged((arrange) => arrange.withTimeSequence([date])),
+      "withTimeSequence() with a step": (
+        builder: IDeterministicTimeProviderBuilder<unknown>,
+        date: Date,
+      ) => builder.asArranged((arrange) => arrange.withTimeSequence([{ time: date }])),
+      "withInitialTime()": (builder: IDeterministicTimeProviderBuilder<unknown>, date: Date) =>
+        builder.asManual((manual) => manual.withInitialTime(date)),
+    };
+
+    test.each(Object.entries(declare))("%s ignores a later change of the date", (_name, start) => {
+      const date = new Date(7);
+      const builder = start(createDeterministicTimeProvider(fakeDeterministicAdapter()), date);
+      date.setTime(99);
+      expect(builder.create().clock.utcNow()).toBe(7);
+    });
+
+    test.each(Object.entries(declare))("%s rejects an invalid time at once", (_name, start) => {
+      const builder = createDeterministicTimeProvider(
+        defineAdapter<unknown>({
+          ...unknownLibrary,
+          toTimestamp: () => {
+            throw new Error("Invalid time value");
+          },
+        }),
+      );
+      expect(() => start(builder, new Date(NaN))).toThrow("Invalid time value");
+    });
+
+    test("withTimeSequence() ignores a later change of a step", () => {
+      const step = { time: 7 };
+      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter()).asArranged(
+        (arrange) => arrange.withTimeSequence([step]),
+      );
+      step.time = 99;
+      expect(builder.create().clock.utcNow()).toBe(7);
+    });
+
+    test("each provider created by a builder reads the sequence from its start", () => {
+      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter()).asArranged(
+        (arrange) => arrange.withTimeSequence([1, 2]),
+      );
+      const first = builder.create();
+      expect([first.clock.utcNow(), first.clock.utcNow()]).toEqual([1, 2]);
+      expect(builder.create().clock.utcNow()).toBe(1);
+    });
+  });
+
   describe("asManual()", () => {
     test("accepts the smallest moveUntil timers limit, 1", () => {
       const builder = createDeterministicTimeProvider(fakeDeterministicAdapter());
@@ -136,7 +190,25 @@ describe("DeterministicTimeProviderBuilder", () => {
       const builder = createDeterministicTimeProvider(fakeDeterministicAdapter());
       // @ts-expect-error - the options must be returned.
       expect(() => builder.asManual(() => undefined)).toThrow(
-        new TypeError("asManual() needs its callback to return the options it was given"),
+        new TypeError(
+          "asManual() needs its callback to return the options it was given, e.g. (manual) => manual.withInitialTime(0)",
+        ),
+      );
+    });
+
+    test.each([null, {}, 0])("throws a TypeError when given %j instead of a callback", (value) => {
+      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter());
+      expect(() => builder.asManual(value as never)).toThrow(
+        new TypeError(
+          "asManual() takes nothing, or a callback, e.g. (manual) => manual.withInitialTime(0)",
+        ),
+      );
+    });
+
+    test.each([0, 1.5, NaN])("throws a RangeError for a moveUntil timers limit of %s", (limit) => {
+      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter());
+      expect(() => builder.asManual((manual) => manual.withMoveUntilTimersLimit(limit))).toThrow(
+        new RangeError(`Invalid moveUntil timers limit: ${limit}`),
       );
     });
   });
@@ -176,7 +248,7 @@ describe("DeterministicTimeProviderBuilder", () => {
     test("doesn't compile, and throws a TypeError, when the callback declares no time", () => {
       const builder = createDeterministicTimeProvider(fakeDeterministicAdapter());
       const message =
-        "asArranged() needs its callback to declare a time with withFixedTime() or withTimeSequence() and return it";
+        "asArranged() needs its callback to declare a time and return the result, e.g. (arrange) => arrange.withFixedTime(0)";
       // @ts-expect-error - a time must be declared.
       expect(() => builder.asArranged((arrange) => arrange)).toThrow(new TypeError(message));
       // @ts-expect-error - the declared options must be returned.
@@ -189,6 +261,13 @@ describe("DeterministicTimeProviderBuilder", () => {
           ) as never;
         }),
       ).toThrow(new TypeError(message));
+    });
+
+    test.each([undefined, null, {}])("throws a TypeError when given %j as callback", (value) => {
+      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter());
+      expect(() => builder.asArranged(value as never)).toThrow(
+        new TypeError("asArranged() takes a callback, e.g. (arrange) => arrange.withFixedTime(0)"),
+      );
     });
 
     test("calls the callback once, when asArranged() is called", () => {
