@@ -1,11 +1,10 @@
+interface IArrangeTimes {
+  withFixedTime(time: number): unknown;
+  withTimeSequence(times: readonly number[], options: { whenExhausted: "repeatLast" }): unknown;
+}
+
 interface IArrangedBuilder<TProvider> {
-  asArranged(): {
-    create(): TProvider;
-    withTimeSequence(
-      times: readonly number[],
-      options: { whenExhausted: "repeatLast" },
-    ): { create(): TProvider };
-  };
+  asArranged(arrange: (arrange: IArrangeTimes) => never): { create(): TProvider };
 }
 
 interface ILegacySequentialBuilder<TProvider> {
@@ -35,10 +34,14 @@ export function createArranged<TProvider>(
     for (const time of times) sequential = sequential.withSequentialTime(time);
     return sequential.create();
   }
-  const arranged = builder.asArranged();
-  return times
-    ? arranged.withTimeSequence(times, { whenExhausted: "repeatLast" }).create()
-    : arranged.create();
+  return builder
+    .asArranged(
+      (arrange) =>
+        (times
+          ? arrange.withTimeSequence(times, { whenExhausted: "repeatLast" })
+          : arrange.withFixedTime(0)) as never,
+    )
+    .create();
 }
 
 /**

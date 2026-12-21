@@ -113,9 +113,10 @@ export function runtimesFor<TDate>(adapter: AnyAdapter<TDate>) {
       timezone: TimezoneDefinition | undefined,
       fixedTime: string | number | TDate,
     ): IDeterministicRuntime<TDate> =>
-      zoned(deterministicBuilder(adapter).asArranged(), timezone)
-        .withFixedTime(fixedTime)
-        .create() as unknown as IDeterministicRuntime<TDate>,
+      zoned(
+        deterministicBuilder(adapter).asArranged((arrange) => arrange.withFixedTime(fixedTime)),
+        timezone,
+      ).create() as unknown as IDeterministicRuntime<TDate>,
     createManualRuntime: (
       timezone: TimezoneDefinition | undefined,
       initialTime: string | number | TDate,
@@ -130,8 +131,11 @@ export function runtimesFor<TDate>(adapter: AnyAdapter<TDate>) {
       times: readonly TimeSequenceItem<TDate>[],
       options?: ITimeSequenceOptions,
     ): IDeterministicRuntime<TDate> =>
-      zoned(deterministicBuilder(adapter).asArranged(), timezone)
-        .withTimeSequence(times, options)
-        .create() as unknown as IDeterministicRuntime<TDate>,
+      zoned(
+        deterministicBuilder(adapter).asArranged((arrange) =>
+          arrange.withTimeSequence(times, options),
+        ),
+        timezone,
+      ).create() as unknown as IDeterministicRuntime<TDate>,
   };
 }

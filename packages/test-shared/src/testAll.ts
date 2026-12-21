@@ -52,8 +52,7 @@ export function testAll<TDate>(adapter: AnyAdapter<TDate>): void {
       testTimeProvider(
         () =>
           getDeterministicBuilderFor(adapter)
-            .asArranged()
-            .withFixedTime("2026-01-01T00:00:00.000Z")
+            .asArranged((arrange) => arrange.withFixedTime("2026-01-01T00:00:00.000Z"))
             .create(),
         () => parseTimeToUtc("2026-01-01T00:00:00.000Z"),
       );
@@ -74,8 +73,11 @@ export function testAll<TDate>(adapter: AnyAdapter<TDate>): void {
       testTimeProvider(
         () =>
           getDeterministicBuilderFor(adapter)
-            .asArranged()
-            .withTimeSequence(["2026-01-01T00:00:00.000Z"], { whenExhausted: "repeatLast" })
+            .asArranged((arrange) =>
+              arrange.withTimeSequence(["2026-01-01T00:00:00.000Z"], {
+                whenExhausted: "repeatLast",
+              }),
+            )
             .create(),
         () => parseTimeToUtc("2026-01-01T00:00:00.000Z"),
       );

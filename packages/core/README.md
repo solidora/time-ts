@@ -139,10 +139,13 @@ describe("RetryingOperation ~ run", () => {
 
 ```typescript
 createTimeProvider(adapter).asNative().create(); // from "@solidora/time"
-createTimeProvider(adapter).asArranged().withFixedTime("2026-01-01T00:00Z").create();
 createTimeProvider(adapter)
-  .asArranged()
-  .withTimeSequence(["2026-01-01T00:01Z", { time: 1767225720000, as: "sleep" }])
+  .asArranged((arrange) => arrange.withFixedTime("2026-01-01T00:00Z"))
+  .create();
+createTimeProvider(adapter)
+  .asArranged((arrange) =>
+    arrange.withTimeSequence(["2026-01-01T00:01Z", { time: 1767225720000, as: "sleep" }]),
+  )
   .create();
 createTimeProvider(adapter).asManual().withInitialTime("2026-01-01T00:00Z").create();
 ```
@@ -152,7 +155,7 @@ A sequence reaches a later instant with a flow (due timers fire on the way) and 
 - `whenExhausted`: what a read does once every instant was returned. `"throw"` (the default) throws a `RangeError`, `"cycle"` starts over from the first instant, `"repeatLast"` keeps returning the last one.
 - `pausedFromDepth`: from this timer callback nesting depth on, reads stop moving to the next instant. `1` keeps every timer callback's reads at its due time.
 
-Calling `withFixedTime()` or `withTimeSequence()` again replaces the earlier declaration; with neither, the clock stays at the Unix epoch.
+`asArranged()` takes a callback that declares the times and returns the result: TypeScript rejects a callback that declares none. Inside it, calling `withFixedTime()` or `withTimeSequence()` again replaces the earlier declaration.
 
 > **Manual clocks and arranged sequences run synchronously.** A due timer callback fires in-line, as a direct side effect of the call that made it due (and not on a real event-loop tick). This is what makes them deterministic without `await`, but it also means call ordering can differ subtly from a real async run.
 

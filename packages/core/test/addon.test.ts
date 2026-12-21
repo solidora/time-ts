@@ -119,7 +119,9 @@ describe("addon type rules", () => {
     const after = createDeterministicTimeProvider(adapter).use(source).use(aliasing);
     // The assignments are the type check: `alias` is "seven", not unknown or optional.
     const fromBefore: "seven" = before.asManual().create().alias;
-    const fromAfter: "seven" = after.asArranged().create().alias;
+    const fromAfter: "seven" = after
+      .asArranged((arrange) => arrange.withFixedTime(0))
+      .create().alias;
     expect([fromBefore, fromAfter]).toEqual(["seven", "seven"]);
   });
 

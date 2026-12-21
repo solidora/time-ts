@@ -116,7 +116,10 @@ describe("DeterministicRuntimeBuilder", () => {
   describe("createTimeProvider", () => {
     test("uses the given timezone by default, not the host's", () => {
       const { adapter, getLastTimezone } = fakeTimezoneCapturingAdapter();
-      createDeterministicTimeProvider(adapter).asArranged().create().clock.localNow();
+      createDeterministicTimeProvider(adapter)
+        .asArranged((arrange) => arrange.withFixedTime(0))
+        .create()
+        .clock.localNow();
       expect(getLastTimezone()).toBe("Etc/UTC");
     });
   });
@@ -130,11 +133,12 @@ describe("DeterministicTimeProviderBuilder", () => {
     });
   });
 
-  describe("asArranged().withTimeSequence()", () => {
+  describe("asArranged()", () => {
     test("keeps the times as they were declared", () => {
       const times: (number | { time: number; as: "sleep" })[] = [0, { time: 10, as: "sleep" }];
-      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter()).asArranged();
-      builder.withTimeSequence(times, { whenExhausted: "cycle" });
+      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter()).asArranged(
+        (arrange) => arrange.withTimeSequence(times, { whenExhausted: "cycle" }),
+      );
       times.push(20);
       const provider = builder.create();
       expect([provider.clock.utcNow(), provider.clock.utcNow(), provider.clock.utcNow()]).toEqual([
@@ -145,25 +149,48 @@ describe("DeterministicTimeProviderBuilder", () => {
     test("treats a class instance as a time, not as a step", () => {
       const date = new Date(7);
       const provider = createDeterministicTimeProvider(fakeDeterministicAdapter())
-        .asArranged()
-        .withTimeSequence([date])
+        .asArranged((arrange) => arrange.withTimeSequence([date]))
         .create();
       expect(provider.clock.utcNow()).toBe(7);
     });
 
     test("the last of withFixedTime() and withTimeSequence() wins", () => {
       const sequenceThenFixed = createDeterministicTimeProvider(fakeDeterministicAdapter())
-        .asArranged()
-        .withTimeSequence([5])
-        .withFixedTime(0)
+        .asArranged((arrange) => arrange.withTimeSequence([5]).withFixedTime(0))
         .create();
       expect(sequenceThenFixed.clock.utcNow()).toBe(0);
       const fixedThenSequence = createDeterministicTimeProvider(fakeDeterministicAdapter())
-        .asArranged()
-        .withFixedTime(0)
-        .withTimeSequence([5])
+        .asArranged((arrange) => arrange.withFixedTime(0).withTimeSequence([5]))
         .create();
       expect(fixedThenSequence.clock.utcNow()).toBe(5);
+    });
+
+    test("doesn't compile, and throws a TypeError, when the callback declares no time", () => {
+      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter());
+      const message =
+        "asArranged() needs its callback to declare a time with withFixedTime() or withTimeSequence() and return it";
+      // @ts-expect-error - a time must be declared.
+      expect(() => builder.asArranged((arrange) => arrange)).toThrow(new TypeError(message));
+      // @ts-expect-error - the declared options must be returned.
+      expect(() => builder.asArranged(() => undefined)).toThrow(new TypeError(message));
+      expect(() =>
+        builder.asArranged((arrange) => {
+          arrange.withFixedTime(0);
+          return createDeterministicTimeProvider(fakeDeterministicAdapter()).asArranged((other) =>
+            other.withFixedTime(0),
+          ) as never;
+        }),
+      ).toThrow(new TypeError(message));
+    });
+
+    test("calls the callback once, when asArranged() is called", () => {
+      let calls = 0;
+      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter()).asArranged(
+        (arrange) => (calls++, arrange.withFixedTime(0)),
+      );
+      builder.create();
+      builder.create();
+      expect(calls).toBe(1);
     });
   });
 
@@ -202,16 +229,17 @@ describe("DeterministicTimeProviderBuilder", () => {
   describe.each([
     [
       "asArranged",
-      (builder: IDeterministicTimeProviderBuilder<unknown>) => builder.asArranged().create(),
+      (builder: IDeterministicTimeProviderBuilder<unknown>) =>
+        builder.asArranged((arrange) => arrange.withFixedTime(0)).create(),
     ],
     [
       "asManual",
       (builder: IDeterministicTimeProviderBuilder<unknown>) => builder.asManual().create(),
     ],
     [
-      "asArranged().withTimeSequence",
+      "asArranged(withTimeSequence)",
       (builder: IDeterministicTimeProviderBuilder<unknown>) =>
-        builder.asArranged().withTimeSequence([0]).create(),
+        builder.asArranged((arrange) => arrange.withTimeSequence([0])).create(),
     ],
   ] as const)("%s().create()", (_name, create) => {
     test("attaches every used addon once per created provider", () => {
