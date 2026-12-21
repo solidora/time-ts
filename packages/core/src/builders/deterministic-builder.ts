@@ -13,6 +13,7 @@ import type {
   IArrangedTimeOptions,
   IArrangedTimeProviderBuilder,
   IDeterministicTimeProviderBuilder,
+  IManualTimeOptions,
   IManualTimeProviderBuilder,
   IUtcOnlyDeterministicTimeProviderBuilder,
 } from "./builders.ts";
@@ -47,39 +48,57 @@ function applyAddons<TDate>(
   if (addons.length > 0) attachAddons(runtime, new DeterministicAddonHost(runtime), addons);
 }
 
+/** What `asManual()`'s callback sets: the initial time and the `moveUntil()` timers limit. */
+class ManualTimeOptions<TDate> implements IManualTimeOptions<TDate> {
+  initialTime: string | number | TDate = 0;
+  moveUntilTimersLimit = DEFAULT_MOVE_UNTIL_TIMERS_LIMIT;
+
+  withInitialTime(initialDateTime: string | number | TDate): IManualTimeOptions<TDate> {
+    this.initialTime = initialDateTime;
+    return this;
+  }
+
+  withMoveUntilTimersLimit(limit: number): IManualTimeOptions<TDate> {
+    if (!Number.isInteger(limit) || limit < 1) {
+      throw new Error(`Invalid moveUntil timers limit: ${limit}`);
+    }
+    this.moveUntilTimersLimit = limit;
+    return this;
+  }
+}
+
+/** Runs `asManual()`'s optional callback; plain JavaScript callers get the check the types make. */
+function setManualOptions<TDate>(
+  manual: ((manual: IManualTimeOptions<TDate>) => IManualTimeOptions<TDate>) | undefined,
+): ManualTimeOptions<TDate> {
+  const options = new ManualTimeOptions<TDate>();
+  if (manual !== undefined && manual(options) !== options) {
+    throw new TypeError("asManual() needs its callback to return the options it was given");
+  }
+  return options;
+}
+
 class ManualTimeProviderBuilder<TDate>
   extends BaseModeBuilder<AnyDeterministicAdapter<TDate>>
   implements IManualTimeProviderBuilder<TDate>
 {
-  #initialDateTime?: string | number | TDate;
-  #moveUntilTimersLimit: number;
-  #addons: readonly AnyDeterministicAddon<TDate>[];
+  readonly #initialDateTime: string | number | TDate;
+  readonly #moveUntilTimersLimit: number;
+  readonly #addons: readonly AnyDeterministicAddon<TDate>[];
 
   constructor(
     adapter: AnyDeterministicAdapter<TDate>,
     addons: readonly AnyDeterministicAddon<TDate>[],
+    { initialTime, moveUntilTimersLimit }: ManualTimeOptions<TDate>,
   ) {
     super(adapter);
-    this.#initialDateTime = undefined;
+    this.#initialDateTime = initialTime;
     this.#addons = addons;
-    this.#moveUntilTimersLimit = DEFAULT_MOVE_UNTIL_TIMERS_LIMIT;
-  }
-
-  withInitialTime(initialDateTime: string | number | TDate): IManualTimeProviderBuilder<TDate> {
-    this.#initialDateTime = initialDateTime;
-    return this;
-  }
-
-  withMoveUntilTimersLimit(limit: number): IManualTimeProviderBuilder<TDate> {
-    if (!Number.isInteger(limit) || limit < 1) {
-      throw new Error(`Invalid moveUntil timers limit: ${limit}`);
-    }
-    this.#moveUntilTimersLimit = limit;
-    return this;
+    this.#moveUntilTimersLimit = moveUntilTimersLimit;
   }
 
   create(): IManualTimeProvider<TDate> {
-    const initialTime = this.#initialDateTime ?? 0;
+    const initialTime = this.#initialDateTime;
     const moveUntilTimersLimit = this.#moveUntilTimersLimit;
     const adapter = this.adapter;
     const runtime = new ManualRuntime(
@@ -213,8 +232,13 @@ class DeterministicTimeProviderBuilder<TDate> implements IDeterministicTimeProvi
     return this as unknown as IDeterministicTimeProviderBuilder<TDate, TSurface, TRule>;
   }
 
-  asManual(): IManualTimeProviderBuilder<TDate> {
-    return Object.freeze(new ManualTimeProviderBuilder(this.#adapter, [...this.#addons.addons]));
+  asManual(
+    manual?: (manual: IManualTimeOptions<TDate>) => IManualTimeOptions<TDate>,
+  ): IManualTimeProviderBuilder<TDate> {
+    const options = setManualOptions(manual);
+    return Object.freeze(
+      new ManualTimeProviderBuilder(this.#adapter, [...this.#addons.addons], options),
+    );
   }
 
   asArranged(

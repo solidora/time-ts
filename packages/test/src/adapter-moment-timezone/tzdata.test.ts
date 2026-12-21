@@ -11,9 +11,8 @@ const ZONE = "Africa/Casablanca";
 function firstCronFire<TDate>(adapter: IAdapter<TDate>, start: string): number | undefined {
   const timeProvider = createTimeProvider(adapter)
     .use(cronAddon())
-    .asManual()
+    .asManual((manual) => manual.withInitialTime(start))
     .withTimezone(ZONE)
-    .withInitialTime(start)
     .create();
 
   let fires = 0;

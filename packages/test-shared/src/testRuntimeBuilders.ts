@@ -45,7 +45,9 @@ export function testRuntimeBuilders<TDate>(adapter: AnyAdapter<TDate>): void {
   describe("manual", () => {
     testBuilder(adapter.supportsLocalTime, () => getDeterministicBuilderFor(adapter).asManual());
     testCreatedValue(() =>
-      getDeterministicBuilderFor(adapter).asManual().withInitialTime("2026-01-01T00:00Z").create(),
+      getDeterministicBuilderFor(adapter)
+        .asManual((manual) => manual.withInitialTime("2026-01-01T00:00Z"))
+        .create(),
     );
     testDefaultEpochTime(() => getDeterministicBuilderFor(adapter).asManual().create());
   });

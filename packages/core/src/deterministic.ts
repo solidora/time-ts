@@ -38,6 +38,7 @@ export type {
   IArrangedTimeOptions,
   IArrangedTimeProviderBuilder,
   IDeterministicTimeProviderBuilder,
+  IManualTimeOptions,
   IManualTimeProviderBuilder,
   IUtcOnlyArrangedTimeProviderBuilder,
   IUtcOnlyDeterministicTimeProviderBuilder,

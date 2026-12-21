@@ -28,8 +28,7 @@ export function testAddonCronManual<TDate>(
   const createSUT = function () {
     return getBuilder()
       .use(deterministicCronAddon())
-      .asManual()
-      .withInitialTime("2026-01-01T00:00:00.000Z") // a Thursday
+      .asManual((manual) => manual.withInitialTime("2026-01-01T00:00:00.000Z")) // a Thursday
       .create();
   };
 

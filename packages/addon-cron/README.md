@@ -60,8 +60,7 @@ handle.dispose();
 // Deterministic: runs against the provider's own simulated clock.
 using manual = createDeterministicTimeProvider(adapter)
   .use(deterministicAddon())
-  .asManual()
-  .withInitialTime("2024-01-01T00:00:00.000Z")
+  .asManual((manual) => manual.withInitialTime("2024-01-01T00:00:00.000Z"))
   .create();
 using handle = manual.scheduler.cron.schedule("*/15 * * * *", () =>
   console.log("Every 15 minutes"),

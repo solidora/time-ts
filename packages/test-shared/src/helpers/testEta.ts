@@ -59,8 +59,7 @@ export function testAddonEtaManual<TDate>(
   testEtaAcrossBackwardStep(() => {
     const timeProvider = getBuilder()
       .use(deterministicEtaAddon())
-      .asManual()
-      .withInitialTime("2026-01-01T12:00:00.000Z")
+      .asManual((manual) => manual.withInitialTime("2026-01-01T12:00:00.000Z"))
       .create();
     return {
       sut: timeProvider as unknown as WithEtaApi<unknown>,

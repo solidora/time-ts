@@ -30,8 +30,7 @@ timeProvider.clock.utcNow(); // a native Date
 
 // Deterministic: a simulated clock that only moves when you move it.
 using manual = createDeterministicTimeProvider(adapter)
-  .asManual()
-  .withInitialTime("2026-01-01T00:00:00.000Z")
+  .asManual((manual) => manual.withInitialTime("2026-01-01T00:00:00.000Z"))
   .create();
 manual.clock.moveBy({ hours: 1 });
 manual.clock.utcNow(); // 2026-01-01T01:00:00.000Z

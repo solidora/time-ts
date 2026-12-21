@@ -126,10 +126,18 @@ describe("DeterministicRuntimeBuilder", () => {
 });
 
 describe("DeterministicTimeProviderBuilder", () => {
-  describe("asManual().withMoveUntilTimersLimit", () => {
-    test("accepts the smallest limit, 1", () => {
-      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter()).asManual();
-      expect(() => builder.withMoveUntilTimersLimit(1)).not.toThrow();
+  describe("asManual()", () => {
+    test("accepts the smallest moveUntil timers limit, 1", () => {
+      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter());
+      expect(() => builder.asManual((manual) => manual.withMoveUntilTimersLimit(1))).not.toThrow();
+    });
+
+    test("throws a TypeError when the callback doesn't return the options", () => {
+      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter());
+      // @ts-expect-error - the options must be returned.
+      expect(() => builder.asManual(() => undefined)).toThrow(
+        new TypeError("asManual() needs its callback to return the options it was given"),
+      );
     });
   });
 

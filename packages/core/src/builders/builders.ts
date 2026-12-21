@@ -57,8 +57,27 @@ interface IAsModeBuilders<TDate, TArranged, TManual> {
   asArranged(
     arrange: (arrange: IArrangedTimeOptions<TDate>) => IArrangedTimeOptions<TDate, true>,
   ): TArranged;
-  /** Starts a manual time provider, whose clock you move yourself. */
-  asManual(): TManual;
+  /**
+   * Starts a manual time provider, whose clock you move yourself.
+   * @param manual Optionally sets the initial time and the `moveUntil()` timers limit, and returns the result.
+   * @throws {TypeError} If `manual` doesn't return the options it was given.
+   * @example
+   * ```ts
+   * createTimeProvider(adapter).asManual((manual) => manual.withInitialTime("2026-01-01")).create();
+   * ```
+   */
+  asManual(manual?: (manual: IManualTimeOptions<TDate>) => IManualTimeOptions<TDate>): TManual;
+}
+
+/** Sets a manual clock's inputs, inside `asManual()`; each has a default. */
+export interface IManualTimeOptions<TDate> {
+  /** Sets the initial time; defaults to the Unix epoch. */
+  withInitialTime(initialDateTime: string | number | TDate): IManualTimeOptions<TDate>;
+  /**
+   * Sets how many timers `moveUntil()` may fire; defaults to 1000.
+   * @throws If `limit` is not a positive integer.
+   */
+  withMoveUntilTimersLimit(limit: number): IManualTimeOptions<TDate>;
 }
 
 declare const timeDeclared: unique symbol;
@@ -107,17 +126,7 @@ export interface IManualTimeProviderBuilder<
 >
   extends
     ICreateTimeProvider<WithAddonTypeRules<IManualTimeProvider<TDate> & TExtra, TRules>>,
-    IComposeWithTimezone<IManualTimeProviderBuilder<TDate, TExtra, TRules>> {
-  /** Sets the initial time. */
-  withInitialTime(
-    initialDateTime: string | number | TDate,
-  ): IManualTimeProviderBuilder<TDate, TExtra, TRules>;
-  /**
-   * Sets how many timers `moveUntil()` may fire; defaults to 1000.
-   * @throws If `limit` is not a positive integer.
-   */
-  withMoveUntilTimersLimit(limit: number): IManualTimeProviderBuilder<TDate, TExtra, TRules>;
-}
+    IComposeWithTimezone<IManualTimeProviderBuilder<TDate, TExtra, TRules>> {}
 
 /** Builds a manual deterministic UTC-only time provider. */
 export interface IUtcOnlyManualTimeProviderBuilder<
@@ -126,17 +135,7 @@ export interface IUtcOnlyManualTimeProviderBuilder<
   TRules extends IAddonTypeRule = INoAddonTypeRule,
 > extends ICreateTimeProvider<
   WithAddonTypeRules<IUtcOnlyManualTimeProvider<TDate> & TExtra, TRules>
-> {
-  /** Sets the initial time. */
-  withInitialTime(
-    initialDateTime: string | number | TDate,
-  ): IUtcOnlyManualTimeProviderBuilder<TDate, TExtra, TRules>;
-  /**
-   * Sets how many timers `moveUntil()` may fire; defaults to 1000.
-   * @throws If `limit` is not a positive integer.
-   */
-  withMoveUntilTimersLimit(limit: number): IUtcOnlyManualTimeProviderBuilder<TDate, TExtra, TRules>;
-}
+> {}
 
 /** Builds a native time provider: real clock, timers and microtasks. */
 export interface INativeTimeProviderBuilder<

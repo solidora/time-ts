@@ -60,8 +60,7 @@ console.info(timeProvider.compat.performance.now(), timeProvider.compat.performa
 // Deterministic: runs against the provider's own simulated clock.
 const manual = createDeterministicTimeProvider(adapter)
   .use(deterministicAddon())
-  .asManual()
-  .withInitialTime("2024-01-01T00:00:00.000Z")
+  .asManual((manual) => manual.withInitialTime("2024-01-01T00:00:00.000Z"))
   .create();
 const handle = manual.compat.setTimeout(() => {
   console.info("Native setTimeout call style");

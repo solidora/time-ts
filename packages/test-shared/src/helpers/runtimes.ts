@@ -122,10 +122,12 @@ export function runtimesFor<TDate>(adapter: AnyAdapter<TDate>) {
       initialTime: string | number | TDate,
       moveUntilTimersLimit: number = DEFAULT_MOVE_UNTIL_TIMERS_LIMIT,
     ): IManualRuntime<TDate> =>
-      zoned(deterministicBuilder(adapter).asManual(), timezone)
-        .withInitialTime(initialTime)
-        .withMoveUntilTimersLimit(moveUntilTimersLimit)
-        .create() as unknown as IManualRuntime<TDate>,
+      zoned(
+        deterministicBuilder(adapter).asManual((manual) =>
+          manual.withInitialTime(initialTime).withMoveUntilTimersLimit(moveUntilTimersLimit),
+        ),
+        timezone,
+      ).create() as unknown as IManualRuntime<TDate>,
     createSequentialRuntime: (
       timezone: TimezoneDefinition | undefined,
       times: readonly TimeSequenceItem<TDate>[],
