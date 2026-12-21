@@ -135,7 +135,7 @@ describe("RetryingOperation ~ run", () => {
 | Strategy          | Behavior                                    | Typical use                               | Note                                 |
 | ----------------- | ------------------------------------------- | ----------------------------------------- | ------------------------------------ |
 | Native            | Real time, real timers                      | Production                                |                                      |
-| Arranged, fixed   | Always the same instant                     | Deterministic frozen single-instant tests | Timers never fire                    |
+| Arranged, fixed   | Always the same instant                     | Deterministic frozen single-instant tests | Scheduling a timer throws            |
 | Arranged sequence | Returns the instants you declared, in order | Tests asserting on changing timestamps    | Each time read moves to the next one |
 | Manual            | Advances only when told to                  | Simulations, timer/retry logic tests      |                                      |
 

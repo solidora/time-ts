@@ -17,7 +17,10 @@ type TimingsTestSUT<TDate> = ITimers & {
   };
 };
 
-export function testMonotonicClock<TDate>(createSUT: () => TimingsTestSUT<TDate>): void {
+export function testMonotonicClock<TDate>(
+  createSUT: () => TimingsTestSUT<TDate>,
+  schedulesTimers: boolean = true,
+): void {
   describe("monotonicNow", () => {
     test("returns a number", () => {
       const sut = createSUT();
@@ -31,7 +34,7 @@ export function testMonotonicClock<TDate>(createSUT: () => TimingsTestSUT<TDate>
       expect(second).toBeGreaterThanOrEqual(first);
     });
 
-    test("does not fire a pending timeout", () => {
+    test.skipIf(!schedulesTimers)("does not fire a pending timeout", () => {
       const sut = createSUT();
       let callbackCalled = false;
       sut.once({ milliseconds: 10 }, () => (callbackCalled = true));
@@ -39,7 +42,7 @@ export function testMonotonicClock<TDate>(createSUT: () => TimingsTestSUT<TDate>
       expect(callbackCalled).toBe(false);
     });
 
-    test("does not fire a pending interval", () => {
+    test.skipIf(!schedulesTimers)("does not fire a pending interval", () => {
       const sut = createSUT();
       let callbackCalled = false;
       sut.every({ milliseconds: 10 }, () => (callbackCalled = true));
@@ -64,7 +67,10 @@ export function testMonotonicClock<TDate>(createSUT: () => TimingsTestSUT<TDate>
   });
 }
 
-export function testTimings<TDate>(createSUT: () => TimingsTestSUT<TDate>): void {
+export function testTimings<TDate>(
+  createSUT: () => TimingsTestSUT<TDate>,
+  schedulesTimers: boolean = true,
+): void {
   /*
    * Ensure the system runtime also produce a clean SUT
    */
@@ -74,7 +80,7 @@ export function testTimings<TDate>(createSUT: () => TimingsTestSUT<TDate>): void
     return sut;
   };
 
-  test("does not fire a pending timer", () => {
+  test.skipIf(!schedulesTimers)("does not fire a pending timer", () => {
     const sut = createCleanSUT();
     let callbackCalled = false;
     sut.once({ milliseconds: 10 }, () => (callbackCalled = true));

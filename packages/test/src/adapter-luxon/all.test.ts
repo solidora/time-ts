@@ -13,7 +13,7 @@ describe("adapter-luxon", () => {
         (illegal) => {
           const sut = createTimeProvider(adapter).asNative().create();
           expect(() => {
-            sut.converter.convertToLocal(illegal as string | number | DateTime<boolean>);
+            sut.converter.convertToLocal(illegal as unknown as DateTime);
           }).toThrow(`Invalid time value (value was '${illegal as string}')`);
         },
       );
@@ -24,7 +24,7 @@ describe("adapter-luxon", () => {
         (illegal) => {
           const sut = createTimeProvider(adapter).asNative().create();
           expect(() => {
-            sut.converter.convertToUtc(illegal as string | number | DateTime<boolean>);
+            sut.converter.convertToUtc(illegal as unknown as DateTime);
           }).toThrow(`Invalid time value (value was '${illegal as string}')`);
         },
       );

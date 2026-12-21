@@ -10,8 +10,6 @@ export type {
   INoAddonTypeRule,
   WithAddonTypeRules,
 } from "./addons/addon.ts";
-export { DefaultCalendarScheme } from "./calendar/default-calendar-scheme.ts";
-export { CalendarSchemeFieldsHelper } from "./calendar/calendar-fields-helper.ts";
 export type {
   DurationMilliseconds,
   EpochMilliseconds,

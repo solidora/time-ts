@@ -68,15 +68,15 @@ export function testMicrotasks(
 
   describe("checkpoints around due callbacks", () => {
     /*
-      Scheduling a callback runs a checkpoint too, whether or not it ever becomes due - a frozen
-      clock has no due callback to hang one off, but still auto-drains on every schedule call.
+      Scheduling a callback runs a checkpoint too, whether or not it ever becomes due. A frozen
+      clock refuses to schedule one.
     */
-    test("a scheduling call auto-drains pending microtasks, frozen or not", () => {
+    test.skipIf(isTimeFrozen)("a scheduling call auto-drains pending microtasks", () => {
       const sut = createSUT();
       const log: string[] = [];
       sut.queue(() => log.push("m1"));
-      // A far-future delay: never due, on either a frozen or an advancing clock - only the
-      // auto-drain that scheduling itself triggers can be responsible for m1 having run.
+      // A far-future delay, never due: only the auto-drain that scheduling itself triggers can be
+      // responsible for m1 having run.
       sut.once({ milliseconds: 1_000_000 }, () => {});
 
       expect(log).toEqual(["m1"]);

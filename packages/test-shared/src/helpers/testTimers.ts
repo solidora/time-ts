@@ -1,7 +1,7 @@
 import { expect, test, describe } from "vite-plus/test";
 import { asap, type IScheduledHandle, type ITimers } from "@solidora/time";
 
-export function testTimers(createSUT: () => ITimers, isTimeFrozen: boolean = false): void {
+export function testTimers(createSUT: () => ITimers): void {
   describe("once", () => {
     test("returns a disposable handle (dispose)", () => {
       const sut = createSUT();
@@ -44,8 +44,8 @@ export function testTimers(createSUT: () => ITimers, isTimeFrozen: boolean = fal
       const callbackB = () => (callbackBCalled = true);
       sut.once({ milliseconds: immediateDelay }, callbackA);
       sut.once({ milliseconds: immediateDelay }, callbackB);
-      expect(callbackACalled).toBe(!isTimeFrozen);
-      expect(callbackBCalled).toBe(!isTimeFrozen);
+      expect(callbackACalled).toBe(true);
+      expect(callbackBCalled).toBe(true);
     });
     test.each([1, 20, 100])("ignore future callback", (futureDelay: number) => {
       const sut = createSUT();
@@ -101,8 +101,8 @@ export function testTimers(createSUT: () => ITimers, isTimeFrozen: boolean = fal
       const callbackB = () => (callbackBCalled = true);
       sut.every({ milliseconds: immediateDelay }, callbackA);
       sut.every({ milliseconds: immediateDelay }, callbackB);
-      expect(callbackACalled).toBe(!isTimeFrozen);
-      expect(callbackBCalled).toBe(!isTimeFrozen);
+      expect(callbackACalled).toBe(true);
+      expect(callbackBCalled).toBe(true);
     });
     test.each([1, 20, 100])("ignore future callbacks", (futureDelay: number) => {
       const sut = createSUT();
@@ -169,8 +169,8 @@ export function testTimers(createSUT: () => ITimers, isTimeFrozen: boolean = fal
         },
         { milliseconds: immediateDelay },
       );
-      expect(callbackACalled).toBe(!isTimeFrozen);
-      expect(callbackBCalled).toBe(!isTimeFrozen);
+      expect(callbackACalled).toBe(true);
+      expect(callbackBCalled).toBe(true);
     });
     test.each([1, 20, 100])("ignore future callback", (futureDelay: number) => {
       const sut = createSUT();
@@ -203,7 +203,7 @@ export function testTimers(createSUT: () => ITimers, isTimeFrozen: boolean = fal
           runs++;
           return asap();
         }, asap());
-        expect(runs).toBe(isTimeFrozen ? 0 : 1);
+        expect(runs).toBe(1);
       });
     });
     test("fires asap when no initial delay specified", () => {
@@ -213,7 +213,7 @@ export function testTimers(createSUT: () => ITimers, isTimeFrozen: boolean = fal
         runs++;
         return asap();
       });
-      expect(runs).toBe(isTimeFrozen ? 0 : 1);
+      expect(runs).toBe(1);
     });
   });
 }

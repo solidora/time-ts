@@ -95,7 +95,10 @@ export function runScenario<TDate>(
 
   {
     using provider = system.asNative().create() as AnyProvider<TDate>;
-    step("system provider", () => exercise(provider, underlying));
+    step("system provider", () => {
+      exercise(provider, underlying);
+      exerciseTimers(provider);
+    });
   }
   const deterministicKinds = {
     "arranged fixed": () =>
@@ -110,6 +113,8 @@ export function runScenario<TDate>(
     using provider = create() as AnyDeterministic<TDate>;
     step(`${kind} provider`, () => {
       exercise(provider, underlying);
+      if (kind === "arranged fixed") checkRefusesTimers(provider);
+      else exerciseTimers(provider);
       provider.scheduler.microtasks.drain();
     });
   }
@@ -155,13 +160,27 @@ function exercise<TDate>(provider: AnyProvider<TDate>, underlying: Underlying<TD
   check(timings.entries({ name: "smoke" }).length === 1, "one timing mark recorded");
   timings.clear({ name: "smoke" });
 
-  scheduler.timers.every(asap(), () => {}).dispose();
-  scheduler.timers.recurring(() => false).dispose();
-  scheduler.timers.once(asap(), () => {}).dispose();
   scheduler.microtasks.queue(() => {});
 
   scheduler.animation.scheduleFrame(() => {}).dispose();
   scheduler.idle.request(() => {}).dispose();
+  compat.cancelAnimationFrame(compat.requestAnimationFrame(() => {}));
+  compat.cancelIdleCallback(compat.requestIdleCallback(() => {}));
+  compat.queueMicrotask(() => {});
+  compat.performance.now();
+  compat.performance.mark("smoke");
+  compat.performance.measure("smoke-measure", "smoke");
+  compat.performance.clearMeasures("smoke-measure");
+  compat.performance.clearMarks("smoke");
+  compat.performance.getEntriesByType("mark");
+}
+
+/** What needs a clock that moves: a fixed one refuses timers. */
+function exerciseTimers<TDate>(provider: AnyProvider<TDate>): void {
+  const { scheduler, compat } = provider;
+  scheduler.timers.every(asap(), () => {}).dispose();
+  scheduler.timers.recurring(() => false).dispose();
+  scheduler.timers.once(asap(), () => {}).dispose();
   scheduler.cron
     .schedule(
       {
@@ -185,16 +204,19 @@ function exercise<TDate>(provider: AnyProvider<TDate>, underlying: Underlying<TD
   eta.progressTo(50);
   eta.done();
   eta.abandon();
-
-  compat.cancelAnimationFrame(compat.requestAnimationFrame(() => {}));
-  compat.cancelIdleCallback(compat.requestIdleCallback(() => {}));
   compat.clearInterval(compat.setInterval(() => {}));
   compat.clearTimeout(compat.setTimeout(() => {}));
-  compat.queueMicrotask(() => {});
-  compat.performance.now();
-  compat.performance.mark("smoke");
-  compat.performance.measure("smoke-measure", "smoke");
-  compat.performance.clearMeasures("smoke-measure");
-  compat.performance.clearMarks("smoke");
-  compat.performance.getEntriesByType("mark");
+}
+
+function checkRefusesTimers<TDate>(provider: AnyProvider<TDate>): void {
+  let message = "";
+  try {
+    provider.scheduler.timers.once(asap(), () => {});
+  } catch (error) {
+    message = String(error);
+  }
+  check(
+    message.includes("A fixed clock never fires timers"),
+    `once() on a fixed clock: ${message}`,
+  );
 }

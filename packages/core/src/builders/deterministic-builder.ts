@@ -28,13 +28,9 @@ import {
 import type { AnyDateLibrary } from "../runtimes/runtime-base.ts";
 import { AddonList, assertAdapter, BaseModeBuilder } from "./builder-base.ts";
 import type { BaseDeterministicRuntime } from "../runtimes/deterministic/BaseDeterministicRuntime.ts";
-import {
-  declareTimeSequence,
-  type IClockStrategy,
-  SequenceClock,
-  StayingClock,
-} from "../runtimes/deterministic/clock-strategies.ts";
+import { declareTimeSequence, SequenceClock } from "../runtimes/deterministic/clock-strategies.ts";
 import { DeterministicRuntime } from "../runtimes/deterministic/DeterministicRuntime.ts";
+import { FixedRuntime } from "../runtimes/deterministic/FixedRuntime.ts";
 import { ManualRuntime } from "../runtimes/deterministic/ManualRuntime.ts";
 
 type AnyDeterministicAdapter<TDate> = IAdapter<TDate> | IUtcOnlyAdapter<TDate>;
@@ -131,19 +127,22 @@ class ManualTimeProviderBuilder<TDate>
   }
 }
 
+/** Creates the runtime of an arranged provider, on `timezone`. */
+type ArrangedRuntimeFactory<TDate> = (timezone: TimezoneDefinition) => DeterministicRuntime<TDate>;
+
 /** What `asArranged()`'s callback declares: a fixed time or a sequence, the last call winning. */
 class ArrangedTimeOptions<TDate> implements IArrangedTimeSetter<TDate> {
   readonly #library: AnyDateLibrary<TDate>;
-  /** Makes the clock of a created provider: a sequence's position is its own. */
-  createClock?: () => IClockStrategy;
+  createRuntime?: ArrangedRuntimeFactory<TDate>;
 
   constructor(library: AnyDateLibrary<TDate>) {
     this.#library = library;
   }
 
   withFixedTime(time: string | number | TDate): IDeclaredArrangedTimeOptions<TDate> {
-    const clock = new StayingClock(this.#library.toTimestamp(time), false);
-    this.createClock = () => clock;
+    const library = this.#library;
+    const timestamp = library.toTimestamp(time);
+    this.createRuntime = (timezone) => new FixedRuntime(timezone, library, timestamp);
     return this;
   }
 
@@ -151,8 +150,10 @@ class ArrangedTimeOptions<TDate> implements IArrangedTimeSetter<TDate> {
     times: readonly TimeSequenceItem<TDate>[],
     options?: ITimeSequenceOptions,
   ): IDeclaredArrangedTimeOptions<TDate> {
-    const sequence = declareTimeSequence(times, this.#library, options);
-    this.createClock = () => new SequenceClock(sequence);
+    const library = this.#library;
+    const sequence = declareTimeSequence(times, library, options);
+    this.createRuntime = (timezone) =>
+      new DeterministicRuntime(timezone, library, new SequenceClock(sequence));
     return this;
   }
 }
@@ -161,44 +162,39 @@ class ArrangedTimeOptions<TDate> implements IArrangedTimeSetter<TDate> {
 function arrangeTimes<TDate>(
   library: AnyDateLibrary<TDate>,
   arrange: (arrange: IArrangedTimeOptions<TDate>) => IDeclaredArrangedTimeOptions<TDate>,
-): () => IClockStrategy {
+): ArrangedRuntimeFactory<TDate> {
   const example = "(arrange) => arrange.withFixedTime(0)";
   if (typeof arrange !== "function") {
     throw new TypeError(`asArranged() takes a callback, e.g. ${example}`);
   }
   const options = new ArrangedTimeOptions(library);
-  if (arrange(options) !== options || options.createClock === undefined) {
+  if (arrange(options) !== options || options.createRuntime === undefined) {
     throw new TypeError(
       `asArranged() needs its callback to declare a time and return the result, e.g. ${example}`,
     );
   }
-  return options.createClock;
+  return options.createRuntime;
 }
 
 class ArrangedTimeProviderBuilder<TDate>
   extends BaseModeBuilder<AnyDeterministicAdapter<TDate>>
   implements IArrangedTimeProviderBuilder<TDate>
 {
-  readonly #createClock: () => IClockStrategy;
+  readonly #createRuntime: ArrangedRuntimeFactory<TDate>;
   readonly #addons: readonly AnyDeterministicAddon<TDate>[];
 
   constructor(
     adapter: AnyDeterministicAdapter<TDate>,
     addons: readonly AnyDeterministicAddon<TDate>[],
-    createClock: () => IClockStrategy,
+    createRuntime: ArrangedRuntimeFactory<TDate>,
   ) {
     super(adapter);
     this.#addons = addons;
-    this.#createClock = createClock;
+    this.#createRuntime = createRuntime;
   }
 
   create(): IDeterministicTimeProvider<TDate> {
-    const adapter = this.adapter;
-    const runtime = new DeterministicRuntime(
-      timezoneOf(adapter, this.localTimezone),
-      adapter.library,
-      this.#createClock(),
-    );
+    const runtime = this.#createRuntime(timezoneOf(this.adapter, this.localTimezone));
     applyAddons(this.#addons, runtime);
     return Object.freeze(runtime);
   }
@@ -231,9 +227,9 @@ class DeterministicTimeProviderBuilder<TDate> implements IDeterministicTimeProvi
   asArranged(
     arrange: (arrange: IArrangedTimeOptions<TDate>) => IDeclaredArrangedTimeOptions<TDate>,
   ): IArrangedTimeProviderBuilder<TDate> {
-    const createClock = arrangeTimes(this.#adapter.library, arrange);
+    const createRuntime = arrangeTimes(this.#adapter.library, arrange);
     return Object.freeze(
-      new ArrangedTimeProviderBuilder(this.#adapter, [...this.#addons.addons], createClock),
+      new ArrangedTimeProviderBuilder(this.#adapter, [...this.#addons.addons], createRuntime),
     );
   }
 }

@@ -7,7 +7,7 @@ import {
   toInstant,
   type IDurationSpec,
   asEpochMilliseconds,
-  type IDefaultCalendarScheme,
+  type ICalendarScheme,
   type EpochMilliseconds,
   type IAddonHost,
 } from "@solidora/time";
@@ -36,7 +36,7 @@ function fakeHost(
   timers: ITimers;
   recurring: { callback: () => IDurationSpec | false; initialDelay?: IDurationSpec }[];
   cleared: IScheduledHandle[];
-  calendarScheme: IDefaultCalendarScheme<unknown>;
+  calendarScheme: ICalendarScheme<unknown>;
 } {
   const recurring: { callback: () => IDurationSpec | false; initialDelay?: IDurationSpec }[] = [];
   const cleared: IScheduledHandle[] = [];

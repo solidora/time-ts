@@ -29,14 +29,16 @@ export function createCompatApi<TDate>(
     hostEntries
       ? (performance.getEntries() as unknown as IPerformanceEntry[])
       : host.timings.entries();
+  // Resolved once: every call goes through them.
+  const { timers, microtasks } = host;
   return {
     setTimeout: (callback, millisecondsDelay, ...args) =>
-      host.timers.once({ milliseconds: millisecondsDelay ?? 0 }, () => callback(...args)),
+      timers.once({ milliseconds: millisecondsDelay ?? 0 }, () => callback(...args)),
     clearTimeout: dispose,
     setInterval: (callback, millisecondsDelay, ...args) =>
-      host.timers.every({ milliseconds: millisecondsDelay ?? 0 }, () => callback(...args)),
+      timers.every({ milliseconds: millisecondsDelay ?? 0 }, () => callback(...args)),
     clearInterval: dispose,
-    queueMicrotask: (callback) => host.microtasks.queue(callback),
+    queueMicrotask: (callback) => microtasks.queue(callback),
     performance: Object.assign(new CompatPerformance(host), {
       now: () => host.clock.monotonicNow(),
       getEntries: entries,

@@ -257,20 +257,13 @@ export abstract class BaseDeterministicRuntime<TDate>
 class AddonQueue<TDate> implements IAddonQueue {
   readonly #tag: symbol;
   readonly #dueQueue: DueHeap<TDate>;
-  readonly #schedule: (delay: IDurationSpec, callback: () => void) => IScheduledHandle;
+  // The runtime's own function: a method calling it would add a call to each scheduled entry.
+  readonly schedule: IAddonQueue["schedule"];
 
-  constructor(
-    tag: symbol,
-    dueQueue: DueHeap<TDate>,
-    schedule: (delay: IDurationSpec, callback: () => void) => IScheduledHandle,
-  ) {
+  constructor(tag: symbol, dueQueue: DueHeap<TDate>, schedule: IAddonQueue["schedule"]) {
     this.#tag = tag;
     this.#dueQueue = dueQueue;
-    this.#schedule = schedule;
-  }
-
-  schedule(delay: IDurationSpec, callback: () => void): IScheduledHandle {
-    return this.#schedule(delay, callback);
+    this.schedule = schedule;
   }
 
   get pendingCount(): number {
