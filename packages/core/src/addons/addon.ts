@@ -115,29 +115,22 @@ function isMergeable(existing: unknown, value: unknown): existing is object {
   return typeof existing === "object" && existing !== null && isPlainObject(value);
 }
 
-function defineAddonMember(target: object, key: string, value: unknown): void {
-  Object.defineProperty(target, key, {
-    value,
-    enumerable: true,
-    configurable: false,
-    writable: false,
-  });
-}
-
 /**
  * Adds `surface` to `target`, merging plain objects into existing objects.
  * @throws If a member already exists on `target`.
  */
 function mergeAddonSurface(target: object, surface: object, addonName: string, path: string): void {
-  for (const [key, value] of Object.entries(surface)) {
+  for (const key of Object.keys(surface)) {
+    const value: unknown = (surface as Record<string, unknown>)[key];
     const existing: unknown = (target as Record<string, unknown>)[key];
     const memberPath = path + key;
     if (isMergeable(existing, value)) {
-      mergeAddonSurface(existing, value, addonName, `${memberPath}.`);
+      mergeAddonSurface(existing, value as object, addonName, `${memberPath}.`);
     } else if (key in target) {
       throw new Error(`Addon '${addonName}' adds '${memberPath}', which the provider already has`);
     } else {
-      defineAddonMember(target, key, value);
+      // Not defineProperty, several times slower: create() freezes the provider afterwards.
+      (target as Record<string, unknown>)[key] = value;
     }
   }
 }
