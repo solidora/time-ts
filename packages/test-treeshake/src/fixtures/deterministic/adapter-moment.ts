@@ -3,12 +3,12 @@ import { adapter } from "../../../../adapter-moment/dist/index.mjs";
 
 const builder = createTimeProvider(adapter);
 
-const fixed = builder.asArranged().create();
+const fixed = builder.asArranged((arrange) => arrange.withFixedTime(0)).create();
 console.log(fixed.clock.utcNow());
 
 const manual = builder.asManual().create();
 console.log(manual.clock.utcNow());
 manual.clock.moveBy({ seconds: 1 });
 
-const sequential = builder.asArranged().withTimeSequence([0]).create();
+const sequential = builder.asArranged((arrange) => arrange.withTimeSequence([0])).create();
 console.log(sequential.clock.utcNow());

@@ -14,7 +14,11 @@ function check(condition: boolean, message: string): void {
 }
 
 const compatFirst = createTimeProvider(adapter).use(compat()).use(idle()).asManual().create();
-const compatLast = createTimeProvider(adapter).use(idle()).use(compat()).asArranged().create();
+const compatLast = createTimeProvider(adapter)
+  .use(idle())
+  .use(compat())
+  .asArranged((arrange) => arrange.withFixedTime(0))
+  .create();
 check(runIdleThroughCompat(compatFirst) === 1, "compat before idle has the idle aliases");
 check(runIdleThroughCompat(compatLast) === 1, "compat after idle has the idle aliases");
 

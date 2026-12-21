@@ -35,8 +35,10 @@ export * from "./helpers/branded-types.ts";
 export { DEFAULT_MOVE_UNTIL_TIMERS_LIMIT } from "./types/types.ts";
 export { createDeterministicTimeProvider as createTimeProvider } from "./builders/deterministic-builder.ts";
 export type {
+  IArrangedTimeOptions,
   IArrangedTimeProviderBuilder,
   IDeterministicTimeProviderBuilder,
+  IManualTimeOptions,
   IManualTimeProviderBuilder,
   IUtcOnlyArrangedTimeProviderBuilder,
   IUtcOnlyDeterministicTimeProviderBuilder,

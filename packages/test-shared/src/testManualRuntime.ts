@@ -535,9 +535,7 @@ export function testManualRuntime<TDate>(
 
       test("withMoveUntilTimersLimit sets the moveUntil limit", () => {
         const sut = getDeterministicBuilderFor(adapter)
-          .asManual()
-          .withInitialTime(t0)
-          .withMoveUntilTimersLimit(3)
+          .asManual((manual) => manual.withInitialTime(t0).withMoveUntilTimersLimit(3))
           .create();
         sut.scheduler.timers.every({ milliseconds: 1 }, () => {});
         expect(() => sut.clock.moveUntil("noTimers")).toThrow("Timers still pending after 3 fired");
@@ -546,9 +544,7 @@ export function testManualRuntime<TDate>(
 
       test("moveUntil counts neither cancelled timers nor tagged entries toward the limit", () => {
         const sut = getDeterministicBuilderFor(adapter)
-          .asManual()
-          .withInitialTime(t0)
-          .withMoveUntilTimersLimit(2)
+          .asManual((manual) => manual.withInitialTime(t0).withMoveUntilTimersLimit(2))
           .create() as unknown as IManualRuntime<TDate>;
         const queue = sut.createAddonQueue();
         queue.schedule({ milliseconds: 5 }, () => {});
@@ -564,9 +560,7 @@ export function testManualRuntime<TDate>(
         [4, 20, false],
       ])("moveUntil counts timers due together one by one (limit %s)", (limit, at, throws) => {
         const sut = getDeterministicBuilderFor(adapter)
-          .asManual()
-          .withInitialTime(t0)
-          .withMoveUntilTimersLimit(limit)
+          .asManual((manual) => manual.withInitialTime(t0).withMoveUntilTimersLimit(limit))
           .create();
         for (const delay of [10, 10, 20, 20])
           sut.scheduler.timers.once({ milliseconds: delay }, () => {});
@@ -578,7 +572,9 @@ export function testManualRuntime<TDate>(
 
       test.each([0, -1, 1.5, Number.NaN])("withMoveUntilTimersLimit(%s) throws", (limit) => {
         expect(() =>
-          getDeterministicBuilderFor(adapter).asManual().withMoveUntilTimersLimit(limit),
+          getDeterministicBuilderFor(adapter).asManual((manual) =>
+            manual.withMoveUntilTimersLimit(limit),
+          ),
         ).toThrow(`Invalid moveUntil timers limit: ${limit}`);
       });
 

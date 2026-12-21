@@ -1,11 +1,10 @@
+interface IArrangeTimes {
+  withFixedTime(time: number): unknown;
+  withTimeSequence(times: readonly number[], options: { whenExhausted: "repeatLast" }): unknown;
+}
+
 interface IArrangedBuilder<TProvider> {
-  asArranged(): {
-    create(): TProvider;
-    withTimeSequence(
-      times: readonly number[],
-      options: { whenExhausted: "repeatLast" },
-    ): { create(): TProvider };
-  };
+  asArranged(arrange: (arrange: IArrangeTimes) => never): { create(): TProvider };
 }
 
 interface ILegacySequentialBuilder<TProvider> {
@@ -35,10 +34,14 @@ export function createArranged<TProvider>(
     for (const time of times) sequential = sequential.withSequentialTime(time);
     return sequential.create();
   }
-  const arranged = builder.asArranged();
-  return times
-    ? arranged.withTimeSequence(times, { whenExhausted: "repeatLast" }).create()
-    : arranged.create();
+  return builder
+    .asArranged(
+      (arrange) =>
+        (times
+          ? arrange.withTimeSequence(times, { whenExhausted: "repeatLast" })
+          : arrange.withFixedTime(0)) as never,
+    )
+    .create();
 }
 
 /**
@@ -61,4 +64,28 @@ export function builderFor<TAdapter, TBuilder>(
  */
 export function addonFor<TAddon>(entry: object, factory: () => TAddon): TAddon {
   return "for" in entry ? (factory as unknown as TAddon) : factory();
+}
+
+interface ILimitMoveUntil {
+  withMoveUntilTimersLimit(limit: number): ILimitMoveUntil;
+}
+
+/**
+ * Starts `builder`'s manual mode with no `moveUntil()` timers limit. The gate's baseline build can
+ * predate `asManual((manual) => ...)`, when the limit was set on the returned builder; drop the
+ * fallback with the one of {@link builderFor}.
+ */
+export function asUnlimitedManual<TBuilder extends { asManual: (...args: never[]) => unknown }>(
+  entry: object,
+  builder: TBuilder,
+): ReturnType<TBuilder["asManual"]> {
+  const asManual = builder.asManual as unknown as (
+    manual?: (manual: ILimitMoveUntil) => ILimitMoveUntil,
+  ) => ILimitMoveUntil;
+  const unlimited = Number.MAX_SAFE_INTEGER;
+  return (
+    "for" in entry
+      ? asManual.call(builder).withMoveUntilTimersLimit(unlimited)
+      : asManual.call(builder, (manual) => manual.withMoveUntilTimersLimit(unlimited))
+  ) as ReturnType<TBuilder["asManual"]>;
 }

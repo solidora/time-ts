@@ -827,10 +827,11 @@ export function testSequentialRuntime<TDate>(
       const t0 = Date.parse("2026-01-01T00:00:00.000Z");
       const build = (...times: [number, { as?: "flow" | "sleep" | "snap" }?][]) =>
         getDeterministicBuilderFor(adapter)
-          .asArranged()
-          .withTimeSequence(
-            times.map(([time, options]) => ({ time, as: options?.as })),
-            { whenExhausted: "repeatLast" },
+          .asArranged((arrange) =>
+            arrange.withTimeSequence(
+              times.map(([time, options]) => ({ time, as: options?.as })),
+              { whenExhausted: "repeatLast" },
+            ),
           )
           .create();
 
@@ -896,11 +897,12 @@ export function testSequentialRuntime<TDate>(
       const t0 = Date.parse("2026-01-01T00:00:00.000Z");
       const readInCallback = (pausedFromDepth?: number) => {
         const sut = getDeterministicBuilderFor(adapter)
-          .asArranged()
-          .withTimeSequence([t0, t0 + 10, t0 + 20], {
-            pausedFromDepth,
-            whenExhausted: "repeatLast",
-          })
+          .asArranged((arrange) =>
+            arrange.withTimeSequence([t0, t0 + 10, t0 + 20], {
+              pausedFromDepth,
+              whenExhausted: "repeatLast",
+            }),
+          )
           .create();
         let seen = 0;
         sut.clock.utcNow();
@@ -932,9 +934,9 @@ export function testSequentialRuntime<TDate>(
         "pausedFromDepth: %s throws a RangeError",
         (depth) => {
           expect(() =>
-            getDeterministicBuilderFor(adapter)
-              .asArranged()
-              .withTimeSequence([t0], { pausedFromDepth: depth }),
+            getDeterministicBuilderFor(adapter).asArranged((arrange) =>
+              arrange.withTimeSequence([t0], { pausedFromDepth: depth }),
+            ),
           ).toThrow(new RangeError(`Invalid pausedFromDepth: ${depth}`));
         },
       );
@@ -946,7 +948,9 @@ export function testSequentialRuntime<TDate>(
         `The time sequence has no value left after ${calls} calls; ` +
         `pass { whenExhausted: "cycle" } or { whenExhausted: "repeatLast" } to keep going`;
       const arranged = (times: TimeSequenceItem<TDate>[], options?: ITimeSequenceOptions) =>
-        getDeterministicBuilderFor(adapter).asArranged().withTimeSequence(times, options).create();
+        getDeterministicBuilderFor(adapter)
+          .asArranged((arrange) => arrange.withTimeSequence(times, options))
+          .create();
       const reads = (
         sut: { clock: { timestampNow(): number; utcNow(): unknown } },
         count: number,
@@ -1007,9 +1011,9 @@ export function testSequentialRuntime<TDate>(
         "an empty sequence with %s throws a RangeError at declaration",
         (whenExhausted) => {
           expect(() =>
-            getDeterministicBuilderFor(adapter)
-              .asArranged()
-              .withTimeSequence([], { whenExhausted }),
+            getDeterministicBuilderFor(adapter).asArranged((arrange) =>
+              arrange.withTimeSequence([], { whenExhausted }),
+            ),
           ).toThrow(
             new RangeError(`An empty time sequence can't use whenExhausted "${whenExhausted}"`),
           );
@@ -1030,9 +1034,8 @@ export function testSequentialRuntime<TDate>(
       test("an unknown whenExhausted throws a TypeError at declaration", () => {
         expect(() =>
           getDeterministicBuilderFor(adapter)
-            .asArranged()
             // @ts-expect-error - not a SequenceExhaustionBehavior
-            .withTimeSequence([t0], { whenExhausted: "loop" }),
+            .asArranged((arrange) => arrange.withTimeSequence([t0], { whenExhausted: "loop" })),
         ).toThrow(
           new TypeError(
             'The time sequence option whenExhausted must be "throw", "cycle" or "repeatLast", not loop',

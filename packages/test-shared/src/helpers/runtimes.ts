@@ -113,25 +113,31 @@ export function runtimesFor<TDate>(adapter: AnyAdapter<TDate>) {
       timezone: TimezoneDefinition | undefined,
       fixedTime: string | number | TDate,
     ): IDeterministicRuntime<TDate> =>
-      zoned(deterministicBuilder(adapter).asArranged(), timezone)
-        .withFixedTime(fixedTime)
-        .create() as unknown as IDeterministicRuntime<TDate>,
+      zoned(
+        deterministicBuilder(adapter).asArranged((arrange) => arrange.withFixedTime(fixedTime)),
+        timezone,
+      ).create() as unknown as IDeterministicRuntime<TDate>,
     createManualRuntime: (
       timezone: TimezoneDefinition | undefined,
       initialTime: string | number | TDate,
       moveUntilTimersLimit: number = DEFAULT_MOVE_UNTIL_TIMERS_LIMIT,
     ): IManualRuntime<TDate> =>
-      zoned(deterministicBuilder(adapter).asManual(), timezone)
-        .withInitialTime(initialTime)
-        .withMoveUntilTimersLimit(moveUntilTimersLimit)
-        .create() as unknown as IManualRuntime<TDate>,
+      zoned(
+        deterministicBuilder(adapter).asManual((manual) =>
+          manual.withInitialTime(initialTime).withMoveUntilTimersLimit(moveUntilTimersLimit),
+        ),
+        timezone,
+      ).create() as unknown as IManualRuntime<TDate>,
     createSequentialRuntime: (
       timezone: TimezoneDefinition | undefined,
       times: readonly TimeSequenceItem<TDate>[],
       options?: ITimeSequenceOptions,
     ): IDeterministicRuntime<TDate> =>
-      zoned(deterministicBuilder(adapter).asArranged(), timezone)
-        .withTimeSequence(times, options)
-        .create() as unknown as IDeterministicRuntime<TDate>,
+      zoned(
+        deterministicBuilder(adapter).asArranged((arrange) =>
+          arrange.withTimeSequence(times, options),
+        ),
+        timezone,
+      ).create() as unknown as IDeterministicRuntime<TDate>,
   };
 }

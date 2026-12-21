@@ -14,7 +14,9 @@ describe("issue#144", () => {
     afterAll(() => (process.env.TZ = originalTimezone));
 
     const elapsedAfterAdvance = (initialTime: string, options: IMoveSpec) => {
-      const provider = createTimeProvider(adapter).asManual().withInitialTime(initialTime).create();
+      const provider = createTimeProvider(adapter)
+        .asManual((manual) => manual.withInitialTime(initialTime))
+        .create();
       const before = provider.clock.timestampNow();
       provider.clock.moveBy(options);
       return provider.clock.timestampNow() - before;
