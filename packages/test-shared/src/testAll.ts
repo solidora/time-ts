@@ -1,3 +1,4 @@
+import type { EpochMilliseconds } from "@solidora/time";
 import { describe } from "vite-plus/test";
 import { testSystemRuntime } from "./testSystemRuntime.ts";
 import { testFixedRuntime } from "./testFixedRuntime.ts";
@@ -15,13 +16,17 @@ export function testAll<TDate>(adapter: AnyAdapter<TDate>): void {
     throw new Error("Invalid operation");
   };
 
-  const parseTimeToUtc = (initialValue: number | string | TDate) =>
+  const parseTimeToUtc = (initialValue: string | number | TDate) =>
     adapter.supportsLocalTime
-      ? runtimes.createSystemRuntime("Pacific/Kiritimati").convertToUtc(initialValue)
-      : runtimes.createSystemRuntime().convertToUtc(initialValue);
-  const parseTimeToLocal = (initialValue: number | string | TDate) =>
+      ? runtimes
+          .createSystemRuntime("Pacific/Kiritimati")
+          .convertToUtc(initialValue as EpochMilliseconds)
+      : runtimes.createSystemRuntime().convertToUtc(initialValue as EpochMilliseconds);
+  const parseTimeToLocal = (initialValue: string | number | TDate) =>
     adapter.supportsLocalTime
-      ? runtimes.createSystemRuntime("Pacific/Kiritimati").convertToLocal(initialValue)
+      ? runtimes
+          .createSystemRuntime("Pacific/Kiritimati")
+          .convertToLocal(initialValue as EpochMilliseconds)
       : throwInvalidOperation();
 
   describe("Runtimes", () => {

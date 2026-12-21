@@ -334,13 +334,6 @@ export interface ICalendarScheme<
   compose(fields: ComposableCalendarSchemeFields, timezone: TimezoneDefinition): TDate;
 }
 
-/** An {@link ICalendarScheme} using English month and weekday names. */
-export interface IDefaultCalendarScheme<TDate> extends ICalendarScheme<
-  TDate,
-  DefaultCalendarSchemeMonthName,
-  DefaultCalendarSchemeWeekdayName
-> {}
-
 //#endregion
 
 //#region Converter
@@ -360,8 +353,6 @@ export interface IUtcOnlyConverter<TDate> {
    * @returns `time` as UTC.
    */
   convertToUtc(time: string | EpochMilliseconds | TDate): TDate;
-  /** @deprecated Pass `EpochMilliseconds` (see `toInstant()`) instead of a plain number. */
-  convertToUtc(time: string | number | TDate): TDate;
 }
 
 /** A converter exposing local conversion only. */
@@ -371,8 +362,6 @@ interface ILocalOnlyConverter<TDate> {
    * @returns `time` as local time.
    */
   convertToLocal(time: string | EpochMilliseconds | TDate): TDate;
-  /** @deprecated Pass `EpochMilliseconds` (see `toInstant()`) instead of a plain number. */
-  convertToLocal(time: string | number | TDate): TDate;
 }
 
 /** Converts raw input to UTC or local `TDate`. */

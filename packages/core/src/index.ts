@@ -45,9 +45,7 @@ export type {
   CalendarSchemeFields,
   ComposableCalendarSchemeFields,
   ICalendarScheme,
-  IDefaultCalendarScheme,
 } from "./types/types.ts";
-export { ScheduledHandleKind } from "./types/types.ts";
 export * from "./helpers/branded-types.ts";
 export { defineAdapter, defineUtcOnlyAdapter } from "./adapters/define-adapter.ts";
 export { TimeInputValidator } from "./runtimes/runtime-base.ts";

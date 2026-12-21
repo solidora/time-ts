@@ -86,11 +86,14 @@ export function testBuilder<
 }
 
 export function testDefaultEpochTime<TDate>(
-  getSut: () => { clock: { utcNow(): TDate }; converter: { convertToUtc(value: number): TDate } },
+  getSut: () => {
+    clock: { utcNow(): TDate };
+    converter: { convertToUtc(value: EpochMilliseconds): TDate };
+  },
 ): void {
   test("uses default epoch time", () => {
     const sut = getSut();
-    expect(sut.clock.utcNow()).toEqual(sut.converter.convertToUtc(0));
+    expect(sut.clock.utcNow()).toEqual(sut.converter.convertToUtc(0 as EpochMilliseconds));
   });
 }
 
