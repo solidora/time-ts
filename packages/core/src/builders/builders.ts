@@ -55,7 +55,7 @@ interface IAsModeBuilders<TDate, TArranged, TManual> {
    * ```
    */
   asArranged(
-    arrange: (arrange: IArrangedTimeOptions<TDate>) => IArrangedTimeOptions<TDate, true>,
+    arrange: (arrange: IArrangedTimeOptions<TDate>) => IDeclaredArrangedTimeOptions<TDate>,
   ): TArranged;
   /**
    * Starts a manual time provider, whose clock you move yourself.
@@ -80,14 +80,12 @@ export interface IManualTimeOptions<TDate> {
   withMoveUntilTimersLimit(limit: number): IManualTimeOptions<TDate>;
 }
 
-declare const timeDeclared: unique symbol;
+declare const arrangeState: unique symbol;
 
 /** Declares the times an arranged clock returns, inside `asArranged()`; the last declaration wins. */
-export interface IArrangedTimeOptions<TDate, TDeclared extends boolean = false> {
-  /** Type-only mark: whether a time was declared, which `asArranged()` requires. */
-  readonly [timeDeclared]?: TDeclared;
+export interface IArrangedTimeSetter<TDate> {
   /** Every clock read returns `time`; timers never fire. */
-  withFixedTime(time: string | number | TDate): IArrangedTimeOptions<TDate, true>;
+  withFixedTime(time: string | number | TDate): IDeclaredArrangedTimeOptions<TDate>;
   /**
    * Each clock read returns the next time of `times`, reached by default with a backward snap or a forward flow.
    * @throws {RangeError} If `times` is empty while `whenExhausted` is `"cycle"` or `"repeatLast"`, or `pausedFromDepth` is neither a positive integer nor `Infinity`.
@@ -96,7 +94,19 @@ export interface IArrangedTimeOptions<TDate, TDeclared extends boolean = false> 
   withTimeSequence(
     times: readonly TimeSequenceItem<TDate>[],
     options?: ITimeSequenceOptions,
-  ): IArrangedTimeOptions<TDate, true>;
+  ): IDeclaredArrangedTimeOptions<TDate>;
+}
+
+/** `asArranged()`'s options, before a time is declared. */
+export interface IArrangedTimeOptions<TDate> extends IArrangedTimeSetter<TDate> {
+  /** Type-only mark: never set at runtime. */
+  readonly [arrangeState]?: "none";
+}
+
+/** `asArranged()`'s options once a time is declared, which its callback must return. */
+export interface IDeclaredArrangedTimeOptions<TDate> extends IArrangedTimeSetter<TDate> {
+  /** Type-only mark: never set at runtime. */
+  readonly [arrangeState]?: "declared";
 }
 
 /** Builds an arranged deterministic time provider. */

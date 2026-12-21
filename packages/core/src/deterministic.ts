@@ -37,6 +37,8 @@ export { createDeterministicTimeProvider as createTimeProvider } from "./builder
 export type {
   IArrangedTimeOptions,
   IArrangedTimeProviderBuilder,
+  IArrangedTimeSetter,
+  IDeclaredArrangedTimeOptions,
   IDeterministicTimeProviderBuilder,
   IManualTimeOptions,
   IManualTimeProviderBuilder,

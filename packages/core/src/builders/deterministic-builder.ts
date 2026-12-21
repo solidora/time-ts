@@ -12,6 +12,8 @@ import { DEFAULT_MOVE_UNTIL_TIMERS_LIMIT } from "../types/types.ts";
 import type {
   IArrangedTimeOptions,
   IArrangedTimeProviderBuilder,
+  IArrangedTimeSetter,
+  IDeclaredArrangedTimeOptions,
   IDeterministicTimeProviderBuilder,
   IManualTimeOptions,
   IManualTimeProviderBuilder,
@@ -124,22 +126,22 @@ type ArrangedSequence<TDate> = {
 };
 
 /** What `asArranged()`'s callback declares: a fixed time or a sequence, the last call winning. */
-class ArrangedTimeOptions<TDate> implements IArrangedTimeOptions<TDate, boolean> {
+class ArrangedTimeOptions<TDate> implements IArrangedTimeSetter<TDate> {
   declared = false;
   fixedTime: string | number | TDate = 0;
   sequence?: ArrangedSequence<TDate>;
 
-  withFixedTime(time: string | number | TDate): IArrangedTimeOptions<TDate, true> {
+  withFixedTime(time: string | number | TDate): IDeclaredArrangedTimeOptions<TDate> {
     this.declared = true;
     this.fixedTime = time;
     this.sequence = undefined;
-    return this as IArrangedTimeOptions<TDate, true>;
+    return this;
   }
 
   withTimeSequence(
     times: readonly TimeSequenceItem<TDate>[],
     options?: ITimeSequenceOptions,
-  ): IArrangedTimeOptions<TDate, true> {
+  ): IDeclaredArrangedTimeOptions<TDate> {
     const { values, whenExhausted } = declareSequence("time", times, options);
     validatePausedFromDepth(options?.pausedFromDepth);
     this.declared = true;
@@ -148,13 +150,13 @@ class ArrangedTimeOptions<TDate> implements IArrangedTimeOptions<TDate, boolean>
       times: values,
       options: { whenExhausted, pausedFromDepth: options?.pausedFromDepth },
     };
-    return this as IArrangedTimeOptions<TDate, true>;
+    return this;
   }
 }
 
 /** Runs `asArranged()`'s callback; plain JavaScript callers get the check the types make. */
 function arrangeTimes<TDate>(
-  arrange: (arrange: IArrangedTimeOptions<TDate>) => IArrangedTimeOptions<TDate, true>,
+  arrange: (arrange: IArrangedTimeOptions<TDate>) => IDeclaredArrangedTimeOptions<TDate>,
 ): ArrangedTimeOptions<TDate> {
   const options = new ArrangedTimeOptions<TDate>();
   if (arrange(options) !== options || !options.declared) {
@@ -242,7 +244,7 @@ class DeterministicTimeProviderBuilder<TDate> implements IDeterministicTimeProvi
   }
 
   asArranged(
-    arrange: (arrange: IArrangedTimeOptions<TDate>) => IArrangedTimeOptions<TDate, true>,
+    arrange: (arrange: IArrangedTimeOptions<TDate>) => IDeclaredArrangedTimeOptions<TDate>,
   ): IArrangedTimeProviderBuilder<TDate> {
     const times = arrangeTimes(arrange);
     return Object.freeze(
