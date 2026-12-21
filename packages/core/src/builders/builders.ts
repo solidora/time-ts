@@ -48,7 +48,7 @@ interface IAsModeBuilders<TDate, TArranged, TManual> {
   /**
    * Starts a time provider whose clock reads return the times you arrange.
    * @param arrange Declares the times with `withFixedTime()` or `withTimeSequence()` and returns the result.
-   * @throws {TypeError} If `arrange` doesn't return the options it was given, with a time declared.
+   * @throws {TypeError} If `arrange` is not a function, or doesn't return the options it was given, with a time declared.
    * @example
    * ```ts
    * createTimeProvider(adapter).asArranged((arrange) => arrange.withFixedTime("2026-01-01")).create();
@@ -60,7 +60,7 @@ interface IAsModeBuilders<TDate, TArranged, TManual> {
   /**
    * Starts a manual time provider, whose clock you move yourself.
    * @param manual Optionally sets the initial time and the `moveUntil()` timers limit, and returns the result.
-   * @throws {TypeError} If `manual` doesn't return the options it was given.
+   * @throws {TypeError} If `manual` is given but not a function, or doesn't return the options it was given.
    * @example
    * ```ts
    * createTimeProvider(adapter).asManual((manual) => manual.withInitialTime("2026-01-01")).create();
@@ -78,7 +78,7 @@ export interface IManualTimeOptions<TDate> {
   withInitialTime(initialDateTime: string | number | TDate): IManualTimeOptions<TDate>;
   /**
    * Sets how many timers `moveUntil()` may fire; defaults to 1000.
-   * @throws If `limit` is not a positive integer.
+   * @throws {RangeError} If `limit` is not a positive integer.
    */
   withMoveUntilTimersLimit(limit: number): IManualTimeOptions<TDate>;
 }

@@ -73,21 +73,28 @@ class ManualTimeOptions<TDate> implements IManualTimeOptions<TDate> {
 
   withMoveUntilTimersLimit(limit: number): IManualTimeOptions<TDate> {
     if (!Number.isInteger(limit) || limit < 1) {
-      throw new Error(`Invalid moveUntil timers limit: ${limit}`);
+      throw new RangeError(`Invalid moveUntil timers limit: ${String(limit)}`);
     }
     this.moveUntilTimersLimit = limit;
     return this;
   }
 }
 
-/** Runs `asManual()`'s optional callback; plain JavaScript callers get the check the types make. */
+/** Runs `asManual()`'s optional callback; plain JavaScript callers get the checks the types make. */
 function setManualOptions<TDate>(
   library: AnyDateLibrary<TDate>,
   manual: ((manual: IManualTimeOptions<TDate>) => IManualTimeOptions<TDate>) | undefined,
 ): ManualTimeOptions<TDate> {
   const options = new ManualTimeOptions(library);
-  if (manual !== undefined && manual(options) !== options) {
-    throw new TypeError("asManual() needs its callback to return the options it was given");
+  if (manual === undefined) return options;
+  const example = "(manual) => manual.withInitialTime(0)";
+  if (typeof manual !== "function") {
+    throw new TypeError(`asManual() takes nothing, or a callback, e.g. ${example}`);
+  }
+  if (manual(options) !== options) {
+    throw new TypeError(
+      `asManual() needs its callback to return the options it was given, e.g. ${example}`,
+    );
   }
   return options;
 }
@@ -150,15 +157,19 @@ class ArrangedTimeOptions<TDate> implements IArrangedTimeSetter<TDate> {
   }
 }
 
-/** Runs `asArranged()`'s callback; plain JavaScript callers get the check the types make. */
+/** Runs `asArranged()`'s callback; plain JavaScript callers get the checks the types make. */
 function arrangeTimes<TDate>(
   library: AnyDateLibrary<TDate>,
   arrange: (arrange: IArrangedTimeOptions<TDate>) => IDeclaredArrangedTimeOptions<TDate>,
 ): () => IClockStrategy {
+  const example = "(arrange) => arrange.withFixedTime(0)";
+  if (typeof arrange !== "function") {
+    throw new TypeError(`asArranged() takes a callback, e.g. ${example}`);
+  }
   const options = new ArrangedTimeOptions(library);
   if (arrange(options) !== options || options.createClock === undefined) {
     throw new TypeError(
-      "asArranged() needs its callback to declare a time with withFixedTime() or withTimeSequence() and return it",
+      `asArranged() needs its callback to declare a time and return the result, e.g. ${example}`,
     );
   }
   return options.createClock;

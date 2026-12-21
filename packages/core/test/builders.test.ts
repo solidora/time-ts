@@ -190,7 +190,25 @@ describe("DeterministicTimeProviderBuilder", () => {
       const builder = createDeterministicTimeProvider(fakeDeterministicAdapter());
       // @ts-expect-error - the options must be returned.
       expect(() => builder.asManual(() => undefined)).toThrow(
-        new TypeError("asManual() needs its callback to return the options it was given"),
+        new TypeError(
+          "asManual() needs its callback to return the options it was given, e.g. (manual) => manual.withInitialTime(0)",
+        ),
+      );
+    });
+
+    test.each([null, {}, 0])("throws a TypeError when given %j instead of a callback", (value) => {
+      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter());
+      expect(() => builder.asManual(value as never)).toThrow(
+        new TypeError(
+          "asManual() takes nothing, or a callback, e.g. (manual) => manual.withInitialTime(0)",
+        ),
+      );
+    });
+
+    test.each([0, 1.5, NaN])("throws a RangeError for a moveUntil timers limit of %s", (limit) => {
+      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter());
+      expect(() => builder.asManual((manual) => manual.withMoveUntilTimersLimit(limit))).toThrow(
+        new RangeError(`Invalid moveUntil timers limit: ${limit}`),
       );
     });
   });
@@ -230,7 +248,7 @@ describe("DeterministicTimeProviderBuilder", () => {
     test("doesn't compile, and throws a TypeError, when the callback declares no time", () => {
       const builder = createDeterministicTimeProvider(fakeDeterministicAdapter());
       const message =
-        "asArranged() needs its callback to declare a time with withFixedTime() or withTimeSequence() and return it";
+        "asArranged() needs its callback to declare a time and return the result, e.g. (arrange) => arrange.withFixedTime(0)";
       // @ts-expect-error - a time must be declared.
       expect(() => builder.asArranged((arrange) => arrange)).toThrow(new TypeError(message));
       // @ts-expect-error - the declared options must be returned.
@@ -243,6 +261,13 @@ describe("DeterministicTimeProviderBuilder", () => {
           ) as never;
         }),
       ).toThrow(new TypeError(message));
+    });
+
+    test.each([undefined, null, {}])("throws a TypeError when given %j as callback", (value) => {
+      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter());
+      expect(() => builder.asArranged(value as never)).toThrow(
+        new TypeError("asArranged() takes a callback, e.g. (arrange) => arrange.withFixedTime(0)"),
+      );
     });
 
     test("calls the callback once, when asArranged() is called", () => {
