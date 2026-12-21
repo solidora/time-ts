@@ -1,7 +1,8 @@
 import {
   createSequenceReader,
+  declareSequence,
+  type ISequenceDeclaration,
   type ISequenceReader,
-  type SequenceExhaustionBehavior,
 } from "@solidora/core";
 import type {
   EpochMilliseconds,
@@ -86,8 +87,44 @@ function toClockSteps<TDate>(
   return steps as IClockStep[];
 }
 
+/** A declared time sequence: timestamps only, so any number of clocks can share it. */
+export interface ITimeSequenceDeclaration extends ISequenceDeclaration<IClockStep> {
+  readonly pausedFromDepth: number;
+}
+
+function validatePausedFromDepth(depth: number): void {
+  if (depth !== Infinity && !(Number.isInteger(depth) && depth >= 1)) {
+    throw new RangeError(`Invalid pausedFromDepth: ${depth}`);
+  }
+}
+
+/**
+ * Declares a time sequence, converting its times at once: changing a given date or step later
+ * changes nothing.
+ * @param times The times consumed one per read: a time, or a `{ time, as }` step.
+ * @param library Converts each time to epoch milliseconds: the adapter's date library.
+ * @param options When time pauses and what happens once every time was read.
+ * @throws {RangeError} If `times` is empty while cycling or repeating, or `pausedFromDepth` is neither a positive integer nor `Infinity`.
+ * @throws {TypeError} If `whenExhausted` is unknown.
+ * @throws If a time is invalid, or a step flows or sleeps backward.
+ */
+export function declareTimeSequence<TDate>(
+  times: readonly TimeSequenceItem<TDate>[],
+  library: { toTimestamp(time: string | number | TDate): EpochMilliseconds },
+  options?: ITimeSequenceOptions,
+): ITimeSequenceDeclaration {
+  const { values, whenExhausted } = declareSequence("time", times, options);
+  const pausedFromDepth = options?.pausedFromDepth ?? Infinity;
+  validatePausedFromDepth(pausedFromDepth);
+  return {
+    values: toClockSteps(values, library, whenExhausted === "cycle"),
+    whenExhausted,
+    pausedFromDepth,
+  };
+}
+
 /** A clock that moves to the next time of an arranged sequence on each read. */
-export class SequenceClock<TDate> implements IClockStrategy {
+export class SequenceClock implements IClockStrategy {
   readonly initialTime: EpochMilliseconds;
   readonly firesTimers = true;
   #reader: ISequenceReader<IClockStep>;
@@ -95,28 +132,10 @@ export class SequenceClock<TDate> implements IClockStrategy {
   #lastStep: IClockStep | undefined;
   #pausedFromDepth: number;
 
-  /**
-   * @param times The times consumed one per read: a time, or a `{ time, as }` step.
-   * @param library Converts each time to epoch milliseconds: the adapter's date library.
-   * @param options When time pauses and what happens once every time was read.
-   * @throws If a time is invalid, or a step flows or sleeps backward.
-   */
-  constructor(
-    times: readonly TimeSequenceItem<TDate>[],
-    library: { toTimestamp(time: string | number | TDate): EpochMilliseconds },
-    {
-      pausedFromDepth = Infinity,
-      whenExhausted,
-    }: ITimeSequenceOptions & {
-      whenExhausted: SequenceExhaustionBehavior;
-    },
-  ) {
-    const steps = toClockSteps(times, library, whenExhausted === "cycle");
-    // steps is this clock's own array and createSequenceReader validates whenExhausted itself:
-    // no declareSequence() copy and freeze on each provider creation.
-    this.#reader = createSequenceReader("time", { values: steps, whenExhausted });
-    this.initialTime = steps[0]?.time ?? (0 as EpochMilliseconds);
-    this.#pausedFromDepth = pausedFromDepth;
+  constructor(sequence: ITimeSequenceDeclaration) {
+    this.#reader = createSequenceReader("time", sequence);
+    this.initialTime = sequence.values[0]?.time ?? (0 as EpochMilliseconds);
+    this.#pausedFromDepth = sequence.pausedFromDepth;
   }
 
   nextRead(callbackDepth: number): IClockStep | undefined {

@@ -126,6 +126,60 @@ describe("DeterministicRuntimeBuilder", () => {
 });
 
 describe("DeterministicTimeProviderBuilder", () => {
+  describe("declared times", () => {
+    const declare = {
+      "withFixedTime()": (builder: IDeterministicTimeProviderBuilder<unknown>, date: Date) =>
+        builder.asArranged((arrange) => arrange.withFixedTime(date)),
+      "withTimeSequence() with a date": (
+        builder: IDeterministicTimeProviderBuilder<unknown>,
+        date: Date,
+      ) => builder.asArranged((arrange) => arrange.withTimeSequence([date])),
+      "withTimeSequence() with a step": (
+        builder: IDeterministicTimeProviderBuilder<unknown>,
+        date: Date,
+      ) => builder.asArranged((arrange) => arrange.withTimeSequence([{ time: date }])),
+      "withInitialTime()": (builder: IDeterministicTimeProviderBuilder<unknown>, date: Date) =>
+        builder.asManual((manual) => manual.withInitialTime(date)),
+    };
+
+    test.each(Object.entries(declare))("%s ignores a later change of the date", (_name, start) => {
+      const date = new Date(7);
+      const builder = start(createDeterministicTimeProvider(fakeDeterministicAdapter()), date);
+      date.setTime(99);
+      expect(builder.create().clock.utcNow()).toBe(7);
+    });
+
+    test.each(Object.entries(declare))("%s rejects an invalid time at once", (_name, start) => {
+      const builder = createDeterministicTimeProvider(
+        defineAdapter<unknown>({
+          ...unknownLibrary,
+          toTimestamp: () => {
+            throw new Error("Invalid time value");
+          },
+        }),
+      );
+      expect(() => start(builder, new Date(NaN))).toThrow("Invalid time value");
+    });
+
+    test("withTimeSequence() ignores a later change of a step", () => {
+      const step = { time: 7 };
+      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter()).asArranged(
+        (arrange) => arrange.withTimeSequence([step]),
+      );
+      step.time = 99;
+      expect(builder.create().clock.utcNow()).toBe(7);
+    });
+
+    test("each provider created by a builder reads the sequence from its start", () => {
+      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter()).asArranged(
+        (arrange) => arrange.withTimeSequence([1, 2]),
+      );
+      const first = builder.create();
+      expect([first.clock.utcNow(), first.clock.utcNow()]).toEqual([1, 2]);
+      expect(builder.create().clock.utcNow()).toBe(1);
+    });
+  });
+
   describe("asManual()", () => {
     test("accepts the smallest moveUntil timers limit, 1", () => {
       const builder = createDeterministicTimeProvider(fakeDeterministicAdapter());

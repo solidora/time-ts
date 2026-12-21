@@ -71,7 +71,10 @@ interface IAsModeBuilders<TDate, TArranged, TManual> {
 
 /** Sets a manual clock's inputs, inside `asManual()`; each has a default. */
 export interface IManualTimeOptions<TDate> {
-  /** Sets the initial time; defaults to the Unix epoch. */
+  /**
+   * Sets the initial time; defaults to the Unix epoch.
+   * @throws If the time is invalid.
+   */
   withInitialTime(initialDateTime: string | number | TDate): IManualTimeOptions<TDate>;
   /**
    * Sets how many timers `moveUntil()` may fire; defaults to 1000.
@@ -84,12 +87,16 @@ declare const arrangeState: unique symbol;
 
 /** Declares the times an arranged clock returns, inside `asArranged()`; the last declaration wins. */
 export interface IArrangedTimeSetter<TDate> {
-  /** Every clock read returns `time`; timers never fire. */
+  /**
+   * Every clock read returns `time`; timers never fire.
+   * @throws If `time` is invalid.
+   */
   withFixedTime(time: string | number | TDate): IDeclaredArrangedTimeOptions<TDate>;
   /**
    * Each clock read returns the next time of `times`, reached by default with a backward snap or a forward flow.
    * @throws {RangeError} If `times` is empty while `whenExhausted` is `"cycle"` or `"repeatLast"`, or `pausedFromDepth` is neither a positive integer nor `Infinity`.
    * @throws {TypeError} If `whenExhausted` is unknown.
+   * @throws If a time is invalid, or a step flows or sleeps backward.
    */
   withTimeSequence(
     times: readonly TimeSequenceItem<TDate>[],
