@@ -29,7 +29,7 @@ export class ManualRuntime<TDate>
     moveUntilTimersLimit: number,
     library: AnyDateLibrary<TDate>,
   ) {
-    super(localTimezone, library, new StayingClock(initialTime, true));
+    super(localTimezone, library, new StayingClock(initialTime));
     this.#moveUntilTimersLimit = moveUntilTimersLimit;
   }
 

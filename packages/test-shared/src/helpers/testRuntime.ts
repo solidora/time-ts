@@ -4,7 +4,10 @@ import type { IRuntime, IUtcOnlyRuntime } from "./runtimes.ts";
 
 export function testRuntime<TDate>(
   createSUT: () => IRuntime<TDate> | IUtcOnlyRuntime<TDate>,
+  schedulesTimers: boolean = true,
 ): void {
+  const timerTest = test.skipIf(!schedulesTimers);
+
   describe("dispose", () => {
     test("calling explicit dispose multiple times does not throw", () => {
       const sut = createSUT();
@@ -67,13 +70,13 @@ export function testRuntime<TDate>(
     });
   });
 
-  test("calling explicit dispose also dispose created once-handles", () => {
+  timerTest("calling explicit dispose also dispose created once-handles", () => {
     const sut = createSUT();
     const handle = sut.once(asap(), () => {});
     sut.dispose();
     expect(handle.isDisposed).toBe(true);
   });
-  test("using implicit dispose also dispose created once-handles", () => {
+  timerTest("using implicit dispose also dispose created once-handles", () => {
     let handleRef: IScheduledHandle | undefined = undefined;
     {
       using sut = createSUT();
@@ -82,13 +85,13 @@ export function testRuntime<TDate>(
     expect(handleRef.isDisposed).toBe(true);
   });
 
-  test("calling explicit dispose also dispose created every-handles", () => {
+  timerTest("calling explicit dispose also dispose created every-handles", () => {
     const sut = createSUT();
     const handle = sut.every(asap(), () => {});
     sut.dispose();
     expect(handle.isDisposed).toBe(true);
   });
-  test("using implicit dispose also dispose created every-handles", () => {
+  timerTest("using implicit dispose also dispose created every-handles", () => {
     let handleRef: IScheduledHandle | undefined = undefined;
     {
       using sut = createSUT();
@@ -139,7 +142,7 @@ export function testRuntime<TDate>(
       sut.dispose();
       expect(() => sut.assertIsNotDisposed()).toThrow(DISPOSED);
     });
-    test("tearing down twice still works", () => {
+    timerTest("tearing down twice still works", () => {
       // Teardown stays available: only arming new work is refused.
       const sut = createSUT();
       const handle = sut.once({ milliseconds: 10 }, () => {});
@@ -149,7 +152,7 @@ export function testRuntime<TDate>(
     });
   });
 
-  test("calling explicit dispose also dispose created recurring-handles", () => {
+  timerTest("calling explicit dispose also dispose created recurring-handles", () => {
     const sut = createSUT();
     const handle = sut.recurring(() => {
       return { milliseconds: 10 };
@@ -157,7 +160,7 @@ export function testRuntime<TDate>(
     sut.dispose();
     expect(handle.isDisposed).toBe(true);
   });
-  test("using implicit dispose also dispose created recurring-handles", () => {
+  timerTest("using implicit dispose also dispose created recurring-handles", () => {
     let handleRef: IScheduledHandle | undefined = undefined;
     {
       using sut = createSUT();
@@ -167,7 +170,7 @@ export function testRuntime<TDate>(
     }
     expect(handleRef.isDisposed).toBe(true);
   });
-  test("dispose aborts the signal of every pending handle", () => {
+  timerTest("dispose aborts the signal of every pending handle", () => {
     const sut = createSUT();
     // Read before dispose(): a disposed handle hands back a signal that is already aborted.
     const signals = [
@@ -178,13 +181,16 @@ export function testRuntime<TDate>(
     sut.dispose();
     expect(signals.map((signal) => signal.aborted)).toEqual([true, true, true]);
   });
-  test("clearing a handle, then disposing it, leaves dispose reaching the other handles", () => {
-    const sut = createSUT();
-    const cleared = sut.once({ milliseconds: 10 }, () => {});
-    const pending = sut.once({ milliseconds: 20 }, () => {});
-    sut.clearTimer(cleared);
-    cleared.dispose();
-    sut.dispose();
-    expect(pending.isDisposed).toBe(true);
-  });
+  timerTest(
+    "clearing a handle, then disposing it, leaves dispose reaching the other handles",
+    () => {
+      const sut = createSUT();
+      const cleared = sut.once({ milliseconds: 10 }, () => {});
+      const pending = sut.once({ milliseconds: 20 }, () => {});
+      sut.clearTimer(cleared);
+      cleared.dispose();
+      sut.dispose();
+      expect(pending.isDisposed).toBe(true);
+    },
+  );
 }

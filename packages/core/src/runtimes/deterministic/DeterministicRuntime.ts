@@ -36,9 +36,6 @@ export class DeterministicRuntime<TDate> extends BaseDeterministicRuntime<TDate>
     this.#strategy =
       strategy.nextRead === undefined ? undefined : (strategy as Required<IClockStrategy>);
     this.#now = strategy.initialTime;
-    // A fixed clock never moves, so scheduled callbacks are never due - see ITimers.
-    // Microtasks aren't time-driven, so they still run - see mayRunDueCallbacks's own checkpoint.
-    if (!strategy.firesTimers) this.disableDueDraining();
     this.startMonotonicClock();
   }
 

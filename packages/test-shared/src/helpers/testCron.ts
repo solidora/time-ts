@@ -95,9 +95,8 @@ export function testAddonCronManual<TDate>(
 }
 
 /*
- * A fixed clock never advances (a fixed DeterministicRuntime never drains due timers), so a scheduled
- * occurrence can never become due - this only verifies scheduling doesn't fire prematurely or
- * throw on a frozen clock.
+ * A fixed clock never advances, so a scheduled occurrence would never become due: scheduling one
+ * throws like any other timer.
  */
 export function testAddonCronFixed<TDate>(
   getBuilder: () => IDeterministicTimeProviderBuilder<TDate>,
@@ -110,18 +109,11 @@ export function testAddonCronFixed<TDate>(
   };
 
   describe("cron addon integration (fixed)", () => {
-    test("never fires: a fixed clock never advances", () => {
+    test("scheduling throws: a fixed clock never advances", () => {
       using sut = createSUT();
-
-      let fires = 0;
-      sut.scheduler.cron.schedule("* * * * *", () => {
-        fires++;
-      });
-
-      sut.clock.utcNow();
-      sut.clock.utcNow();
-
-      expect(fires).toBe(0);
+      expect(() => sut.scheduler.cron.schedule("* * * * *", () => {})).toThrow(
+        "A fixed clock never fires timers",
+      );
     });
   });
 }

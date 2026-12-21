@@ -79,4 +79,17 @@ describe("idleAddon (deterministic, real due-heap engine)", () => {
     runtime.clock.moveBy({ days: 1 });
     expect([runs, runtime.scheduler.idle.pendingCount]).toEqual([0, 1]);
   });
+
+  test("on a fixed clock, a request only runs when drained, and one with a timeout throws", () => {
+    const { idle } = createTimeProvider(numberAdapter)
+      .use(addon())
+      .asArranged((arrange) => arrange.withFixedTime(0))
+      .create().scheduler;
+    let runs = 0;
+    idle.request(() => runs++);
+    expect(() => idle.request(() => runs++, { timeout: 100 })).toThrow(
+      "A fixed clock never fires timers",
+    );
+    expect([idle.pendingCount, idle.drain(), runs]).toEqual([1, 1, 1]);
+  });
 });

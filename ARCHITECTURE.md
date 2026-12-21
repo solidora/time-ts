@@ -71,8 +71,8 @@ Adapter
   -> a mode: .asNative() (system entry), .asArranged() / .asManual() (deterministic entry)
   -> mode settings (.withTimezone(), ...), then .create(); mode inputs go in the mode's callback
   -> a core Runtime handed the adapter's date library: SystemRuntime, or a
-     DeterministicRuntime with a clock strategy (StayingClock for a fixed time,
-     SequenceClock for a sequence), or a ManualRuntime
+     DeterministicRuntime with a clock strategy: FixedRuntime for a fixed time (rejects
+     timers), SequenceClock for a sequence, or ManualRuntime
   -> ITimeProvider { clock, converter, scheduler, timings }  (core/src/runtimes/runtime-base.ts)
 ```
 

@@ -88,7 +88,7 @@ declare const arrangeState: unique symbol;
 /** Declares the times an arranged clock returns, inside `asArranged()`; the last declaration wins. */
 export interface IArrangedTimeSetter<TDate> {
   /**
-   * Every clock read returns `time`; timers never fire.
+   * Every clock read returns `time`; scheduling a timer throws, as it would never fire.
    * @throws If `time` is invalid.
    */
   withFixedTime(time: string | number | TDate): IDeclaredArrangedTimeOptions<TDate>;

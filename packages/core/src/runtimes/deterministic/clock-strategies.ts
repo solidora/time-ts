@@ -23,8 +23,6 @@ export interface IClockStep {
 export interface IClockStrategy {
   /** Where the clock starts. */
   readonly initialTime: EpochMilliseconds;
-  /** Whether due timers fire when the clock moves: false for a fixed time. */
-  readonly firesTimers: boolean;
   /**
    * The step the clock moves to on this read, or `undefined` to stay; absent when no read
    * ever moves the clock, which keeps those reads off the call.
@@ -36,11 +34,9 @@ export interface IClockStrategy {
 /** A clock that reads stay at: a fixed time, or a manual clock that only moves when told. */
 export class StayingClock implements IClockStrategy {
   readonly initialTime: EpochMilliseconds;
-  readonly firesTimers: boolean;
 
-  constructor(initialTime: EpochMilliseconds, firesTimers: boolean) {
+  constructor(initialTime: EpochMilliseconds) {
     this.initialTime = initialTime;
-    this.firesTimers = firesTimers;
   }
 }
 
@@ -126,7 +122,6 @@ export function declareTimeSequence<TDate>(
 /** A clock that moves to the next time of an arranged sequence on each read. */
 export class SequenceClock implements IClockStrategy {
   readonly initialTime: EpochMilliseconds;
-  readonly firesTimers = true;
   #reader: ISequenceReader<IClockStep>;
   /** The step read last, `undefined` before the first read; a repeat of it keeps the clock. */
   #lastStep: IClockStep | undefined;

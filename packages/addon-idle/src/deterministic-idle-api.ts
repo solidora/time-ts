@@ -43,16 +43,27 @@ export class DeterministicIdleApi<TDate> implements IDeterministicIdleApi {
     });
     const timeout = options?.timeout ?? 0;
     if (timeout > 0) {
-      timeoutHandle = this.#host.timers.once(
-        { milliseconds: timeout },
-        () => {
-          handle.dispose();
-          callback(TIMED_OUT_DEADLINE);
-        },
-        { signal: handle.signal },
-      );
+      const onTimeout = () => {
+        handle.dispose();
+        callback(TIMED_OUT_DEADLINE);
+      };
+      timeoutHandle = this.#scheduleTimeout(timeout, onTimeout, handle);
     }
     return handle;
+  }
+
+  /** Schedules `request`'s timeout; a clock that refuses timers leaves no request behind. */
+  #scheduleTimeout(
+    milliseconds: number,
+    onTimeout: () => void,
+    request: IScheduledHandle,
+  ): IScheduledHandle {
+    try {
+      return this.#host.timers.once({ milliseconds }, onTimeout, { signal: request.signal });
+    } catch (error) {
+      request.dispose();
+      throw error;
+    }
   }
 
   drain(maxCount: number = Number.POSITIVE_INFINITY): number {
