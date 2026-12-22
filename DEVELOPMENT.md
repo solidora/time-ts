@@ -36,17 +36,17 @@ vp install
 
 ## Development Commands
 
-| Command                             | What it does                                                                                                                                                                        |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `vp test`                           | Run all tests                                                                                                                                                                       |
-| `vp test --coverage`                | Run all tests with coverage and ensure a CRAP score below 6 (also runs in CI)                                                                                                       |
-| `vp run build`                      | Build every package                                                                                                                                                                 |
-| `vp check`                          | Format, lint, and type-check the current package                                                                                                                                    |
-| `vp run -r check`                   | Format, lint, and type-check every package, dry-run each JSR publish, and check its JSDoc coverage (needs Deno)                                                                     |
-| `vp run verify-packages`            | Pack every publishable package and check the tarball's contents and `exports` (needs a build first)                                                                                 |
-| `vp run mutation`                   | Run mutation testing (fallow) on the packages' `src` (also runs in CI); results of unchanged code come from the cache in `.fallow/mutation`. Needs a build and a committed worktree |
-| `vp run @solidora/time-bench#bench` | Run the benchmarks of `tools/bench` against the built packages (needs a build first); CodSpeed measures them in CI                                                                  |
-| `vp run ready`                      | Run build, check, verify-packages, test and mutation - the full local gate                                                                                                          |
+| Command                  | What it does                                                                                                                                                                        |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vp test`                | Run all tests                                                                                                                                                                       |
+| `vp test --coverage`     | Run all tests with coverage and ensure a CRAP score below 6 (also runs in CI)                                                                                                       |
+| `vp run build`           | Build every package                                                                                                                                                                 |
+| `vp check`               | Format, lint, and type-check the current package                                                                                                                                    |
+| `vp run -r check`        | Format, lint, and type-check every package, dry-run each JSR publish, and check its JSDoc coverage (needs Deno)                                                                     |
+| `vp run verify-packages` | Pack every publishable package and check the tarball's contents and `exports` (needs a build first)                                                                                 |
+| `vp run mutation`        | Run mutation testing (fallow) on the packages' `src` (also runs in CI); results of unchanged code come from the cache in `.fallow/mutation`. Needs a build and a committed worktree |
+| `vp run bench`           | Run the benchmarks of `packages/test-bench` against the built packages (needs a build first); CodSpeed measures them in CI                                                          |
+| `vp run ready`           | Run build, check, verify-packages, test and mutation - the full local gate                                                                                                          |
 
 Run a command for a single package from its directory, or use `vp run <pkg>#<script>`
 from the repo root.
@@ -65,19 +65,22 @@ scopes are the package folder names, e.g. `feat(adapter-luxon): ...`, `fix(core)
 
 ## Benchmarks
 
-`tools/bench` holds the benchmarks of the built packages, written with Vitest's `bench` fixture
+`packages/test-bench` holds the benchmarks of the built packages, written with Vitest's `bench` fixture
 and measured by [CodSpeed](https://app.codspeed.io/solidora/time-ts) in its CPU simulation. The
 [CodSpeed workflow](.github/workflows/codspeed.yml) runs them on every pull request and on `main`,
 and reports the benchmarks a pull request makes faster or slower. Locally, `vp run build` then
-`vp run @solidora/time-bench#bench` times them with Vitest; to measure them as CI does, run them
+`vp run bench` times them with Vitest; to measure them as CI does, run them
 under the [CodSpeed CLI](https://codspeed.io/docs/cli):
 
 ```bash
-codspeed run -m simulation -- vp run --no-cache @solidora/time-bench#bench
+codspeed run -m simulation -- vp run bench
 ```
 
 A benchmark measures a whole scenario a user runs - a clock read in production, a test that
 schedules timers and moves the clock - and checks its result once before it is measured.
+
+The benchmarks load the built `dist` with Node, without Vite's module transform, whose getters
+would skew the results. The run fails if a package resolves to its `src`.
 
 ## Code Style
 

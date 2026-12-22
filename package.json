@@ -2,8 +2,7 @@
   "name": "time-ts",
   "private": true,
   "workspaces": [
-    "packages/*",
-    "tools/*"
+    "packages/*"
   ],
   "type": "module",
   "scripts": {
@@ -11,6 +10,7 @@
     "prepare": "vp config",
     "build": "vp run -r build",
     "clean": "node scripts/clean.ts",
+    "bench": "vp run @solidora/time-test-bench#bench",
     "test": "vp test",
     "fallow": "fallow --coverage coverage/coverage-final.json",
     "verify-packages": "node scripts/verify-packages.ts",

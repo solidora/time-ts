@@ -1,13 +1,12 @@
 {
-  "name": "@solidora/time-bench",
+  "name": "@solidora/time-test-bench",
   "private": true,
-  "description": "CodSpeed benchmarks of the built packages",
+  "description": "Library benchmarks",
   "type": "module",
   "scripts": {
-    "bench": "vp test bench"
+    "check": "vp check"
   },
-  "devDependencies": {
-    "@codspeed/vitest-plugin": "^6.1.1",
+  "dependencies": {
     "@solidora/time": "workspace:*",
     "@solidora/time-adapter-dayjs": "workspace:*",
     "@solidora/time-adapter-luxon": "workspace:*",
@@ -24,6 +23,9 @@
     "dayjs": "~1.11.23",
     "luxon": "^3.7.2",
     "moment": "~2.31.0",
-    "moment-timezone": "~0.6.6"
+    "moment-timezone": "0.6.6"
+  },
+  "devDependencies": {
+    "@codspeed/vitest-plugin": "^6.1.1"
   }
 }

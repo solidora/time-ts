@@ -1,54 +1,18 @@
 /*
-  The test providers (`@solidora/time/deterministic`): what a test suite runs, once or more per
-  test. Each scenario is a whole test body: create, schedule, move, dispose.
+  The manual provider (`@solidora/time/deterministic`): timers, clock moves, microtasks and
+  timings. Each scenario is a whole test body: create, schedule, move, dispose.
 */
 import { createTimeProvider } from "@solidora/time/deterministic";
 import { adapter as luxon } from "@solidora/time-adapter-luxon";
 import { adapter as native } from "@solidora/time-adapter-native";
-import { ISO_INPUTS, START, TIMEZONE, defineScenarios, keep } from "./fixtures.ts";
+import { START, TIMEZONE, defineScenarios, delayOf } from "./harness.ts";
 
 const TIMERS = 1000;
 
-function manual() {
-  return createTimeProvider(native)
-    .asManual((options) => options.withInitialTime(START))
-    .create();
-}
-
-/**
- * Spreads delays over 10 s in a scrambled order, so the heap does real sift work. Never 0: a
- * timer due now fires as soon as it is scheduled.
- */
-function delayOf(i: number): number {
-  return 1 + ((i * 7919) % 10_000);
-}
-
-function createAndDisposeManual(): number {
-  using provider = manual();
-  return provider.clock.timestampNow();
-}
-
-function createAndDisposeFixed(): number {
-  using provider = createTimeProvider(native)
-    .asArranged((arrange) => arrange.withFixedTime(START))
-    .create();
-  return provider.clock.timestampNow();
-}
-
-function readSequence(): number {
-  using provider = createTimeProvider(native)
-    .asArranged((arrange) => arrange.withTimeSequence(ISO_INPUTS))
-    .create();
-  let reads = 0;
-  for (let i = 0; i < ISO_INPUTS.length; i++) {
-    keep(provider.clock.utcNow());
-    reads++;
-  }
-  return reads;
-}
+const builder = createTimeProvider(native).asManual((options) => options.withInitialTime(START));
 
 function timeoutsToLastTimer(): number {
-  using provider = manual();
+  using provider = builder.create();
   let fired = 0;
   for (let i = 0; i < TIMERS; i++)
     provider.scheduler.timers.once({ milliseconds: delayOf(i) }, () => fired++);
@@ -57,7 +21,7 @@ function timeoutsToLastTimer(): number {
 }
 
 function timeoutsCancelled(): number {
-  using provider = manual();
+  using provider = builder.create();
   let fired = 0;
   const handles = [];
   for (let i = 0; i < TIMERS; i++)
@@ -68,7 +32,7 @@ function timeoutsCancelled(): number {
 }
 
 function intervalInOneMove(): number {
-  using provider = manual();
+  using provider = builder.create();
   let fired = 0;
   provider.scheduler.timers.every({ milliseconds: 10 }, () => fired++);
   provider.clock.moveBy({ seconds: 10 });
@@ -77,7 +41,7 @@ function intervalInOneMove(): number {
 
 /** The README's retry loop: each failed attempt backs off a little longer. */
 function recurringBackoff(): number {
-  using provider = manual();
+  using provider = builder.create();
   let attempts = 0;
   provider.scheduler.timers.recurring(() =>
     ++attempts === 200 ? false : { milliseconds: attempts * 10 },
@@ -86,8 +50,47 @@ function recurringBackoff(): number {
   return attempts;
 }
 
+/** Each await crosses the host's promise queue. */
+async function awaitedWaits(): Promise<number> {
+  using provider = builder.create();
+  let waited = 0;
+  for (let i = 0; i < 200; i++) {
+    const done = provider.scheduler.timers.wait({ milliseconds: 25 });
+    provider.clock.moveBy({ milliseconds: 25 });
+    await done;
+    waited++;
+  }
+  return waited;
+}
+
+/** A host waking up: each overdue interval fires once, not once per missed period. */
+function intervalsAsleep(): number {
+  using provider = builder.create();
+  let fired = 0;
+  for (let i = 0; i < 200; i++)
+    provider.scheduler.timers.every({ seconds: 5 + (i % 50) }, () => fired++);
+  for (let wake = 0; wake < 10; wake++) provider.clock.moveBy({ hours: 8 }, { as: "sleep" });
+  return fired;
+}
+
+/**
+ * Clock corrections, back and forth by up to 10 s: only the wall clock moves, so the pending
+ * timeouts keep their remaining delay and none fires.
+ */
+function wallClockJumps(): number {
+  using provider = builder.create();
+  let fired = 0;
+  for (let i = 0; i < 100; i++)
+    provider.scheduler.timers.once({ milliseconds: delayOf(i) }, () => fired++);
+  for (let i = 0; i < 500; i++) {
+    provider.clock.moveBy({ milliseconds: delayOf(i) }, { as: "snap" });
+    provider.clock.moveBy({ milliseconds: -delayOf(i) }, { as: "snap" });
+  }
+  return provider.clock.timestampNow() + fired;
+}
+
 function microtasks(): number {
-  using provider = manual();
+  using provider = builder.create();
   let ran = 0;
   for (let i = 0; i < TIMERS; i++) provider.scheduler.microtasks.queue(() => ran++);
   provider.scheduler.microtasks.drain();
@@ -95,7 +98,7 @@ function microtasks(): number {
 }
 
 function marksAndMeasures(): number {
-  using provider = manual();
+  using provider = builder.create();
   for (let i = 0; i < 100; i++) {
     provider.timings.mark(`start-${i}`);
     provider.clock.moveBy({ milliseconds: 5 });
@@ -116,18 +119,18 @@ function monthlyMoves(): number {
 }
 
 defineScenarios({
-  providers: [
-    ["manual provider: create and dispose", createAndDisposeManual, Date.parse(START)],
-    ["fixed provider: create and dispose", createAndDisposeFixed, Date.parse(START)],
-    ["sequence provider: declare and read 100 instants", readSequence, ISO_INPUTS.length],
-  ],
   timers: [
     ["1000 timeouts: moveTo lastTimer", timeoutsToLastTimer, TIMERS],
     ["1000 timeouts: cancelled before they fire", timeoutsCancelled, 0],
     ["interval: 1000 runs in one moveBy", intervalInOneMove, TIMERS],
     ["recurring backoff: 200 attempts with moveUntil", recurringBackoff, 200],
+    ["wait: 200 awaited one after the other", awaitedWaits, 200],
+  ],
+  moves: [
+    ["sleep: 200 intervals, 10 wake-ups after 8 hours", intervalsAsleep, 2000],
+    ["snap: 1000 wall clock jumps with 100 pending timeouts", wallClockJumps, Date.parse(START)],
+    ["luxon manual provider: 120 monthly moves", monthlyMoves, 2036],
   ],
   microtasks: [["1000 microtasks: queue and drain", microtasks, TIMERS]],
   timings: [["timings: 100 mark pairs and measures", marksAndMeasures, 300]],
-  calendar: [["luxon manual provider: 120 monthly moves", monthlyMoves, 2036]],
 });

@@ -30,23 +30,23 @@ Then, from the repo root:
 vp install
 ```
 
-This is a Bun workspace monorepo (`packages/*`, `tools/*`).
+This is a Bun workspace monorepo (`packages/*`).
 
 ## Commands
 
-| Command                             | What it does                                                                                                                                                                                  |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `vp test`                           | Run all tests                                                                                                                                                                                 |
-| `vp test --coverage`                | Run all tests with coverage (also runs in CI)                                                                                                                                                 |
-| `vp run build`                      | Build every package                                                                                                                                                                           |
-| `vp check`                          | Format, lint, and type-check the **current** package (run it from inside `packages/<name>/`)                                                                                                  |
-| `vp run -r check`                   | Same, for every package, plus a JSR publish dry run and a JSDoc coverage check of each publishable one (needs Deno)                                                                           |
-| `vp run verify-packages`            | Pack every publishable package and check the tarball's contents and `exports` (needs a build first)                                                                                           |
-| `vp run fallow`                     | Codebase analysis (fallow), failing on any function with a CRAP score of 6 or more. Reads `vp test --coverage` output, so run that first (also runs in CI)                                    |
-| `vp run mutation`                   | Mutation testing (fallow) of the packages' `src`, reusing cached results of unchanged code. Needs a build and a committed worktree. Too slow for agents: never run it unless explicitly asked |
-| `vp run @solidora/time-bench#bench` | Run the `tools/bench` benchmarks against the built packages (needs a build first). CI measures them with CodSpeed, see [DEVELOPMENT.md](./DEVELOPMENT.md#benchmarks)                          |
-| `vp run ready`                      | Full local gate: build, check, verify-packages, test, fallow, mutation. Runs mutation testing, so the same rule applies                                                                       |
-| `vp run <pkg>#<script>`             | Run one package's script from the repo root, e.g. `vp run @solidora/time#build`                                                                                                               |
+| Command                  | What it does                                                                                                                                                                                  |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vp test`                | Run all tests                                                                                                                                                                                 |
+| `vp test --coverage`     | Run all tests with coverage (also runs in CI)                                                                                                                                                 |
+| `vp run build`           | Build every package                                                                                                                                                                           |
+| `vp check`               | Format, lint, and type-check the **current** package (run it from inside `packages/<name>/`)                                                                                                  |
+| `vp run -r check`        | Same, for every package, plus a JSR publish dry run and a JSDoc coverage check of each publishable one (needs Deno)                                                                           |
+| `vp run verify-packages` | Pack every publishable package and check the tarball's contents and `exports` (needs a build first)                                                                                           |
+| `vp run fallow`          | Codebase analysis (fallow), failing on any function with a CRAP score of 6 or more. Reads `vp test --coverage` output, so run that first (also runs in CI)                                    |
+| `vp run mutation`        | Mutation testing (fallow) of the packages' `src`, reusing cached results of unchanged code. Needs a build and a committed worktree. Too slow for agents: never run it unless explicitly asked |
+| `vp run bench`           | Run the `packages/test-bench` benchmarks against the built packages (needs a build first). CI measures them with CodSpeed, see [DEVELOPMENT.md](./DEVELOPMENT.md#benchmarks)                  |
+| `vp run ready`           | Full local gate: build, check, verify-packages, test, fallow, mutation. Runs mutation testing, so the same rule applies                                                                       |
+| `vp run <pkg>#<script>`  | Run one package's script from the repo root, e.g. `vp run @solidora/time#build`                                                                                                               |
 
 A package normally needs to be built (`vp run build`) before another package
 that imports it (e.g. an adapter importing `@solidora/time`) will

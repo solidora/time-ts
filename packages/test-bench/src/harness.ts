@@ -12,8 +12,6 @@ export const ISO_INPUTS: readonly string[] = Array.from({ length: 100 }, (_, i) 
   new Date(START_MS + i * 3_723_001).toISOString(),
 );
 
-export const TIMESTAMP_INPUTS: readonly number[] = ISO_INPUTS.map((iso) => Date.parse(iso));
-
 /** Written by every benchmark, so the engine can't drop the work as dead code. */
 const sink: { value: unknown } = { value: undefined };
 
@@ -21,8 +19,19 @@ export function keep(value: unknown): void {
   sink.value = value;
 }
 
-/** A scenario: its benchmark name, the function measured, and what that function returns. */
-type Scenario = [name: string, run: () => number, expected: number];
+/**
+ * Spreads delays over 10 s in a scrambled order, so the heap does real sift work. Never 0: a
+ * timer due now fires as soon as it is scheduled.
+ */
+export function delayOf(i: number): number {
+  return 1 + ((i * 7919) % 10_000);
+}
+
+/**
+ * A scenario: its benchmark name, the function measured, and what that function returns. CodSpeed
+ * awaits the function only when it is declared `async`.
+ */
+type Scenario = [name: string, run: () => number | Promise<number>, expected: number];
 
 /**
  * Declares one test per group, each measuring its scenarios in turn. Each scenario's result is
@@ -32,7 +41,7 @@ export function defineScenarios(groups: Record<string, Scenario[]>): void {
   for (const [group, scenarios] of Object.entries(groups)) {
     test(group, async ({ bench }) => {
       for (const [name, run, expected] of scenarios) {
-        expect(run()).toBe(expected);
+        expect(await run()).toBe(expected);
         await bench(name, run).run();
       }
     });
