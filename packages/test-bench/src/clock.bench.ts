@@ -6,8 +6,8 @@
 */
 import { createTimeProvider } from "@solidora/time";
 import { createTimeProvider as createTestTimeProvider } from "@solidora/time/deterministic";
-import { adapter as luxon } from "@solidora/time-adapter-luxon";
 import { adapter as native } from "@solidora/time-adapter-native";
+import { adapter as temporal } from "@solidora/time-adapter-temporal";
 import { test } from "vite-plus/test";
 import { providers, timezoneProviders } from "./adapters.ts";
 import { START, TIMEZONE, keep } from "./harness.ts";
@@ -45,11 +45,11 @@ test("clock.localNow", async ({ bench }) => {
 });
 
 test("clock.localNow on a manual provider", async ({ bench }) => {
-  const { clock } = createTestTimeProvider(luxon)
+  const { clock } = createTestTimeProvider(temporal)
     .asManual((options) => options.withInitialTime(START))
     .withTimezone(TIMEZONE)
     .create();
-  await bench("clock.localNow on a manual provider (luxon)", () => {
+  await bench("clock.localNow on a manual provider (temporal)", () => {
     for (let i = 0; i < READS; i++) keep(clock.localNow());
   }).run();
 });

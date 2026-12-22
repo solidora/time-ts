@@ -2,7 +2,6 @@
   The cron addon: finding the next occurrence on each adapter's calendar, and parsing.
 */
 import { createTimeProvider, type IUtcOnlyManualTimeProvider } from "@solidora/time/deterministic";
-import { adapter as luxon } from "@solidora/time-adapter-luxon";
 import { adapter as native } from "@solidora/time-adapter-native";
 import { adapter as temporal } from "@solidora/time-adapter-temporal";
 import {
@@ -56,16 +55,16 @@ const utcBuilder = createTimeProvider(native)
   .use(cron())
   .asManual((options) => options.withInitialTime(START));
 
-/** In a timezone, each next occurrence is computed on the local calendar. */
-const luxonBuilder = createTimeProvider(luxon)
+/**
+ * In a timezone, each next occurrence is computed on the local calendar. Temporal's adapter has no
+ * calendar scheme of its own, so the search is core's.
+ */
+const timezoneBuilder = createTimeProvider(temporal)
   .use(cron())
   .asManual((options) => options.withInitialTime(START))
   .withTimezone(TIMEZONE);
 
-/**
- * The week Europe/Paris moves to summer time (2026-03-29), so the same local hours change offset.
- * On Temporal: its adapter has no calendar scheme of its own, so the search is core's.
- */
+/** The week Europe/Paris moves to summer time (2026-03-29): the same local hours change offset. */
 const dstChangeBuilder = createTimeProvider(temporal)
   .use(cron())
   .asManual((options) => options.withInitialTime("2026-03-26T00:00:00.000Z"))
@@ -114,8 +113,8 @@ defineScenarios({
       180,
     ],
     [
-      "cron: a week of office-hours runs, luxon in a timezone",
-      () => countRuns(() => luxonBuilder.create(), OFFICE_HOURS, 7),
+      "cron: a week of office-hours runs in a timezone, temporal",
+      () => countRuns(() => timezoneBuilder.create(), OFFICE_HOURS, 7),
       180,
     ],
     [
