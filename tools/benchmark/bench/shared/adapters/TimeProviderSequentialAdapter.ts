@@ -1,7 +1,7 @@
 import type { ITimerAdapter } from "./ITimerAdapter.ts";
 import type { IDurationSpec } from "@solidora/time/deterministic";
 import * as headKit from "./kit.ts";
-import { addonFor, builderFor, createArranged } from "./arranged.ts";
+import { createArranged } from "./arranged.ts";
 import { BASELINE_SUFFIX, type TimeProviderKit } from "../baseline.ts";
 import { AdvanceDelayQueue } from "./AdvanceDelayQueue.ts";
 
@@ -63,10 +63,7 @@ export class TimeProviderSequentialAdapter implements ITimerAdapter {
     this.#delays.reset();
     const { createTimeProvider, adapter, idleAddon, animationFrameAddon, cronAddon } = this.#kit;
     this.#runtime = createArranged(
-      builderFor(createTimeProvider, adapter)
-        .use(addonFor(createTimeProvider, idleAddon))
-        .use(addonFor(createTimeProvider, animationFrameAddon))
-        .use(addonFor(createTimeProvider, cronAddon)),
+      createTimeProvider(adapter).use(idleAddon()).use(animationFrameAddon()).use(cronAddon()),
       [0, ...this.#plannedTimestamps],
     );
   }
@@ -76,9 +73,7 @@ export class TimeProviderSequentialAdapter implements ITimerAdapter {
   createAndDispose(): void {
     const { createTimeProvider, adapter, idleAddon, animationFrameAddon } = this.#kit;
     createArranged(
-      builderFor(createTimeProvider, adapter)
-        .use(addonFor(createTimeProvider, idleAddon))
-        .use(addonFor(createTimeProvider, animationFrameAddon)),
+      createTimeProvider(adapter).use(idleAddon()).use(animationFrameAddon()),
       [0],
     ).dispose();
   }

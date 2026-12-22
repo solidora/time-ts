@@ -2,7 +2,6 @@ import type { ITimerAdapter } from "./ITimerAdapter.ts";
 import * as headKit from "./kit.ts";
 import { BASELINE_SUFFIX, type TimeProviderKit } from "../baseline.ts";
 import { AdvanceDelayQueue } from "./AdvanceDelayQueue.ts";
-import { addonFor, asUnlimitedManual, builderFor } from "./arranged.ts";
 import type { EpochMilliseconds, IDurationSpec } from "@solidora/time";
 import * as mimic from "./mimic.ts";
 
@@ -66,22 +65,21 @@ export class TimeProviderManualAdapter implements ITimerAdapter {
     this.#delays.reset();
     const { createTimeProvider, adapter, idleAddon, animationFrameAddon, cronAddon } = this.#kit;
     // The default limit (1000) would throw before a scenario's 5000 timers have all fired.
-    this.#runtime = asUnlimitedManual(
-      createTimeProvider,
-      builderFor(createTimeProvider, adapter)
-        .use(addonFor(createTimeProvider, idleAddon))
-        .use(addonFor(createTimeProvider, animationFrameAddon))
-        .use(addonFor(createTimeProvider, cronAddon)),
-    ).create();
+    this.#runtime = createTimeProvider(adapter)
+      .use(idleAddon())
+      .use(animationFrameAddon())
+      .use(cronAddon())
+      .asManual((manual) => manual.withMoveUntilTimersLimit(Number.MAX_SAFE_INTEGER))
+      .create();
   }
   teardown(): void {
     this.#runtime.dispose();
   }
   createAndDispose(): void {
     const { createTimeProvider, adapter, idleAddon, animationFrameAddon } = this.#kit;
-    builderFor(createTimeProvider, adapter)
-      .use(addonFor(createTimeProvider, idleAddon))
-      .use(addonFor(createTimeProvider, animationFrameAddon))
+    createTimeProvider(adapter)
+      .use(idleAddon())
+      .use(animationFrameAddon())
       .asManual()
       .create()
       .dispose();
