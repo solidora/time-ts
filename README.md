@@ -1,5 +1,7 @@
 # @solidora/time
 
+[![CodSpeed](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://app.codspeed.io/solidora/time-ts?utm_source=badge)
+
 ## Solid clock. Own time. Better tests.
 
 <p align="center">
