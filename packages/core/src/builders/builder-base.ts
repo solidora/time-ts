@@ -12,72 +12,51 @@ export function assertAdapter<TAdapter>(adapter: TAdapter): TAdapter {
   return adapter;
 }
 
-/** Shared base of the mode builders: adapter and timezone settings. */
-export abstract class BaseModeBuilder<TAdapter> {
-  #adapter: TAdapter;
-  #localTimezone: TimezoneDefinition;
-  #shouldUseHostLocalTimezone: boolean;
+/** Builds the time provider of a chosen mode. Immutable: each setting returns a new builder. */
+export class ModeBuilder<TProvider> {
+  readonly #createProvider: (timezone: TimezoneDefinition) => TProvider;
+  readonly #resolveTimezone: () => TimezoneDefinition;
 
-  static defaultTimezone: TimezoneDefinition = "Etc/UTC";
-
-  constructor(adapter: TAdapter) {
-    this.#adapter = adapter;
-    this.#localTimezone = BaseModeBuilder.defaultTimezone;
-    this.#shouldUseHostLocalTimezone = false;
+  constructor(
+    createProvider: (timezone: TimezoneDefinition) => TProvider,
+    resolveTimezone: () => TimezoneDefinition = () => "Etc/UTC",
+  ) {
+    this.#createProvider = createProvider;
+    this.#resolveTimezone = resolveTimezone;
+    Object.freeze(this);
   }
 
-  protected get adapter(): TAdapter {
-    return this.#adapter;
+  withTimezone(timezone: TimezoneDefinition): ModeBuilder<TProvider> {
+    return new ModeBuilder(this.#createProvider, () => timezone);
   }
 
-  protected get localTimezone() {
-    return this.#shouldUseHostLocalTimezone
-      ? SystemHelper.getRealHostTimezone()
-      : this.#localTimezone;
+  withDefaultTimezone(): ModeBuilder<TProvider> {
+    return new ModeBuilder(this.#createProvider);
   }
 
-  protected set localTimezone(value: TimezoneDefinition) {
-    this.#localTimezone = value;
+  withHostTimezone(): ModeBuilder<TProvider> {
+    return new ModeBuilder(this.#createProvider, () => SystemHelper.getRealHostTimezone());
   }
 
-  withTimezone(timezone: TimezoneDefinition): this {
-    this.localTimezone = timezone;
-    this.#shouldUseHostLocalTimezone = false;
-    return this;
-  }
-
-  withDefaultTimezone(): this {
-    this.localTimezone = BaseModeBuilder.defaultTimezone;
-    this.#shouldUseHostLocalTimezone = false;
-    return this;
-  }
-
-  withHostTimezone(): this {
-    this.#shouldUseHostLocalTimezone = true;
-    return this;
+  create(): TProvider {
+    return this.#createProvider(this.#resolveTimezone());
   }
 }
 
-/** Addons added by `use()`, in order. */
-export class AddonList<TAddon extends { readonly name: string }> {
-  readonly #addons: TAddon[] = [];
-
-  get addons(): readonly TAddon[] {
-    return this.#addons;
+/**
+ * Returns a copy of `addons` with `addon` added.
+ * @throws {TypeError} If `addon` is a function: its factory was passed uncalled.
+ * @throws If an addon of the same name was already added.
+ */
+export function withAddon<TAddon extends { readonly name: string }>(
+  addons: readonly TAddon[],
+  addon: TAddon,
+): readonly TAddon[] {
+  if (typeof addon === "function") {
+    throw new TypeError("use() takes an addon: call the addon factory, e.g. use(addon())");
   }
-
-  /**
-   * Adds `addon`.
-   * @throws {TypeError} If `addon` is a function: its factory was passed uncalled.
-   * @throws If an addon of the same name was already added.
-   */
-  add(addon: TAddon): void {
-    if (typeof addon === "function") {
-      throw new TypeError("use() takes an addon: call the addon factory, e.g. use(addon())");
-    }
-    if (this.#addons.some((existing) => existing.name === addon.name)) {
-      throw new Error(`Addon '${addon.name}' is already used`);
-    }
-    this.#addons.push(addon);
+  if (addons.some((existing) => existing.name === addon.name)) {
+    throw new Error(`Addon '${addon.name}' is already used`);
   }
+  return [...addons, addon];
 }
