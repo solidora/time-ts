@@ -36,16 +36,17 @@ vp install
 
 ## Development Commands
 
-| Command                  | What it does                                                                                                                                                                        |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `vp test`                | Run all tests                                                                                                                                                                       |
-| `vp test --coverage`     | Run all tests with coverage and ensure a CRAP score below 6 (also runs in CI)                                                                                                       |
-| `vp run build`           | Build every package                                                                                                                                                                 |
-| `vp check`               | Format, lint, and type-check the current package                                                                                                                                    |
-| `vp run -r check`        | Format, lint, and type-check every package, dry-run each JSR publish, and check its JSDoc coverage (needs Deno)                                                                     |
-| `vp run verify-packages` | Pack every publishable package and check the tarball's contents and `exports` (needs a build first)                                                                                 |
-| `vp run mutation`        | Run mutation testing (fallow) on the packages' `src` (also runs in CI); results of unchanged code come from the cache in `.fallow/mutation`. Needs a build and a committed worktree |
-| `vp run ready`           | Run build, check, verify-packages, test and mutation - the full local gate                                                                                                          |
+| Command                             | What it does                                                                                                                                                                                                                                         |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vp test`                           | Run all tests                                                                                                                                                                                                                                        |
+| `vp test --coverage`                | Run all tests with coverage and ensure a CRAP score below 6 (also runs in CI)                                                                                                                                                                        |
+| `vp run build`                      | Build every package                                                                                                                                                                                                                                  |
+| `vp check`                          | Format, lint, and type-check the current package                                                                                                                                                                                                     |
+| `vp run -r check`                   | Format, lint, and type-check every package, dry-run each JSR publish, and check its JSDoc coverage (needs Deno)                                                                                                                                      |
+| `vp run verify-packages`            | Pack every publishable package and check the tarball's contents and `exports` (needs a build first)                                                                                                                                                  |
+| `vp run @solidora/time-bench#bench` | Benchmark the built packages (needs a build first). CI measures them with CodSpeed on pull requests and main (`.github/workflows/codspeed.yml`); locally, `codspeed run -m simulation -- vp run --no-cache @solidora/time-bench#bench` does the same |
+| `vp run mutation`                   | Run mutation testing (fallow) on the packages' `src` (also runs in CI); results of unchanged code come from the cache in `.fallow/mutation`. Needs a build and a committed worktree                                                                  |
+| `vp run ready`                      | Run build, check, verify-packages, test and mutation - the full local gate                                                                                                                                                                           |
 
 Run a command for a single package from its directory, or use `vp run <pkg>#<script>`
 from the repo root.
