@@ -2,6 +2,7 @@
   The manual provider (`@solidora/time/deterministic`): timers, clock moves, microtasks and
   timings. Each scenario is a whole test body: create, schedule, move, dispose.
 */
+import type { IScheduledHandle } from "@solidora/time";
 import { createTimeProvider, type IUtcOnlyManualTimeProvider } from "@solidora/time/deterministic";
 import { adapter as native } from "@solidora/time-adapter-native";
 import { timezoneAdapters, utcOnlyAdapters } from "./adapters.ts";
@@ -48,6 +49,50 @@ function recurringBackoff(): number {
   );
   provider.clock.moveUntil("noTimers");
   return attempts;
+}
+
+/** Every job backs off on its own schedule, and the clock steps from one due time to the next. */
+function retryJobs(): number {
+  using provider = builder.create();
+  let attempts = 0;
+  for (let job = 0; job < 100; job++) {
+    let delay = 100 + job;
+    let left = 6;
+    provider.scheduler.timers.recurring(() => {
+      attempts++;
+      if (--left === 0) return false;
+      delay *= 2;
+      return { milliseconds: delay };
+    });
+  }
+  while (provider.scheduler.timers.pendingCount > 0) provider.clock.moveTo("nextTimer");
+  return attempts;
+}
+
+/** Each keystroke cancels the pending timeout and arms a new one: only the last one fires. */
+function debounce(): number {
+  using provider = builder.create();
+  let saved = 0;
+  let pending: IScheduledHandle | undefined;
+  for (let keystroke = 0; keystroke < 500; keystroke++) {
+    pending?.dispose();
+    pending = provider.scheduler.timers.once({ milliseconds: 300 }, () => saved++);
+    provider.clock.moveBy({ milliseconds: 40 });
+  }
+  provider.clock.moveBy({ milliseconds: 300 });
+  return saved;
+}
+
+/** Intervals of different periods re-arm while a test walks through ten minutes. */
+function polling(): number {
+  using provider = builder.create();
+  let polls = 0;
+  for (const seconds of [1, 2, 3, 5, 10, 15, 30, 60]) {
+    for (let copy = 0; copy < 3; copy++)
+      provider.scheduler.timers.every({ seconds }, () => polls++);
+  }
+  for (let step = 0; step < 600; step++) provider.clock.moveBy({ seconds: 1 });
+  return polls;
 }
 
 /** Each await crosses the host's promise queue. */
@@ -142,6 +187,10 @@ defineScenarios({
     ["1000 timeouts: cancelled before they fire", timeoutsCancelled, 0],
     ["interval: 1000 runs in one moveBy", intervalInOneMove, TIMERS],
     ["recurring backoff: 200 attempts with moveUntil", recurringBackoff, 200],
+    ["retry: 100 jobs stepped with moveTo nextTimer", retryJobs, 600],
+    ["debounce: 500 re-armed timeouts", debounce, 1],
+    // 3 * (600 + 300 + 200 + 120 + 60 + 40 + 20 + 10)
+    ["polling: 24 intervals, 600 moves of 1 s", polling, 4050],
     ["wait: 200 awaited one after the other", awaitedWaits, 200],
   ],
   moves: [
