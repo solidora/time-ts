@@ -3,6 +3,644 @@
 Auto-generated and triggered by [last release](https://github.com/solidora/time-ts/actions/workflows/release-please.yml).
 <!-- benchmark-history:start -->
 
+## 2026-12-22T02:14:42.896Z - ([672b531](https://github.com/solidora/time-ts/commit/672b531))
+
+Benchmarked with: Node v26.13.1 · @solidora/time 0.2.0 · @sinonjs/fake-timers 15.5.0 · @jest/fake-timers 30.5.2
+
+### schedule 5000 timeouts, without time advance _(median across 5 passes)_
+
+| name                       |      hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ------: | --------: | -------: | ------: |
+| time-provider (sequential) | 4689.86 |    0.2132 |   0.6956 |   20911 |
+| time-provider (manual)     | 4562.54 |    0.2192 |   0.7024 |   20592 |
+| time-provider (compat)     | 2975.50 |    0.3361 |   1.5339 |   14966 |
+| sinon fake-timers          |  198.74 |    5.0316 |  12.2465 |    3613 |
+| jest fake-timers (modern)  |  190.83 |    5.2404 |  12.6835 |    3424 |
+
+**✅ time-provider (sequential)** is fastest:
+
+- 1.03x faster than time-provider (manual) (+14.3%, previous was 0.90x)
+- 1.58x faster than time-provider (compat) (+21.4%, previous was 1.30x)
+- 23.60x faster than sinon fake-timers (+29.3%, previous was 18.25x)
+- 24.58x faster than jest fake-timers (modern) (+31.9%, previous was 18.63x)
+
+### schedule 5000 timeouts, counting pending timers after each _(median across 5 passes)_
+
+| name                       |      hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ------: | --------: | -------: | ------: |
+| time-provider (sequential) | 3801.66 |    0.2630 |   1.1246 |   18428 |
+| time-provider (manual)     | 3600.52 |    0.2777 |   1.1176 |   18241 |
+| sinon fake-timers          |  193.07 |    5.1796 |  12.0823 |    3511 |
+| jest fake-timers (modern)  |  191.50 |    5.2221 |  11.6816 |    3425 |
+| time-provider (compat)     |      -- |        -- |       -- |      -- |
+
+**✅ time-provider (sequential)** is fastest:
+
+- 1.06x faster than time-provider (manual) (+7.3%, previous was 0.98x)
+- 19.69x faster than sinon fake-timers (+0.0%, previous was 19.70x)
+- 19.85x faster than jest fake-timers (modern) (-1.2%, previous was 20.09x)
+
+### schedule 5000 timeouts, and clear them _(median across 5 passes)_
+
+| name                       |      hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ------: | --------: | -------: | ------: |
+| time-provider (manual)     | 2489.67 |    0.4017 |   1.2064 |   14187 |
+| time-provider (sequential) | 2388.58 |    0.4187 |   1.3819 |   14150 |
+| time-provider (compat)     | 2047.26 |    0.4885 |   1.7184 |   11962 |
+| sinon fake-timers          |   86.04 |   11.6220 |  22.6830 |    1607 |
+| jest fake-timers (modern)  |   84.06 |   11.8968 |  22.6020 |    1561 |
+
+**✅ time-provider (manual)** is fastest:
+
+- 1.04x faster than time-provider (sequential) (+8.0%, previous was 0.97x)
+- 1.22x faster than time-provider (compat) (-9.1%, previous was 1.34x)
+- 28.94x faster than sinon fake-timers (+2.7%, previous was 28.17x)
+- 29.62x faster than jest fake-timers (modern) (+1.1%, previous was 29.30x)
+
+### schedule 5000 timeouts, with time advance _(median across 5 passes)_
+
+| name                       |      hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ------: | --------: | -------: | ------: |
+| time-provider (sequential) | 2965.05 |    0.3373 |   1.1804 |   14829 |
+| time-provider (manual)     | 2787.82 |    0.3587 |   1.3093 |   14820 |
+| time-provider (compat)     | 2133.93 |    0.4686 |   1.8780 |   11754 |
+| sinon fake-timers          |  153.36 |    6.5206 |  13.7881 |    2794 |
+| jest fake-timers (modern)  |  148.21 |    6.7474 |  14.3888 |    2721 |
+
+**✅ time-provider (sequential)** is fastest:
+
+- 1.06x faster than time-provider (manual) (+5.3%, previous was 1.01x)
+- 1.39x faster than time-provider (compat) (+4.5%, previous was 1.33x)
+- 19.33x faster than sinon fake-timers (+9.1%, previous was 17.72x)
+- 20.01x faster than jest fake-timers (modern) (+8.8%, previous was 18.39x)
+
+### schedule 5000 timeouts, with 5000 time advances of 1ms _(median across 5 passes)_
+
+| name                       |      hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ------: | --------: | -------: | ------: |
+| time-provider (manual)     | 1019.54 |    0.9808 |   2.0377 |    6209 |
+| time-provider (compat)     |  937.76 |    1.0664 |   2.0126 |    5672 |
+| time-provider (sequential) |  568.12 |    1.7602 |   5.0760 |    2727 |
+| sinon fake-timers          |    3.57 |  279.7382 | 315.8397 |    1215 |
+| jest fake-timers (modern)  |    3.34 |  299.3028 | 340.6738 |    1215 |
+
+**✅ time-provider (manual)** is fastest:
+
+- 1.09x faster than time-provider (compat) (-8.6%, previous was 1.19x)
+- 1.79x faster than time-provider (sequential) (-6.0%, previous was 1.91x)
+- 285.21x faster than sinon fake-timers (-2.6%, previous was 292.88x)
+- 305.15x faster than jest fake-timers (modern) (-2.6%, previous was 313.35x)
+
+### schedule 5000 timeouts, with 5000 moves to absolute times 1ms apart _(median across 5 passes)_
+
+| name                       |     hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | -----: | --------: | -------: | ------: |
+| time-provider (manual)     | 725.11 |    1.3791 |   3.5174 |    4412 |
+| sinon fake-timers          |   3.52 |  283.9984 | 326.2882 |    1215 |
+| jest fake-timers (modern)  |   3.30 |  302.7131 | 344.4648 |    1215 |
+| time-provider (compat)     |     -- |        -- |       -- |      -- |
+| time-provider (sequential) |     -- |        -- |       -- |      -- |
+
+**✅ time-provider (manual)** is fastest:
+
+- 205.93x faster than sinon fake-timers (+1.5%, previous was 202.81x)
+- 219.50x faster than jest fake-timers (modern) (+1.1%, previous was 217.15x)
+
+### schedule 5000 timeouts, with 5000 wall clock jumps of 1ms _(median across 5 passes)_
+
+| name                       |      hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ------: | --------: | -------: | ------: |
+| time-provider (manual)     | 2459.94 |    0.4065 |   0.8513 |   13189 |
+| jest fake-timers (modern)  |    5.02 |  199.0985 | 235.7087 |    1215 |
+| sinon fake-timers          |    4.58 |  218.1507 | 255.5666 |    1215 |
+| time-provider (compat)     |      -- |        -- |       -- |      -- |
+| time-provider (sequential) |      -- |        -- |       -- |      -- |
+
+**✅ time-provider (manual)** is fastest:
+
+- 489.77x faster than jest fake-timers (modern) (-6.6%, previous was 524.60x)
+- 536.64x faster than sinon fake-timers (-4.0%, previous was 558.99x)
+
+### chain 5000 timeouts, each scheduling the next, with time advance _(median across 5 passes)_
+
+| name                       |      hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ------: | --------: | -------: | ------: |
+| time-provider (sequential) | 3781.98 |    0.2644 |   0.5099 |   21731 |
+| time-provider (manual)     | 3743.55 |    0.2671 |   0.4980 |   21313 |
+| time-provider (compat)     | 3022.47 |    0.3309 |   0.5598 |   17349 |
+| sinon fake-timers          |  103.35 |    9.6756 |  20.6311 |    1938 |
+| jest fake-timers (modern)  |  101.79 |    9.8243 |  16.5377 |    1896 |
+
+**✅ time-provider (sequential)** is fastest:
+
+- 1.01x faster than time-provider (manual) (-1.9%, previous was 1.03x)
+- 1.25x faster than time-provider (compat) (-10.0%, previous was 1.39x)
+- 36.59x faster than sinon fake-timers (-2.2%, previous was 37.42x)
+- 37.16x faster than jest fake-timers (modern) (-1.1%, previous was 37.55x)
+
+### chain 5000 0ms timeouts, each scheduling the next, with time advance _(median across 5 passes)_
+
+| name                       |        hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | --------: | --------: | -------: | ------: |
+| sinon fake-timers          | 127378.84 |    0.0079 |   0.0183 |  147929 |
+| jest fake-timers (modern)  |  74550.38 |    0.0134 |   0.0293 |   96447 |
+| time-provider (sequential) |   4137.47 |    0.2417 |   0.4540 |   23640 |
+| time-provider (manual)     |   4086.09 |    0.2447 |   0.4785 |   22998 |
+| time-provider (compat)     |   3222.49 |    0.3103 |   0.5024 |   18596 |
+
+**❌ sinon fake-timers** is fastest:
+
+- 1.71x faster than jest fake-timers (modern) (-2.9%, previous was 1.76x)
+- 30.79x faster than time-provider (sequential) (+1.2%, previous was 30.41x)
+- 31.17x faster than time-provider (manual) (+5.0%, previous was 29.68x)
+- 39.53x faster than time-provider (compat) (-9.0%, previous was 43.44x)
+
+### schedule 5000 timeouts with an AbortSignal, and abort them _(median across 5 passes)_
+
+| name                       |    hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ----: | --------: | -------: | ------: |
+| time-provider (sequential) | 42.97 |   23.2733 |  34.0689 |     405 |
+| time-provider (manual)     | 42.24 |   23.6762 |  33.7805 |     405 |
+| time-provider (compat)     | 41.70 |   23.9825 |  33.3498 |     405 |
+| jest fake-timers (modern)  | 25.53 |   39.1700 |  50.3440 |    1215 |
+| sinon fake-timers          | 25.35 |   39.4536 |  55.1868 |    1215 |
+
+**✅ time-provider (sequential)** is fastest:
+
+- 1.02x faster than time-provider (manual) (+5.6%, previous was 0.96x)
+- 1.03x faster than time-provider (compat) (+0.2%, previous was 1.03x)
+- 1.68x faster than jest fake-timers (modern) (+5.0%, previous was 1.60x)
+- 1.70x faster than sinon fake-timers (+5.8%, previous was 1.60x)
+
+### schedule 5000 recurring timers firing 10 times each, with time advance _(median across 5 passes)_
+
+| name                       |     hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | -----: | --------: | -------: | ------: |
+| time-provider (sequential) | 150.12 |    6.6614 |  15.3443 |     945 |
+| time-provider (manual)     | 146.94 |    6.8054 |  16.0657 |     930 |
+| time-provider (compat)     | 110.03 |    9.0881 |  25.6305 |     701 |
+| sinon fake-timers          |   7.35 |  135.9662 | 150.8437 |    1215 |
+| jest fake-timers (modern)  |   7.25 |  137.9656 | 155.6780 |    1215 |
+
+**✅ time-provider (sequential)** is fastest:
+
+- 1.02x faster than time-provider (manual) (+1.1%, previous was 1.01x)
+- 1.36x faster than time-provider (compat) (-4.6%, previous was 1.43x)
+- 20.41x faster than sinon fake-timers (-0.5%, previous was 20.52x)
+- 20.71x faster than jest fake-timers (modern) (-1.5%, previous was 21.03x)
+
+### fire an every-minute cron 5000 times, with time advance _(median across 5 passes)_
+
+| name                       |    hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ----: | --------: | -------: | ------: |
+| time-provider (manual)     | 16.07 |   62.2433 |  69.4524 |     405 |
+| time-provider (sequential) | 15.98 |   62.5866 |  69.4512 |     405 |
+| jest fake-timers (modern)  |    -- |        -- |       -- |      -- |
+| sinon fake-timers          |    -- |        -- |       -- |      -- |
+| time-provider (compat)     |    -- |        -- |       -- |      -- |
+
+**✅ time-provider (manual)** is fastest:
+
+- 1.01x faster than time-provider (sequential) (+0.6%, previous was 1.00x)
+
+### schedule 5000 timeouts, and sleep until none is pending _(median across 5 passes)_
+
+| name                       |      hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ------: | --------: | -------: | ------: |
+| time-provider (manual)     | 1090.40 |    0.9171 |   2.0264 |    6618 |
+| jest fake-timers (modern)  |      -- |        -- |       -- |      -- |
+| sinon fake-timers          |      -- |        -- |       -- |      -- |
+| time-provider (compat)     |      -- |        -- |       -- |      -- |
+| time-provider (sequential) |      -- |        -- |       -- |      -- |
+
+### schedule 5000 timeouts, and run all _(median across 5 passes)_
+
+| name                       |     hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | -----: | --------: | -------: | ------: |
+| time-provider (manual)     | 943.06 |    1.0604 |   2.8679 |    5708 |
+| sinon fake-timers          |  86.14 |   11.6092 |  23.8148 |    1613 |
+| jest fake-timers (modern)  |  84.23 |   11.8726 |  23.9423 |    1573 |
+| time-provider (compat)     |     -- |        -- |       -- |      -- |
+| time-provider (sequential) |     -- |        -- |       -- |      -- |
+
+**✅ time-provider (manual)** is fastest:
+
+- 10.95x faster than sinon fake-timers (+1.9%, previous was 10.74x)
+- 11.20x faster than jest fake-timers (modern) (+2.6%, previous was 10.91x)
+
+### schedule 5000 timeouts, and step to each next one _(median across 5 passes)_
+
+| name                       |     hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | -----: | --------: | -------: | ------: |
+| time-provider (manual)     | 975.59 |    1.0250 |   2.0008 |    5916 |
+| sinon fake-timers          |  84.92 |   11.7759 |  24.6089 |    1600 |
+| jest fake-timers (modern)  |   3.29 |  304.4075 | 343.6881 |    1215 |
+| time-provider (compat)     |     -- |        -- |       -- |      -- |
+| time-provider (sequential) |     -- |        -- |       -- |      -- |
+
+**✅ time-provider (manual)** is fastest:
+
+- 11.49x faster than sinon fake-timers (+0.5%, previous was 11.43x)
+- 296.98x faster than jest fake-timers (modern) (-0.1%, previous was 297.21x)
+
+### schedule 5000 timeouts, and run to the last one _(median across 5 passes)_
+
+| name                       |      hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ------: | --------: | -------: | ------: |
+| time-provider (manual)     | 1292.05 |    0.7740 |   2.2788 |    7687 |
+| sinon fake-timers          |   84.43 |   11.8443 |  24.9807 |    1584 |
+| jest fake-timers (modern)  |   82.87 |   12.0667 |  23.1912 |    1550 |
+| time-provider (compat)     |      -- |        -- |       -- |      -- |
+| time-provider (sequential) |      -- |        -- |       -- |      -- |
+
+**✅ time-provider (manual)** is fastest:
+
+- 15.30x faster than sinon fake-timers (+2.8%, previous was 14.88x)
+- 15.59x faster than jest fake-timers (modern) (+3.2%, previous was 15.11x)
+
+### schedule 5000 timeouts queueing 1 microtask each, with time advance and drain _(median across 5 passes)_
+
+| name                       |      hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ------: | --------: | -------: | ------: |
+| time-provider (manual)     | 2152.81 |    0.4645 |   1.6066 |   11773 |
+| time-provider (sequential) | 2062.73 |    0.4848 |   1.6818 |   11472 |
+| time-provider (compat)     | 1868.79 |    0.5351 |   2.0580 |   10450 |
+| sinon fake-timers          |  147.94 |    6.7593 |  15.4268 |    2715 |
+| jest fake-timers (modern)  |  143.10 |    6.9879 |  16.3125 |    2619 |
+
+**✅ time-provider (manual)** is fastest:
+
+- 1.04x faster than time-provider (sequential) (+4.4%, previous was 1.00x)
+- 1.15x faster than time-provider (compat) (-7.8%, previous was 1.25x)
+- 14.55x faster than sinon fake-timers (-0.3%, previous was 14.59x)
+- 15.04x faster than jest fake-timers (modern) (-0.3%, previous was 15.09x)
+
+### schedule 5000 timeouts queueing 10 microtasks each, with time advance and drain _(median across 5 passes)_
+
+| name                       |      hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ------: | --------: | -------: | ------: |
+| time-provider (sequential) | 1749.99 |    0.5714 |   1.8670 |    9720 |
+| time-provider (manual)     | 1737.92 |    0.5754 |   1.8824 |    9678 |
+| time-provider (compat)     | 1534.07 |    0.6519 |   2.2658 |    8645 |
+| sinon fake-timers          |  130.53 |    7.6611 |  15.4189 |    2407 |
+| jest fake-timers (modern)  |  126.27 |    7.9198 |  15.6657 |    2330 |
+
+**✅ time-provider (sequential)** is fastest:
+
+- 1.01x faster than time-provider (manual) (-0.3%, previous was 1.01x)
+- 1.14x faster than time-provider (compat) (-11.6%, previous was 1.29x)
+- 13.41x faster than sinon fake-timers (+0.2%, previous was 13.38x)
+- 13.86x faster than jest fake-timers (modern) (-0.1%, previous was 13.87x)
+
+### schedule 5000 intervals, without time advance _(median across 5 passes)_
+
+| name                       |      hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ------: | --------: | -------: | ------: |
+| time-provider (sequential) | 4562.15 |    0.2192 |   0.9093 |   20492 |
+| time-provider (manual)     | 4043.44 |    0.2473 |   0.9728 |   20890 |
+| time-provider (compat)     | 3180.23 |    0.3144 |   1.5697 |   15707 |
+| sinon fake-timers          |  193.00 |    5.1814 |  13.3003 |    3493 |
+| jest fake-timers (modern)  |  187.34 |    5.3379 |  13.6027 |    3375 |
+
+**✅ time-provider (sequential)** is fastest:
+
+- 1.13x faster than time-provider (manual) (+9.5%, previous was 1.03x)
+- 1.43x faster than time-provider (compat) (-3.1%, previous was 1.48x)
+- 23.64x faster than sinon fake-timers (+11.5%, previous was 21.20x)
+- 24.35x faster than jest fake-timers (modern) (+10.9%, previous was 21.96x)
+
+### schedule 5000 intervals, and clear them _(median across 5 passes)_
+
+| name                       |      hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ------: | --------: | -------: | ------: |
+| time-provider (sequential) | 2637.35 |    0.3792 |   1.3073 |   14640 |
+| time-provider (manual)     | 2433.58 |    0.4109 |   1.4246 |   14394 |
+| time-provider (compat)     | 1972.77 |    0.5069 |   1.8724 |   11593 |
+| sinon fake-timers          |   76.05 |   13.1498 |  27.8192 |    1427 |
+| jest fake-timers (modern)  |   74.70 |   13.3863 |  27.3247 |    1401 |
+
+**✅ time-provider (sequential)** is fastest:
+
+- 1.08x faster than time-provider (manual) (+10.6%, previous was 0.98x)
+- 1.34x faster than time-provider (compat) (+1.3%, previous was 1.32x)
+- 34.68x faster than sinon fake-timers (+12.2%, previous was 30.91x)
+- 35.30x faster than jest fake-timers (modern) (+10.8%, previous was 31.85x)
+
+### schedule 5000 intervals, with time advance _(median across 5 passes)_
+
+| name                       |     hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | -----: | --------: | -------: | ------: |
+| time-provider (manual)     | 176.99 |    5.6501 |  11.2622 |    1098 |
+| time-provider (sequential) | 175.75 |    5.6898 |  10.5439 |    1092 |
+| time-provider (compat)     | 156.38 |    6.3948 |  12.1378 |     969 |
+| sinon fake-timers          |   9.83 |  101.7399 | 115.7914 |    1215 |
+| jest fake-timers (modern)  |   9.55 |  104.6858 | 120.0936 |    1215 |
+
+**✅ time-provider (manual)** is fastest:
+
+- 1.01x faster than time-provider (sequential) (+0.7%, previous was 1.00x)
+- 1.13x faster than time-provider (compat) (+1.1%, previous was 1.12x)
+- 18.01x faster than sinon fake-timers (+1.8%, previous was 17.69x)
+- 18.53x faster than jest fake-timers (modern) (+1.6%, previous was 18.24x)
+
+### schedule 5000 intervals, with one sleep past them _(median across 5 passes)_
+
+| name                       |      hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ------: | --------: | -------: | ------: |
+| time-provider (manual)     | 1261.83 |    0.7925 |   1.2878 |    7184 |
+| jest fake-timers (modern)  |      -- |        -- |       -- |      -- |
+| sinon fake-timers          |      -- |        -- |       -- |      -- |
+| time-provider (compat)     |      -- |        -- |       -- |      -- |
+| time-provider (sequential) |      -- |        -- |       -- |      -- |
+
+### schedule 5000 intervals queueing 1 microtask each, with time advance and drain _(median across 5 passes)_
+
+| name                       |      hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ------: | --------: | -------: | ------: |
+| time-provider (manual)     | 2976.88 |    0.3359 |   1.2556 |   15706 |
+| time-provider (sequential) | 2787.27 |    0.3588 |   1.2595 |   14993 |
+| time-provider (compat)     | 2435.37 |    0.4106 |   1.7575 |   12705 |
+| sinon fake-timers          |  156.33 |    6.3966 |  13.3149 |    2853 |
+| jest fake-timers (modern)  |  151.90 |    6.5832 |  13.3957 |    2766 |
+
+**✅ time-provider (manual)** is fastest:
+
+- 1.07x faster than time-provider (sequential) (+6.8%, previous was 1.00x)
+- 1.22x faster than time-provider (compat) (-7.4%, previous was 1.32x)
+- 19.04x faster than sinon fake-timers (+3.8%, previous was 18.35x)
+- 19.60x faster than jest fake-timers (modern) (+1.0%, previous was 19.40x)
+
+### schedule 5000 intervals queueing 10 microtasks each, with time advance and drain _(median across 5 passes)_
+
+| name                       |      hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ------: | --------: | -------: | ------: |
+| time-provider (manual)     | 2543.92 |    0.3931 |   1.3814 |   13576 |
+| time-provider (sequential) | 2484.57 |    0.4025 |   1.4212 |   13105 |
+| time-provider (compat)     | 2164.13 |    0.4621 |   1.7200 |   11360 |
+| sinon fake-timers          |  146.42 |    6.8299 |  14.3136 |    2690 |
+| jest fake-timers (modern)  |  142.87 |    6.9996 |  14.5664 |    2600 |
+
+**✅ time-provider (manual)** is fastest:
+
+- 1.02x faster than time-provider (sequential) (+0.4%, previous was 1.02x)
+- 1.18x faster than time-provider (compat) (-10.3%, previous was 1.31x)
+- 17.37x faster than sinon fake-timers (-2.9%, previous was 17.90x)
+- 17.81x faster than jest fake-timers (modern) (-3.9%, previous was 18.53x)
+
+### queue 5000 microtasks, and drain without time advance _(median across 5 passes)_
+
+| name                       |       hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | -------: | --------: | -------: | ------: |
+| time-provider (sequential) | 10863.59 |    0.0921 |   0.4378 |   53004 |
+| time-provider (manual)     | 10826.04 |    0.0924 |   0.4224 |   54426 |
+| time-provider (compat)     | 10234.84 |    0.0977 |   0.4257 |   51899 |
+| sinon fake-timers          |  2044.08 |    0.4892 |   1.2286 |   30533 |
+| jest fake-timers (modern)  |  1895.57 |    0.5275 |   1.3748 |   26442 |
+
+**✅ time-provider (sequential)** is fastest:
+
+- 1.00x faster than time-provider (manual) (+0.3%, previous was 1.00x)
+- 1.06x faster than time-provider (compat) (-20.8%, previous was 1.34x)
+- 5.31x faster than sinon fake-timers (+0.5%, previous was 5.29x)
+- 5.73x faster than jest fake-timers (modern) (+0.0%, previous was 5.73x)
+
+### chain 5000 microtasks, each queueing the next, and drain _(median across 5 passes)_
+
+| name                       |       hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | -------: | --------: | -------: | ------: |
+| time-provider (manual)     | 14732.61 |    0.0679 |   0.1266 |   69735 |
+| time-provider (sequential) | 14348.85 |    0.0697 |   0.1443 |   66701 |
+| time-provider (compat)     | 11843.32 |    0.0844 |   0.1335 |   58652 |
+| sinon fake-timers          |  2118.62 |    0.4720 |   1.1959 |   31544 |
+| jest fake-timers (modern)  |  1980.63 |    0.5049 |   1.3944 |   27047 |
+
+**✅ time-provider (manual)** is fastest:
+
+- 1.03x faster than time-provider (sequential) (+3.2%, previous was 1.00x)
+- 1.24x faster than time-provider (compat) (-12.2%, previous was 1.42x)
+- 6.95x faster than sinon fake-timers (+2.9%, previous was 6.76x)
+- 7.44x faster than jest fake-timers (modern) (+2.0%, previous was 7.29x)
+
+### queue 5000 microtasks, with time advance and drain _(median across 5 passes)_
+
+| name                       |       hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | -------: | --------: | -------: | ------: |
+| time-provider (compat)     | 10097.36 |    0.0990 |   0.3930 |   51043 |
+| time-provider (manual)     | 10089.13 |    0.0991 |   0.4353 |   52240 |
+| time-provider (sequential) | 10035.61 |    0.0996 |   0.4503 |   50424 |
+| sinon fake-timers          |  2028.91 |    0.4929 |   1.2329 |   30234 |
+| jest fake-timers (modern)  |  1886.03 |    0.5302 |   1.3949 |   26134 |
+
+**✅ time-provider (compat)** is fastest:
+
+- 1.00x faster than time-provider (manual) (+22.8%, previous was 0.81x)
+- 1.01x faster than time-provider (sequential) (+23.8%, previous was 0.81x)
+- 4.98x faster than sinon fake-timers (+24.5%, previous was 4.00x)
+- 5.35x faster than jest fake-timers (modern) (+24.8%, previous was 4.29x)
+
+### request 5000 idle callbacks, and drain _(median across 5 passes)_
+
+| name                       |      hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ------: | --------: | -------: | ------: |
+| time-provider (compat)     | 1637.56 |    0.6107 |   1.2521 |    9970 |
+| time-provider (sequential) | 1631.91 |    0.6128 |   1.2998 |    9775 |
+| time-provider (manual)     | 1598.68 |    0.6255 |   1.3007 |    9663 |
+| sinon fake-timers          |   49.14 |   20.3491 |  25.7140 |    1215 |
+| jest fake-timers (modern)  |      -- |        -- |       -- |      -- |
+
+**✅ time-provider (compat)** is fastest:
+
+- 1.00x faster than time-provider (sequential) (+0.8%, previous was 1.00x)
+- 1.02x faster than time-provider (manual) (+4.7%, previous was 0.98x)
+- 33.32x faster than sinon fake-timers (-2.7%, previous was 34.26x)
+
+### request 5000 idle callbacks, and cancel them _(median across 5 passes)_
+
+| name                       |      hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ------: | --------: | -------: | ------: |
+| time-provider (compat)     | 1573.44 |    0.6356 |   1.3384 |    9401 |
+| time-provider (sequential) | 1558.28 |    0.6417 |   1.3656 |    9393 |
+| time-provider (manual)     | 1549.69 |    0.6453 |   1.4141 |    9365 |
+| sinon fake-timers          |   52.55 |   19.0279 |  25.5816 |    1215 |
+| jest fake-timers (modern)  |      -- |        -- |       -- |      -- |
+
+**✅ time-provider (compat)** is fastest:
+
+- 1.01x faster than time-provider (sequential) (+3.1%, previous was 0.98x)
+- 1.02x faster than time-provider (manual) (+3.0%, previous was 0.99x)
+- 29.94x faster than sinon fake-timers (-2.2%, previous was 30.63x)
+
+### request 5000 idle callbacks with timeouts, with time advance _(median across 5 passes)_
+
+| name                       |     hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | -----: | --------: | -------: | ------: |
+| time-provider (sequential) | 118.74 |    8.4221 |  26.6088 |     658 |
+| time-provider (compat)     | 117.72 |    8.4944 |  26.1174 |     653 |
+| time-provider (manual)     | 117.50 |    8.5109 |  26.6998 |     652 |
+| sinon fake-timers          |  68.41 |   14.6168 |  24.1294 |    1292 |
+| jest fake-timers (modern)  |     -- |        -- |       -- |      -- |
+
+**✅ time-provider (sequential)** is fastest:
+
+- 1.01x faster than time-provider (compat) (+1.7%, previous was 0.99x)
+- 1.01x faster than time-provider (manual) (+1.2%, previous was 1.00x)
+- 1.74x faster than sinon fake-timers (+1.1%, previous was 1.72x)
+
+### request 5000 animation frames, with time advance _(median across 5 passes)_
+
+| name                       |     hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | -----: | --------: | -------: | ------: |
+| time-provider (compat)     | 949.65 |    1.0530 |   2.0738 |    5794 |
+| time-provider (manual)     | 946.59 |    1.0564 |   2.1269 |    5713 |
+| time-provider (sequential) | 942.34 |    1.0612 |   2.2288 |    5725 |
+| sinon fake-timers          |  41.36 |   24.1792 |  28.6447 |    1215 |
+| jest fake-timers (modern)  |  40.78 |   24.5196 |  28.9223 |    1215 |
+
+**✅ time-provider (compat)** is fastest:
+
+- 1.00x faster than time-provider (manual) (-0.7%, previous was 1.01x)
+- 1.01x faster than time-provider (sequential) (-1.2%, previous was 1.02x)
+- 22.96x faster than sinon fake-timers (-6.2%, previous was 24.47x)
+- 23.29x faster than jest fake-timers (modern) (-5.9%, previous was 24.74x)
+
+### create and dispose 5000 fake clocks _(median across 5 passes)_
+
+| name                       |     hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | -----: | --------: | -------: | ------: |
+| time-provider (manual)     | 137.70 |    7.2623 |  14.4589 |     869 |
+| time-provider (sequential) |  97.79 |   10.2264 |  22.2781 |     616 |
+| time-provider (compat)     |  80.75 |   12.3837 |  22.8760 |     514 |
+| sinon fake-timers          |  16.39 |   60.9980 |  78.9871 |    1215 |
+| jest fake-timers (modern)  |   1.88 |  532.1016 | 579.1483 |    1215 |
+
+**✅ time-provider (manual)** is fastest:
+
+- 1.41x faster than time-provider (sequential) (+42.3%, previous was 0.99x)
+- 1.71x faster than time-provider (compat) (+1.8%, previous was 1.68x)
+- 8.40x faster than sinon fake-timers (+69.4%, previous was 4.96x)
+- 73.27x faster than jest fake-timers (modern) (+69.0%, previous was 43.36x)
+
+### request 5000 animation frames, and cancel them _(median across 5 passes)_
+
+| name                       |      hz | mean (ms) | p99 (ms) | samples |
+| -------------------------- | ------: | --------: | -------: | ------: |
+| time-provider (manual)     | 1532.37 |    0.6526 |   1.3913 |    9187 |
+| time-provider (compat)     | 1479.25 |    0.6760 |   1.4133 |    8779 |
+| time-provider (sequential) | 1456.93 |    0.6864 |   1.4020 |    8813 |
+| sinon fake-timers          |   43.12 |   23.1933 |  27.1320 |    1215 |
+| jest fake-timers (modern)  |   41.37 |   24.1735 |  28.2086 |    1215 |
+
+**✅ time-provider (manual)** is fastest:
+
+- 1.04x faster than time-provider (compat) (-4.1%, previous was 1.08x)
+- 1.05x faster than time-provider (sequential) (-4.4%, previous was 1.10x)
+- 35.54x faster than sinon fake-timers (-4.3%, previous was 37.12x)
+- 37.04x faster than jest fake-timers (modern) (-3.8%, previous was 38.49x)
+
+### wait 5000 times, with time advance, and await them all _(median across 5 passes)_
+
+| name                      |     hz | mean (ms) | p99 (ms) | samples |
+| ------------------------- | -----: | --------: | -------: | ------: |
+| time-provider (manual)    | 786.31 |    1.2718 |   2.7876 |    4725 |
+| jest fake-timers (modern) |  79.94 |   12.5101 |  21.0917 |     489 |
+| sinon fake-timers         |  76.78 |   13.0239 |  21.7316 |     477 |
+
+**✅ time-provider (manual)** is fastest:
+
+- 9.84x faster than jest fake-timers (modern) (+0.7%, previous was 9.77x)
+- 10.24x faster than sinon fake-timers (-0.3%, previous was 10.27x)
+
+### chain 5000 awaited waits, each scheduling the next, running all timers asynchronously _(median across 5 passes)_
+
+| name                      |     hz | mean (ms) | p99 (ms) | samples |
+| ------------------------- | -----: | --------: | -------: | ------: |
+| time-provider (manual)    | 136.64 |    7.3186 |  15.6795 |     853 |
+| sinon fake-timers         |  55.29 |   18.0875 |  25.0532 |     400 |
+| jest fake-timers (modern) |  54.97 |   18.1917 |  25.3028 |     400 |
+
+**✅ time-provider (manual)** is fastest:
+
+- 2.47x faster than sinon fake-timers (+1.7%, previous was 2.43x)
+- 2.49x faster than jest fake-timers (modern) (+3.1%, previous was 2.41x)
+
+### read now 5000 times _(median across 5 passes)_
+
+| name                      |      hz | mean (ms) | p99 (ms) | samples |
+| ------------------------- | ------: | --------: | -------: | ------: |
+| time-provider (fixed)     | 3409.61 |    0.2933 |   0.5154 |   19507 |
+| time-provider (manual)    | 3357.11 |    0.2979 |   0.5267 |   19027 |
+| jest fake-timers (modern) |  356.02 |    2.8088 |   3.5152 |    6183 |
+| sinon fake-timers         |  352.24 |    2.8390 |   3.5990 |    6287 |
+| time-provider (compat)    |      -- |        -- |       -- |      -- |
+
+**✅ time-provider (fixed)** is fastest:
+
+- 1.02x faster than time-provider (manual) (+0.6%, previous was 1.01x)
+- 9.58x faster than jest fake-timers (modern) (+10.8%, previous was 8.64x)
+- 9.68x faster than sinon fake-timers (+11.8%, previous was 8.66x)
+
+### read monotonic now 5000 times _(median across 5 passes)_
+
+| name                      |        hz | mean (ms) | p99 (ms) | samples |
+| ------------------------- | --------: | --------: | -------: | ------: |
+| time-provider (fixed)     | 102957.90 |    0.0097 |   0.0205 |  260674 |
+| time-provider (manual)    |  95670.63 |    0.0105 |   0.0213 |  229132 |
+| time-provider (compat)    |  40953.19 |    0.0244 |   0.0380 |  141776 |
+| sinon fake-timers         |   7386.72 |    0.1354 |   0.2179 |   72903 |
+| jest fake-timers (modern) |   6094.57 |    0.1641 |   0.2242 |   53672 |
+
+**✅ time-provider (fixed)** is fastest:
+
+- 1.08x faster than time-provider (manual) (+8.1%, previous was 1.00x)
+- 2.51x faster than time-provider (compat) (+0.2%, previous was 2.51x)
+- 13.94x faster than sinon fake-timers (+89.6%, previous was 7.35x)
+- 16.89x faster than jest fake-timers (modern) (+89.8%, previous was 8.90x)
+
+### read timestamp now 5000 times _(median across 5 passes)_
+
+| name                      |        hz | mean (ms) | p99 (ms) | samples |
+| ------------------------- | --------: | --------: | -------: | ------: |
+| time-provider (fixed)     | 154036.32 |    0.0065 |   0.0155 |  308847 |
+| time-provider (manual)    | 144954.11 |    0.0069 |   0.0158 |  279310 |
+| jest fake-timers (modern) |   7940.13 |    0.1259 |   0.1750 |   61667 |
+| sinon fake-timers         |   6674.41 |    0.1498 |   0.2158 |   69725 |
+| time-provider (compat)    |        -- |        -- |       -- |      -- |
+
+**✅ time-provider (fixed)** is fastest:
+
+- 1.06x faster than time-provider (manual) (-0.7%, previous was 1.07x)
+- 19.40x faster than jest fake-timers (modern) (+141.9%, previous was 8.02x)
+- 23.08x faster than sinon fake-timers (+141.7%, previous was 9.55x)
+
+### convert 5000 ISO strings to UTC dates _(median across 5 passes)_
+
+| name                      |     hz | mean (ms) | p99 (ms) | samples |
+| ------------------------- | -----: | --------: | -------: | ------: |
+| time-provider (manual)    | 635.01 |    1.5748 |   2.0039 |    3893 |
+| time-provider (fixed)     | 622.82 |    1.6056 |   2.2007 |    3825 |
+| jest fake-timers (modern) |     -- |        -- |       -- |      -- |
+| sinon fake-timers         |     -- |        -- |       -- |      -- |
+| time-provider (compat)    |     -- |        -- |       -- |      -- |
+
+**✅ time-provider (manual)** is fastest:
+
+- 1.02x faster than time-provider (fixed) (+0.0%, previous was 1.02x)
+
+### record 5000 marks, measure between each pair, and read the entries _(median across 5 passes)_
+
+| name                      |   hz | mean (ms) | p99 (ms) | samples |
+| ------------------------- | ---: | --------: | -------: | ------: |
+| time-provider (manual)    | 6.12 |  163.5166 | 171.6145 |     405 |
+| time-provider (fixed)     | 6.10 |  163.8313 | 176.4533 |     405 |
+| time-provider (compat)    | 6.02 |  166.1101 | 173.6581 |     405 |
+| jest fake-timers (modern) |   -- |        -- |       -- |      -- |
+| sinon fake-timers         |   -- |        -- |       -- |      -- |
+
+**✅ time-provider (manual)** is fastest:
+
+- 1.00x faster than time-provider (fixed) (-0.7%, previous was 1.01x)
+- 1.02x faster than time-provider (compat) (+2.3%, previous was 0.99x)
+
 ## 2026-12-07T03:03:38.271Z - ([78ba51c](https://github.com/solidora/time-ts/commit/78ba51c))
 
 Benchmarked with: Node v26.13.1 · @solidora/time 0.1.0 · @sinonjs/fake-timers 15.5.0 · @jest/fake-timers 30.5.2

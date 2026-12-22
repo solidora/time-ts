@@ -15,127 +15,127 @@
     },
     "packages/adapter-dayjs": {
       "name": "@solidora/time-adapter-dayjs",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "devDependencies": {
         "@solidora/time": "workspace:*",
       },
       "peerDependencies": {
-        "@solidora/time": "^0.1.0",
+        "@solidora/time": "^0.2.0",
         "dayjs": "^1.8.32",
       },
     },
     "packages/adapter-luxon": {
       "name": "@solidora/time-adapter-luxon",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "devDependencies": {
         "@solidora/time": "workspace:*",
         "@types/luxon": "^3.7.6",
         "luxon": "^3.7.2",
       },
       "peerDependencies": {
-        "@solidora/time": "^0.1.0",
+        "@solidora/time": "^0.2.0",
         "luxon": ">=1.2.1 <1.6.1 || >=1.6.2 <4",
       },
     },
     "packages/adapter-moment": {
       "name": "@solidora/time-adapter-moment",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "devDependencies": {
         "@solidora/time": "workspace:*",
         "moment": "~2.31.0",
       },
       "peerDependencies": {
-        "@solidora/time": "^0.1.0",
+        "@solidora/time": "^0.2.0",
         "moment": ">=2.3.0 <2.11.0 || >=2.11.1 <3",
       },
     },
     "packages/adapter-moment-timezone": {
       "name": "@solidora/time-adapter-moment-timezone",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "devDependencies": {
         "@solidora/time": "workspace:*",
         "moment": "~2.31.0",
         "moment-timezone": "~0.6.6",
       },
       "peerDependencies": {
-        "@solidora/time": "^0.1.0",
+        "@solidora/time": "^0.2.0",
         "moment": ">=2.9.0 <2.11.0 || >=2.11.1 <3",
         "moment-timezone": ">=0.2.1 <0.7.0",
       },
     },
     "packages/adapter-native": {
       "name": "@solidora/time-adapter-native",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "devDependencies": {
         "@solidora/time": "workspace:*",
       },
       "peerDependencies": {
-        "@solidora/time": "^0.1.0",
+        "@solidora/time": "^0.2.0",
       },
     },
     "packages/adapter-temporal": {
       "name": "@solidora/time-adapter-temporal",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "devDependencies": {
         "@solidora/time": "workspace:*",
       },
       "peerDependencies": {
-        "@solidora/time": "^0.1.0",
+        "@solidora/time": "^0.2.0",
       },
     },
     "packages/addon-animation-frame": {
       "name": "@solidora/time-addon-animation-frame",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "devDependencies": {
         "@solidora/time": "workspace:*",
       },
       "peerDependencies": {
-        "@solidora/time": "^0.1.0",
+        "@solidora/time": "^0.2.0",
       },
     },
     "packages/addon-compat": {
       "name": "@solidora/time-addon-compat",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "devDependencies": {
         "@solidora/time": "workspace:*",
       },
       "peerDependencies": {
-        "@solidora/time": "^0.1.0",
+        "@solidora/time": "^0.2.0",
       },
     },
     "packages/addon-cron": {
       "name": "@solidora/time-addon-cron",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "devDependencies": {
         "@solidora/time": "workspace:*",
       },
       "peerDependencies": {
-        "@solidora/time": "^0.1.0",
+        "@solidora/time": "^0.2.0",
       },
     },
     "packages/addon-eta": {
       "name": "@solidora/time-addon-eta",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "devDependencies": {
         "@solidora/time": "workspace:*",
       },
       "peerDependencies": {
-        "@solidora/time": "^0.1.0",
+        "@solidora/time": "^0.2.0",
       },
     },
     "packages/addon-idle": {
       "name": "@solidora/time-addon-idle",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "devDependencies": {
         "@solidora/time": "workspace:*",
       },
       "peerDependencies": {
-        "@solidora/time": "^0.1.0",
+        "@solidora/time": "^0.2.0",
       },
     },
     "packages/core": {
       "name": "@solidora/time",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@solidora/core": "^0.1.1",
       },
