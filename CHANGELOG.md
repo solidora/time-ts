@@ -12,7 +12,7 @@
 
 * **core:** a provider with withFixedTime() throws when a timer is scheduled, also through the cron, eta and compat addons. Use asManual() or withTimeSequence() for timers.
 * **core:** ScheduledHandleKind and IDefaultCalendarScheme are no longer exported. DefaultCalendarScheme and CalendarSchemeFieldsHelper are no longer exported from @solidora/time/deterministic: import them from @solidora/time. convertToUtc() and convertToLocal() no longer take a plain number: pass EpochMilliseconds, from toInstant() for example.
-* withFixedTime() and withTimeSequence() move from the builder returned by asArranged() into its callback, and a declaration is now required (there is no implicit fixed clock at the Unix epoch).
+* withFixedTime(), withInitialTime() and withMoveUntilTimersLimit() move into the callback passed to asArranged() or asManual(), and asArranged() needs a declared time (there is no implicit fixed clock at the Unix epoch).
 * **core:** adapter packages no longer have a /deterministic entry; import adapter from the package root. The adapter and runtime base classes are removed; custom adapters are library objects for defineAdapter().
 * **core:** advance() and IAdvanceOptions are removed; use moveBy() and IMoveSpec.
 * **core:** createTimeProvider.for(adapter) is now createTimeProvider(adapter); custom addons implement IAddon/IDeterministicAddon.
@@ -57,7 +57,7 @@
 
 ### ⚠ BREAKING CHANGES
 
-* withFixedTime() and withTimeSequence() move from the builder returned by asArranged() into its callback, and a declaration is now required (there is no implicit fixed clock at the Unix epoch).
+* withFixedTime(), withInitialTime() and withMoveUntilTimersLimit() move into the callback passed to asArranged() or asManual(), and asArranged() needs a declared time (there is no implicit fixed clock at the Unix epoch).
 * **core:** adapter packages no longer have a /deterministic entry; import adapter from the package root. The adapter and runtime base classes are removed; custom adapters are library objects for defineAdapter().
 * **core:** advance() and IAdvanceOptions are removed; use moveBy() and IMoveSpec.
 * **core:** createTimeProvider.for(adapter) is now createTimeProvider(adapter); custom addons implement IAddon/IDeterministicAddon.
@@ -92,7 +92,7 @@
 
 ### ⚠ BREAKING CHANGES
 
-* withFixedTime() and withTimeSequence() move from the builder returned by asArranged() into its callback, and a declaration is now required (there is no implicit fixed clock at the Unix epoch).
+* withFixedTime(), withInitialTime() and withMoveUntilTimersLimit() move into the callback passed to asArranged() or asManual(), and asArranged() needs a declared time (there is no implicit fixed clock at the Unix epoch).
 * **core:** adapter packages no longer have a /deterministic entry; import adapter from the package root. The adapter and runtime base classes are removed; custom adapters are library objects for defineAdapter().
 * **core:** advance() and IAdvanceOptions are removed; use moveBy() and IMoveSpec.
 * **core:** createTimeProvider.for(adapter) is now createTimeProvider(adapter); custom addons implement IAddon/IDeterministicAddon.
@@ -127,7 +127,7 @@
 
 ### ⚠ BREAKING CHANGES
 
-* withFixedTime() and withTimeSequence() move from the builder returned by asArranged() into its callback, and a declaration is now required (there is no implicit fixed clock at the Unix epoch).
+* withFixedTime(), withInitialTime() and withMoveUntilTimersLimit() move into the callback passed to asArranged() or asManual(), and asArranged() needs a declared time (there is no implicit fixed clock at the Unix epoch).
 * **core:** adapter packages no longer have a /deterministic entry; import adapter from the package root. The adapter and runtime base classes are removed; custom adapters are library objects for defineAdapter().
 * **core:** advance() and IAdvanceOptions are removed; use moveBy() and IMoveSpec.
 * **core:** createTimeProvider.for(adapter) is now createTimeProvider(adapter); custom addons implement IAddon/IDeterministicAddon.
@@ -162,7 +162,7 @@
 
 ### ⚠ BREAKING CHANGES
 
-* withFixedTime() and withTimeSequence() move from the builder returned by asArranged() into its callback, and a declaration is now required (there is no implicit fixed clock at the Unix epoch).
+* withFixedTime(), withInitialTime() and withMoveUntilTimersLimit() move into the callback passed to asArranged() or asManual(), and asArranged() needs a declared time (there is no implicit fixed clock at the Unix epoch).
 * **core:** adapter packages no longer have a /deterministic entry; import adapter from the package root. The adapter and runtime base classes are removed; custom adapters are library objects for defineAdapter().
 * **core:** advance() and IAdvanceOptions are removed; use moveBy() and IMoveSpec.
 * **core:** createTimeProvider.for(adapter) is now createTimeProvider(adapter); custom addons implement IAddon/IDeterministicAddon.
@@ -197,7 +197,7 @@
 
 ### ⚠ BREAKING CHANGES
 
-* withFixedTime() and withTimeSequence() move from the builder returned by asArranged() into its callback, and a declaration is now required (there is no implicit fixed clock at the Unix epoch).
+* withFixedTime(), withInitialTime() and withMoveUntilTimersLimit() move into the callback passed to asArranged() or asManual(), and asArranged() needs a declared time (there is no implicit fixed clock at the Unix epoch).
 * **core:** adapter packages no longer have a /deterministic entry; import adapter from the package root. The adapter and runtime base classes are removed; custom adapters are library objects for defineAdapter().
 * **core:** advance() and IAdvanceOptions are removed; use moveBy() and IMoveSpec.
 * **core:** createTimeProvider.for(adapter) is now createTimeProvider(adapter); custom addons implement IAddon/IDeterministicAddon.
@@ -265,7 +265,7 @@
 
 ### ⚠ BREAKING CHANGES
 
-* withFixedTime() and withTimeSequence() move from the builder returned by asArranged() into its callback, and a declaration is now required (there is no implicit fixed clock at the Unix epoch).
+* withFixedTime(), withInitialTime() and withMoveUntilTimersLimit() move into the callback passed to asArranged() or asManual(), and asArranged() needs a declared time (there is no implicit fixed clock at the Unix epoch).
 * **core:** adapter packages no longer have a /deterministic entry; import adapter from the package root. The adapter and runtime base classes are removed; custom adapters are library objects for defineAdapter().
 * **core:** advance() and IAdvanceOptions are removed; use moveBy() and IMoveSpec.
 * **core:** createTimeProvider.for(adapter) is now createTimeProvider(adapter); custom addons implement IAddon/IDeterministicAddon.
@@ -302,7 +302,7 @@
 
 * **core:** a provider with withFixedTime() throws when a timer is scheduled, also through the cron, eta and compat addons. Use asManual() or withTimeSequence() for timers.
 * **core:** ScheduledHandleKind and IDefaultCalendarScheme are no longer exported. DefaultCalendarScheme and CalendarSchemeFieldsHelper are no longer exported from @solidora/time/deterministic: import them from @solidora/time. convertToUtc() and convertToLocal() no longer take a plain number: pass EpochMilliseconds, from toInstant() for example.
-* withFixedTime() and withTimeSequence() move from the builder returned by asArranged() into its callback, and a declaration is now required (there is no implicit fixed clock at the Unix epoch).
+* withFixedTime(), withInitialTime() and withMoveUntilTimersLimit() move into the callback passed to asArranged() or asManual(), and asArranged() needs a declared time (there is no implicit fixed clock at the Unix epoch).
 * **core:** adapter packages no longer have a /deterministic entry; import adapter from the package root. The adapter and runtime base classes are removed; custom adapters are library objects for defineAdapter().
 * **core:** advance() and IAdvanceOptions are removed; use moveBy() and IMoveSpec.
 * **core:** createTimeProvider.for(adapter) is now createTimeProvider(adapter); custom addons implement IAddon/IDeterministicAddon.
@@ -351,7 +351,7 @@
 
 * **core:** a provider with withFixedTime() throws when a timer is scheduled, also through the cron, eta and compat addons. Use asManual() or withTimeSequence() for timers.
 * **core:** ScheduledHandleKind and IDefaultCalendarScheme are no longer exported. DefaultCalendarScheme and CalendarSchemeFieldsHelper are no longer exported from @solidora/time/deterministic: import them from @solidora/time. convertToUtc() and convertToLocal() no longer take a plain number: pass EpochMilliseconds, from toInstant() for example.
-* withFixedTime() and withTimeSequence() move from the builder returned by asArranged() into its callback, and a declaration is now required (there is no implicit fixed clock at the Unix epoch).
+* withFixedTime(), withInitialTime() and withMoveUntilTimersLimit() move into the callback passed to asArranged() or asManual(), and asArranged() needs a declared time (there is no implicit fixed clock at the Unix epoch).
 * **core:** adapter packages no longer have a /deterministic entry; import adapter from the package root. The adapter and runtime base classes are removed; custom adapters are library objects for defineAdapter().
 * **core:** advance() and IAdvanceOptions are removed; use moveBy() and IMoveSpec.
 * **core:** createTimeProvider.for(adapter) is now createTimeProvider(adapter); custom addons implement IAddon/IDeterministicAddon.
@@ -429,7 +429,7 @@
 
 * **core:** a provider with withFixedTime() throws when a timer is scheduled, also through the cron, eta and compat addons. Use asManual() or withTimeSequence() for timers.
 * **core:** ScheduledHandleKind and IDefaultCalendarScheme are no longer exported. DefaultCalendarScheme and CalendarSchemeFieldsHelper are no longer exported from @solidora/time/deterministic: import them from @solidora/time. convertToUtc() and convertToLocal() no longer take a plain number: pass EpochMilliseconds, from toInstant() for example.
-* withFixedTime() and withTimeSequence() move from the builder returned by asArranged() into its callback, and a declaration is now required (there is no implicit fixed clock at the Unix epoch).
+* withFixedTime(), withInitialTime() and withMoveUntilTimersLimit() move into the callback passed to asArranged() or asManual(), and asArranged() needs a declared time (there is no implicit fixed clock at the Unix epoch).
 * **core:** adapter packages no longer have a /deterministic entry; import adapter from the package root. The adapter and runtime base classes are removed; custom adapters are library objects for defineAdapter().
 * **core:** advance() and IAdvanceOptions are removed; use moveBy() and IMoveSpec.
 * **core:** createTimeProvider.for(adapter) is now createTimeProvider(adapter); custom addons implement IAddon/IDeterministicAddon.
