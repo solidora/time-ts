@@ -1,6 +1,6 @@
 import type { ITimerAdapter } from "./ITimerAdapter.ts";
 import * as headKit from "./kit.ts";
-import { builderFor, createArranged } from "./arranged.ts";
+import { createArranged } from "./arranged.ts";
 import { BASELINE_SUFFIX, type TimeProviderKit } from "../baseline.ts";
 
 /** A fixed runtime, whose clock never moves: it only serves the clock-read scenarios. */
@@ -36,7 +36,7 @@ export class TimeProviderFixedAdapter implements ITimerAdapter {
 
   setup(): void {
     const { createTimeProvider, adapter } = this.#kit;
-    this.#runtime = createArranged(builderFor(createTimeProvider, adapter));
+    this.#runtime = createArranged(createTimeProvider(adapter));
   }
   teardown(): void {
     this.#runtime.dispose();
