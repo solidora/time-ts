@@ -1,6 +1,6 @@
 {
   "name": "@solidora/time-adapter-dayjs",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": false,
   "description": "Day.js adapter for @solidora/time. Solid clock. Own time. Better tests.",
   "keywords": [
@@ -62,7 +62,7 @@
     "@solidora/time": "workspace:*"
   },
   "peerDependencies": {
-    "@solidora/time": "^0.1.0",
+    "@solidora/time": "^0.2.0",
     "dayjs": "^1.8.32"
   },
   "engines": {
