@@ -5,51 +5,40 @@ import type {
   IUtcOnlyTimeProviderBuilder,
 } from "./builders.ts";
 import { AddonHost, attachAddons, type IAddon, type IAddonTypeRule } from "../addons/addon.ts";
-import { AddonList, assertAdapter, BaseModeBuilder } from "./builder-base.ts";
+import { assertAdapter, ModeBuilder, withAddon } from "./builder-base.ts";
 import { SystemRuntime } from "../runtimes/system-runtime.ts";
 
 type AnySystemAdapter<TDate> = IAdapter<TDate> | IUtcOnlyAdapter<TDate>;
 
-class NativeTimeProviderBuilder<TDate>
-  extends BaseModeBuilder<AnySystemAdapter<TDate>>
-  implements INativeTimeProviderBuilder<TDate>
-{
-  readonly #addons: readonly IAddon<TDate, object>[];
-
-  constructor(adapter: AnySystemAdapter<TDate>, addons: readonly IAddon<TDate, object>[]) {
-    super(adapter);
-    this.#addons = addons;
-  }
-
-  create(): ITimeProvider<TDate> {
-    const adapter = this.adapter;
-    const runtime = new SystemRuntime(
-      adapter.supportsLocalTime ? this.localTimezone : "Etc/UTC",
-      adapter.library,
-    );
-    const addons = this.#addons;
-    if (addons.length > 0) attachAddons(runtime, new AddonHost(runtime), addons);
-    return Object.freeze(runtime);
-  }
-}
-
 class TimeProviderBuilder<TDate> implements ITimeProviderBuilder<TDate> {
   readonly #adapter: AnySystemAdapter<TDate>;
-  readonly #addons = new AddonList<IAddon<TDate, object>>();
+  readonly #addons: readonly IAddon<TDate, object>[];
 
-  constructor(adapter: AnySystemAdapter<TDate>) {
+  constructor(adapter: AnySystemAdapter<TDate>, addons: readonly IAddon<TDate, object>[] = []) {
     this.#adapter = assertAdapter(adapter);
+    this.#addons = addons;
   }
 
   use<TSurface extends object, TRule extends IAddonTypeRule>(
     addon: IAddon<TDate, TSurface, TRule>,
   ): ITimeProviderBuilder<TDate, TSurface, TRule> {
-    this.#addons.add(addon);
-    return this as unknown as ITimeProviderBuilder<TDate, TSurface, TRule>;
+    return new TimeProviderBuilder(
+      this.#adapter,
+      withAddon(this.#addons, addon),
+    ) as unknown as ITimeProviderBuilder<TDate, TSurface, TRule>;
   }
 
   asNative(): INativeTimeProviderBuilder<TDate> {
-    return Object.freeze(new NativeTimeProviderBuilder(this.#adapter, [...this.#addons.addons]));
+    const adapter = this.#adapter;
+    const addons = this.#addons;
+    return new ModeBuilder<ITimeProvider<TDate>>((timezone) => {
+      const runtime = new SystemRuntime(
+        adapter.supportsLocalTime ? timezone : "Etc/UTC",
+        adapter.library,
+      );
+      if (addons.length > 0) attachAddons(runtime, new AddonHost(runtime), addons);
+      return Object.freeze(runtime);
+    });
   }
 }
 

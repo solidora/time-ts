@@ -50,16 +50,14 @@ export function testCreatedValue<T>(getSut: () => T): void {
  * arranged/manual builder returned by `.asArranged()`/`.asManual()` - each has its own
  * independent timezone composition.
  */
-export function testBuilder<
-  TSut extends { create(): { clock: { timezone: string; hostTimezone(): string } } },
->(
-  supportsLocalTime: boolean,
-  getSut: () => {
-    withTimezone(timezone: TimezoneDefinition): TSut;
-    withHostTimezone(): TSut;
-    withDefaultTimezone(): TSut;
-  },
-): void {
+interface ITimezoneBuilder {
+  create(): { clock: { timezone: string; hostTimezone(): string } };
+  withTimezone(timezone: TimezoneDefinition): ITimezoneBuilder;
+  withHostTimezone(): ITimezoneBuilder;
+  withDefaultTimezone(): ITimezoneBuilder;
+}
+
+export function testBuilder(supportsLocalTime: boolean, getSut: () => ITimezoneBuilder): void {
   describe.skipIf(!supportsLocalTime)("withTimezone", () => {
     test.each(["Pacific/Kiritimati", "Asia/Tokyo", "Europe/London"])(
       "withTimezone defines the runtime local timezone",
@@ -82,6 +80,13 @@ export function testBuilder<
         expect(sut.clock.timezone).toEqual("Etc/UTC");
       },
     );
+    test("leaves the builder unchanged, so a configured one can be shared (#203)", () => {
+      const tokyo = getSut().withTimezone("Asia/Tokyo");
+      tokyo.withTimezone("Europe/London");
+      tokyo.withHostTimezone();
+      tokyo.withDefaultTimezone();
+      expect(tokyo.create().clock.timezone).toEqual("Asia/Tokyo");
+    });
   });
 }
 

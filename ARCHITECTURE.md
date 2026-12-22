@@ -76,6 +76,10 @@ Adapter
   -> ITimeProvider { clock, converter, scheduler, timings }  (core/src/runtimes/runtime-base.ts)
 ```
 
+Builders are immutable: `use()` and the mode settings return a new builder, so
+one configured builder can be the base of several. Only the options handed to a
+mode's callback are changed in place, as they don't outlive the callback.
+
 A `Runtime` is a single object that implements `IClock`, `IConverter`, and
 `ITimers` at once (`BaseRuntime.clock`/`.converter`/`.scheduler` all return
 `this`); `ITimeProvider` just exposes those three facets as separate

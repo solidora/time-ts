@@ -26,19 +26,19 @@ interface IComposeWithTimezone<TBuilder> {
   /**
    * Sets the local timezone.
    * @param timezone The local timezone.
-   * @returns This builder.
+   * @returns A new builder; this one is unchanged.
    */
   withTimezone(timezone: TimezoneDefinition): TBuilder;
 
   /**
    * Uses the host timezone.
-   * @returns This builder.
+   * @returns A new builder; this one is unchanged.
    */
   withHostTimezone(): TBuilder;
 
   /**
    * Restores the default timezone (`Etc/UTC`).
-   * @returns This builder.
+   * @returns A new builder; this one is unchanged.
    */
   withDefaultTimezone(): TBuilder;
 }
@@ -180,6 +180,7 @@ export interface ITimeProviderBuilder<
   /**
    * Adds an addon: call its factory, e.g. `use(addon())`.
    * @param addon The addon.
+   * @returns A new builder; this one is unchanged.
    * @throws If an addon of the same name was already added.
    */
   use<TSurface extends object, TRule extends IAddonTypeRule = INoAddonTypeRule>(
@@ -198,6 +199,7 @@ export interface IUtcOnlyTimeProviderBuilder<
   /**
    * Adds an addon: call its factory, e.g. `use(addon())`.
    * @param addon The addon.
+   * @returns A new builder; this one is unchanged.
    * @throws If an addon of the same name was already added.
    */
   use<TSurface extends object, TRule extends IAddonTypeRule = INoAddonTypeRule>(
@@ -220,6 +222,7 @@ export interface IDeterministicTimeProviderBuilder<
   /**
    * Adds an addon: call its factory, e.g. `use(addon())`.
    * @param addon The addon.
+   * @returns A new builder; this one is unchanged.
    * @throws If an addon of the same name was already added.
    */
   use<TSurface extends object, TRule extends IAddonTypeRule = INoAddonTypeRule>(
@@ -240,6 +243,7 @@ export interface IUtcOnlyDeterministicTimeProviderBuilder<
   /**
    * Adds an addon: call its factory, e.g. `use(addon())`.
    * @param addon The addon.
+   * @returns A new builder; this one is unchanged.
    * @throws If an addon of the same name was already added.
    */
   use<TSurface extends object, TRule extends IAddonTypeRule = INoAddonTypeRule>(

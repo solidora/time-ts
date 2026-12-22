@@ -1,8 +1,6 @@
 import type {
   EpochMilliseconds,
   IAdapter,
-  IDeterministicTimeProvider,
-  IManualTimeProvider,
   ITimeSequenceOptions,
   IUtcOnlyAdapter,
   TimeSequenceItem,
@@ -26,7 +24,7 @@ import {
   type IDeterministicAddon,
 } from "../addons/addon.ts";
 import type { AnyDateLibrary } from "../runtimes/runtime-base.ts";
-import { AddonList, assertAdapter, BaseModeBuilder } from "./builder-base.ts";
+import { assertAdapter, ModeBuilder, withAddon } from "./builder-base.ts";
 import type { BaseDeterministicRuntime } from "../runtimes/deterministic/BaseDeterministicRuntime.ts";
 import { declareTimeSequence, SequenceClock } from "../runtimes/deterministic/clock-strategies.ts";
 import { DeterministicRuntime } from "../runtimes/deterministic/DeterministicRuntime.ts";
@@ -35,22 +33,7 @@ import { ManualRuntime } from "../runtimes/deterministic/ManualRuntime.ts";
 
 type AnyDeterministicAdapter<TDate> = IAdapter<TDate> | IUtcOnlyAdapter<TDate>;
 
-/** UTC-only adapters have no timezone: their runtimes run on UTC. */
-function timezoneOf<TDate>(
-  adapter: AnyDeterministicAdapter<TDate>,
-  localTimezone: TimezoneDefinition,
-): TimezoneDefinition {
-  return adapter.supportsLocalTime ? localTimezone : "Etc/UTC";
-}
-
 type AnyDeterministicAddon<TDate> = IDeterministicAddon<TDate, object>;
-
-function applyAddons<TDate>(
-  addons: readonly AnyDeterministicAddon<TDate>[],
-  runtime: BaseDeterministicRuntime<TDate>,
-): void {
-  if (addons.length > 0) attachAddons(runtime, new DeterministicAddonHost(runtime), addons);
-}
 
 /** What `asManual()`'s callback sets: the initial time and the `moveUntil()` timers limit. */
 class ManualTimeOptions<TDate> implements IManualTimeOptions<TDate> {
@@ -93,38 +76,6 @@ function setManualOptions<TDate>(
     );
   }
   return options;
-}
-
-class ManualTimeProviderBuilder<TDate>
-  extends BaseModeBuilder<AnyDeterministicAdapter<TDate>>
-  implements IManualTimeProviderBuilder<TDate>
-{
-  readonly #initialTime: EpochMilliseconds;
-  readonly #moveUntilTimersLimit: number;
-  readonly #addons: readonly AnyDeterministicAddon<TDate>[];
-
-  constructor(
-    adapter: AnyDeterministicAdapter<TDate>,
-    addons: readonly AnyDeterministicAddon<TDate>[],
-    { initialTime, moveUntilTimersLimit }: ManualTimeOptions<TDate>,
-  ) {
-    super(adapter);
-    this.#initialTime = initialTime;
-    this.#addons = addons;
-    this.#moveUntilTimersLimit = moveUntilTimersLimit;
-  }
-
-  create(): IManualTimeProvider<TDate> {
-    const adapter = this.adapter;
-    const runtime = new ManualRuntime(
-      timezoneOf(adapter, this.localTimezone),
-      this.#initialTime,
-      this.#moveUntilTimersLimit,
-      adapter.library,
-    );
-    applyAddons(this.#addons, runtime);
-    return Object.freeze(runtime);
-  }
 }
 
 /** Creates the runtime of an arranged provider, on `timezone`. */
@@ -176,61 +127,55 @@ function arrangeTimes<TDate>(
   return options.createRuntime;
 }
 
-class ArrangedTimeProviderBuilder<TDate>
-  extends BaseModeBuilder<AnyDeterministicAdapter<TDate>>
-  implements IArrangedTimeProviderBuilder<TDate>
-{
-  readonly #createRuntime: ArrangedRuntimeFactory<TDate>;
+class DeterministicTimeProviderBuilder<TDate> implements IDeterministicTimeProviderBuilder<TDate> {
+  readonly #adapter: AnyDeterministicAdapter<TDate>;
   readonly #addons: readonly AnyDeterministicAddon<TDate>[];
 
   constructor(
     adapter: AnyDeterministicAdapter<TDate>,
-    addons: readonly AnyDeterministicAddon<TDate>[],
-    createRuntime: ArrangedRuntimeFactory<TDate>,
+    addons: readonly AnyDeterministicAddon<TDate>[] = [],
   ) {
-    super(adapter);
-    this.#addons = addons;
-    this.#createRuntime = createRuntime;
-  }
-
-  create(): IDeterministicTimeProvider<TDate> {
-    const runtime = this.#createRuntime(timezoneOf(this.adapter, this.localTimezone));
-    applyAddons(this.#addons, runtime);
-    return Object.freeze(runtime);
-  }
-}
-
-class DeterministicTimeProviderBuilder<TDate> implements IDeterministicTimeProviderBuilder<TDate> {
-  readonly #adapter: AnyDeterministicAdapter<TDate>;
-  readonly #addons = new AddonList<AnyDeterministicAddon<TDate>>();
-
-  constructor(adapter: AnyDeterministicAdapter<TDate>) {
     this.#adapter = assertAdapter(adapter);
+    this.#addons = addons;
   }
 
   use<TSurface extends object, TRule extends IAddonTypeRule>(
     addon: IDeterministicAddon<TDate, TSurface, TRule>,
   ): IDeterministicTimeProviderBuilder<TDate, TSurface, TRule> {
-    this.#addons.add(addon);
-    return this as unknown as IDeterministicTimeProviderBuilder<TDate, TSurface, TRule>;
+    return new DeterministicTimeProviderBuilder(
+      this.#adapter,
+      withAddon(this.#addons, addon),
+    ) as unknown as IDeterministicTimeProviderBuilder<TDate, TSurface, TRule>;
+  }
+
+  /** Starts a mode whose providers run on what `createRuntime` returns, with the addons attached. */
+  #modeBuilder<TRuntime extends BaseDeterministicRuntime<TDate>>(
+    createRuntime: (timezone: TimezoneDefinition) => TRuntime,
+  ): ModeBuilder<TRuntime> {
+    const adapter = this.#adapter;
+    const addons = this.#addons;
+    return new ModeBuilder((timezone) => {
+      // UTC-only adapters have no timezone: their runtimes run on UTC.
+      const runtime = createRuntime(adapter.supportsLocalTime ? timezone : "Etc/UTC");
+      if (addons.length > 0) attachAddons(runtime, new DeterministicAddonHost(runtime), addons);
+      return Object.freeze(runtime);
+    });
   }
 
   asManual(
     manual?: (manual: IManualTimeOptions<TDate>) => IManualTimeOptions<TDate>,
   ): IManualTimeProviderBuilder<TDate> {
-    const options = setManualOptions(this.#adapter.library, manual);
-    return Object.freeze(
-      new ManualTimeProviderBuilder(this.#adapter, [...this.#addons.addons], options),
+    const library = this.#adapter.library;
+    const { initialTime, moveUntilTimersLimit } = setManualOptions(library, manual);
+    return this.#modeBuilder(
+      (timezone) => new ManualRuntime(timezone, initialTime, moveUntilTimersLimit, library),
     );
   }
 
   asArranged(
     arrange: (arrange: IArrangedTimeOptions<TDate>) => IDeclaredArrangedTimeOptions<TDate>,
   ): IArrangedTimeProviderBuilder<TDate> {
-    const createRuntime = arrangeTimes(this.#adapter.library, arrange);
-    return Object.freeze(
-      new ArrangedTimeProviderBuilder(this.#adapter, [...this.#addons.addons], createRuntime),
-    );
+    return this.#modeBuilder(arrangeTimes(this.#adapter.library, arrange));
   }
 }
 

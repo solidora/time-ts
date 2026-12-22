@@ -80,9 +80,16 @@ describe("TimeProviderBuilder", () => {
       expect(addon.calls.attach).toBe(0);
     });
 
-    test("returns the builder, for chaining", () => {
-      const builder = createTimeProvider(fakeSystemAdapter());
-      expect(builder.use(fakeAddon())).toBe(builder);
+    test("leaves the builder unchanged, so branches don't share addons (#203)", () => {
+      const base = createTimeProvider(fakeSystemAdapter()).use(fakeAddon("base"));
+      const a = base.use(fakeAddon("a")).asNative().create();
+      const b = base.use(fakeAddon("b")).asNative().create();
+      const names = (provider: object) => ["base", "a", "b"].filter((name) => name in provider);
+      expect([a, b, base.asNative().create()].map(names)).toEqual([
+        ["base", "a"],
+        ["base", "b"],
+        ["base"],
+      ]);
     });
 
     test("throws when an addon of the same name is already used", () => {
@@ -288,9 +295,18 @@ describe("DeterministicTimeProviderBuilder", () => {
       expect(addon.calls.attach).toBe(0);
     });
 
-    test("returns the builder, for chaining", () => {
-      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter());
-      expect(builder.use(fakeAddon())).toBe(builder);
+    test("leaves the builder unchanged, so branches don't share addons (#203)", () => {
+      const base = createDeterministicTimeProvider(fakeDeterministicAdapter()).use(
+        fakeAddon("base"),
+      );
+      const a = base.use(fakeAddon("a")).asManual().create();
+      const b = base.use(fakeAddon("b")).asManual().create();
+      const names = (provider: object) => ["base", "a", "b"].filter((name) => name in provider);
+      expect([a, b, base.asManual().create()].map(names)).toEqual([
+        ["base", "a"],
+        ["base", "b"],
+        ["base"],
+      ]);
     });
 
     test("throws when an addon of the same name is already used", () => {
@@ -303,13 +319,6 @@ describe("DeterministicTimeProviderBuilder", () => {
       const factory = () => fakeAddon();
       // @ts-expect-error - use() takes the addon, not its factory.
       expect(() => builder.use(factory)).toThrow(TypeError);
-    });
-
-    test("leaves the mode builders already started unchanged", () => {
-      const builder = createDeterministicTimeProvider(fakeDeterministicAdapter());
-      const manual = builder.asManual();
-      builder.use(fakeAddon());
-      expect("fake" in manual.create()).toBe(false);
     });
   });
 
