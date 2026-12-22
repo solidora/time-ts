@@ -36,7 +36,13 @@ export function testConverter<TDate>(
     undefined as unknown as TDate,
     null as unknown as TDate,
   ];
+  // Issue #219: an ETA, or a manual clock moved by 0.5 ms, can fall between two milliseconds.
+  const fractional = 1796461873021.4714 as EpochMilliseconds;
+  const wholeSeconds = "2026-12-05T09:11:13";
   describe.skipIf(!supportsLocalTime)("convertToLocal", () => {
+    test("accepts a fraction of a millisecond", () => {
+      expect(() => (createSut() as IConverter<TDate>).convertToLocal(fractional)).not.toThrow();
+    });
     test.each<LocalCase>(["2026-01-01T00:00Z", 100 as EpochMilliseconds, roundtrip])(
       "doesn't throw",
       (toParse) => {
@@ -72,6 +78,9 @@ export function testConverter<TDate>(
     );
   });
   describe("convertToUtc", () => {
+    test("accepts a fraction of a millisecond", () => {
+      expect(JSON.stringify(createSut().convertToUtc(fractional))).toContain(wholeSeconds);
+    });
     test.each<LocalCase>(["2026-01-01T00:00Z", 100 as EpochMilliseconds, roundtrip])(
       "doesn't throw",
       (toParse) => {

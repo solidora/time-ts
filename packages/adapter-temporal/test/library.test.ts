@@ -17,5 +17,9 @@ describe("library", () => {
       const time = Temporal.Instant.fromEpochMilliseconds(1234).toZonedDateTimeISO("Asia/Tokyo");
       expect(library.toTimestamp(time)).toBe(1234);
     });
+
+    test("drops the fraction of a millisecond", () => {
+      expect(library.toTimestamp(1234.7)).toBe(1234);
+    });
   });
 });
