@@ -1,0 +1,40 @@
+name: CodSpeed
+
+# Runs packages/test-bench in CodSpeed's CPU simulation, which counts the work the CPU does instead of
+# timing it, so a hosted runner gives the same result on every run. Runs on main record the
+# baseline; on a pull request, CodSpeed reports the benchmarks that moved against it.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Lets CodSpeed run past commits to backfill the performance history.
+  workflow_dispatch:
+
+concurrency:
+  group: codspeed-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  benchmarks:
+    name: Run benchmarks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # CodSpeed authenticates the upload through GitHub OIDC, so no token secret is needed.
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: "[shared] Set up the TypeScript toolchain"
+        uses: solidora/_workflows/actions/setup-ts@main
+
+      # The benchmarks import the packages' built dist, as an application does.
+      - run: vp run build
+
+      - uses: CodSpeedHQ/action@01e9a8a1ba73bc29137fe35fcee980e6c565fe16 # v5.8.3
+        with:
+          mode: simulation
+          run: vp run bench

@@ -28,6 +28,7 @@ packages/
   test/                    per-adapter test entry points, each running the shared specs
   test-e2e/                one smoke test per adapter against its built dist output
   test-treeshake/          per-adapter and per-addon bundle assertions - see "Tree-shaking" below
+  test-bench/              benchmarks of the built packages, measured in CI by CodSpeed
 ```
 
 Each adapter depends only on `core` and its own date library; each addon
