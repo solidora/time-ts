@@ -10,7 +10,7 @@ import { addon as eta } from "@solidora/time-addon-eta/deterministic";
 import { addon as idle } from "@solidora/time-addon-idle/deterministic";
 import { START, defineScenarios } from "./harness.ts";
 
-function etaProgress(): number {
+function etaProgress(algorithm: "windowed" | "smoothed"): number {
   using provider = createTimeProvider(native)
     .use(eta())
     .asManual((options) => options.withInitialTime(START))
@@ -19,6 +19,7 @@ function etaProgress(): number {
   const tracker = provider.eta
     .estimate()
     .withKnownTotal(1000)
+    .withAlgorithm(algorithm)
     .withNotificationInterval(100)
     .start(() => notifications++);
   for (let i = 0; i < 1000; i++) {
@@ -81,7 +82,10 @@ function animationLoop(): number {
 }
 
 defineScenarios({
-  eta: [["eta: 1000 progress steps", etaProgress, 101]],
+  eta: [
+    ["eta: 1000 progress steps", () => etaProgress("windowed"), 101],
+    ["eta: 1000 progress steps, smoothed rate", () => etaProgress("smoothed"), 101],
+  ],
   idle: [
     ["idle: 1000 requests drained", idleDrain, 1000],
     ["idle: 300 requests, half timing out", idleTimeouts, 150],

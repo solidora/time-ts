@@ -13,7 +13,8 @@ import { adapter as native } from "@solidora/time-adapter-native";
 import { adapter as temporal } from "@solidora/time-adapter-temporal";
 import { TIMEZONE } from "./harness.ts";
 
-const utcOnlyAdapters: ReadonlyArray<readonly [string, IUtcOnlyAdapter<unknown>]> = [
+/** The UTC-only adapters, by name. */
+export const utcOnlyAdapters: ReadonlyArray<readonly [string, IUtcOnlyAdapter<unknown>]> = [
   ["native", native as IUtcOnlyAdapter<unknown>],
   ["moment", moment as IUtcOnlyAdapter<unknown>],
 ];

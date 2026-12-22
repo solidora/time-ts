@@ -2,9 +2,9 @@
   The manual provider (`@solidora/time/deterministic`): timers, clock moves, microtasks and
   timings. Each scenario is a whole test body: create, schedule, move, dispose.
 */
-import { createTimeProvider } from "@solidora/time/deterministic";
-import { adapter as luxon } from "@solidora/time-adapter-luxon";
+import { createTimeProvider, type IUtcOnlyManualTimeProvider } from "@solidora/time/deterministic";
 import { adapter as native } from "@solidora/time-adapter-native";
+import { timezoneAdapters, utcOnlyAdapters } from "./adapters.ts";
 import { START, TIMEZONE, defineScenarios, delayOf } from "./harness.ts";
 
 const TIMERS = 1000;
@@ -109,14 +109,32 @@ function marksAndMeasures(): number {
 }
 
 /** Months are calendar moves: each one goes through the adapter's date library. */
-function monthlyMoves(): number {
-  using provider = createTimeProvider(luxon)
-    .asManual((options) => options.withInitialTime(START))
-    .withTimezone(TIMEZONE)
-    .create();
+function monthlyMoves(create: () => IUtcOnlyManualTimeProvider<unknown>): number {
+  using provider = create();
   for (let i = 0; i < 120; i++) provider.clock.moveBy({ months: 1 });
-  return provider.clock.utcNow().year;
+  return provider.clock.timestampNow();
 }
+
+const TEN_YEARS_LATER = Date.parse("2036-01-05T00:00:00.000Z");
+
+const monthlyMovesPerAdapter = [
+  ...utcOnlyAdapters.map(([library, adapter]) => {
+    const manual = createTimeProvider(adapter).asManual((options) =>
+      options.withInitialTime(START),
+    );
+    return [library, () => monthlyMoves(() => manual.create())] as const;
+  }),
+  ...timezoneAdapters.map(([library, adapter]) => {
+    const manual = createTimeProvider(adapter)
+      .asManual((options) => options.withInitialTime(START))
+      .withTimezone(TIMEZONE);
+    return [library, () => monthlyMoves(() => manual.create())] as const;
+  }),
+].map(([library, run]): [string, () => number, number] => [
+  `calendar: 120 monthly moves (${library})`,
+  run,
+  TEN_YEARS_LATER,
+]);
 
 defineScenarios({
   timers: [
@@ -129,7 +147,7 @@ defineScenarios({
   moves: [
     ["sleep: 200 intervals, 10 wake-ups after 8 hours", intervalsAsleep, 2000],
     ["snap: 1000 wall clock jumps with 100 pending timeouts", wallClockJumps, Date.parse(START)],
-    ["luxon manual provider: 120 monthly moves", monthlyMoves, 2036],
+    ...monthlyMovesPerAdapter,
   ],
   microtasks: [["1000 microtasks: queue and drain", microtasks, TIMERS]],
   timings: [["timings: 100 mark pairs and measures", marksAndMeasures, 300]],
