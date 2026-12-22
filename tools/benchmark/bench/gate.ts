@@ -80,6 +80,12 @@ function prepareBaseline(sha: string): string {
       cpSync(join(source, "dist"), join(target, "dist"), { recursive: true });
       copyFileSync(join(source, "package.json"), join(target, "package.json"));
     }
+    // core's only runtime dependency. Copied, not linked: CI caches the folder.
+    cpSync(
+      join(ROOT, "packages/core/node_modules/@solidora/core"),
+      join(directory, "node_modules/@solidora/core"),
+      { recursive: true, dereference: true },
+    );
     copyFileSync(new URL("shared/adapters/kit.ts", import.meta.url), join(directory, "kit.mjs"));
   } finally {
     execFileSync("git", ["worktree", "remove", "--force", worktree], { cwd: ROOT });
