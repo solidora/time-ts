@@ -12,7 +12,7 @@
 
 `@solidora/time` is a plain and [DI-friendly](https://solidora.github.io/typescript/time/dependency-injection/) object that can be used to improve time-related code testability.
 
-Ready to use, fully deterministic in tests, date-library agnostic and [several times faster](https://github.com/solidora/time-ts/blob/main/BENCHMARK.md) than Jest or Sinon fake timers.
+Ready to use, fully deterministic in tests and date-library agnostic.
 Bring your own [date library](#available-adapters), and extend it with [addons](#available-addons)!
 
 [Compare it to Jest fake timers](https://solidora.github.io/typescript/time/guide/vs-jest) or [compare it to Sinon fake timers](https://solidora.github.io/typescript/time/guide/vs-sinon).
@@ -212,7 +212,6 @@ _Note: **idle callbacks** and **animation-frame requests** are available as [add
 - [ARCHITECTURE.md](https://github.com/solidora/time-ts/blob/main/ARCHITECTURE.md) - how the packages fit together, the adapter/addon model, why native `Date` and plain Moment.js are UTC-only.
 - [CONTRIBUTING.md](https://github.com/solidora/.github/blob/main/CONTRIBUTING.md) - reporting bugs/features, workflow, releases (shared by every solidora repository).
 - [DEVELOPMENT.md](https://github.com/solidora/time-ts/blob/main/DEVELOPMENT.md) - development setup and commands for this repository.
-- [BENCHMARK.md](https://github.com/solidora/time-ts/blob/main/BENCHMARK.md) - faster than Jest/Sinon fake timers.
 - Per-package README (`packages/<name>/README.md`) for adapter-specific notes.
 - [CHANGELOG.md](https://github.com/solidora/time-ts/blob/main/CHANGELOG.md) - changes log from the core library and all adapters.
 
