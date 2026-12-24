@@ -1,5 +1,6 @@
 # @solidora/time
 
+[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz_small.svg)](https://stackblitz.com/github/solidora/time-ts/tree/main/playground)
 [![npm](https://img.shields.io/npm/v/@solidora%2Ftime.svg?cacheSeconds=43200)](https://npmx.dev/package/@solidora/time)
 [![jsr](https://img.shields.io/jsr/v/@solidora/time?cacheSeconds=43200)](https://jsr.io/@solidora/time)
 [![license](https://img.shields.io/npm/l/@solidora/time?cacheSeconds=43200)](https://github.com/solidora/time-ts/blob/main/LICENSE)

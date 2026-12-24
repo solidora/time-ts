@@ -18,7 +18,8 @@ export default defineConfig({
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
     options: { typeAware: true, typeCheck: true },
-    ignorePatterns: ["dist/**", "**/.vitepress/cache/**", "**/ts-floor/**"],
+    // The playground installs the published packages on its own, so its imports don't resolve here.
+    ignorePatterns: ["dist/**", "**/.vitepress/cache/**", "**/ts-floor/**", "playground/**"],
   },
   run: {
     cache: true,
