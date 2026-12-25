@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0](https://github.com/solidora/time-ts/compare/time-v0.2.0...time-v0.3.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* **core:** use(), withTimezone(), withHostTimezone() and withDefaultTimezone() no longer change the builder they are called on: use the builder they return. Chained calls work as before.
+
+### Features
+
+* **core:** return a new builder from use() and the timezone settings ([#203](https://github.com/solidora/time-ts/issues/203)) ([bb5d454](https://github.com/solidora/time-ts/commit/bb5d454b7194ee355d271db1a016c2f4c15249c2))
+
 ## [0.2.0](https://github.com/solidora/time-ts/compare/time-v0.1.0...time-v0.2.0) (2026-12-22)
 
 

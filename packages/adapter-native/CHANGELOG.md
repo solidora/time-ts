@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/solidora/time-ts/compare/time-adapter-native-v0.2.0...time-adapter-native-v0.2.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* accept @solidora/time ^0.3.0 as peer dependency
+
 ## [0.2.0](https://github.com/solidora/time-ts/compare/time-adapter-native-v0.1.0...time-adapter-native-v0.2.0) (2026-12-22)
 
 
