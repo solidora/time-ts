@@ -1,6 +1,6 @@
 {
   "name": "@solidora/time-adapter-native",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": false,
   "description": "Native JS Date adapter for @solidora/time. Solid clock. Own time. Better tests.",
   "keywords": [
@@ -65,7 +65,7 @@
     "@solidora/time": "workspace:*"
   },
   "peerDependencies": {
-    "@solidora/time": "^0.2.0"
+    "@solidora/time": "^0.3.0"
   },
   "engines": {
     "bun": ">=1.1.27",
