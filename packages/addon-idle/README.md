@@ -31,7 +31,7 @@ It is split into a default (system/real-time) entry point and a deterministic on
 ```ts
 import { createTimeProvider } from "@solidora/time";
 import { createTimeProvider as createDeterministicTimeProvider } from "@solidora/time/deterministic";
-import { adapter } from "@solidora/time-adapter-native";
+import { adapter } from "@solidora/time-adapter-temporal";
 import { addon } from "@solidora/time-addon-idle";
 import { addon as deterministicAddon } from "@solidora/time-addon-idle/deterministic";
 

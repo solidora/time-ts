@@ -28,7 +28,7 @@ It is split into a default (system/real-time) entry point and a deterministic on
 ```ts
 import { createTimeProvider } from "@solidora/time";
 import { createTimeProvider as createDeterministicTimeProvider } from "@solidora/time/deterministic";
-import { adapter } from "@solidora/time-adapter-native";
+import { adapter } from "@solidora/time-adapter-temporal";
 import { addon } from "@solidora/time-addon-compat";
 import { addon as deterministicAddon } from "@solidora/time-addon-compat/deterministic";
 
@@ -57,11 +57,11 @@ const manual = createDeterministicTimeProvider(adapter)
   .use(deterministicAddon())
   .asManual((manual) => manual.withInitialTime("2024-01-01T00:00:00.000Z"))
   .create();
-const handle = manual.compat.setTimeout(() => {
+const manualHandle = manual.compat.setTimeout(() => {
   console.info("Native setTimeout call style");
 }, 500);
 // ...
-manual.compat.clearTimeout(handle);
+manual.compat.clearTimeout(manualHandle);
 //same calls for setInterval/clearInterval...
 ```
 
@@ -73,7 +73,9 @@ Using `@solidora/time-addon-animation-frame` or `@solidora/time-addon-idle` too,
 import type { IIdleApi, WithIdleApi } from "@solidora/time-addon-idle";
 import type { WithCompatApi, WithCompatIdleAliases } from "@solidora/time-addon-compat";
 
-type Provider = WithIdleApi & WithCompatApi<Date> & WithCompatIdleAliases<IIdleApi["request"]>;
+type Provider = WithIdleApi &
+  WithCompatApi<Temporal.ZonedDateTime> &
+  WithCompatIdleAliases<IIdleApi["request"]>;
 ```
 
 ## Compatibility

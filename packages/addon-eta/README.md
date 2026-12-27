@@ -44,7 +44,7 @@ pulls in only the code it needs:
 
 ```ts
 import { createTimeProvider } from "@solidora/time";
-import { adapter } from "@solidora/time-adapter-native";
+import { adapter } from "@solidora/time-adapter-temporal";
 import { addon } from "@solidora/time-addon-eta";
 
 const timeProvider = createTimeProvider(adapter).use(addon()).asNative().create();

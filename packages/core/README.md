@@ -45,27 +45,29 @@ Your codebase is decoupled from any date library or environment's timers, allowi
 ## Install
 
 ```bash
-npm install @solidora/time @solidora/time-adapter-native
+npm install @solidora/time @solidora/time-adapter-temporal
 ```
 
 ```bash
-deno add jsr:@solidora/time jsr:@solidora/time-adapter-native
+deno add jsr:@solidora/time jsr:@solidora/time-adapter-temporal
 ```
 
-Swap `adapter-native` for `adapter-dayjs`, `adapter-luxon`, `adapter-moment`, `adapter-moment-timezone`, or `adapter-temporal` depending on the date library you use.
+The Temporal adapter needs a global `Temporal`: Node.js 26 ships it, elsewhere you may need a polyfill. See [the Temporal adapter](https://solidora.github.io/typescript/time/adapters/temporal).
+
+Swap `adapter-temporal` for `adapter-dayjs`, `adapter-luxon`, `adapter-moment`, `adapter-moment-timezone`, or `adapter-native` depending on the date library you use. `adapter-native` and `adapter-moment` are UTC-only: with them, type the provider as `IUtcOnlyTimeProvider` instead of `ITimeProvider`.
 
 ## Usage
 
 ```typescript
 // PROD: import the default production time provider
-import { createTimeProvider } from "@solidora/time";
-import { adapter } from "@solidora/time-adapter-native";
+import { createTimeProvider, type ITimeProvider } from "@solidora/time";
+import { adapter } from "@solidora/time-adapter-temporal";
 
 // create a production time provider
 const timeProvider = createTimeProvider(adapter).asNative().create();
 
 class UserService {
-  constructor(private readonly timeProvider: ITimeProvider<Date>) {}
+  constructor(private readonly timeProvider: ITimeProvider<Temporal.ZonedDateTime>) {}
 
   createUser() {
     return { createdAt: this.timeProvider.clock.utcNow() };
@@ -76,16 +78,17 @@ class UserService {
 ```typescript
 // TEST: import the deterministic time provider
 import { createTimeProvider } from "@solidora/time/deterministic";
-import { adapter } from "@solidora/time-adapter-native";
+import { adapter } from "@solidora/time-adapter-temporal";
 
 // create a deterministic time provider
 it("sets the creation date to now", () => {
-  const now = "2026-01-01T00:00:00.000Z";
+  const now = "2026-01-01T00:00:00Z";
   using timeProvider = createTimeProvider(adapter)
     .asManual((manual) => manual.withInitialTime(now))
     .create();
 
-  expect(new UserService(timeProvider).createUser().createdAt).toEqual(new Date(now));
+  const { createdAt } = new UserService(timeProvider).createUser();
+  expect(createdAt.toInstant().toString()).toBe(now);
 });
 ```
 
@@ -94,7 +97,7 @@ Similar idea for timers, closer to a real service - a retry/backoff loop injecte
 ```typescript
 // PROD: a retry/backoff service, injected with the real time provider
 class RetryingOperation {
-  constructor(private readonly timeProvider: ITimeProvider<Date>) {}
+  constructor(private readonly timeProvider: ITimeProvider<Temporal.ZonedDateTime>) {}
 
   run(operation: () => boolean, onGiveUp: () => void, maxAttempts = 3) {
     let attempt = 0;
