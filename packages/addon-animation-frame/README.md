@@ -33,7 +33,7 @@ Like the native `requestAnimationFrame`, each callback receives the frame time, 
 ```ts
 import { createTimeProvider } from "@solidora/time";
 import { createTimeProvider as createDeterministicTimeProvider } from "@solidora/time/deterministic";
-import { adapter } from "@solidora/time-adapter-native";
+import { adapter } from "@solidora/time-adapter-temporal";
 import { addon } from "@solidora/time-addon-animation-frame";
 import { addon as deterministicAddon } from "@solidora/time-addon-animation-frame/deterministic";
 

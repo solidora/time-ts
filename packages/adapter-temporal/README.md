@@ -16,7 +16,7 @@ This is the [Temporal](https://developer.mozilla.org/en-US/docs/Web/JavaScript/R
 
 This adapter assumes a global `Temporal` namespace is already available.
 
-As of now, [Temporal](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal) is a [TC39 proposal](https://tc39.es/proposal-temporal/docs/) expected to eventually become a native JavaScript global. Until every environment you target ships it, load a `Temporal` implementation yourself before using this adapter.
+Node.js 26 ships it, and so do [some browsers](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal#browser_compatibility). Where it is missing, such as on Node.js 24 and earlier, load a `Temporal` implementation yourself before using this adapter.
 
 For example, with [`@js-temporal/polyfill`](https://npmx.dev/package/@js-temporal/polyfill):
 

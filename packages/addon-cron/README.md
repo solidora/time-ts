@@ -36,7 +36,7 @@ It is split into a default (system/real-time) entry point and a deterministic on
 ```ts
 import { createTimeProvider } from "@solidora/time";
 import { createTimeProvider as createDeterministicTimeProvider } from "@solidora/time/deterministic";
-import { adapter } from "@solidora/time-adapter-native";
+import { adapter } from "@solidora/time-adapter-temporal";
 import { addon } from "@solidora/time-addon-cron";
 import { addon as deterministicAddon } from "@solidora/time-addon-cron/deterministic";
 
@@ -57,7 +57,7 @@ using manual = createDeterministicTimeProvider(adapter)
   .use(deterministicAddon())
   .asManual((manual) => manual.withInitialTime("2024-01-01T00:00:00.000Z"))
   .create();
-using handle = manual.scheduler.cron.schedule("*/15 * * * *", () =>
+using manualHandle = manual.scheduler.cron.schedule("*/15 * * * *", () =>
   console.log("Every 15 minutes"),
 );
 manual.clock.moveBy({ minutes: 15 });
