@@ -8,8 +8,8 @@
     "deterministic": "node deterministic.ts"
   },
   "dependencies": {
-    "@solidora/time": "^0.2.0",
-    "@solidora/time-adapter-temporal": "^0.2.0",
+    "@solidora/time": "0.3.0",
+    "@solidora/time-adapter-temporal": "0.3.0",
     "temporal-polyfill": "^1.0.9"
   }
 }
