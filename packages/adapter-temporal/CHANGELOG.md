@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0](https://github.com/solidora/time-ts/compare/time-adapter-temporal-v0.2.0...time-adapter-temporal-v0.3.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* @solidora/time ^0.3.0 is required: update the packages together.
+
+### Bug Fixes
+
+* **adapter-temporal:** accept timestamps with a fraction of a millisecond ([#285](https://github.com/solidora/time-ts/issues/285)) ([f455bed](https://github.com/solidora/time-ts/commit/f455bed66094369cc05d334ecb52d932113a189c)), refs [#219](https://github.com/solidora/time-ts/issues/219)
+* require @solidora/time ^0.3.0 as peer dependency
+
 ## [0.2.0](https://github.com/solidora/time-ts/compare/time-adapter-temporal-v0.1.0...time-adapter-temporal-v0.2.0) (2026-12-22)
 
 
