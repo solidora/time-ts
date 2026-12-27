@@ -20,6 +20,10 @@ Bring your own [date library](#available-adapters), and extend it with [addons](
 
 _Note: Non-baseline or additional features are available as [addons](#available-addons)._
 
+ESM and CommonJS, for Node, browsers, Deno and Bun.
+
+**`@solidora/time` is still in a PRE-MAJOR version and subject to BREAKING CHANGES; use it with caution!**
+
 ## Philosophy
 
 `@solidora/time` makes time an explicit, injectable dependency: a single object exposing a clock, a converter, a scheduler, and timings, swappable per call site.
@@ -42,6 +46,10 @@ Your codebase is decoupled from any date library or environment's timers, allowi
 
 ```bash
 npm install @solidora/time @solidora/time-adapter-native
+```
+
+```bash
+deno add jsr:@solidora/time jsr:@solidora/time-adapter-native
 ```
 
 Swap `adapter-native` for `adapter-dayjs`, `adapter-luxon`, `adapter-moment`, `adapter-moment-timezone`, or `adapter-temporal` depending on the date library you use.
