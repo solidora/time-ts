@@ -4,6 +4,129 @@
 
 <!-- aggregate-changelog:start -->
 
+## 2026-12-27
+
+### @solidora/time 0.3.0
+
+### ⚠ BREAKING CHANGES
+
+* **core:** use(), withTimezone(), withHostTimezone() and withDefaultTimezone() no longer change the builder they are called on: use the builder they return. Chained calls work as before.
+
+### Features
+
+* **core:** return a new builder from use() and the timezone settings ([#203](https://github.com/solidora/time-ts/issues/203)) ([bb5d454](https://github.com/solidora/time-ts/commit/bb5d454b7194ee355d271db1a016c2f4c15249c2))
+
+### @solidora/time-adapter-dayjs 0.3.0
+
+### ⚠ BREAKING CHANGES
+
+* @solidora/time ^0.3.0 is required: update the packages together.
+
+### Bug Fixes
+
+* require @solidora/time ^0.3.0 as peer dependency
+
+### @solidora/time-adapter-luxon 0.3.0
+
+### ⚠ BREAKING CHANGES
+
+* @solidora/time ^0.3.0 is required: update the packages together.
+
+### Bug Fixes
+
+* require @solidora/time ^0.3.0 as peer dependency
+
+### @solidora/time-adapter-moment 0.3.0
+
+### ⚠ BREAKING CHANGES
+
+* @solidora/time ^0.3.0 is required: update the packages together.
+
+### Bug Fixes
+
+* require @solidora/time ^0.3.0 as peer dependency
+
+### @solidora/time-adapter-moment-timezone 0.3.0
+
+### ⚠ BREAKING CHANGES
+
+* @solidora/time ^0.3.0 is required: update the packages together.
+
+### Bug Fixes
+
+* require @solidora/time ^0.3.0 as peer dependency
+
+### @solidora/time-adapter-native 0.3.0
+
+### ⚠ BREAKING CHANGES
+
+* @solidora/time ^0.3.0 is required: update the packages together.
+
+### Bug Fixes
+
+* require @solidora/time ^0.3.0 as peer dependency
+
+### @solidora/time-adapter-temporal 0.3.0
+
+### ⚠ BREAKING CHANGES
+
+* @solidora/time ^0.3.0 is required: update the packages together.
+
+### Bug Fixes
+
+* **adapter-temporal:** accept timestamps with a fraction of a millisecond ([#285](https://github.com/solidora/time-ts/issues/285)) ([f455bed](https://github.com/solidora/time-ts/commit/f455bed66094369cc05d334ecb52d932113a189c)), refs [#219](https://github.com/solidora/time-ts/issues/219)
+* require @solidora/time ^0.3.0 as peer dependency
+
+### @solidora/time-addon-animation-frame 0.3.0
+
+### ⚠ BREAKING CHANGES
+
+* @solidora/time ^0.3.0 is required: update the packages together.
+
+### Bug Fixes
+
+* require @solidora/time ^0.3.0 as peer dependency
+
+### @solidora/time-addon-compat 0.3.0
+
+### ⚠ BREAKING CHANGES
+
+* @solidora/time ^0.3.0 is required: update the packages together.
+
+### Bug Fixes
+
+* require @solidora/time ^0.3.0 as peer dependency
+
+### @solidora/time-addon-cron 0.3.0
+
+### ⚠ BREAKING CHANGES
+
+* @solidora/time ^0.3.0 is required: update the packages together.
+
+### Bug Fixes
+
+* require @solidora/time ^0.3.0 as peer dependency
+
+### @solidora/time-addon-eta 0.3.0
+
+### ⚠ BREAKING CHANGES
+
+* @solidora/time ^0.3.0 is required: update the packages together.
+
+### Bug Fixes
+
+* require @solidora/time ^0.3.0 as peer dependency
+
+### @solidora/time-addon-idle 0.3.0
+
+### ⚠ BREAKING CHANGES
+
+* @solidora/time ^0.3.0 is required: update the packages together.
+
+### Bug Fixes
+
+* require @solidora/time ^0.3.0 as peer dependency
+
 ## 2026-12-22
 
 ### @solidora/time 0.2.0
