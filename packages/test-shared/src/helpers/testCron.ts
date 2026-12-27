@@ -2,7 +2,7 @@ import { describe, test, expect, vi, beforeEach, afterEach } from "vite-plus/tes
 import type { IDeterministicTimeProviderBuilder } from "@solidora/time/deterministic";
 import type { ITimeProviderBuilder } from "@solidora/time";
 import { addon as deterministicCronAddon } from "@solidora/time-addon-cron/deterministic";
-import { addon as systemCronAddon } from "@solidora/time-addon-cron";
+import { addon as nativeCronAddon } from "@solidora/time-addon-cron";
 
 /** Issue #177: `0 9 * * *` scheduled at 08:30, then the wall clock steps to `stepTo`. */
 const WALL_STEP_CASES: [string, string, string[]][] = [
@@ -210,14 +210,14 @@ export function testAddonCronSequential<TDate>(
 }
 
 /*
- * A system runtime runs on the real clock, so occurrences are driven with fake timers instead of
+ * A native runtime runs on the real clock, so occurrences are driven with fake timers instead of
  * clock.moveBy()/reading the sequence - vi.advanceTimersByTime() plays the same role here that
  * clock.moveBy() plays for the manual runtime.
  */
-export function testAddonCronSystem<TDate>(getBuilder: () => ITimeProviderBuilder<TDate>): void {
-  const createSUT = () => getBuilder().use(systemCronAddon()).asNative().create();
+export function testAddonCronNative<TDate>(getBuilder: () => ITimeProviderBuilder<TDate>): void {
+  const createSUT = () => getBuilder().use(nativeCronAddon()).asNative().create();
 
-  describe("cron addon integration (system)", () => {
+  describe("cron addon integration (native)", () => {
     beforeEach(() => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date("2026-01-01T00:00:00.000Z")); // a Thursday

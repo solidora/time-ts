@@ -5,7 +5,7 @@ function throwAnimationFrameApiNotSupported(): never {
   throw new Error("Environment does not support Animation frame API (are you in a browser?)");
 }
 
-class SystemAnimationFrameHandle implements IScheduledHandle {
+class NativeAnimationFrameHandle implements IScheduledHandle {
   readonly #nativeHandle: number;
   #disposed = false;
   #abortController?: AbortController;
@@ -48,7 +48,7 @@ class SystemAnimationFrameHandle implements IScheduledHandle {
  * Creates {@link IAnimationFrameScheduler} on the host's native animation frames.
  * @throws If `requestAnimationFrame` or `cancelAnimationFrame` is unsupported.
  */
-export function createSystemAnimationFrameApi<TDate>(
+export function createNativeAnimationFrameApi<TDate>(
   host: IAddonHost<TDate>,
 ): IAnimationFrameScheduler<TDate> {
   if (typeof requestAnimationFrame !== "function" || typeof cancelAnimationFrame !== "function") {
@@ -57,7 +57,7 @@ export function createSystemAnimationFrameApi<TDate>(
   return {
     scheduleFrame: (callback: AnimationFrameCallback) => {
       host.assertIsNotDisposed();
-      return new SystemAnimationFrameHandle(
+      return new NativeAnimationFrameHandle(
         requestAnimationFrame(callback as FrameRequestCallback),
       );
     },

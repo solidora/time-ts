@@ -1,4 +1,4 @@
-/** System Animation Frame addon.
+/** Native Animation Frame addon.
  * @module */
 import { addon } from "./addon.ts";
 

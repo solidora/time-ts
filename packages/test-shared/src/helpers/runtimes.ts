@@ -45,7 +45,7 @@ interface IRuntimeMembers<TDate> {
  * A provider is its runtime: the object also has its facades' members flattened. These mirror
  * core's runtime interfaces, which it no longer exports.
  */
-/** The runtime behind a system provider. */
+/** The runtime behind a native provider. */
 export type IRuntime<TDate> = ITimeProvider<TDate> &
   IClock<TDate> &
   IConverter<TDate> &
@@ -53,7 +53,7 @@ export type IRuntime<TDate> = ITimeProvider<TDate> &
   IMicrotasks &
   IRuntimeMembers<TDate>;
 
-/** The runtime behind a UTC-only system provider. */
+/** The runtime behind a UTC-only native provider. */
 export type IUtcOnlyRuntime<TDate> = IUtcOnlyTimeProvider<TDate> &
   IUtcOnlyTimeProvider<TDate>["clock"] &
   IUtcOnlyConverter<TDate> &
@@ -83,7 +83,7 @@ export type IManualRuntime<TDate> = IManualTimeProvider<TDate> &
   };
 
 /** Widens `createTimeProvider()`, whose overloads collapse to the UTC-only one. */
-function systemBuilder<TDate>(adapter: AnyAdapter<TDate>): ITimeProviderBuilder<TDate> {
+function nativeBuilder<TDate>(adapter: AnyAdapter<TDate>): ITimeProviderBuilder<TDate> {
   return createTimeProvider(adapter as IAdapter<TDate>) as ITimeProviderBuilder<TDate>;
 }
 
@@ -107,8 +107,8 @@ export function runtimesFor<TDate>(adapter: AnyAdapter<TDate>) {
     adapter.supportsLocalTime && timezone !== undefined ? builder.withTimezone(timezone) : builder;
 
   return {
-    createSystemRuntime: (timezone?: TimezoneDefinition): IRuntime<TDate> =>
-      zoned(systemBuilder(adapter).asNative(), timezone).create() as unknown as IRuntime<TDate>,
+    createNativeRuntime: (timezone?: TimezoneDefinition): IRuntime<TDate> =>
+      zoned(nativeBuilder(adapter).asNative(), timezone).create() as unknown as IRuntime<TDate>,
     createFixedRuntime: (
       timezone: TimezoneDefinition | undefined,
       fixedTime: string | number | TDate,

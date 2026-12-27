@@ -72,7 +72,7 @@ export function testTimings<TDate>(
   schedulesTimers: boolean = true,
 ): void {
   /*
-   * Ensure the system runtime also produce a clean SUT
+   * Ensure the native runtime also produce a clean SUT
    */
   const createCleanSUT = () => {
     const sut = createSUT();

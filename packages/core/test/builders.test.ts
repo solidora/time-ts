@@ -16,7 +16,7 @@ import { numberLibrary } from "./number-library.ts";
 
 const unknownLibrary = numberLibrary as unknown as IDateLibrary<unknown>;
 
-function fakeSystemAdapter(): IUtcOnlyAdapter<unknown> {
+function fakeNativeAdapter(): IUtcOnlyAdapter<unknown> {
   return defineUtcOnlyAdapter(unknownLibrary);
 }
 
@@ -76,12 +76,12 @@ describe("TimeProviderBuilder", () => {
   describe("use", () => {
     test("does not attach the addon yet", () => {
       const addon = fakeAddon();
-      createTimeProvider(fakeSystemAdapter()).use(addon);
+      createTimeProvider(fakeNativeAdapter()).use(addon);
       expect(addon.calls.attach).toBe(0);
     });
 
     test("leaves the builder unchanged, so branches don't share addons (#203)", () => {
-      const base = createTimeProvider(fakeSystemAdapter()).use(fakeAddon("base"));
+      const base = createTimeProvider(fakeNativeAdapter()).use(fakeAddon("base"));
       const a = base.use(fakeAddon("a")).asNative().create();
       const b = base.use(fakeAddon("b")).asNative().create();
       const names = (provider: object) => ["base", "a", "b"].filter((name) => name in provider);
@@ -93,12 +93,12 @@ describe("TimeProviderBuilder", () => {
     });
 
     test("throws when an addon of the same name is already used", () => {
-      const builder = createTimeProvider(fakeSystemAdapter()).use(fakeAddon());
+      const builder = createTimeProvider(fakeNativeAdapter()).use(fakeAddon());
       expect(() => builder.use(fakeAddon())).toThrow("Addon 'fake' is already used");
     });
 
     test("throws a TypeError when given an uncalled addon factory", () => {
-      const builder = createTimeProvider(fakeSystemAdapter());
+      const builder = createTimeProvider(fakeNativeAdapter());
       const factory = () => fakeAddon();
       // @ts-expect-error - use() takes the addon, not its factory.
       expect(() => builder.use(factory)).toThrow(
@@ -109,7 +109,7 @@ describe("TimeProviderBuilder", () => {
 
   describe("create", () => {
     test("attaches every used addon once per created provider", () => {
-      const builder = createTimeProvider(fakeSystemAdapter())
+      const builder = createTimeProvider(fakeNativeAdapter())
         .use(fakeAddon("a"))
         .use(fakeAddon("b"));
       builder.asNative().create();

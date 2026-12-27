@@ -1,6 +1,6 @@
 /** Deterministic ETA estimation addon.
  * @module */
-// The same addon as the system entry's: ETA only needs timers and the clock.
+// The same addon as the native entry's: ETA only needs timers and the clock.
 import { addon } from "./addon.ts";
 
 export type {

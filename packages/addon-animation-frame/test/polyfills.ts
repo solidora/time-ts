@@ -1,5 +1,5 @@
 /**
- * System addon fails fast at construction if requestAnimationFrame/cancelAnimationFrame aren't already available
+ * Native addon fails fast at construction if requestAnimationFrame/cancelAnimationFrame aren't already available
  * Note: vitest test.isolate defaults to true and prevents this import from leaking to the other tests
  */
 

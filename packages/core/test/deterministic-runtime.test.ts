@@ -40,10 +40,10 @@ class FakeSequentialRuntime extends DeterministicRuntime<number> {
 
 describe("ManualRuntime delays past the native 32-bit limit", () => {
   /*
-    A system runtime has to arm these in chunks, or the host clamps them to 1ms and runs them at
-    once - see MAX_NATIVE_DELAY in system-runtime.ts. Virtual time has no such field, so nothing
+    A native runtime has to arm these in chunks, or the host clamps them to 1ms and runs them at
+    once - see MAX_NATIVE_DELAY in native-runtime.ts. Virtual time has no such field, so nothing
     here needs chunking; these pin down that the two runtimes agree on when an oversized delay is
-    due, which is what makes a deterministic runtime a faithful stand-in for a system one.
+    due, which is what makes a deterministic runtime a faithful stand-in for a native one.
   */
   const OVERFLOWING_DELAY = { milliseconds: 2_147_483_648 };
 

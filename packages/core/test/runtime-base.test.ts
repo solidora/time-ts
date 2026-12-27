@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import { DefaultCalendarScheme } from "../src/calendar/default-calendar-scheme.ts";
 import { TimeInputValidator } from "../src/runtimes/runtime-base.ts";
-import { SystemRuntime } from "../src/runtimes/system-runtime.ts";
+import { NativeRuntime } from "../src/runtimes/native-runtime.ts";
 import type { ICalendarScheme, IDateLibrary } from "../src/types/types.ts";
 import { asEpochMilliseconds } from "../src/helpers/branded-types.ts";
 
@@ -16,7 +16,7 @@ const library: IDateLibrary<unknown> = {
   addMonths: (time) => time,
 };
 
-class FakeRuntime extends SystemRuntime<unknown> {
+class FakeRuntime extends NativeRuntime<unknown> {
   constructor(dateLibrary: IDateLibrary<unknown> = library) {
     super("Etc/UTC", dateLibrary);
   }

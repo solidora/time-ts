@@ -136,7 +136,7 @@ export function testRuntime<TDate>(
     });
     test("assertIsNotDisposed is on the runtime itself, for the addon host to call", () => {
       // Addons that arm the host directly reach it this way, so it is part of the runtime
-      // interface rather than something internal - see createSystemIdleApi().
+      // interface rather than something internal - see createNativeIdleApi().
       const sut = createSUT();
       expect(() => sut.assertIsNotDisposed()).not.toThrow();
       sut.dispose();

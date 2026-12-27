@@ -1,4 +1,4 @@
-/** System ETA estimation addon.
+/** Native ETA estimation addon.
  * @module */
 import { addon } from "./addon.ts";
 

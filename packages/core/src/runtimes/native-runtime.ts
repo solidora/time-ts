@@ -1,5 +1,5 @@
 import { toDuration, type IDurationSpec } from "../helpers/branded-types.ts";
-import { SystemTimings } from "../timings/system-timings.ts";
+import { NativeTimings } from "../timings/native-timings.ts";
 import type {
   EpochMilliseconds,
   ITimings,
@@ -38,9 +38,9 @@ function armTimeout(
   }, MAX_NATIVE_DELAY);
 }
 
-/** The system runtime: real wall clock from the adapter's library, native timers. */
-export class SystemRuntime<TDate> extends BaseRuntime<TDate> {
-  #timings = new SystemTimings();
+/** The native runtime: real wall clock from the adapter's library, native timers. */
+export class NativeRuntime<TDate> extends BaseRuntime<TDate> {
+  #timings = new NativeTimings();
   #library: AnyDateLibrary<TDate>;
 
   /**
@@ -80,7 +80,7 @@ export class SystemRuntime<TDate> extends BaseRuntime<TDate> {
   }
 
   clearTimer(handle: IScheduledHandle): void {
-    // Only this class's once()/every()/recurring() ever construct a handle for a system runtime,
+    // Only this class's once()/every()/recurring() ever construct a handle for a native runtime,
     // and they always hand back a ScheduledHandle wrapping a native setTimeout/setInterval id -
     // safe to assume that shape here.
     const scheduledHandle = handle as ScheduledHandle<TDate, ReturnTypeOfTimer>;

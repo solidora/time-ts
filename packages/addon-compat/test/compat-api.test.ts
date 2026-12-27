@@ -323,7 +323,7 @@ describe("createCompatApi", () => {
       expect(sut().name).toBe("compat");
     });
 
-    test("the system addon reads the host timeline", () => {
+    test("the native addon reads the host timeline", () => {
       const host = fakeHost();
       host.entries = [entry];
       expect(addon().attach(host).compat.performance.getEntries()).not.toContain(entry);

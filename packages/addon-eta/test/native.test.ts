@@ -30,7 +30,7 @@ function fakeHost(now: number): {
   };
 }
 
-describe("eta addon (system)", () => {
+describe("eta addon (native)", () => {
   test("is named eta", () => {
     expect(addon().name).toBe("eta");
   });

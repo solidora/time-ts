@@ -125,7 +125,7 @@ describe("toDuration", () => {
   });
 
   // A non-finite delay reaches a timer and hangs it: a deterministic runtime reads a NaN due
-  // time as perpetually due and spins inside advance(), a system runtime chunks an infinite
+  // time as perpetually due and spins inside advance(), a native runtime chunks an infinite
   // delay into 24.8-day timeouts forever. Reject the value where it is built instead.
   test.each(FIELDS)("throws with a NaN %s", (field) => {
     expect(() => {

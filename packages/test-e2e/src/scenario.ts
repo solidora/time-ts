@@ -1,5 +1,5 @@
 /**
- * End-to-end smoke scenario shared by every adapter: builds the system and deterministic
+ * End-to-end smoke scenario shared by every adapter: builds the native and deterministic
  * providers with every addon from the published entry points, then drives each public surface
  * once. A scenario passes when it runs to the end; `check` throws on the few invariants whose
  * value matters, so the process exits non-zero with a message saying which one broke.
@@ -7,7 +7,7 @@
 import "./polyfills.ts";
 import {
   asap,
-  createTimeProvider as createSystemTimeProvider,
+  createTimeProvider as createNativeTimeProvider,
   type IAdapter,
   type ITimeProvider,
   type IUtcOnlyAdapter,
@@ -19,23 +19,23 @@ import {
   type IUtcOnlyDeterministicTimeProvider,
 } from "@solidora/time/deterministic";
 import {
-  addon as systemAnimationFrame,
+  addon as nativeAnimationFrame,
   type IAnimationFrameApi,
   type WithAnimationFrameApi,
 } from "@solidora/time-addon-animation-frame";
 import { addon as deterministicAnimationFrame } from "@solidora/time-addon-animation-frame/deterministic";
-import { addon as systemCompat } from "@solidora/time-addon-compat";
+import { addon as nativeCompat } from "@solidora/time-addon-compat";
 import {
   addon as deterministicCompat,
   type WithCompatAnimationFrameAliases,
   type WithCompatApi,
   type WithCompatIdleAliases,
 } from "@solidora/time-addon-compat/deterministic";
-import { addon as systemCron, type WithCronApi } from "@solidora/time-addon-cron";
+import { addon as nativeCron, type WithCronApi } from "@solidora/time-addon-cron";
 import { addon as deterministicCron } from "@solidora/time-addon-cron/deterministic";
-import { addon as systemEta, type WithEtaApi } from "@solidora/time-addon-eta";
+import { addon as nativeEta, type WithEtaApi } from "@solidora/time-addon-eta";
 import { addon as deterministicEta } from "@solidora/time-addon-eta/deterministic";
-import { addon as systemIdle, type IIdleApi, type WithIdleApi } from "@solidora/time-addon-idle";
+import { addon as nativeIdle, type IIdleApi, type WithIdleApi } from "@solidora/time-addon-idle";
 import { addon as deterministicIdle } from "@solidora/time-addon-idle/deterministic";
 
 type Addons<TDate> = WithAnimationFrameApi<TDate> &
@@ -78,13 +78,13 @@ export function runScenario<TDate>(
   step("Symbol.dispose", () => check(typeof Symbol.dispose === "symbol", "Symbol.dispose exists"));
 
   // oxlint-disable-next-line typescript/no-explicit-any -- one scenario for both adapter kinds
-  const system = createSystemTimeProvider(adapter as any)
-    .use(systemAnimationFrame())
-    .use(systemCron())
-    .use(systemEta())
-    .use(systemIdle())
+  const native = createNativeTimeProvider(adapter as any)
+    .use(nativeAnimationFrame())
+    .use(nativeCron())
+    .use(nativeEta())
+    .use(nativeIdle())
     // last: compat adds the aliases of the animation and idle addons in any order
-    .use(systemCompat());
+    .use(nativeCompat());
   // oxlint-disable-next-line typescript/no-explicit-any -- one scenario for both adapter kinds
   const deterministic = createDeterministicTimeProvider(adapter as any)
     .use(deterministicCompat())
@@ -94,8 +94,8 @@ export function runScenario<TDate>(
     .use(deterministicIdle());
 
   {
-    using provider = system.asNative().create() as AnyProvider<TDate>;
-    step("system provider", () => {
+    using provider = native.asNative().create() as AnyProvider<TDate>;
+    step("native provider", () => {
       exercise(provider, underlying);
       exerciseTimers(provider);
     });

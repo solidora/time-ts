@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vite-plus/test";
-import { createTimeProvider } from "../src/builders/system-builder.ts";
+import { createTimeProvider } from "../src/builders/native-builder.ts";
 import { createDeterministicTimeProvider } from "../src/builders/deterministic-builder.ts";
 import { defineAdapter, defineUtcOnlyAdapter } from "../src/adapters/define-adapter.ts";
 import type { IDateLibrary } from "../src/types/types.ts";
@@ -69,7 +69,7 @@ describe("defineUtcOnlyAdapter", () => {
 describe("an adapter's library drives the providers", () => {
   const DAY = 24 * 60 * 60 * 1000;
 
-  test("a system provider reads every clock from the library", () => {
+  test("a native provider reads every clock from the library", () => {
     vi.useFakeTimers({ now: 1234 });
     try {
       const { clock } = createTimeProvider(defineAdapter(numberLibrary)).asNative().create();

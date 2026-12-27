@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vite-plus/test";
 import { addon } from "../src/deterministic.ts";
-import { addon as systemAddon } from "../src/index.ts";
+import { addon as nativeAddon } from "../src/index.ts";
 
 describe("eta addon (deterministic)", () => {
-  // ETA only needs the host's clock and timers: system.test.ts covers the one addon.
-  test("is the system entry's addon", () => {
-    expect(addon).toBe(systemAddon);
+  // ETA only needs the host's clock and timers: native.test.ts covers the one addon.
+  test("is the native entry's addon", () => {
+    expect(addon).toBe(nativeAddon);
   });
 });

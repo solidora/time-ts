@@ -19,7 +19,7 @@ import { createTimeProvider } from "@solidora/time";
 import { createTimeProvider as createDeterministicTimeProvider } from "@solidora/time/deterministic";
 import { adapter } from "@solidora/time-adapter-dayjs";
 
-// System: real clock and timers, in the given timezone.
+// Native: real clock and timers, in the given timezone.
 const timeProvider = createTimeProvider(adapter).asNative().withTimezone("Europe/Paris").create();
 timeProvider.clock.localNow(); // a Day.js Dayjs
 

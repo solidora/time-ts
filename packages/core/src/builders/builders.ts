@@ -171,7 +171,7 @@ export interface IUtcOnlyNativeTimeProviderBuilder<
   TRules extends IAddonTypeRule = INoAddonTypeRule,
 > extends ICreateTimeProvider<WithAddonTypeRules<IUtcOnlyTimeProvider<TDate> & TExtra, TRules>> {}
 
-/** Entry point for building a system time provider: add addons, then pick the mode. */
+/** Entry point for building a native time provider: add addons, then pick the mode. */
 export interface ITimeProviderBuilder<
   TDate,
   TExtra = unknown,
@@ -190,7 +190,7 @@ export interface ITimeProviderBuilder<
   asNative(): INativeTimeProviderBuilder<TDate, TExtra, TRules>;
 }
 
-/** Entry point for building a system UTC-only time provider: add addons, then pick the mode. */
+/** Entry point for building a native UTC-only time provider: add addons, then pick the mode. */
 export interface IUtcOnlyTimeProviderBuilder<
   TDate,
   TExtra = unknown,

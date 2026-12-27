@@ -3,7 +3,7 @@ import type { IDeterministicTimeProviderBuilder } from "@solidora/time/determini
 import { toDuration, type ITimeProviderBuilder } from "@solidora/time";
 import { addon as deterministicEtaAddon } from "@solidora/time-addon-eta/deterministic";
 import {
-  addon as systemEtaAddon,
+  addon as nativeEtaAddon,
   type IEtaDurationSnapshot,
   type IEtaProgressSnapshot,
   type WithEtaApi,
@@ -69,8 +69,8 @@ export function testAddonEtaManual<TDate>(
   });
 }
 
-export function testAddonEtaSystem<TDate>(getBuilder: () => ITimeProviderBuilder<TDate>): void {
-  describe("system", () => {
+export function testAddonEtaNative<TDate>(getBuilder: () => ITimeProviderBuilder<TDate>): void {
+  describe("native", () => {
     beforeEach(() => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date("2026-01-01T12:00:00.000Z"));
@@ -79,7 +79,7 @@ export function testAddonEtaSystem<TDate>(getBuilder: () => ITimeProviderBuilder
       vi.useRealTimers();
     });
     testEtaAcrossBackwardStep(() => ({
-      sut: getBuilder().use(systemEtaAddon()).asNative().create() as unknown as WithEtaApi<unknown>,
+      sut: getBuilder().use(nativeEtaAddon()).asNative().create() as unknown as WithEtaApi<unknown>,
       stepBackAnHour: () => vi.setSystemTime(Date.now() - 3_600_000),
       pass: (milliseconds) => vi.advanceTimersByTime(milliseconds),
     }));

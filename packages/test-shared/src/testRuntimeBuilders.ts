@@ -21,7 +21,7 @@ export function testRuntimeBuilders<TDate>(adapter: AnyAdapter<TDate>): void {
     );
   });
 
-  describe("system", () => {
+  describe("native", () => {
     testBuilder(adapter.supportsLocalTime, () => getBuilderFor(adapter).asNative());
     testCreatedValue(() => getBuilderFor(adapter).asNative().create());
   });

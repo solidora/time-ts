@@ -49,7 +49,7 @@ function fakeHost(
   };
 }
 
-describe("cron addon (system)", () => {
+describe("cron addon (native)", () => {
   test("is named cron", () => {
     expect(addon().name).toBe("cron");
   });

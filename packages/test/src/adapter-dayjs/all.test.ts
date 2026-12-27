@@ -10,7 +10,7 @@ describe("adapter-dayjs", () => {
   describe("additionals", () => {
     describe("issue#125", () => {
       describe("convertToLocal", () => {
-        test("throws the library's own error instead of leaking dayjs's raw timezone error (system)", () => {
+        test("throws the library's own error instead of leaking dayjs's raw timezone error (native)", () => {
           const sut = createTimeProvider(adapter).asNative().create();
           sut.clock.withTimezone("Not/A_Real_Zone");
           expect(() => {
