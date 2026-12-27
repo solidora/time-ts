@@ -22,7 +22,7 @@ _Note: Non-baseline or additional features are available as [addons](#available-
 
 ESM and CommonJS, for Node, browsers, Deno and Bun.
 
-**`@solidora/time` is still in a PRE-MAJOR version and subject to BREAKING CHANGES; use it with caution!**
+**`@solidora/time` is still in a PRE-MAJOR version and subject to BREAKING CHANGES!**
 
 ## Philosophy
 
