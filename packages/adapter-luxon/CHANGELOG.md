@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0](https://github.com/solidora/time-ts/compare/time-adapter-luxon-v0.2.0...time-adapter-luxon-v0.3.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* @solidora/time ^0.3.0 is required: update the packages together.
+
+### Bug Fixes
+
+* require @solidora/time ^0.3.0 as peer dependency
+
 ## [0.2.0](https://github.com/solidora/time-ts/compare/time-adapter-luxon-v0.1.0...time-adapter-luxon-v0.2.0) (2026-12-22)
 
 
