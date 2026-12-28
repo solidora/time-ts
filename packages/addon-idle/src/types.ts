@@ -30,7 +30,7 @@ export type WithIdleApi = {
 export interface IIdleApi {
   /**
    * Schedules `callback` once for idle time.
-   * System time providers use the host's native implementation; deterministic time providers wait for
+   * Native time providers use the host's native implementation; deterministic time providers wait for
    * {@link IDeterministicIdleApi.drain}.
    * Dispose the returned handle to cancel; disposing an already-run or disposed handle is a no-op.
    */

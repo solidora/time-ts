@@ -18,7 +18,7 @@ import type {
 } from "../types/types.ts";
 import { type IDurationSpec } from "../helpers/branded-types.ts";
 
-export class SystemHelper {
+export class NativeHelper {
   static getRealHostTimezone(): string {
     return Intl.DateTimeFormat().resolvedOptions().timeZone;
   }
@@ -210,7 +210,7 @@ export abstract class BaseRuntime<TDate> implements IRuntime<TDate> {
   abstract queue(callback: () => void): void;
 
   hostTimezone(): TimezoneDefinition {
-    return SystemHelper.getRealHostTimezone();
+    return NativeHelper.getRealHostTimezone();
   }
 
   get timezone(): string {

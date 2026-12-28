@@ -31,10 +31,10 @@ notification by itself. Notifications are delivered strictly on the configured i
 how often a consumer is notified.
 
 This addon is tree-shakable.  
-It is split into a default (system/real-time) entry point and a deterministic one, so each import
+It is split into a default (native/real-time) entry point and a deterministic one, so each import
 pulls in only the code it needs:
 
-- `@solidora/time-addon-eta` - for a **system** (real time) time provider created via
+- `@solidora/time-addon-eta` - for a **native** (real time) time provider created via
   `@solidora/time`. Notifications run on real native timers.
 - `@solidora/time-addon-eta/deterministic` - for a **deterministic** `@solidora/time`
   (arranged or manual) created via `@solidora/time/deterministic`. Notifications run

@@ -1,6 +1,6 @@
 /** Deterministic cron addon.
  * @module */
-// The same addon as the system entry's: cron only needs timers and the clock.
+// The same addon as the native entry's: cron only needs timers and the clock.
 import { addon } from "./addon.ts";
 
 export type { ICronApi, WithCronApi } from "./types.ts";

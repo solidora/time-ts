@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import type { IAddonHost } from "@solidora/time";
-import { createSystemAnimationFrameApi } from "../src/system-animation-frame-api.ts";
+import { createNativeAnimationFrameApi } from "../src/native-animation-frame-api.ts";
 
-describe("createSystemAnimationFrameApi", () => {
+describe("createNativeAnimationFrameApi", () => {
   function removeAnimationFrameAPI() {
     delete (globalThis as unknown as { requestAnimationFrame?: unknown }).requestAnimationFrame;
     delete (globalThis as unknown as { cancelAnimationFrame?: unknown }).cancelAnimationFrame;
@@ -23,7 +23,7 @@ describe("createSystemAnimationFrameApi", () => {
       });
 
       test("throws a clear error when missing API", () => {
-        expect(() => createSystemAnimationFrameApi(fakeHost())).toThrow(
+        expect(() => createNativeAnimationFrameApi(fakeHost())).toThrow(
           "Environment does not support Animation frame API (are you in a browser?)",
         );
       });
@@ -36,7 +36,7 @@ describe("createSystemAnimationFrameApi", () => {
           removeAnimationFrameAPI();
         });
         test("throws a clear error when missing API", () => {
-          expect(() => createSystemAnimationFrameApi(fakeHost())).toThrow(
+          expect(() => createNativeAnimationFrameApi(fakeHost())).toThrow(
             "Environment does not support Animation frame API (are you in a browser?)",
           );
         });
@@ -50,7 +50,7 @@ describe("createSystemAnimationFrameApi", () => {
           removeAnimationFrameAPI();
         });
         test("throws a clear error when missing API", () => {
-          expect(() => createSystemAnimationFrameApi(fakeHost())).toThrow(
+          expect(() => createNativeAnimationFrameApi(fakeHost())).toThrow(
             "Environment does not support Animation frame API (are you in a browser?)",
           );
         });
@@ -82,14 +82,14 @@ describe("createSystemAnimationFrameApi", () => {
     });
 
     test("scheduling a frame on a disposed runtime throws", () => {
-      const sut = createSystemAnimationFrameApi(fakeHost(true));
+      const sut = createNativeAnimationFrameApi(fakeHost(true));
       expect(() => sut.scheduleFrame(() => {})).toThrow("Invalid operation on a disposed runtime");
     });
 
-    describe("SystemAnimationFrameHandle", () => {
+    describe("NativeAnimationFrameHandle", () => {
       describe("dispose", () => {
         test("dispose is idempotent", () => {
-          const sut = createSystemAnimationFrameApi(fakeHost());
+          const sut = createNativeAnimationFrameApi(fakeHost());
           const handle = sut.scheduleFrame(() => {});
           handle.dispose();
           handle.dispose();
@@ -98,31 +98,31 @@ describe("createSystemAnimationFrameApi", () => {
           expect(handle.isDisposed).toBe(true);
         });
         test("isDisposed is true when the handle has been disposed", () => {
-          const sut = createSystemAnimationFrameApi(fakeHost());
+          const sut = createNativeAnimationFrameApi(fakeHost());
           const handle = sut.scheduleFrame(() => {});
           handle.dispose();
           expect(handle.isDisposed).toBe(true);
         });
         test("isDisposed is false when the handle has not yet been disposed", () => {
-          const sut = createSystemAnimationFrameApi(fakeHost());
+          const sut = createNativeAnimationFrameApi(fakeHost());
           using handle = sut.scheduleFrame(() => {});
           expect(handle.isDisposed).toBe(false);
         });
       });
       describe("abort", () => {
         test("handle is not aborted by default", () => {
-          const sut = createSystemAnimationFrameApi(fakeHost());
+          const sut = createNativeAnimationFrameApi(fakeHost());
           using handle = sut.scheduleFrame(() => {});
           expect(handle.signal.aborted).toBe(false);
         });
         test("handle can be aborted", () => {
-          const sut = createSystemAnimationFrameApi(fakeHost());
+          const sut = createNativeAnimationFrameApi(fakeHost());
           using handle = sut.scheduleFrame(() => {});
           handle.signal.dispatchEvent(new Event("abort"));
           expect(handle.signal.aborted).toBe(true);
         });
         test("abort does not throws when the handle is being disposed", () => {
-          const sut = createSystemAnimationFrameApi(fakeHost());
+          const sut = createNativeAnimationFrameApi(fakeHost());
           using handle = sut.scheduleFrame(() => {});
           handle.dispose();
           handle.signal.dispatchEvent(new Event("abort"));
@@ -132,7 +132,7 @@ describe("createSystemAnimationFrameApi", () => {
     });
 
     test("delegates requestAnimationFrame to the native function", () => {
-      const sut = createSystemAnimationFrameApi(fakeHost());
+      const sut = createNativeAnimationFrameApi(fakeHost());
       let called = false;
       sut.scheduleFrame(() => (called = true));
       expect(calls.size).toBe(1);
@@ -141,21 +141,21 @@ describe("createSystemAnimationFrameApi", () => {
     });
     test("disposing handle delegates cancelAnimationFrame to the native function, once", () => {
       const cancel = vi.spyOn(globalThis, "cancelAnimationFrame");
-      const sut = createSystemAnimationFrameApi(fakeHost());
+      const sut = createNativeAnimationFrameApi(fakeHost());
       const handle = sut.scheduleFrame(() => {});
       handle.dispose();
       handle.dispose();
       expect(cancel).toHaveBeenCalledExactlyOnceWith(1);
     });
     test("implicit dispose of a handle cancels its native frame", () => {
-      const sut = createSystemAnimationFrameApi(fakeHost());
+      const sut = createNativeAnimationFrameApi(fakeHost());
       {
         using _handle = sut.scheduleFrame(() => {});
       }
       expect(calls.size).toBe(0);
     });
     test("a handle hands out the same signal on every read", () => {
-      const sut = createSystemAnimationFrameApi(fakeHost());
+      const sut = createNativeAnimationFrameApi(fakeHost());
       using handle = sut.scheduleFrame(() => {});
       expect(handle.signal).toBe(handle.signal);
     });

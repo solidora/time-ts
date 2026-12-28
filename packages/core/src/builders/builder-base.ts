@@ -1,5 +1,5 @@
 import type { TimezoneDefinition } from "../types/types.ts";
-import { SystemHelper } from "../runtimes/runtime-base.ts";
+import { NativeHelper } from "../runtimes/runtime-base.ts";
 
 /**
  * Checks that `adapter` is given.
@@ -35,7 +35,7 @@ export class ModeBuilder<TProvider> {
   }
 
   withHostTimezone(): ModeBuilder<TProvider> {
-    return new ModeBuilder(this.#createProvider, () => SystemHelper.getRealHostTimezone());
+    return new ModeBuilder(this.#createProvider, () => NativeHelper.getRealHostTimezone());
   }
 
   create(): TProvider {

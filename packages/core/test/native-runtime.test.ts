@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
-import { SystemRuntime } from "../src/runtimes/system-runtime.ts";
+import { NativeRuntime } from "../src/runtimes/native-runtime.ts";
 import { type EpochMilliseconds, type IScheduledHandle } from "../src/types/types.ts";
 import { ScheduledHandle } from "../src/runtimes/scheduled-handle.ts";
 
-// Mirrors the chunk size SystemRuntime arms long delays in - the largest delay a native timer
-// can hold. See MAX_NATIVE_DELAY in system-runtime.ts.
+// Mirrors the chunk size NativeRuntime arms long delays in - the largest delay a native timer
+// can hold. See MAX_NATIVE_DELAY in native-runtime.ts.
 const MAX_NATIVE_DELAY = 2_147_483_647;
 
-class FakeSystemRuntime extends SystemRuntime<unknown> {
+class FakeNativeRuntime extends NativeRuntime<unknown> {
   constructor() {
     super("Etc/UTC", {
       utcNow: () => 0,
@@ -22,11 +22,11 @@ class FakeSystemRuntime extends SystemRuntime<unknown> {
   }
 }
 
-describe("SystemRuntime", () => {
-  let sut: FakeSystemRuntime;
+describe("NativeRuntime", () => {
+  let sut: FakeNativeRuntime;
 
   beforeEach(() => {
-    sut = new FakeSystemRuntime();
+    sut = new FakeNativeRuntime();
     vi.useFakeTimers();
   });
   afterEach(() => {
@@ -238,7 +238,7 @@ describe("SystemRuntime", () => {
     test("still rethrows in a browser-like environment, unlike a deterministic runtime", () => {
       /*
         A deterministic runtime reads shouldRethrowTimerErrors() and emulates the host: it
-        rethrows under Node and logs via console.error under a browser. A system runtime never
+        rethrows under Node and logs via console.error under a browser. A native runtime never
         consults it, because the callback already runs inside a native timer and the host's own
         semantics apply on their own. Rethrowing here is how that reaches the host, so the
         asymmetry is the point, not an oversight.
@@ -357,7 +357,7 @@ describe("SystemRuntime", () => {
           : [entry("measure", "b", 2), entry("measure", "e", 3)],
       );
     try {
-      const timings = new FakeSystemRuntime().timings;
+      const timings = new FakeNativeRuntime().timings;
       expect(timings.entries().map(({ name }) => name)).toEqual(["a", "b", "c", "e", "f"]);
     } finally {
       byType.mockRestore();
@@ -372,7 +372,7 @@ describe("SystemRuntime", () => {
     const clearMarks = vi.spyOn(performance, "clearMarks").mockImplementation(() => {});
     Object.defineProperty(performance, "clearMeasures", { value: undefined, configurable: true });
     try {
-      const timings = new FakeSystemRuntime().timings;
+      const timings = new FakeNativeRuntime().timings;
       expect(() => timings.clear({ name: "x" })).not.toThrow();
       expect(clearMarks).toHaveBeenCalledWith("x");
     } finally {
@@ -451,7 +451,7 @@ describe("SystemRuntime", () => {
       const log: string[] = [];
       sut.queue(() => log.push("queued"));
 
-      // A system runtime defers to the host, so nothing has run while the stack is still up.
+      // A native runtime defers to the host, so nothing has run while the stack is still up.
       expect(log).toEqual([]);
       await Promise.resolve();
       expect(log).toEqual(["queued"]);
@@ -468,7 +468,7 @@ describe("SystemRuntime", () => {
 
     test("still runs even after the runtime that queued it is disposed", async () => {
       // Unlike a deterministic runtime, dispose() has no way to reach into the host's own
-      // microtask queue and cancel this - see SystemRuntime.queue.
+      // microtask queue and cancel this - see NativeRuntime.queue.
       let called = false;
       sut.queue(() => (called = true));
       sut.dispose();

@@ -1,4 +1,4 @@
-/** System @solidora/time runtime.
+/** Native @solidora/time runtime.
  * @module */
 export type {
   IAddon,
@@ -49,7 +49,7 @@ export type {
 export * from "./helpers/branded-types.ts";
 export { defineAdapter, defineUtcOnlyAdapter } from "./adapters/define-adapter.ts";
 export { TimeInputValidator } from "./runtimes/runtime-base.ts";
-export { createTimeProvider } from "./builders/system-builder.ts";
+export { createTimeProvider } from "./builders/native-builder.ts";
 export type {
   INativeTimeProviderBuilder,
   ITimeProviderBuilder,

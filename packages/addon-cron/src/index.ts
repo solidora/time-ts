@@ -1,4 +1,4 @@
-/** System cron addon.
+/** Native cron addon.
  * @module */
 import { addon } from "./addon.ts";
 

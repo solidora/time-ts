@@ -14,9 +14,9 @@ This is the [Animation Frame API](https://developer.mozilla.org/en-US/docs/Web/A
 Extends the library by exposing the animation frame API (`scheduleFrame`) through a dedicated (`scheduler.animation`) facade.
 
 This addon is tree-shakable.  
-It is split into a default (system/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
+It is split into a default (native/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
 
-- `@solidora/time-addon-animation-frame` - for a **system** (real time) time provider
+- `@solidora/time-addon-animation-frame` - for a **native** (real time) time provider
   created via `@solidora/time`. `scheduler.animation` passes through to the real
   `requestAnimationFrame`/`cancelAnimationFrame` or throws a clear error otherwise (e.g. plain Node.js, which has no native equivalent).
 - `@solidora/time-addon-animation-frame/deterministic` - for a **deterministic**
@@ -37,7 +37,7 @@ import { adapter } from "@solidora/time-adapter-temporal";
 import { addon } from "@solidora/time-addon-animation-frame";
 import { addon as deterministicAddon } from "@solidora/time-addon-animation-frame/deterministic";
 
-// System: real requestAnimationFrame (or a clear error outside a browser)
+// Native: real requestAnimationFrame (or a clear error outside a browser)
 const timeProvider = createTimeProvider(adapter).use(addon()).asNative().create();
 timeProvider.scheduler.animation.scheduleFrame(() => console.log("Frame!"));
 

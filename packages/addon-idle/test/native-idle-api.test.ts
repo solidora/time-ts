@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
 import type { IAddonHost } from "@solidora/time";
-import { createSystemIdleApi } from "../src/system-idle-api.ts";
+import { createNativeIdleApi } from "../src/native-idle-api.ts";
 
 const NOT_SUPPORTED = "Environment does not support the Idle Callback API (are you in Safari?)";
 
@@ -12,9 +12,9 @@ function fakeHost(isDisposed = false): IAddonHost<unknown> {
   } as unknown as IAddonHost<unknown>;
 }
 
-const appliedScheduler = () => createSystemIdleApi(fakeHost());
+const appliedScheduler = () => createNativeIdleApi(fakeHost());
 
-describe("createSystemIdleApi", () => {
+describe("createNativeIdleApi", () => {
   function removeIdleAPI() {
     delete (globalThis as unknown as { requestIdleCallback?: unknown }).requestIdleCallback;
     delete (globalThis as unknown as { cancelIdleCallback?: unknown }).cancelIdleCallback;
@@ -27,19 +27,19 @@ describe("createSystemIdleApi", () => {
 
     test("throws a clear error when both methods are missing", () => {
       removeIdleAPI();
-      expect(() => createSystemIdleApi(fakeHost())).toThrow(NOT_SUPPORTED);
+      expect(() => createNativeIdleApi(fakeHost())).toThrow(NOT_SUPPORTED);
     });
 
     test("throws a clear error when only requestIdleCallback is missing", () => {
       removeIdleAPI();
       globalThis.cancelIdleCallback = () => {};
-      expect(() => createSystemIdleApi(fakeHost())).toThrow(NOT_SUPPORTED);
+      expect(() => createNativeIdleApi(fakeHost())).toThrow(NOT_SUPPORTED);
     });
 
     test("throws a clear error when only cancelIdleCallback is missing", () => {
       removeIdleAPI();
       (globalThis as unknown as { requestIdleCallback: unknown }).requestIdleCallback = () => 0;
-      expect(() => createSystemIdleApi(fakeHost())).toThrow(NOT_SUPPORTED);
+      expect(() => createNativeIdleApi(fakeHost())).toThrow(NOT_SUPPORTED);
     });
   });
 
@@ -70,7 +70,7 @@ describe("createSystemIdleApi", () => {
     });
 
     test("requesting an idle callback on a disposed runtime throws", () => {
-      const sut = createSystemIdleApi(fakeHost(true));
+      const sut = createNativeIdleApi(fakeHost(true));
       expect(() => sut.request(() => {})).toThrow("Invalid operation on a disposed runtime");
     });
 
@@ -116,7 +116,7 @@ describe("createSystemIdleApi", () => {
       expect(calls.size).toBe(0);
     });
 
-    describe("SystemIdleHandle", () => {
+    describe("NativeIdleHandle", () => {
       describe("abort", () => {
         test("handle is not aborted by default", () => {
           const sut = appliedScheduler();

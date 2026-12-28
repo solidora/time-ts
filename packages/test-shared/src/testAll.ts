@@ -1,6 +1,6 @@
 import type { EpochMilliseconds } from "@solidora/time";
 import { describe } from "vite-plus/test";
-import { testSystemRuntime } from "./testSystemRuntime.ts";
+import { testNativeRuntime } from "./testNativeRuntime.ts";
 import { testFixedRuntime } from "./testFixedRuntime.ts";
 import { testManualRuntime } from "./testManualRuntime.ts";
 import { testSequentialRuntime } from "./testSequentialRuntime.ts";
@@ -19,18 +19,18 @@ export function testAll<TDate>(adapter: AnyAdapter<TDate>): void {
   const parseTimeToUtc = (initialValue: string | number | TDate) =>
     adapter.supportsLocalTime
       ? runtimes
-          .createSystemRuntime("Pacific/Kiritimati")
+          .createNativeRuntime("Pacific/Kiritimati")
           .convertToUtc(initialValue as EpochMilliseconds)
-      : runtimes.createSystemRuntime().convertToUtc(initialValue as EpochMilliseconds);
+      : runtimes.createNativeRuntime().convertToUtc(initialValue as EpochMilliseconds);
   const parseTimeToLocal = (initialValue: string | number | TDate) =>
     adapter.supportsLocalTime
       ? runtimes
-          .createSystemRuntime("Pacific/Kiritimati")
+          .createNativeRuntime("Pacific/Kiritimati")
           .convertToLocal(initialValue as EpochMilliseconds)
       : throwInvalidOperation();
 
   describe("Runtimes", () => {
-    testSystemRuntime(adapter, parseTimeToUtc, parseTimeToLocal);
+    testNativeRuntime(adapter, parseTimeToUtc, parseTimeToLocal);
     testFixedRuntime(adapter, parseTimeToUtc, parseTimeToLocal);
     testManualRuntime(adapter, parseTimeToUtc, parseTimeToLocal);
     testSequentialRuntime(adapter, parseTimeToUtc, parseTimeToLocal);
@@ -39,7 +39,7 @@ export function testAll<TDate>(adapter: AnyAdapter<TDate>): void {
   describe("Calendar", () => {
     testCalendarSchemeDst(adapter.supportsLocalTime, () =>
       adapter.supportsLocalTime
-        ? runtimes.createSystemRuntime("Europe/Paris").calendarScheme
+        ? runtimes.createNativeRuntime("Europe/Paris").calendarScheme
         : throwInvalidOperation(),
     );
   });
@@ -49,7 +49,7 @@ export function testAll<TDate>(adapter: AnyAdapter<TDate>): void {
   });
 
   describe("TimeProviders", () => {
-    describe("system", () => {
+    describe("native", () => {
       testTimeProvider(() => getBuilderFor(adapter).asNative().create());
     });
 

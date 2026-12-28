@@ -22,9 +22,9 @@ day-of-month or day-of-week counts when both are restricted. It does not support
 `L`/`W`/`#` special characters some cron implementations add.
 
 This addon is tree-shakable.  
-It is split into a default (system/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
+It is split into a default (native/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
 
-- `@solidora/time-addon-cron` - for a **system** (real time) time provider
+- `@solidora/time-addon-cron` - for a **native** (real time) time provider
   created via `@solidora/time`. Schedules run on real native timers.
 - `@solidora/time-addon-cron/deterministic` - for a **deterministic**
   time provider (arranged or manual) created via
@@ -40,7 +40,7 @@ import { adapter } from "@solidora/time-adapter-temporal";
 import { addon } from "@solidora/time-addon-cron";
 import { addon as deterministicAddon } from "@solidora/time-addon-cron/deterministic";
 
-// System: runs on real native timers, in the provider's local timezone.
+// Native: runs on real native timers, in the provider's local timezone.
 const timeProvider = createTimeProvider(adapter)
   .use(addon())
   .asNative()

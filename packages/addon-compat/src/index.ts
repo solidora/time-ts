@@ -1,4 +1,4 @@
-/** System compatibility addon.
+/** Native compatibility addon.
  * @module */
 import { addon } from "./addon.ts";
 

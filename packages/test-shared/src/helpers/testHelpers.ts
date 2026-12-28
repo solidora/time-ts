@@ -46,7 +46,7 @@ export function testCreatedValue<T>(getSut: () => T): void {
 
 /**
  * Tests the withTimezone/withHostTimezone/withDefaultTimezone composition on
- * whatever builder `getSut` returns - the system plugged builder, or a
+ * whatever builder `getSut` returns - the native plugged builder, or a
  * arranged/manual builder returned by `.asArranged()`/`.asManual()` - each has its own
  * independent timezone composition.
  */

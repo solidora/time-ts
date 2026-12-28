@@ -1,7 +1,7 @@
 /*
   Creating providers: once in an application, and once or more per test in a test suite.
 */
-import { createTimeProvider as createSystemTimeProvider } from "@solidora/time";
+import { createTimeProvider as createNativeTimeProvider } from "@solidora/time";
 import { createTimeProvider } from "@solidora/time/deterministic";
 import { adapter as native } from "@solidora/time-adapter-native";
 import { addon as animationFrame } from "@solidora/time-addon-animation-frame/deterministic";
@@ -13,8 +13,8 @@ import { ISO_INPUTS, START, defineScenarios, keep } from "./harness.ts";
 
 const START_MS = Date.parse(START);
 
-function createAndDisposeSystem(): number {
-  using provider = createSystemTimeProvider(native).asNative().create();
+function createAndDisposeNative(): number {
+  using provider = createNativeTimeProvider(native).asNative().create();
   keep(provider);
   return 1;
 }
@@ -62,7 +62,7 @@ function readSequence(): number {
 
 defineScenarios({
   providers: [
-    ["system provider: create and dispose", createAndDisposeSystem, 1],
+    ["native provider: create and dispose", createAndDisposeNative, 1],
     ["manual provider: create and dispose", createAndDisposeManual, START_MS],
     [
       "manual provider with every addon: create and dispose",

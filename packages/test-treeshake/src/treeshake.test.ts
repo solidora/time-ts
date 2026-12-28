@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 /**
  * Every adapter package, by its directory name under packages/. Each one gets
- * the same two checks below - see fixtures/system-only/<name>.ts and
+ * the same two checks below - see fixtures/native-only/<name>.ts and
  * fixtures/deterministic/<name>.ts.
  */
 const ADAPTER_PACKAGES = [
@@ -35,14 +35,14 @@ const DETERMINISTIC_MARKERS = [
  * core or by any adapter - a bundle that never imports and `.use()`s it should
  * contain none of its code.
  */
-const ANIMATION_ADDON_MARKERS = ["DeterministicAnimationFrameApi", "SystemAnimationFrameHandle"];
+const ANIMATION_ADDON_MARKERS = ["DeterministicAnimationFrameApi", "NativeAnimationFrameHandle"];
 
 /*
  * Like the adapter packages, @solidora/time-addon-animation-frame is itself split
- * into a system entry point and a deterministic entry point - each should
+ * into a native entry point and a deterministic entry point - each should
  * only ever pull in its own api class, never the other's.
  */
-const SYSTEM_ANIMATION_MARKER = "SystemAnimationFrameHandle";
+const NATIVE_ANIMATION_MARKER = "NativeAnimationFrameHandle";
 const DETERMINISTIC_ANIMATION_MARKER = "DeterministicAnimationFrameApi";
 
 /*
@@ -56,8 +56,8 @@ const CRON_ADDON_MARKERS = ["CronApi", "Invalid cron expression"];
  * classes, one per entry point - never imported by core or by any adapter, so a bundle that
  * doesn't `.use()` it should carry neither.
  */
-const IDLE_ADDON_MARKERS = ["DeterministicIdleApi", "SystemIdleHandle"];
-const SYSTEM_IDLE_MARKER = "SystemIdleHandle";
+const IDLE_ADDON_MARKERS = ["DeterministicIdleApi", "NativeIdleHandle"];
+const NATIVE_IDLE_MARKER = "NativeIdleHandle";
 const DETERMINISTIC_IDLE_MARKER = "DeterministicIdleApi";
 
 /*
@@ -116,8 +116,8 @@ async function bundle(entry: string, format: (typeof FORMATS)[number]): Promise<
 
 describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
   describe.each(ADAPTER_PACKAGES)("%s", (adapterPackage) => {
-    test("system-only bundle excludes deterministic runtime code", async () => {
-      const code = await bundle(`./fixtures/system-only/${adapterPackage}.ts`, format);
+    test("native-only bundle excludes deterministic runtime code", async () => {
+      const code = await bundle(`./fixtures/native-only/${adapterPackage}.ts`, format);
       for (const marker of DETERMINISTIC_MARKERS) {
         expect(code).not.toContain(marker);
       }
@@ -129,7 +129,7 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
       }
     });
     test("neither fixture pulls in the animation addon - it's never imported", async () => {
-      for (const fixture of ["system-only", "deterministic"]) {
+      for (const fixture of ["native-only", "deterministic"]) {
         const code = await bundle(`./fixtures/${fixture}/${adapterPackage}.ts`, format);
         for (const marker of ANIMATION_ADDON_MARKERS) {
           expect(code).not.toContain(marker);
@@ -146,16 +146,16 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
       }
     });
 
-    test("system entry point includes only the system scheduler, never the deterministic one", async () => {
-      const code = await bundle("./fixtures/with-animation-addon/system.ts", format);
-      expect(code).toContain(SYSTEM_ANIMATION_MARKER);
+    test("native entry point includes only the native scheduler, never the deterministic one", async () => {
+      const code = await bundle("./fixtures/with-animation-addon/native.ts", format);
+      expect(code).toContain(NATIVE_ANIMATION_MARKER);
       expect(code).not.toContain(DETERMINISTIC_ANIMATION_MARKER);
     });
 
-    test("deterministic entry point includes only the deterministic scheduler, never the system one", async () => {
+    test("deterministic entry point includes only the deterministic scheduler, never the native one", async () => {
       const code = await bundle("./fixtures/with-animation-addon/deterministic.ts", format);
       expect(code).toContain(DETERMINISTIC_ANIMATION_MARKER);
-      expect(code).not.toContain(SYSTEM_ANIMATION_MARKER);
+      expect(code).not.toContain(NATIVE_ANIMATION_MARKER);
     });
   });
 
@@ -171,8 +171,8 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
      * Unlike the animation addon, both cron entry points share one CronApi - the split that
      * matters here is which *runtime* each one drags in, since the converter is the same either way.
      */
-    test("system entry point pulls in the cron scheduler but no deterministic runtime", async () => {
-      const code = await bundle("./fixtures/with-cron-addon/system.ts", format);
+    test("native entry point pulls in the cron scheduler but no deterministic runtime", async () => {
+      const code = await bundle("./fixtures/with-cron-addon/native.ts", format);
       for (const marker of CRON_ADDON_MARKERS) {
         expect(code).toContain(marker);
       }
@@ -190,7 +190,7 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
     });
 
     test("neither cron entry point drags in the animation addon", async () => {
-      for (const fixture of ["system", "deterministic"]) {
+      for (const fixture of ["native", "deterministic"]) {
         const code = await bundle(`./fixtures/with-cron-addon/${fixture}.ts`, format);
         for (const marker of ANIMATION_ADDON_MARKERS) {
           expect(code).not.toContain(marker);
@@ -207,20 +207,20 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
       }
     });
 
-    test("system entry point includes only the system scheduler, never the deterministic one", async () => {
-      const code = await bundle("./fixtures/with-idle-addon/system.ts", format);
-      expect(code).toContain(SYSTEM_IDLE_MARKER);
+    test("native entry point includes only the native scheduler, never the deterministic one", async () => {
+      const code = await bundle("./fixtures/with-idle-addon/native.ts", format);
+      expect(code).toContain(NATIVE_IDLE_MARKER);
       expect(code).not.toContain(DETERMINISTIC_IDLE_MARKER);
     });
 
-    test("deterministic entry point includes only the deterministic scheduler, never the system one", async () => {
+    test("deterministic entry point includes only the deterministic scheduler, never the native one", async () => {
       const code = await bundle("./fixtures/with-idle-addon/deterministic.ts", format);
       expect(code).toContain(DETERMINISTIC_IDLE_MARKER);
-      expect(code).not.toContain(SYSTEM_IDLE_MARKER);
+      expect(code).not.toContain(NATIVE_IDLE_MARKER);
     });
 
     test("neither idle entry point drags in the animation addon", async () => {
-      for (const fixture of ["system", "deterministic"]) {
+      for (const fixture of ["native", "deterministic"]) {
         const code = await bundle(`./fixtures/with-idle-addon/${fixture}.ts`, format);
         for (const marker of ANIMATION_ADDON_MARKERS) {
           expect(code).not.toContain(marker);
@@ -241,8 +241,8 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
      * Unlike the animation/idle addons, both compat entry points share one compat api - the
      * split that matters here is which *runtime* each one drags in.
      */
-    test("system entry point pulls in the compat runtime but no deterministic runtime", async () => {
-      const code = await bundle("./fixtures/with-compat-addon/system.ts", format);
+    test("native entry point pulls in the compat runtime but no deterministic runtime", async () => {
+      const code = await bundle("./fixtures/with-compat-addon/native.ts", format);
       for (const marker of COMPAT_ADDON_MARKERS) {
         expect(code).toContain(marker);
       }
@@ -260,7 +260,7 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
     });
 
     test("neither compat entry point drags in the animation addon", async () => {
-      for (const fixture of ["system", "deterministic"]) {
+      for (const fixture of ["native", "deterministic"]) {
         const code = await bundle(`./fixtures/with-compat-addon/${fixture}.ts`, format);
         for (const marker of ANIMATION_ADDON_MARKERS) {
           expect(code).not.toContain(marker);
@@ -281,8 +281,8 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
      * Unlike the animation/idle addons, both eta entry points share one eta api - the split
      * that matters here is which *runtime* each one drags in.
      */
-    test("system entry point pulls in the eta scheduler but no deterministic runtime", async () => {
-      const code = await bundle("./fixtures/with-eta-addon/system.ts", format);
+    test("native entry point pulls in the eta scheduler but no deterministic runtime", async () => {
+      const code = await bundle("./fixtures/with-eta-addon/native.ts", format);
       for (const marker of ETA_ADDON_MARKERS) {
         expect(code).toContain(marker);
       }
@@ -300,7 +300,7 @@ describe.each(FORMATS)("tree-shaking of the %s build", (format) => {
     });
 
     test("neither eta entry point drags in the animation addon", async () => {
-      for (const fixture of ["system", "deterministic"]) {
+      for (const fixture of ["native", "deterministic"]) {
         const code = await bundle(`./fixtures/with-eta-addon/${fixture}.ts`, format);
         for (const marker of ANIMATION_ADDON_MARKERS) {
           expect(code).not.toContain(marker);

@@ -19,7 +19,7 @@ import { createTimeProvider } from "@solidora/time";
 import { createTimeProvider as createDeterministicTimeProvider } from "@solidora/time/deterministic";
 import { adapter } from "@solidora/time-adapter-moment";
 
-// System: real clock and timers. This adapter is UTC-only.
+// Native: real clock and timers. This adapter is UTC-only.
 const timeProvider = createTimeProvider(adapter).asNative().create();
 timeProvider.clock.utcNow(); // a Moment.js Moment
 

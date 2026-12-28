@@ -57,21 +57,21 @@ exactly two kinds of file, and no more than that:
   - Runtime code (classes) is split by which entry point actually needs it,
     because _that_ split is the one that matters for tree-shaking:
     `runtime-base.ts` / `builder-base.ts` hold what both entry points share;
-    `system-*.ts` files hold what only `index.ts` reaches; `deterministic-*.ts`
+    `native-*.ts` files hold what only `index.ts` reaches; `deterministic-*.ts`
     files hold what only `deterministic.ts` reaches. An adapter holds no
     runtime code at all: its `library.ts` is a plain object of date-library
-    functions, the same for the system and the deterministic providers.
+    functions, the same for the native and the deterministic providers.
 
 ## Pipeline
 
 ```
 Adapter
-  -> createTimeProvider(adapter)   (core/src/builders/system-builder.ts,
+  -> createTimeProvider(adapter)   (core/src/builders/native-builder.ts,
                                     core/src/builders/deterministic-builder.ts)
   -> an entry builder: .use(addon()) for each addon
-  -> a mode: .asNative() (system entry), .asArranged() / .asManual() (deterministic entry)
+  -> a mode: .asNative() (native entry), .asArranged() / .asManual() (deterministic entry)
   -> mode settings (.withTimezone(), ...), then .create(); mode inputs go in the mode's callback
-  -> a core Runtime handed the adapter's date library: SystemRuntime, or a
+  -> a core Runtime handed the adapter's date library: NativeRuntime, or a
      DeterministicRuntime with a clock strategy: FixedRuntime for a fixed time (rejects
      timers), SequenceClock for a sequence, or ManualRuntime
   -> ITimeProvider { clock, converter, scheduler, timings }  (core/src/runtimes/runtime-base.ts)
@@ -84,7 +84,7 @@ mode's callback are changed in place, as they don't outlive the callback.
 A `Runtime` is a single object that implements `IClock`, `IConverter`, and
 `ITimers` at once (`BaseRuntime.clock`/`.converter`/`.scheduler` all return
 `this`); `ITimeProvider` just exposes those three facets as separate
-properties. The four runtime kinds (system, fixed, manual, sequential) share
+properties. The four runtime kinds (native, fixed, manual, sequential) share
 this shape and differ only in where `timestamp()` comes from and, for
 manual, how it moves.
 
@@ -175,13 +175,13 @@ createTimeProvider(adapter)
 `use()` takes the addon itself, never its factory: passing `addon` uncalled
 would leave a generic factory's date type unknown, so it is a type error, and
 a `TypeError` at run time. `.use(addon())` takes the addon's defaults. Each addon package exports an `addon()` factory from
-both entry points - `addon.ts` behind `index.ts` for the system one,
+both entry points - `addon.ts` behind `index.ts` for the native one,
 `deterministic.ts` for the deterministic one. The two return the same addon
 when the behavior is identical either way (cron and eta re-export it; compat
 only differs in where `performance.getEntries()` reads), and different ones
 when it isn't: the idle and animation addons need the host's real
-`requestIdleCallback` on a system provider and a drainable queue on a
-deterministic one, so they ship a `system-*-api.ts` and a
+`requestIdleCallback` on a native provider and a drainable queue on a
+deterministic one, so they ship a `native-*-api.ts` and a
 `deterministic-*-api.ts` side by side.
 
 An addon is a plain object (`IAddon`, in core's `addons/addon.ts`): a `name`
@@ -228,13 +228,13 @@ host's timers or queues, which the provider disposes with itself.
 
 ## Tree-shaking
 
-`index.ts` (the production, system (real-time) entry) and
+`index.ts` (the production, native (real-time) entry) and
 `deterministic.ts` (the deterministic entry, intended to be used in deterministic environments (tests))
 are the _only_ boundary that matter for bundle size.
 
 Every package is tested to be tree-shakable by `packages/test-treeshake` which checks against each of them, for every runtime, and asserts two things per adapter:
 
-- A system-only consumer's bundle (`fixtures/system-only/<adapter>.ts`,
+- A native-only consumer's bundle (`fixtures/native-only/<adapter>.ts`,
   built against core's `index.ts`) contains none of deterministic code markers.
 - A deterministic consumer's bundle (`fixtures/deterministic/<adapter>.ts`, built against core's `deterministic.ts`,
   using `.asArranged()`/`.asManual()`) contains every one of
@@ -246,7 +246,7 @@ runtimes end up in a bundle depends only on which core entry is imported.
 Those checks also ensure the core package itself is correctly tree-shaked.
 
 Addons are checked from their own fixtures (`fixtures/with-<addon>-addon/`,
-one `system.ts` and one `deterministic.ts` each). An addon that splits its
+one `native.ts` and one `deterministic.ts` each). An addon that splits its
 api in two - animation and idle - has to contribute only the class its
 entry point names; one that shares a single api between both entries - cron,
 eta and compat - still has to drag in only the matching runtime. The adapter
@@ -278,7 +278,7 @@ on monotonic time plus a wall offset, so a `snap` only shifts that offset.
 ## Testing
 
 - `packages/test-shared` defines the behavior every adapter must satisfy as
-  parameterized spec functions (`testSystemRuntime`, `testFixedRuntime`,
+  parameterized spec functions (`testNativeRuntime`, `testFixedRuntime`,
   `testManualRuntime`, `testSequentialRuntime`, `testTimeProvider`,
   `testRuntimeBuilders`, ...), gating the local-time-specific assertions
   behind `describe.skipIf(!adapter.supportsLocalTime)` so the same suite runs

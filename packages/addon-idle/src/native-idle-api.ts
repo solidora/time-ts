@@ -1,18 +1,18 @@
 import type { IAddonHost, IScheduledHandle } from "@solidora/time";
 import type { IIdleApi, IIdleDeadline, IIdleRequestOptions } from "./types.ts";
 
-type NativeIdleHandle = ReturnType<typeof requestIdleCallback>;
+type HostIdleHandle = ReturnType<typeof requestIdleCallback>;
 
 function throwIdleApiNotSupported(): never {
   throw new Error("Environment does not support the Idle Callback API (are you in Safari?)");
 }
 
-class SystemIdleHandle implements IScheduledHandle {
-  readonly #nativeHandle: NativeIdleHandle;
+class NativeIdleHandle implements IScheduledHandle {
+  readonly #nativeHandle: HostIdleHandle;
   #disposed = false;
   #abortController?: AbortController;
 
-  constructor(nativeHandle: NativeIdleHandle) {
+  constructor(nativeHandle: HostIdleHandle) {
     this.#nativeHandle = nativeHandle;
   }
 
@@ -50,14 +50,14 @@ class SystemIdleHandle implements IScheduledHandle {
  * Creates {@link IIdleApi} on the host's native `requestIdleCallback`/`cancelIdleCallback`.
  * @throws If the host lacks `requestIdleCallback`/`cancelIdleCallback` (e.g. Safari).
  */
-export function createSystemIdleApi<TDate>(host: IAddonHost<TDate>): IIdleApi {
+export function createNativeIdleApi<TDate>(host: IAddonHost<TDate>): IIdleApi {
   if (typeof requestIdleCallback !== "function" || typeof cancelIdleCallback !== "function") {
     throwIdleApiNotSupported();
   }
   return {
     request: (callback: (deadline: IIdleDeadline) => void, options?: IIdleRequestOptions) => {
       host.assertIsNotDisposed();
-      return new SystemIdleHandle(requestIdleCallback(callback, options));
+      return new NativeIdleHandle(requestIdleCallback(callback, options));
     },
   };
 }

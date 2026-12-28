@@ -15,9 +15,9 @@ Extends the library with a `.compat` facade that exposes low-level-like methods 
 This is usefull if you want to migrate your codebase to TimeProvider while keeping your native low-level methods signatures.
 
 This addon is tree-shakable.  
-It is split into a default (system/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
+It is split into a default (native/real-time) entry point and a deterministic one, so each import pulls in only the code it needs:
 
-- `@solidora/time-addon-compat` - for a **system** (real time) time provider
+- `@solidora/time-addon-compat` - for a **native** (real time) time provider
   created via `@solidora/time`. Timers run on real native timers.
 - `@solidora/time-addon-compat/deterministic` - for a **deterministic**
   time provider (arranged or manual) created via
@@ -32,7 +32,7 @@ import { adapter } from "@solidora/time-adapter-temporal";
 import { addon } from "@solidora/time-addon-compat";
 import { addon as deterministicAddon } from "@solidora/time-addon-compat/deterministic";
 
-// System: runs on real native timers, in the provider's local timezone.
+// Native: runs on real native timers, in the provider's local timezone.
 const timeProvider = createTimeProvider(adapter).use(addon()).asNative().create();
 const handle = timeProvider.compat.setTimeout(() => {
   console.info("Native setTimeout call style");

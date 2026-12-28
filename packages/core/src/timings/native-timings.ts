@@ -42,7 +42,7 @@ function mergeByStartTime(
 }
 
 /** Marks and measures on the host performance timeline. */
-export class SystemTimings implements ITimings {
+export class NativeTimings implements ITimings {
   /*
    * Deno before 2.4 hands npm packages a Node-compatible performance object without getEntries
    * and clearMeasures. Looked up once: each lookup goes through the host's global getter.
