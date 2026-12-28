@@ -153,12 +153,12 @@ In this repository:
   shared `ts-release` workflow of solidora/_workflows, with `release-please-config.json` on
   `main` and `release-please-config.hotfix.json` on `hotfix/*` branches.
 - Merging a release PR runs the root `post-release` script (changelog aggregation) before publishing.
-- Each package's `release` script stages it on npm with `vp pm stage publish --provenance`,
-  then publishes it to [JSR](https://jsr.io/@solidora) with `deno publish`. Core goes first,
-  since JSR needs the new core published before a package depending on it.
-- JSR has no staging, so the JSR version is live as soon as the publish job succeeds. If JSR
-  fails after npm staged the version, reject it with `npm stage reject` so neither registry
-  ships it.
+- Each package is published to npm with `npm publish --provenance`, then to
+  [JSR](https://jsr.io/@solidora) with `deno publish`. Core goes first, since JSR needs the new
+  core published before a package depending on it.
+- Both versions are live at once. If JSR fails after npm published the version, running the
+  release again stops at npm, which has it already: run `deno publish` by hand from the release's
+  tag.
 
 ## Project Structure
 
